@@ -73,6 +73,7 @@ export function land_decor_make(seed, L, R, out) {
   out.near = ways_new();
   out.hollow = hollow_make(L.nslots);
   out.lmk = lmk_make(L.nslots);
+  out.cellTaken = null;
   out.seeds = [];
   out.own = [];
   for (let f = 0; f < FAM_N; f++) {

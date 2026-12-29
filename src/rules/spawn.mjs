@@ -123,7 +123,7 @@ function placed_apart(game, x, y, distance) {
 }
 
 // Can a creature stand on tile (x, y): ground it can reach and stand on, with nothing on it (a hidden pod counts).
-function spot_free(game, level, x, y) {
+export function spot_free(game, level, x, y) {
   const grid = level.grid;
   if (grid.reach[y * grid.width + x] === 0 || !stand_ground(level, x, y)) return 0;
   return stand_on(game, level, x, y, -1) === 0 && podw_at(game_here(game).pod, x, y) < 0 ? 1 : 0;
@@ -294,7 +294,7 @@ function first_borrow(game, cell) {
 // Is tile (x, y) in the picture the page shows at set-out (its camera's first look), as well as on the walk view's screen, and lifted
 // of the veil (a creature under it is not drawn)? The window of onScreen is wider than the picture: the page shows about 9 tiles
 // across and 11 up and down, and not centred on him.
-function first_shown(game, level, x, y) {
+export function first_shown(game, level, x, y) {
   if (sight_on_screen(game, x, y) === 0 || seen_is_seen(game, level, x, y) === 0) return 0;
   const grid = level.grid;
   const cols = grid.width + 2 * APRON;

@@ -368,14 +368,17 @@ has both. The reference copy the bake reads gets the same rule from `tools/land/
   the pin's own decor (`decor_base_props`: the decor of the land with no landmark) has no prop in the keep-off boxes, except trees where the
   root stands: it removes (never moves) the trees inside its footprint and keep-off box (`lmk_clears`, a filter on the props after they are
   made, so the decor's own placing is unchanged); a site stands 8 tiles in from its slot's border, so no neighbour land changes; the whole
-  picture lies inside its place (a picture's height from every edge: the stone 4, the root 7). A land with no site gets none. The land
+  picture lies inside its place (`above`, `below`, `side`, below). The land
   maker's landmark record is the next version's (`f901589-22`, below). The Hollow Tree's `S.hollow` list (finds near it) stays the Hollow Tree's own.
 - The land version `f901589-22` gives the Watch Stone and the Great Root their record (lands-landmarks-3b): the hold (`land/hold-spawns.mjs`
   `place_landmark`) writes a landmark record, kinds `LM_STONE` and `LM_ROOT` (`landmarks-k.mjs`: words `watch-stone`, `great-root`, the one name
   each: 'Watch Stone', 'Great Root'), for the cell that holds a site, so the place file's `holdLandmark` and the map file carry the name and the
-  mark; the realm's lattice does not place them (`LM_KINDS` stays 4). A cell holds one landmark: where the realm's own (a Hollow Tree, a
-  Windstep) stands in the same cell, that one keeps the cell and the drawn landmark stays unnamed (seeds 1, 10 and 71 of the 96 lands); one site
-  lies in a cell the hold does not make (seed 74). A site now lies a picture's height from EVERY edge of its place (`LMK` `below`, `side`:
-  stone 4, root 7), so the picture is whole in one place: before, 26 of 96 lands had a site in the window of two places; now none. The land
-  2-3 of seed 59 has no site under the stricter rule. The 96 Hills and Tallwood lands are new; the Meadows and the Cliffs are the files of
-  `f901589-21`, hard-linked.
+  mark; the realm's lattice does not place them (`LM_KINDS` stays 4). The Meadows and the Cliffs are the files of `f901589-21`, hard-linked.
+- The land version `f901589-23` (tallwood-great-root-7) puts the Great Root in at its full height, 384 x 443, as a trunk and a crown like every tree
+  (the trunk is the prop, `LMK` `pic` 384 x 226; the crown a canopy sprite `great-root-crown` of the tile set, 384 x 355, hung from the same foot). The
+  site rules: the whole picture lies in ONE place (`LMK` `above`, `below`, `side`: the stone 4 from every edge; the root 10 above its foot, 4 below, 6 to the
+  sides); no tree is drawn over a picture: the root's `keep` box (5 tiles each side, 9 up, 2 down) takes the pin's trees away and a site needs none of the
+  pin's other props in it (the stone's box has none at all); a site is never in a cell that holds a landmark of the realm or in a cell the hold does not
+  make (`cell_unfit`), so every site is named and marked; where the rings (3 tiles apart) find no fit tile the search takes every tile in order of
+  distance (the next best tile), so every Tallwood land has its root and every Hills land its stone. 49 lands are new (the 48 Tallwoods and the Hills
+  land 2-3 of seed 10); the other 47 Hills lands, the Meadows and the Cliffs are the files of `f901589-22`, hard-linked.

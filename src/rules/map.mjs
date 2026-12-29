@@ -93,6 +93,7 @@ function map_land(game, world, left, to, from) {
 // from data/walk.mjs, the last three with their words).
 export function map_step(game, world, dir) {
   game_press_start(game);
+  game.cross.landed = 0;
   game_set_facing(game, dir);
   const near = realm_neighbour(game.cell, dir);
   const there = near < 0 ? world.beside[dir] : world;   // off the map: the land in hand beyond it, if any
@@ -119,4 +120,5 @@ export function map_step(game, world, dir) {
 // The land beyond has been brought in (main-change.mjs, then expedition_cross_finish): the reach step ends in the world he steps into.
 export function map_cross_finish(game, world, ask) {
   map_land(game, world, world.lv[game.slot], ask.cell, ask.from);
+  game.cross.landed = 1;
 }

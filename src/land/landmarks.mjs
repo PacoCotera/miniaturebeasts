@@ -7,9 +7,11 @@
 //                                      (Int16Array a cell of the realm: the entry's index, -1 for none)
 //   land_landmark_at(C, LM, D, X, Y)   the landmark of the cell (X, Y), as an entry of the regions' table: LM.kind[e], LM.X[e],
 //                                      LM.name[e], LM.tx[e], LM.ty[e]; -1 for none. The cell's own region is made if need be
+//   land_cell_taken(C, D, X, Y)        true when no drawn landmark may stand in the cell (no land there, or one of the realm's)
 //   land_landmarks(C, LM, D, out)      every region's landmarks into the list out, by row then column; answers their count
 // C is the context of the seed, D the seed's decor (decor.mjs), whose Hollow Tree sites and reach the placing reads.
 import { RW, RH, NR, ATLAS, MW, MH } from './realm-k.mjs';
+import { L_WATER } from './realm-level-k.mjs';
 import { ring_dist_into } from './roads-graph.mjs';
 import { num_sort } from './num.mjs';
 import { LM_SLOT_CAP } from './landmarks-k.mjs';
@@ -83,6 +85,15 @@ export function land_landmark_at(C, LM, D, X, Y) {
     if (LM.X[e] === X && LM.Y[e] === Y) return e;
   }
   return -1;
+}
+
+// Is the cell (X, Y) no place for a drawn landmark: not a land cell (water, an island) or holding a landmark of the realm already?
+export function land_cell_taken(realm, decor, cell_x, cell_y) {
+  const region = realm.W.regions[Math.floor(cell_y / MH) * ATLAS + Math.floor(cell_x / MW)];
+  if (!region) return true;
+  const at = (cell_y % MH) * MW + (cell_x % MW);
+  if (region.land[at] === L_WATER || region.island[at] !== 0) return true;
+  return land_landmark_at(realm, realm.pl.LM, decor, cell_x, cell_y) >= 0;
 }
 
 function cmp_row_col(a, b, LM) {
