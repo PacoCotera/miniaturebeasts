@@ -41,6 +41,8 @@
     }
     ['scroll', 'touchstart', 'keydown', 'wheel'].forEach(function (n) { addEventListener(n, arm, { passive: true, once: false }); });
     setTimeout(arm, 6000);
+    /* the Game and Devices pages show the live game on the first screen: nothing waits */
+    if (document.querySelector('[data-arm-now]')) arm();
   }
 
   /* the mibi plates: each kind with a clip (all but the Loika) plays its own, laid over the plate that is being watched; the clip is fetched only when its plate is asked to play */

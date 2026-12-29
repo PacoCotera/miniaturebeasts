@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The game · Miniature Beasts</title>
+<meta name="description" content="A gentle game of finding and keeping. Walk out, watch the mibis, bring a pod home. Free, in your browser. No account.">
+<script>
+/* Night by the visitor's own clock. */
+(function () { var h = new Date().getHours(); document.documentElement.dataset.time = (h < 6 || h >= 20) ? 'night' : 'day'; })();
+</script>
+<link rel="preload" href="../fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../bands.css">
+<link rel="stylesheet" href="../pages.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="wordmark" href="../">Miniature Beasts</a>
+  <nav aria-label="Places">
+    <a href="../world/">World</a>
+    <a href="../game/" class="here" aria-current="page">Game</a>
+    <a href="../#b8">Book</a>
+    <a href="../devices/">Devices</a>
+  </nav>
+  <a class="btn play" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+</div></header>
+
+<main class="pg bands" data-arm-now>
+<section class="g-hero" aria-labelledby="title">
+  <img class="bg" src="../assets/bands/land-meadows-1280.webp" srcset="../assets/bands/land-meadows-720.webp 720w, ../assets/bands/land-meadows-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="Meadows: a river bending through long grass." fetchpriority="high">
+  <div class="words-g say">
+    <h1 id="title">A gentle game of <span>finding and keeping.</span></h1>
+    <p class="lead">Walk out, watch the mibis, and bring one home. No battles, no scores.</p>
+    <div class="actions"><a class="btn play" href="/play/"><span aria-hidden="true">✓</span> Play</a></div>
+    <p class="free">Free, in your browser. No account.</p>
+  </div>
+  <figure class="pf tall loop" data-playlist="../assets/bands/walk.webm ../assets/bands/watching.webm ../assets/bands/hills-crossing.webm">
+    <video muted playsinline preload="none" width="450" height="600" poster="../assets/bands/poster-walk.webp" aria-label="A short silent clip from the game: walking out, watching a wild one, crossing into the Hills."></video>
+  </figure>
+</section>
+
+<ol class="steps">
+  <li class="step left">
+    <img class="bg" data-srcset="../assets/bands/land-hills-720.webp 720w, ../assets/bands/land-hills-1280.webp 1280w" data-src="../assets/bands/land-hills-1280.webp" sizes="100vw" width="1280" height="720" alt="Hills: heather on a long slope, a mibi with a leaf on its head.">
+    <div class="say">
+      <h2>Walk a land.</h2>
+      <p>Four lands so far: Meadows, Cliffs, Hills and Tallwood. Each has its own ground and its own kinds.</p>
+    </div>
+    <figure class="pf shot s-hills"><img data-src="../assets/game/cap-hills.webp" width="303" height="403" alt="The game: the Hills heath, the Watch Stone standing in it, and the Companion walking."></figure>
+  </li>
+  <li class="step left watch">
+    <img class="bg near" data-srcset="../assets/game/watch-1000.webp 1000w, ../assets/game/watch-2000.webp 2000w" data-src="../assets/game/watch-1000.webp" sizes="100vw" width="2000" height="848" alt="A young Loika, close, looking at a clover in the moss.">
+    <img class="bg closer" data-srcset="../assets/game/closer-1000.webp 1000w, ../assets/game/closer-2000.webp 2000w" data-src="../assets/game/closer-1000.webp" sizes="100vw" width="2000" height="848" alt="A young Loika in a wood, looking at something off to the side, clover and ferns around her.">
+    <div class="say">
+      <h2>Keep still. Watch a wild one.</h2>
+      <p>Wild mibis go about their day. Stand quietly and you learn how they live.</p>
+    </div>
+    <figure class="pf shot s-watch"><img data-src="../assets/game/cap-watch.webp" width="450" height="600" alt="The game’s Keep-still screen: a wild Loika, Gorse, and the line “Gorse eats fruit · pick it from a bush”."></figure>
+  </li>
+  <li class="step left">
+    <img class="bg" data-srcset="../assets/game/crate-1000.webp 1000w, ../assets/game/crate-2000.webp 2000w" style="--ox:60%" data-src="../assets/game/crate-1000.webp" sizes="100vw" width="2000" height="1342" alt="A wooden crate on a workbench, its lid off and its seal broken, with what it held set out in small boxes.">
+    <div class="say">
+      <h2>Everything comes home in a crate.</h2>
+      <p>Pods, supplies, finds and what you learned, sealed. You open each one by hand.</p>
+    </div>
+    <figure class="pf shot s-half"><img data-src="../assets/game/cap-crate.webp" width="864" height="507" alt="The game’s crate screen: the open crate, with a pod lifted out of it."></figure>
+  </li>
+  <li class="step left">
+    <img class="bg" data-srcset="../assets/game/wake-1000.webp 1000w, ../assets/game/wake-2000.webp 2000w" style="--ox:30%" data-src="../assets/game/wake-1000.webp" sizes="100vw" width="2000" height="1125" alt="A young Loika asleep on a mossy bank by the water, a clover beside her.">
+    <div class="say">
+      <h2>A pod hatches at home.</h2>
+      <p>Lift the pod from the crate into the Nursery. A few minutes later a mibi is out, with a card of her own.</p>
+    </div>
+    <figure class="pf shot s-wide cycle" aria-label="The game: a pod lifted into the Nursery, growing, and the young one out with her card.">
+      <img data-src="../assets/game/cap-lift.webp" width="864" height="507" alt="">
+      <img data-src="../assets/game/cap-grow.webp" width="864" height="507" alt="">
+      <img data-src="../assets/game/cap-hatch.webp" width="864" height="507" alt="">
+    </figure>
+  </li>
+  <li class="step left">
+    <img class="bg pair" data-srcset="../assets/game/pair-1000.webp 1000w, ../assets/game/pair-2000.webp 2000w" style="--ox:88%" data-src="../assets/game/pair-1000.webp" sizes="100vw" width="2000" height="1342" alt="Two Loikas in a wood, touching noses over a stone pot.">
+    <div class="say">
+      <h2>Families, and pairing time.</h2>
+      <p>Two mibis can be paired. Their young take after both, and no two are alike.</p>
+    </div>
+  </li>
+  <li class="step left night">
+    <img class="bg" data-srcset="../assets/night-800.webp 800w, ../assets/night-1280.webp 1280w, ../assets/night-2400.webp 2400w" data-src="../assets/night-1280.webp" sizes="100vw" width="1280" height="720" alt="A Loika awake on the moss at night, a clover beside her and fireflies about.">
+    <div class="say">
+      <h2>One stays up in the evening.</h2>
+      <p>At night the Station is quiet. Most of the household sleeps.</p>
+      <p class="late-line">Four asleep. One still up.</p>
+    </div>
+    <figure class="pf shot s-wide"><img data-src="../assets/game/cap-night.webp" width="864" height="507" alt="The game’s room at night: one mibi still up, the others asleep."></figure>
+  </li>
+</ol>
+
+<section class="g-end" aria-label="Play">
+  <p>It’s free, and it isn’t finished. The game changes every week.</p>
+  <a class="btn play big" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <nav aria-label="Footer"><a href="../world/">World</a><a href="../game/">Game</a><a href="/play/">Play</a><a href="../#b8">Book</a><a href="../devices/">Devices</a></nav>
+</div></footer>
+
+<nav class="tabs" aria-label="Places">
+  <a href="../world/"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg></span>World</a>
+  <a href="../game/" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="4"/><path d="M8 12h3M9.5 10.5v3"/></svg></span>Game</a>
+  <a class="tplay" href="/play/"><span class="ico" aria-hidden="true">✓</span>Play</a>
+  <a href="../#b8"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h6a2 2 0 012 2v12a2 2 0 00-2-2H5zM19 5h-6v14a2 2 0 012-2h4z"/></svg></span>Book</a>
+  <a href="../devices/"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><circle cx="12" cy="17" r="1"/></svg></span>Devices</a>
+</nav>
+
+<script src="../bands.js"></script>
+</body>
+</html>
