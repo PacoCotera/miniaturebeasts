@@ -72,9 +72,8 @@ export function wild_steps(st) {
   return st === ST_IDLE || st === ST_SEEK || st === ST_APPROACH || st === ST_FLEE || st === ST_WATCH ? 1 : 0;
 }
 
-// A plain Loika's signed frames for what she does: eating, alert, shaking (one pose of render/fx.mjs `wild` each; -1 when she is not).
-// Eating: her four frames once through, in order, one each WILD_EAT_MS from when she began to eat (`eat_since`, ms), the last held, while
-// she eats the fruit on the ground (ST_EAT) or from his hand (night.eat); head down without motion, and at a buried pod (rules/round.mjs).
+// A plain Loika's signed frames: eating, alert, shaking (-1: not). Eating (ST_EAT, night.eat): four frames once through, each
+// WILD_EAT_MS from `eat_since` (ms), the last held; a Loika or an Untuva holds the head down (frame 2) while she eats, as without motion.
 // Alert: the first frame for WILD_ALERT_MS from when she became alert (`since`, ms), then the second as long as she stays so.
 // Shaking: four frames in a loop, one each WILD_SHAKE_MS, carrying the sway (no pixel jiggle). Without motion: the second alert frame.
 // The beat of her dew habit that is playing now (0 to 3), or -1 while she lands or has no such habit (rules/habit.mjs).
