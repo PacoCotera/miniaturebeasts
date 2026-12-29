@@ -15,6 +15,11 @@ import { screen_up, SCREEN_WATCH, SCREEN_MAP } from './main-screen.mjs';
 import { menu_is_open, menu_show, menu_hide, menu_ok } from './ui/menu.mjs';
 import { end_case_show, end_case_hide, sealed_show, sealed_menu_show, sealed_hide } from './ui/end.mjs';
 
+// 1 when the Log is open and no map lies over it (the Find her map lies over a Log that stays open under her page).
+function log_shown() {
+  return log_is_open() === 1 && screen_up() !== SCREEN_MAP ? 1 : 0;
+}
+
 // view: the view's palette numbers; scene: the pictures; loaded: the realm and the art files; status: the status record.
 export function sheets_show(view, game, scene, loaded, status) {
   if (status.docked === 1) {   // docked: no sheet
@@ -23,9 +28,8 @@ export function sheets_show(view, game, scene, loaded, status) {
   }
   const watching = screen_up() === SCREEN_WATCH;
   if (!watching) watch_hide();
-  const mapped = screen_up() === SCREEN_MAP;   // the Find her map lies over a Log that stays open under her page
-  if (mapped) log_hide();
-  if ((log_is_open() === 1 && !mapped) || riding_is_open() === 1 || watching) {
+  if (log_is_open() === 1 && log_shown() === 0) log_hide();
+  if (log_shown() === 1 || riding_is_open() === 1 || watching) {
     sealed_hide();
     cargo_hide();
     end_case_hide();
