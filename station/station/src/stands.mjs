@@ -38,7 +38,7 @@ export const coatOf = (species, looks, table = COAT_TRAITS) => {
 const REACH_MASTER = { S01: "signature-size", S02: "signature-size", S07: "signature-size", S08: "signature-size" };
 // The signed picture's id for a coat, per kind: the Loika's crown ends "-signature-reach"; the Rupar's slats, the Azkon's hook and the
 // Untuva's fan follow their kind (mibi-adult-S08-rare-<coat>[-lay-<marking>]-<size>; the between-between coat with no marking is
-// mibi-adult-S08-rare-<size>).
+// mibi-adult-S08-rare-<size>), as the painted coat of each kind is named without its coat word.
 const RARE_AFTER_KIND = (species, base, lay) => `-${species}-rare-${base === PAINTED_COAT[species] && !lay ? "" : `${base}${lay ? "-" + lay : ""}-`}`;
 const REACH_PREFIX = {
   S01: (species, base, lay) => `-${species}-${base}${lay ? "-" + lay : ""}-signature-reach-`,
