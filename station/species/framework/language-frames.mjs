@@ -79,9 +79,12 @@ const KEEP = {
 // version 10 (`gridFrame`, owner 2026-12-12, the rare cassette): the grid it always had, with more steps past big, out to "far"
 // (a quarter of the wild width past it); its reach lets a cassette carry "far" and nothing else may. A genome holding a copy
 // past big is stamped on the registry's frame 10 (genome.mjs stampFrameOf).
-export const LOIKA_GRID_FRAME = GRID_FRAME;
 // A quarter of the wild width past big, capped by the grid's last step ("far", 0.363051).
 export const LOIKA_REACH = { "signature.size": { low: 0, high: 0.26 } };
+// The kinds with a rare cassette, each the same reach on its own Signature size (same clamp, type 0.265), grown past big: the Loika's
+// crest, the Rupar's slats (S08), the Azkon's hooked tail (S07), the Untuva's lobe fan (S02), the Wickle's plume spiral (S17), the
+// Peplos's quiff (S12), the Tuikis's glowing tail tip (S03), the Tuliko's coin crest (S20): all the kinds with a rare cassette.
+const REACH_OF = Object.fromEntries(["S01", "S02", "S03", "S07", "S08", "S12", "S17", "S20"].map((k) => [k, LOIKA_REACH]));
 
 // The records an anchor's frame fixes by hand (its type), beyond the roster's proportions.
 const FIXED = {
@@ -298,7 +301,7 @@ export function languageSpec(kindId) {
   }
   if (kindId === "S18") share("anatomy.brow-tuft-presence", ["off", "on"], { on: DEFAULT_SHARE, off: 1 - DEFAULT_SHARE });
   const spec = {
-    ...base, frameVersion, ...(kindId === "S01" ? { gridFrame: LOIKA_GRID_FRAME } : {}), features, openSwitches, fixed, typical, open, sealed: {}, bands, clamps, weights, draws, shares,
+    ...base, frameVersion, ...(REACH_OF[kindId] ? { gridFrame: GRID_FRAME } : {}), features, openSwitches, fixed, typical, open, sealed: {}, bands, clamps, weights, draws, shares,
     reset: base.reset, family: k.family, land: k.land, glyph: [...GLYPHS[kindId]],
     signature: { type: sig.type, socket: sig.socket, accent: sig.accent },
     languageNotes: { droppedSwitches: dropped, irisDropped: iris.dropped.map((d) => d.colour), irisWouldDrop: iris.wouldDrop.map((d) => d.colour) },
@@ -334,7 +337,7 @@ function FIXED_NEUTRAL() {
 export function buildLanguageFrame(kindId, options = {}) {
   const spec = languageSpec(kindId);
   const frame = buildFrame(spec, { samples: options.samples ?? 200 });
-  if (kindId === "S01") frame.reach = structuredClone(LOIKA_REACH);
+  if (REACH_OF[kindId]) frame.reach = structuredClone(REACH_OF[kindId]);
   frame.taxonomy.seed = spec.seed; frame.taxonomy.lockedByCheck = []; frame.taxonomy.attemptsRejected = [];
   // A blended trait of the language (a band: hue, value, eye size and spacing, the shape records, the signature's size) is read in the words of its pool's alleles, one look a named step ("small", "between", "big"),
   // never the pair labels the catalogue falls back to ("between small and big"): those run past the Pods' six words in the game. Words OWED to the copywriter. The kept movement, stamina and character traits keep their own.

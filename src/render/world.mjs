@@ -397,7 +397,7 @@ function sprites_draw(port, world, set, art, sc) {
   extra_flush(port, art, sc, 1 << 30);
 }
 
-const cut = cut_new(CR_MAX + 1);   // the dither disc round the pawn, and one over each one under a crown, set for each frame
+const cut = cut_new(CR_MAX + 2);   // the pawn's dither disc; one more over each one under a crown, and over the pawn at night
 
 // The crowns over everything, dithered away in the disc round the pawn.
 function crowns_draw(port, world, set, sc) {

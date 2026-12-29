@@ -8,6 +8,7 @@ import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, LAND_MEADOWS } from '../../data/hol
 import { NOTE_MAX } from '../../data/day.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
 import { BAY } from '../../data/cargo.mjs';
+import { CASSETTE_CRATE_MAX } from '../../data/cassette.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
 import { strike_rec_new } from './record-strike.mjs';
 import { habit_rec_new } from './record-habit.mjs';
@@ -274,6 +275,7 @@ function report_new() {
     rep_acts: 0,
     rep_sealed: -1,
     rep_pods: 0,
+    rep_cass: 0,                                                         // format 61: the cassettes the sealed crate held
   };
 }
 
@@ -296,6 +298,8 @@ export function bay_new() {
     bay_sample_atlas: new Uint8Array(BAY * SAMPLE_MAX).fill(LAND_MEADOWS),
     bay_sample_name: new Uint16Array(BAY * SAMPLE_MAX),
     bay_sample_sp: new Uint8Array(BAY * SAMPLE_MAX),
+    bay_cass_n: new Uint8Array(BAY),                                     // format 61: the cassettes sealed in the crate
+    bay_cass: new Uint8Array(BAY * CASSETTE_CRATE_MAX),
   };
 }
 

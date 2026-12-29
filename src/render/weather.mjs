@@ -44,6 +44,7 @@ export function wl_new(tables) {
     dark_w: 0, dark_left: 1, band_seed: 0, band_y: 0,   // band_y: picture rows to his own (the place next door)
     fog_on: 0, fog_cx: 0, fog_cy: 0, fog_r: 0, fog_seed: 0, px: 0, py: 0,   // px, py: his tile (picture tiles)
     d2: 0,            // the squared sight in whole tiles (state/night.mjs sight_d2): 0 no limit
+    night_d2: 0,      // the night's squared sight whatever the picture (the change-over's signs: wild-marks.mjs)
     rain: 0, puffs: 0, sight: 0,
   };
 }
@@ -123,6 +124,7 @@ export function wl_set(wl, game, level, art) {
   const bank = weather_in_bank(weather, game.acts, game.cell);
   // the night picture: the night reach whatever the clock; any other picture: the fog's reach in the bank, else none, whatever the clock
   wl.d2 = level === LEVEL_NIGHT ? sight_d2(game, 1) : bank !== 0 ? SIGHT_FOG_SQ : 0;
+  wl.night_d2 = sight_d2(game, 1);
   fog_pick(wl, level, art);
   storm_pick(wl, level, art);
   if (weather.band_on !== 0) {

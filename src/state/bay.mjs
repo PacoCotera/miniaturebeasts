@@ -9,6 +9,7 @@ import { KNOWN_MAX, LM_TRIP_MAX, LM_SPAN } from '../data/save-limits.mjs';
 import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { camp_new } from './camp.mjs';
+import { CASSETTE_CRATE_MAX } from '../data/cassette.mjs';
 
 // The crates. A crate is the hold as it was sealed: its supplies, its pods, its satchel's samples, how much of the reach the walk
 // explored, and what the day and the world were: which end of the day it was (trip), the world turn, the species met on the walk and
@@ -54,6 +55,8 @@ export function bay_new() {
     sample_atlas: new Uint8Array(BAY * SAMPLE_MAX).fill(LAND_MEADOWS),
     sample_name: new Uint16Array(BAY * SAMPLE_MAX),
     sample_sp: new Uint8Array(BAY * SAMPLE_MAX),
+    cass_n: new Uint8Array(BAY),                        // writer: bay_seal. The cassettes sealed in it (state/cassette.mjs cassette_seal).
+    cass: new Uint8Array(BAY * CASSETTE_CRATE_MAX),     // writer: bay_seal. Their numbers in the realm's set.
     met_n: new Uint8Array(BAY),                         // writer: bay_seal. The species met on the walk, in the order met.
     met: new Uint8Array(BAY * KNOWN_MAX),               // writer: bay_seal
     // The ev_* fields are written by state/restore-crate.mjs alone: a converted save's crates carry events, no rule seals any.
@@ -91,6 +94,8 @@ export function bay_seal(bay, hold, trip, crate) {
   }
   bay.met_n[at] = trip.met_n;
   for (let i = 0; i < trip.met_n; i++) bay.met[at * KNOWN_MAX + i] = trip.met[i];
+  bay.cass_n[at] = crate.cass_n | 0;
+  for (let i = 0; i < (crate.cass_n | 0); i++) bay.cass[at * CASSETTE_CRATE_MAX + i] = crate.cass[i];
   bay.count += 1;
   return at;
 }
@@ -111,6 +116,7 @@ function crate_move(dst, to, src, from) {
   dst.pod_n[to] = src.pod_n[from];
   dst.sample_n[to] = src.sample_n[from];
   dst.met_n[to] = src.met_n[from];
+  dst.cass_n[to] = src.cass_n[from];
   dst.ev_n[to] = src.ev_n[from];
   run_move(dst.mat, src.mat, 3, to, from);
   run_move(dst.pod_ground, src.pod_ground, POD_MAX, to, from);
@@ -136,6 +142,7 @@ function crate_move(dst, to, src, from) {
   run_move(dst.sample_name, src.sample_name, SAMPLE_MAX, to, from);
   run_move(dst.sample_sp, src.sample_sp, SAMPLE_MAX, to, from);
   run_move(dst.met, src.met, KNOWN_MAX, to, from);
+  run_move(dst.cass, src.cass, CASSETTE_CRATE_MAX, to, from);
   run_move(dst.ev_kind, src.ev_kind, WEV_MAX, to, from);
   run_move(dst.ev_place, src.ev_place, WEV_MAX, to, from);
   run_move(dst.ev_who, src.ev_who, WEV_MAX, to, from);
@@ -282,6 +289,7 @@ export function report_new() {
     acts: 0,            // writer: report_set. The creature acts the walk saw.
     sealed: -1,         // writer: report_set. The crate's place in the Bay when one was sealed, else -1.
     pods: 0,            // writer: report_set. The pods the sealed crate held; kept after the Station takes the crate, for the card.
+    cass: 0,            // writer: report_set. The cassettes the sealed crate held; kept the same way.
   };
 }
 
@@ -302,4 +310,5 @@ export function report_set(report, made, crate) {
   report.acts = made.acts;
   report.sealed = crate.sealed;
   report.pods = crate.pods;
+  report.cass = crate.cass_n | 0;   // its cassettes, kept the same way
 }

@@ -11,6 +11,7 @@ import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, TALLY_N, TALLY_FROM, TALLY_TO } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
+import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 
 // What is carried: the three supplies, the pods in the case, the satchel's samples (flat, like kinds kept together in the order each
 // kind first came: the reference's capStacks).
@@ -438,7 +439,8 @@ export function end_sleeper(hold) {
 export function end_branch(game) {
   if (game.strike.dark !== 0) return END_BREAK;   // a dark Probe's End is the break (:3887), whatever it explored
   if (end_places(game) === 0) return END_NOTHING;
-  if (end_hold_empty(game.hold)) return END_EMPTY;
+  const cassettes = game.cassette.state.includes(CASSETTE_CARRIED);   // a cassette in the satchel goes home
+  if (end_hold_empty(game.hold) === 1 && !cassettes) return END_EMPTY;
   if (game.bay.count >= BAY) return END_FULL;
   return end_sleeper(game.hold) >= 0 ? END_NIGHT : END_SEAL;
 }

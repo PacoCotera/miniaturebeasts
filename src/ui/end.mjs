@@ -8,7 +8,7 @@ import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { MAT_COUNT, POD_MAX } from '../data/hold.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
-  TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_NONE, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
+  TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, END_SEAL, REP_NONE, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
   PANEL_X, PANEL_ROOM, PREVIEW_Y, PREVIEW_STEP, PREVIEW_ROWS, PREVIEW_LINES,
   TALLY_TITLE_Y, TALLY_COUNT_Y, TALLY_WORD_Y, TALLY_WORD_GAP, TALLY_STEP, TALLY_BRACKETS_TAIL, SEAL_Y, SEAL_STEP, SEAL_ROWS,
   SEALED_X, SEALED_ROOM, SEALED_Y, SEALED_ROW, SEALED_DAYS_GAP, SEALED_HEAD_STEP, SEALED_GAP, SEALED_GAP_ONE,
@@ -24,7 +24,7 @@ import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '
 import { loika_name } from '../data/loika-names.mjs';
 import {
   end_lines_preview, end_lines_mend, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_home, end_lines_home_outcome,
-  end_lines_bay, end_lines_station,
+  end_lines_bay, end_lines_station, end_lines_cassettes,
   end_lines_turn_head,
   end_lines_turn,
 } from './end-lines.mjs';
@@ -42,13 +42,14 @@ import {
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
-import { put, cargo_line_set } from './cargo.mjs';
+import { put, cargo_line_set, cargo_cassettes } from './cargo.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
 
 const LINE_N = 10;
 const CLIP_LINE = 2;   // the scale type_clip and type_w measure by: the reference's 2x text of a line, and the 3x of a headline
 const CLIP_HEAD = 3;
 const BREAK_LINE = [COL_BONE, COL_PEACH, COL_AMBER];   // the break's lines: the pods, what was lost, what docking does
+const BREAK_LINE_SATCHEL = [COL_BONE, COL_BONE, COL_PEACH, COL_AMBER];   // the same with the satchel line under the pods
 
 const tally = { at: 0, tot: new Int16Array(TALLY_N), shown: new Int16Array(TALLY_N) };   // at: the clock's ms when the count began
 const lines = [];         // the preview's lines, as strings
@@ -163,7 +164,8 @@ export function end_case_show(view, game, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(game.hold);
   const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
-  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines);
+  end_lines_preview(end_branch(game), { pods: game.hold.pod_n, cass: cargo_cassettes(game), supplies: hold_supplies(game.hold) },
+    game.bay.count, sleeper_name, lines);
   if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
   if (end_seals(game) === 0) {
     tally_hide();
@@ -225,6 +227,26 @@ function sealed_words_hide() {
   }
 }
 
+// The word a bare crate's tile says in place of its supplies: "empty" for the walk that brought nothing, or its cassettes for a crate that
+// holds them and nothing else (no pod, no supply); '' for a crate with something to count.
+function crate_bare_label(bay, i, holds) {
+  if (!holds) return 'empty';
+  const mats = bay.mat[i * MAT_COUNT] + bay.mat[i * MAT_COUNT + 1] + bay.mat[i * MAT_COUNT + 2];
+  return bay.cass_n[i] > 0 && bay.pod_n[i] === 0 && mats === 0 ? end_lines_cassettes(bay.cass_n[i]) : '';
+}
+
+// 1 when any of the three supplies is in the case, else 0.
+function hold_supplies(hold) {
+  return hold.mat[0] + hold.mat[1] + hold.mat[2] > 0 ? 1 : 0;
+}
+
+// 1 when any of the three supplies is in the crate the report names (still in the Bay), else 0.
+function crate_supplies(game, rep) {
+  if (rep.sealed < 0 || rep.sealed >= game.bay.count) return 0;
+  const at = rep.sealed * MAT_COUNT;
+  return game.bay.mat[at] + game.bay.mat[at + 1] + game.bay.mat[at + 2] > 0 ? 1 : 0;
+}
+
 // One crate icon of the screen: crate `i` of the Bay, or the empty crate of a walk that brought nothing (spot.none), or a free place, at
 // spot { x, y, none }. hart: the pods' pictures.
 function crate_show(view, hart, game, i, spot) {
@@ -242,7 +264,8 @@ function crate_show(view, hart, game, i, spot) {
   }
   crate_draw(view, x, y, hart.pod_one, { holds: holds ? 1 : 0, pods, grounds });
   put(obj.crate_name[i], 'E' + (holds ? game.bay.num[i] : game.report.number), x + CRATE_TEXT_DX, y + CRATE_NAME_DY);
-  if (!holds) { put(obj.crate_none[i], 'empty', x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
+  const bare = crate_bare_label(game.bay, i, holds);
+  if (bare !== '') { put(obj.crate_none[i], bare, x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
   let mx = x + CRATE_TEXT_DX;
   for (let k = 0; k < MAT_COUNT; k++) {
     const count = game.bay.mat[i * MAT_COUNT + k];
@@ -301,7 +324,8 @@ CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], turn: 0 };
 // step (to the next row) }, and the Bay's crates as a row of their own
 // ({ crates: 1 when the empty crate of this walk takes the first free place, else 0, step }).
 function sealed_rows(game, rep) {
-  const card = end_lines_home(game) ? CARD_HOME : CARD[rep.kind];
+  let card = end_lines_home(game) ? CARD_HOME : CARD[rep.kind];
+  if (card.lines === BREAK_LINE && outcome.lines.length > BREAK_LINE.length) card = { ...card, lines: BREAK_LINE_SATCHEL };
   const rows = [];
   outcome_rows(card, rows);
   bay_rows(game, card, rows);
@@ -352,7 +376,7 @@ export function sealed_show(view, hart, game, st) {
   topbar_title(obj.top, type_clean(end_lines_title(rep.number)), goal_forms(game, st), game.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(game, st);
-  end_lines_outcome(rep, rep.pods, outcome, game.strike);
+  end_lines_outcome(rep, rep.pods, outcome, game.strike, { supplies: crate_supplies(game, rep), satchel: cargo_cassettes(game) });
   if (end_lines_home(game)) end_lines_home_outcome(rep, outcome);
   let y = SEALED_Y;
   for (const row of sealed_rows(game, rep)) {

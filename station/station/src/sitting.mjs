@@ -18,8 +18,6 @@ import { frameOf } from "./genome.mjs";
 import { mibiById, speciesOf, mergeCare, plural, docked, logEv, clamp, habitsOf, placesOf, frameFor, carriedIds, noteCarried, mibiStage, dockKey, DEFAULT_SETTINGS } from "./state.mjs";
 import { fieldGuide } from "./library.mjs";
 import { poseFor, HABIT_POSE, STAND } from "./layered-stand.mjs";
-import { poseInMarking, coatOf, COAT_TRAITS } from "./stands.mjs";
-import { ownLooks } from "./looks.mjs";
 import { parentsOf, crossDepth, walkMemo } from "./lineage.mjs";
 
 // What a mibi has done (state.mjs): habits watched, places been; re-exported here, where the sitting reads them.
@@ -152,12 +150,10 @@ export function mergeHome(st, sv, now = Date.now()) {
 // Poses are offered in the species frame's habit order, not the order they were seen.
 const inFrameOrder = (m, hs) => { const order = frameFor(m)?.habits || []; const at = (h) => { const i = order.indexOf(h); return i < 0 ? order.length : i; }; return hs.slice().sort((a, b) => at(a) - at(b)); };
 // A habit whose pose falls back to the curl (no picture of its own for the kind and stage) is left out, so no card is a second curl or a sleeping picture under a habit's label; sleep-curled is the curl itself.
-// A pose is also left out when no picture of it exists in the mibi's own marking (stands.mjs poseInMarking):
-// the portrait would show another marking.
-const ownCoat = (sp, m) => (COAT_TRAITS[sp] ? coatOf(sp, ownLooks(frameOf(sp), m)) : null);
+// A marked pose picture is used where the marking has one (coatMaster); else the plain coat's pose picture of her colours, as the young's.
 const hasOwnPose = (st, m, h) => {
   const sp = speciesOf(m), stage = mibiStage(st, m), pose = poseFor(sp, stage, h).pose;
-  return (HABIT_POSE[h] === "curl" || pose !== "curl") && poseInMarking(sp, stage, pose, ownCoat(sp, m));
+  return (HABIT_POSE[h] === "curl" || pose !== "curl");
 };
 // Her poses: the habit poses she has in her marking; with none (and a habit seen), her stand (STAND), the picture of her own coat and
 // marking. Decided from the placed pictures: the stand goes the day art adds a marked habit pose.
