@@ -16,7 +16,6 @@ import { glint_blit } from './takemarks.mjs';
 import { glowing_of, drinking_of } from './wild-motion.mjs';
 import { air_shaken } from './scene-pose.mjs';
 import { partner_calms } from '../state/partner-lights.mjs';
-import { sight_d2 } from '../state/night.mjs';
 import { HAB_NONE, HAB_DIG, ROW_GAZE, ROW_SWAY, GAZE_FRAME, BEATS, habit_row } from '../data/habit.mjs';
 import { SWAY_FRAME } from '../data/sway.mjs';
 
@@ -214,7 +213,7 @@ function glow_glint(port, sc, i, x, y) {
 function past_night_sight(sc, pl, i) {
   if (sc.light.night_cross !== 1) return false;
   const dx = pl.cr_x[i] - sc.game.x, dy = pl.cr_y[i] - sc.game.y;
-  return dx * dx + dy * dy > sight_d2(sc.game, 1);
+  return dx * dx + dy * dy > sc.wl.night_d2;
 }
 
 // (x, y): her drawn picture's place; sc.sunk: how far it is drawn down into grass (the settling pips hang from her tile's foot, not sunk).

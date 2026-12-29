@@ -2,7 +2,7 @@
 // a clear disc, so the one the band speaks of is seen whole. They are added to the pawn's dither disc, in render/blit.mjs.
 import { TILE, APRON } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { LEVEL_DUSK } from '../data/day.mjs';
+import { light_is_dusk } from './ember.mjs';
 import { creature_seen } from './veil.mjs';
 import { partner_drawn } from './partner.mjs';
 
@@ -29,7 +29,7 @@ export function cut_set(cut, port, sc) {
   cut.count = 0;
   // the dither disc alone leaves him a ghost under a crown (a speck in the dark one at night): by day and at night he has the clear patch a
   // wild one has; at dusk the disc is left as it was
-  if (sc.light.level !== LEVEL_DUSK && pawn_under_crown(sc, cut) === 1) {
+  if (!light_is_dusk(sc.light) && pawn_under_crown(sc, cut) === 1) {
     cut.more_x[cut.count] = cut.cx;
     cut.more_y[cut.count++] = cut.cy;
   }
