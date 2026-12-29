@@ -20,10 +20,13 @@ export const MARKED_PICTURE = { spotted: "lay-spots", saddle: "lay-saddle", shad
 // A kind with none (Loika and the rest) keeps the painted stand and its coat text as before.
 export const PLAIN_PICTURE = "lay-plain";
 export const plainStand = (species) => placedAt(`mibi-adult-${species}-between-between-${PLAIN_PICTURE}-304x312`, 304, 312);
-// the marked pictures that face left (measured on the placed 304x312 pictures: the spotted Loika,
-// whose spots were baked from a picture that faces the other way); every other adult picture faces right
+// the pictures that face left (measured on the placed 304x312 pictures): the spotted Loika, whose spots were baked from a picture
+// that faces the other way, and the Loika with the larger crown and no marking ("<tone>+reach"); every other adult picture faces right
 export const LAYS_FACING_LEFT = { S01: ["lay-spots"] };
-export const coatFacesLeft = (species, coat) => LAYS_FACING_LEFT[species]?.includes(coat?.split("+")[1]) ?? false;
+export const coatFacesLeft = (species, coat) => {
+  const [, lay, more] = (coat ?? "").split("+");
+  return (LAYS_FACING_LEFT[species]?.includes(lay) ?? false) || (species === "S01" && lay === "reach" && more === undefined);
+};
 // the coat a mibi's drawn looks (looks.mjs drawnLooks: only a chapter that is read draws) call for, "<tint>-<shade>" or "<tint>-<shade>+<lay picture>", or null (the painted coat): the kind has no coat traits or the chapter is unread
 export const coatOf = (species, looks, table = COAT_TRAITS) => {
   const t = table[species], tint = looks?.[t?.tint], shade = looks?.[t?.shade];
