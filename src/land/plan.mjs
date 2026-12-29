@@ -31,7 +31,7 @@ import { CW, CH } from './levels-k.mjs';
 import { L_WATER } from './realm-level-k.mjs';
 import { land_cell, land_cell_slot } from './cell.mjs';
 import { land_openings_new, land_openings } from './openings.mjs';
-import { land_landmarks_new } from './landmarks.mjs';
+import { land_landmarks_new, land_cell_taken } from './landmarks.mjs';
 import { land_stamps_make } from './plan-stamps.mjs';
 import { land_frame, land_frame_lip, frame_tables, step_bits } from './plan-frame.mjs';
 import { land_spine } from './plan-spine.mjs';
@@ -55,6 +55,7 @@ export function land_plan_arrays(C) {
 export function land_plan_rules(C, stamps, D) {
   C.pl.ST = land_stamps_make(stamps);
   C.pl.D = D;
+  D.cellTaken = (X, Y) => land_cell_taken(C, D, X, Y);
 }
 
 // ---- the ways in ----

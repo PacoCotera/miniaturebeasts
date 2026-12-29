@@ -9,9 +9,6 @@ import { TERR, H, TAG, LMK, LMK_MARGIN, FAM_TREES, FAM_LANDMARK, is_open } from 
 import { flags_of, way_zone } from './decor-class.mjs';
 import { hollow_near, ring_tile, in_margin } from './decor-hollow.mjs';
 import { CW, CH } from './levels-k.mjs';
-import { land_landmark_at } from './landmarks.mjs';
-import { L_WATER } from './realm-level-k.mjs';
-import { MW, MH, ATLAS } from './realm-k.mjs';
 
 const RINGS = 300;
 const KINDS = LMK.length;
@@ -89,16 +86,10 @@ function box_free(decor, spec, x, y) {
 }
 
 // Does the cell of the tile hold nothing a drawn landmark could be named and marked for? A cell holds one landmark and the hold makes only
-// land cells: a cell that has one of the realm's own landmarks, or is water or an island (hold.mjs cell_load), is no site.
+// land cells: a cell that has one of the realm's own landmarks, or is water or an island, is no site. The decor does not know the realm: the
+// plan's rules hand it `cellTaken` (landmarks.mjs land_cell_taken); a decor with none (its own tests) has no cell taken.
 function cell_unfit(decor, x, y) {
-  const realm = decor.L.C;
-  if (!realm) return false;        // a land record with no realm behind it (the decor's own tests): no cell is taken
-  const cell_x = Math.floor(x / CW), cell_y = Math.floor(y / CH);
-  const region = realm.W.regions[Math.floor(cell_y / MH) * ATLAS + Math.floor(cell_x / MW)];
-  if (!region) return true;
-  const at = (cell_y % MH) * MW + (cell_x % MW);
-  if (region.land[at] === L_WATER || region.island[at] !== 0) return true;
-  return land_landmark_at(realm, realm.pl.LM, decor, cell_x, cell_y) >= 0;
+  return !!decor.cellTaken && decor.cellTaken(Math.floor(x / CW), Math.floor(y / CH));
 }
 
 function site_fit(decor, slot, spec, x, y) {
