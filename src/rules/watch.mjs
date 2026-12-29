@@ -2,9 +2,8 @@
 // note gives now, the stay that is left, the beat). Reads only: the note, the stay and the heard step are the field's own rules, and the
 // view's keys go through them (main-watch.mjs).
 import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT, CHECK_KEEP, CHECK_KEEP_TO } from '../data/codes.mjs';
-import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, RANGE_FAR, NOTE_B_ITEM, habit_row } from '../data/habit.mjs';
-import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
-import { SP_UNTUVA } from '../data/species.mjs';
+import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, RANGE_FAR, NOTE_B_ITEM, habit_row, habit_kind } from '../data/habit.mjs';
+import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME, WATCH_POSES } from '../data/watch.mjs';
 import { game_here } from '../state/game.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { walk_dir_of, walk_goes } from './walk.mjs';
@@ -22,12 +21,13 @@ const LEAP_MAX = 6;   // more steps than any range is across
 // What the view says of her, one fixed record as the other rules keep theirs: filled by watch_read.
 const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, noted: 0, stay: 0, beat: 0, near: 0, far: 0 };
 
-// Has the watch pictures for creature `i`'s habit: a named Loika at her routine, or a named Untuva at her trundle or her nap (rows 4 and 5 of
-// WATCH_POSES: the pictures are read by the habit's row, not its code).
+// Has the watch pictures for creature `i`'s habit: a named Loika at her routine, or a named one of a kind with habits of its own whose
+// habit row WATCH_POSES holds (the Untuva's trundle and nap). The pictures are read by the habit's row, not its code.
 function watch_has(game, place, i) {
   const id = place.cr_id[i];
   if (night_is_routine(game.night, id) === 1) return true;
-  return place.cr_sp[i] === SP_UNTUVA && night_is_named(game.night, id) === 1;
+  const sp = place.cr_sp[i];
+  return habit_kind(sp) === 1 && night_is_named(game.night, id) === 1 && habit_row(sp, place.cr_hab[i]) < WATCH_POSES.length;
 }
 
 // The named wild one ✓ is about while she plays a habit, as her place in the list, or WATCH_NONE: the same answer the check button gives
