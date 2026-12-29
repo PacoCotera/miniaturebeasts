@@ -16,6 +16,7 @@ import { makeSnapshots, idbAdapter, dayOf } from "./snapshots.mjs";
 import { makeMirror, mirrorAdapter } from "./mirror.mjs";
 import { restoredLine, wokeLine, hereLine, dayWords } from "./views/words.mjs";
 import { listCopies, bringBack } from "./copies.mjs";
+import { SLOTS } from "./views/copies-props.mjs";
 import { listSleeping, putToSleep, wake } from "./sleeping.mjs";
 import { makeMove } from "./move.mjs";
 import { bringIn, saveOf, liftStNumbers } from "./bringin.mjs";
@@ -80,7 +81,17 @@ export async function refreshCopies() {
   const ticket = ++listing, key = saveKey();
   try {
     const list = await listCopies({ snap: Snap, mirror: Mirror, saveVs: S.SAVE_VS }, key, G.sv?.wid ?? null);
-    if (ticket === listing) { Copies.list = list; changed(); }
+    if (ticket === listing) {
+      const o = UI.settings, open = o.mode === "list" && o.what === "copies";
+      const held = open ? Copies.list[o.row0 + Number(String(o.f).replace("copy", ""))]?.id : null;
+      Copies.list = list;
+      const at = held ? list.findIndex((one) => one.id === held) : -1;   // the ring stays on its copy, wherever the new list puts it
+      if (at >= 0) {
+        if (at < o.row0) o.row0 = at; else if (at >= o.row0 + SLOTS) o.row0 = at - SLOTS + 1;
+        o.f = "copy" + (at - o.row0);
+      }
+      changed();
+    }
   } catch { /* the list stays as it was */ }
 }
 // One copy brought back by hand: the realm as it stands is written first (the save, then a copy that reads back, copies.mjs),
