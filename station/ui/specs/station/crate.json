@@ -310,6 +310,7 @@
   },
   "cassette": {
    "title": "{Name}'s cassette \u00b7 {Kind}",
+   "rareTitle": "{Name}'s rare cassette \u00b7 {Kind}",
    "keep": "On the Cassettes shelf",
    "note": "[copy] the words are the Nursery row's (pods.json strings.cassette rowName), the kind after a dot; the log line and the End words are the editor's, asked by bus (homecoming-cassette-row-1); its picture is the cassette's signed cut-out (cassette-case-cut), reduced once"
   },

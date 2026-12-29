@@ -180,7 +180,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
       set.cards.push({
         x, y: cardTop, s: Q.card, rim, ...(given ? { cass: given } : {}), master: sq?.master ?? null, window: sq?.window ?? null,
         ...(bare ? { bare } : {}),
-        bright: l.hidden ? 1.25 : 1, pill: l.shows && pillHere ? "gold" : l.hidden ? "blue" : ""
+        pill: l.shows && pillHere ? "gold" : l.hidden ? "blue" : ""
       });
       if ((l.shows && pillHere) || l.hidden) text(
         l.shows ? Sg.setShows : Sg.setCarries, x + Q.card / 2 - Q.pill.w / 2, cardTop + Q.pill.dy + Q.pill.base, Q.pill.role, "c", Q.pill.w
