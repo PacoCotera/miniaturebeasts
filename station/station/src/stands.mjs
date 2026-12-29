@@ -20,10 +20,13 @@ export const MARKED_PICTURE = { spotted: "lay-spots", saddle: "lay-saddle", shad
 // A kind with none (Loika and the rest) keeps the painted stand and its coat text as before.
 export const PLAIN_PICTURE = "lay-plain";
 export const plainStand = (species) => placedAt(`mibi-adult-${species}-between-between-${PLAIN_PICTURE}-304x312`, 304, 312);
-// the marked pictures that face left (measured on the placed 304x312 pictures: the spotted Loika,
-// whose spots were baked from a picture that faces the other way); every other adult picture faces right
+// the pictures that face left (measured on the placed 304x312 pictures): the spotted Loika, whose spots were baked from a picture
+// that faces the other way, and the Loika with the larger crown and no marking ("<tone>+reach"); every other adult picture faces right
 export const LAYS_FACING_LEFT = { S01: ["lay-spots"] };
-export const coatFacesLeft = (species, coat) => LAYS_FACING_LEFT[species]?.includes(coat?.split("+")[1]) ?? false;
+export const coatFacesLeft = (species, coat) => {
+  const [, lay, more] = (coat ?? "").split("+");
+  return (LAYS_FACING_LEFT[species]?.includes(lay) ?? false) || (species === "S01" && lay === "reach" && more === undefined);
+};
 // the coat a mibi's drawn looks (looks.mjs drawnLooks: only a chapter that is read draws) call for, "<tint>-<shade>" or "<tint>-<shade>+<lay picture>", or null (the painted coat): the kind has no coat traits or the chapter is unread
 export const coatOf = (species, looks, table = COAT_TRAITS) => {
   const t = table[species], tint = looks?.[t?.tint], shade = looks?.[t?.shade];
@@ -60,6 +63,17 @@ export function markedMaster(id, species, coat) {
   const [tone, lay] = (coat ?? "").split("+"), find = coatFinder(id, species); if (!lay || lay === "reach" || !find) return null;
   const size = /-(\d+x\d+)$/.exec(id)[1], stand = ["adult", "juvenile"].some((ms) => id === `mibi-${ms}-${species}-${size}`);
   return stand || /^mibi-(adult|juvenile)-[^-]+-[a-z][a-z-]*-\d+x\d+$/.test(id) ? find(`${tone}-${lay}`) : null;
+}
+// A young with a marking at a small place whose marked file does not exist (only the 304 x 312 ones do): the marked
+// 304 x 312 master to draw her from, reduced by area average (layered-stand.mjs markedSmallPicture), or null.
+// By rule, not by kind: any kind whose marked young master is placed at 304 x 312 and whose plain young picture of this size is placed.
+export function youngMarkedReduced(species, coat, wide, high) {
+  // a plain or spotted young keeps her painted small picture (the painted master is the spotted one)
+  if (!coat || /\+lay-(plain|spots)(\+reach)?$/.test(coat) || (wide === 304 && high === 312)) return null;
+  const small = `mibi-juvenile-${species}-${wide}x${high}`;
+  if (markedMaster(small, species, coat) || !placedAt(small, wide, high)) return null;
+  const big = markedMaster(`mibi-juvenile-${species}-304x312`, species, coat);
+  return big && placedAt(big, 304, 312) ? big : null;
 }
 function plainCoatMaster(id, species, coat) {
   if (!coat) return id;

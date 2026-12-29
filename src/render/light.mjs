@@ -89,7 +89,7 @@ export function light_new(tables) {
   return {
     tables: tables, veil_night: veil_night, veil_wall: new Uint8Array(256), veil_for: -1, level: 0,
     ground: null, veil: tables.dark, dots: 1, prop: null, trunk: null, crown: null, pawn: null, art: null, lamp: 0,
-    hero: null, hero_lit: 0, hero_by: -1, hero_stage: 0, cx: 0, cy: 0, radius: LAMP_R, lamp_far: 0,
+    hero: null, hero_lit: 0, hero_by: -1, hero_stage: 0, cx: 0, cy: 0, radius: LAMP_R, lamp_far: 0, night_cross: 0,
   };
 }
 
@@ -265,6 +265,7 @@ export function light_cross_draw(light, status, pixels, draw) {
   other.set(pixels);
   light_set(light, level_of(from), from, level);
   light.hero_by = hero;
+  light.night_cross = status.part === PART_NIGHT ? 1 : 0;   // wild_marks_draw: no sign past the night's sight, at night only
   draw(other);
   light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
   light.hero_by = hero;
@@ -278,4 +279,5 @@ export function light_cross_draw(light, status, pixels, draw) {
     }
   }
   light_set(light, level_of(status.part), status.part);
+  light.night_cross = 0;
 }

@@ -9,7 +9,7 @@ import { registerMoving } from "./moving.mjs";
 import { gradedOf, grade } from "./light-grade.mjs";
 import { registerStepSlot } from "./room-steps.mjs";
 import { juvenileMirrored, mirrorPic, adultFacing, youngFacing } from "./facing.mjs";
-import { resample, layeredStand, composeStand, standPictureId, standVariant, fitDown, curlPicture, curlOfStand, factorPicture, variantPixels } from "./layered-stand.mjs";
+import { resample, layeredStand, composeStand, standPictureId, standVariant, fitDown, curlPicture, curlOfStand, factorPicture, youngSmallId, variantPixels } from "./layered-stand.mjs";
 import { drawnLooks } from "./looks.mjs";
 import { portraitSource, portraitOpening } from "./portrait-source.mjs";
 import { podFromLayers, layersPlaced, podStatus, rackPodFromLayers, rackLayersPlaced, rackBase, rackCrownIds, rackPatternId, leastFinal } from "./podmasters.mjs";
@@ -22,7 +22,7 @@ import { relit } from "./relight.mjs";
 import { specimenFor } from "./specimen-cache.mjs";
 import { renderCell } from "./specimen.mjs";
 import { facePicture, windowOf } from "./face-pictures.mjs";
-import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
+import { placedAt, coatMaster, coatOf, youngMarkedReduced, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
 import { map_pane_picture } from "./map-pane.mjs";
 import { landPicture, pictureOf } from "./land-picture.mjs";
@@ -204,6 +204,13 @@ export function registerPictures(reqs, env) {
         break;
       }
       case "mibi": { if (r.looks) { registerLayered(r); break; }
+        const [pw, ph] = r.size;   // a young's marking with no small file: her 304 master reduced (layered-stand.mjs youngSmallId)
+        if (r.stage === "juvenile" && youngMarkedReduced(r.species, r.coat, pw, ph)) {
+          const day = youngSmallId(r.species, r.coat, pw, ph), light = r.light ?? "day";
+          const build = () => (light === "day" ? assetOf(day) : grade(assetOf(day), light));
+          if (!hasAsset(r.id)) registerAsset({ ...assetEntry(day), id: r.id, build });
+          break;
+        }
         if (r.factor && r.master) {   // a factor view (the mibi collection): the species' signed 304 x 312 stand reduced by one factor (layered-stand.mjs factorPicture), derived from signed pixels; a light grades it as it grades a master
           const day = r.id.replace(/:(dawn|dusk|night|@L\d\d|@\d{4})$/, ""); if (!hasAsset(day)) { const [w, h] = r.size; registerAsset({ id: day, w, h, status: "derived", until: null, build: () => factorPicture(assetOf(r.master), r.factor, r.size, day) }); }
           if (r.id !== day && !hasAsset(r.id)) registerAsset({ id: r.id, w: r.size[0], h: r.size[1], status: "derived", until: null, build: () => grade(assetOf(day), r.light ?? "day") });

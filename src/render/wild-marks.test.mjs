@@ -39,7 +39,7 @@ function draw(sp, st, face, edit, marks, sunk = 0, prep = plain) {   // sunk: px
   edit(g, i);
   const pixels = new Uint8Array(VIEW_W * VIEW_H);
   const glint = { width: 2, height: 1, pixels: Uint16Array.from([43, FX_NOTHING]) };
-  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint, marks, sunk }, i, X, Y + sunk);
+  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint, marks, sunk, light: { night_cross: 0 } }, i, X, Y + sunk);
   return Array.from(pixels.keys()).filter((at) => pixels[at] !== 0).map((at) => [at % VIEW_W, Math.floor(at / VIEW_W), pixels[at]]);
 }
 const marks = (sp, st, face) => draw(sp, st, face, plain, null);
@@ -149,7 +149,7 @@ test('in a herd the four squares stand under the one whose name shows, else the 
   for (const k of [near, far]) { game_cr_state(g, k, ST_IDLE, 0); game_cr_calm(g, k, 12); }
   const pips_of = (tag, k) => {
     const pixels = new Uint8Array(VIEW_W * VIEW_H);
-    const sc = { game: g, glint: null, marks: MARKS, sunk: 0, st: { tag } };
+    const sc = { game: g, glint: null, light: { night_cross: 0 }, marks: MARKS, sunk: 0, st: { tag } };
     wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), sc, k, X, Y);
     return pixels.filter((c) => c >= 30).length;
   };
