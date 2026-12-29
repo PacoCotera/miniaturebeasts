@@ -15,7 +15,7 @@ import { dock_mibi_add, dock_carry_add } from '../state/dock.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { SP_LOIKA, SP_RUPAR, SP_UNTUVA, SP_WICKLE } from '../data/species.mjs';
 import {
-  WORD_RIDING_NOBODY, WORD_RIDING_TAKE, WORD_RIDING_HEEL, WORD_RIDING_HELP, WORD_RIDING_NO_HEEL,
+  WORD_RIDING_NOBODY, WORD_RIDING_TAKE, WORD_RIDING_HEEL, WORD_RIDING_HELP, WORD_RIDING_NO_HEEL, WORD_RIDING_YOUNG_ONE, WORD_RIDING_YOUNG_MANY, WORD_RIDING_YOUNG_SHORT,
 } from '../data/riding-words.mjs';
 
 const log = screens_fixture();
@@ -92,6 +92,8 @@ test('young ones along and none grown: no one is at her heel, the young ones rid
   const words = shown(game_with([SP_LOIKA, SP_RUPAR], false));
   assert.ok(words.includes(WORD_RIDING_NO_HEEL));
   assert.ok(words.includes(WORD_SPECIES[SP_RUPAR]));
+  assert.ok(words.includes(WORD_RIDING_YOUNG_MANY));
+  assert.ok(shown(game_with([SP_LOIKA], false)).includes(WORD_SPECIES[SP_LOIKA] + WORD_RIDING_YOUNG_ONE));
 });
 
 test('a title bar keeps the long form of its words when there is room, else the shorter, else a clipped one', () => {
