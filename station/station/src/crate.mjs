@@ -92,27 +92,25 @@ export function learnedOf(crate) {
 // In a row drawn smaller a name wider than its piece breaks onto two lines at a word break (the break with the narrower widest line).
 // -> { scale (1: own size), widths (each piece's width), lines ([line, second line or ""] for each), slots, total }
 export function landmarkRow(pieces, box, gap, measure) {
-  const lay = (scale) => {
-    const widths = pieces.map((one) => Math.round(one.width * scale));
-    const lines = pieces.map((one, at) => {
-      if (scale === 1 || measure(one.name) <= widths[at]) return [one.name, ""];
-      const words = one.name.split(" ");
-      let best = [one.name, ""], most = Infinity;
-      for (let k = 1; k < words.length; k++) {
-        const pair = [words.slice(0, k).join(" "), words.slice(k).join(" ")], wide = Math.max(measure(pair[0]), measure(pair[1]));
-        if (wide < most) { most = wide; best = pair; }
-      }
-      return best;
-    });
-    const slots = pieces.map((one, at) => Math.max(widths[at], measure(lines[at][0]), lines[at][1] ? measure(lines[at][1]) : 0));
-    return { scale, widths, lines, slots, total: slots.reduce((sum, w) => sum + w, 0) + gap * (pieces.length - 1) };
-  };
+  const lay = (scale) => layRow(pieces, scale, gap, measure);
   let row = lay(1);
   if (row.total <= box || !pieces.length) return row;
   row = lay(5 / 6);
   // below 5/6: the largest step that fits, to the thousandth
   for (let step = 832; row.total > box && step > 100; step--) row = lay(step / 1000);
   return row;
+}
+// a name broken at the word break that leaves the narrower widest line ([name, ""] where it has none)
+function twoLines(name, measure) {
+  const words = name.split(" "), lines = words.map((_, k) => [words.slice(0, k).join(" "), words.slice(k).join(" ")]).slice(1);
+  const wide = (pair) => Math.max(measure(pair[0]), measure(pair[1]));
+  return lines.reduce((best, pair) => (wide(pair) < wide(best) ? pair : best), lines[0] ?? [name, ""]);
+}
+function layRow(pieces, scale, gap, measure) {
+  const widths = pieces.map((one) => Math.round(one.width * scale));
+  const lines = pieces.map((one, at) => (scale === 1 || measure(one.name) <= widths[at] ? [one.name, ""] : twoLines(one.name, measure)));
+  const slots = pieces.map((one, at) => Math.max(widths[at], ...lines[at].map((text) => (text ? measure(text) : 0))));
+  return { scale, widths, lines, slots, total: slots.reduce((sum, width) => sum + width, 0) + gap * (pieces.length - 1) };
 }
 export const hasLearned = (learned) => learned.kinds.length + learned.habits.length + learned.landmarks.length > 0;
 
