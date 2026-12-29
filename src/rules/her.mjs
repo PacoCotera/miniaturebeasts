@@ -9,7 +9,7 @@ import {
 import { HAB_NONE, HAB_N, habit_sample, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
-import { realm_in_hills } from '../state/realm.mjs';
+import { realm_in_hills, realm_land_written } from '../state/realm.mjs';
 import { her_met_put } from '../state/her.mjs';
 import { young_fill } from './young.mjs';
 import { sharpen_left } from './sharpen.mjs';
@@ -20,7 +20,8 @@ import { day_part, night_rec, night_has_her_page, night_is_routine } from '../st
 // for the word of the place).
 export function her_met(game, realm, id) {
   const from = book_from(game.start_cell, game.cell);
-  her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land: realm.land[game.cell], from });
+  const land = realm_land_written(game.world, realm.land[game.cell]);
+  her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, from });
 }
 
 export function her_record_new() {

@@ -8,7 +8,6 @@ import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_CONFIRM, ACT_BACK, ACT_CASE } from '../data/codes.mjs';
-import { realm_in_hills } from '../state/realm.mjs';
 import { WORD_PARTS, word_of_land } from '../data/words.mjs';
 import { WORD_SPECIES_PLURAL } from '../data/species-words.mjs';
 import {
@@ -204,7 +203,7 @@ function lay_of(game, i) {
   // prints and a met one narrow their lines (the reference's pic); the sketch at the right is the met one's only
   lay.pic = (book.kind[i] === BOOK_MET && keeps_routine(game, i) === 1) || book.kind[i] === BOOK_PRINTS ? 1 : 0;
   lay.ls = row_wrap(game, i, lay.pic === 1 ? 288 : 362, 3);
-  const place = WORD_LOG_THE + word_of_land(book.land[i], realm_in_hills(game.world));
+  const place = WORD_LOG_THE + word_of_land(book.land[i], 0);
   const first = (book.turn[i] > 0 ? 'T' + book.turn[i] + MID : '') + WORD_PARTS[book.part[i]];
   const room = lay.pic === 1 ? 288 : 360;
   const joined = first + MID + place;

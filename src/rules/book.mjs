@@ -8,6 +8,7 @@ import { RANGE_MID } from '../data/habit.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
 import { book_from } from '../state/book.mjs';
+import { realm_land_written } from '../state/realm.mjs';
 
 // Her name's number as the Log's row keeps it: a kind's row has no name (its `who` is the kind).
 function book_name_of(game, kind, id) {
@@ -16,7 +17,8 @@ function book_name_of(game, kind, id) {
 
 export function book_row(game, land, kind, id) {
   book_add(game.book, {
-    kind, day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, atlas: game.trip.atlas,
+    kind, day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land: realm_land_written(game.world, land),
+    atlas: game.trip.atlas,
     name: book_name_of(game, kind, id), from: book_from(game.start_cell, game.cell), who: id,
     from: book_from(game.start_cell, game.cell), who: id,
   });

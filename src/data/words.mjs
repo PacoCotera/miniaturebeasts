@@ -2,7 +2,7 @@
 // field-lines.mjs, line-words.mjs, commit f901589). None is new. Each row names the code of the thing it says; a screen looks a word up by
 // code and never builds a sentence from parts a rule sent.
 
-import { LAND_OPEN } from './turn.mjs';
+import { LAND_OPEN, LAND_HEATH } from './turn.mjs';
 
 export const WORD_CHECK_PICK = 'Pick up the fruit';
 export const WORD_CHECK_VEILED = 'Veiled · Call to see';
@@ -80,9 +80,11 @@ export const WORD_HEARD = 'heard to the ';
 export const WORD_PRINTS_LEAD = 'her prints lead ';
 export const WORD_LAST_IN = 'in the ';
 export const WORD_LAST_ON = 'on the ';   // the heath: never "in the heath" (editor, design 12-27)
-export const WORD_LAND_NAME =['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
-export const WORD_LAND_HEATH = 'heath';   // open ground in the Hills, where WORD_LAND_NAME says 'meadow' (editor, design 12-27)
-// The word of a land code: open ground is the heath in the Hills (hills is 1), the meadow elsewhere.
+// The last is the heath, a code only a saved row holds (LAND_HEATH): open ground in the Hills, written as such where it happened.
+export const WORD_LAND_NAME =['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff', 'heath'];
+export const WORD_LAND_HEATH = WORD_LAND_NAME[LAND_HEATH];   // (editor, design 12-27)
+// The word of a land code of the land in play: open ground is the heath in the Hills (hills is 1), the meadow elsewhere. A saved row
+// holds its own code (LAND_HEATH for the Hills' open ground): ask it with hills 0.
 export function word_of_land(land, hills) {
   return land === LAND_OPEN && hills === 1 ? WORD_LAND_HEATH : WORD_LAND_NAME[land];
 }
