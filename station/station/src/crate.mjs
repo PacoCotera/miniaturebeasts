@@ -71,9 +71,9 @@ export function stepOf(state) {
 // A habit row belongs to one kind (the Loika's rows are her codes 1 to 3, the others have rows of their own: data/habit.mjs habit_row).
 const ROW_KIND = new Map();
 for (let sp = 0; sp < SP_N; sp++) for (let hab = 1; hab < HAB_N; hab++) { const row = habit_row(sp, hab); if (row > 0 && !ROW_KIND.has(row)) ROW_KIND.set(row, sp); }
-// The painted landmark of each kind the Companion sends with its name (hollow tree, windstep, split stone, reedpool, watch stone): a signed piece of ui/assets/land/landmarks.
+// The painted landmark of each kind the Companion sends with its name (hollow tree, windstep, split stone, reedpool, watch stone, great root): a signed piece of ui/assets/land/landmarks.
 // The Windstep is a lone tree on a ledge: the great pine stands for it, until art paints its own.
-export const LANDMARK_FILES = ["hollow-tree", "pine-great", "split-stone", "reed-bank", "standing-stone-tall"];
+export const LANDMARK_FILES = ["hollow-tree", "pine-great", "split-stone", "reed-bank", "standing-stone-tall", "great-root"];
 const LEARNED_MAX = { kinds: 8, habits: 4, landmarks: 4 };
 // -> { kinds: [species id], habits: [{ species, word }], landmarks: [{ name, file (null: no picture) }] }, in the order met, noted and found
 export function learnedOf(crate) {
