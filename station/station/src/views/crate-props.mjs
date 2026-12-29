@@ -7,7 +7,8 @@ import * as N from "../nursery.mjs";
 import { frameOf, PAIR_TIME } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, unpacked, learnedOf, hasLearned, podRecord } from "../crate.mjs";
+import { kindName, unpacked, learnedOf, hasLearned, landmarkRow, podRecord } from "../crate.mjs";
+import { landMark } from "../land-files.mjs";
 import { PAINTED_COAT } from "../stands.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell, restedWho } from "./words.mjs";
@@ -275,6 +276,29 @@ function emptyTripWords(context, trip) {
   return came && !came.lines ? [trip, came.label].filter(Boolean).join(" \u00b7 ") : trip;
 }
 
+// The landmark row: a row too wide for its box is drawn smaller (crate.mjs landmarkRow): its pieces are sent at that step, once for the
+// page's box and once for the wall's (the face puts the row on the wall where the page has no room); a row that fits keeps its own size.
+const markId = (file, scale) => `landmark:${file}${scale === 1 ? "" : scale === 5 / 6 ? ":5-6" : `:s${Math.round(scale * 1000)}`}`;
+function landmarkProps(context, marks) {
+  const { Sg, spec, metrics, frame } = context, page = spec.regions.learned, wall = page.wall;
+  const measure = (role) => measureRole(metrics, frame, role);
+  const pieces = marks.map((one) => ({ width: one.file ? landMark(one.file).width : 0, name: one.name }));
+  const sizes = {
+    panel: landmarkRow(pieces, page.w, page.landmarks.gap, measure(page.landmarks.name)),
+    wall: landmarkRow(pieces, wall.w, wall.gap, measure("body.umber")),
+  };
+  const picture = (one, scale) => one.file ? context.req({ kind: "landmark", id: markId(one.file, scale), file: one.file, scale }) : "";
+  const ownKept = sizes.panel.scale === 1 || sizes.wall.scale === 1;   // its own size is asked for only where a box keeps it
+  const items = marks.map((one, at) => {
+    const item = { name: one.name, picture: ownKept ? picture(one, 1) : "" };
+    for (const [key, row] of Object.entries(sizes)) {
+      if (row.scale !== 1) item[key] = { picture: picture(one, row.scale), l1: row.lines[at][0], l2: row.lines[at][1] };
+    }
+    return item;
+  });
+  return { label: Sg.learned.landmarks, items, panel: +(sizes.panel.scale !== 1), wall: +(sizes.wall.scale !== 1) };
+}
+
 // ---- What you learned (crate.json regions.learned): the empty crate at the left; at the right the kinds' faces,
 // the habits in the game's own words, the painted landmarks. A row with nothing is not sent, so no heading stands alone. ----
 function learnedProps(context, pic) {
@@ -290,15 +314,7 @@ function learnedProps(context, pic) {
     const lines = learned.habits.map((one) => fill(words.habit, { kind: kindName(one.species), habit: one.word }));
     regions.habits = { label: words.habits, lines };
   }
-  if (learned.landmarks.length) {
-    // small: the piece at 5/6, for a row wider than its box
-    const picture = (one, small) => {
-      const id = `landmark:${one.file}${small ? ":5-6" : ""}`;
-      return one.file ? context.req({ kind: "landmark", id, file: one.file, small }) : "";
-    };
-    const items = learned.landmarks.map((one) => ({ name: one.name, picture: picture(one, false), small: picture(one, true) }));
-    regions.landmarks = { label: words.landmarks, items };
-  }
+  if (learned.landmarks.length) regions.landmarks = landmarkProps(context, learned.landmarks);
   return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
 }
 
@@ -311,7 +327,7 @@ export function crateBuild(model, spec) {
   const regions = { head: Sg.head, sub: tripWords(Sg, crate) };
   let line;
   if (state.learned && !state.receipt) {
-    const learned = learnedProps({ st, Sg, crate, req }, pic);
+    const learned = learnedProps({ st, Sg, crate, req, spec, metrics: model.metrics, frame: model.frame }, pic);
     regions.head = Sg.learned.head; regions.sub = ""; regions.learned = learned.regions;
     line = { ok: learned.ok, subject: learned.subject, back: Sg.receipt, need: "" };
   } else if (state.receipt) {

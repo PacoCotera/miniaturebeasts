@@ -241,10 +241,10 @@ export function registerPictures(reqs, env) {
         }
         break;
       }
-      case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size, or small (5/6 of it, the row on a page too wide for its box): the crate's What you learned page. LandPending while the file is not in: the screen holds, loads it and asks again
-        const mark = landMark(r.file), k = r.small ? 5 / 6 : 1;   // small: 5/6 of its size, Lanczos
+      case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size, or at `scale` of it (crate.mjs landmarkRow): the What you learned page. LandPending until the file is in
+        const mark = landMark(r.file), k = r.scale ?? 1;   // a scale below 1: Lanczos
         const w = Math.round(mark.width * k), h = Math.round(mark.height * k);
-        const rgba = () => (r.small ? resample(mark.rgba, mark.width, mark.height, w, h) : mark.rgba);
+        const rgba = () => (k < 1 ? resample(mark.rgba, mark.width, mark.height, w, h) : mark.rgba);
         put(r.id, w, h, null, () => pictureOf([w, h], rgba()), { status: "derived" });
         break;
       }
