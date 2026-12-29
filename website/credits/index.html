@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits · Miniature Beasts</title>
+<meta name="description" content="Everything we used to make Miniature Beasts, and who made it: code, fonts, art we started from, and the AI tools.">
+<script>
+/* Night by the visitor's own clock. */
+(function () { var h = new Date().getHours(); document.documentElement.dataset.time = (h < 6 || h >= 20) ? 'night' : 'day'; })();
+</script>
+<link rel="preload" href="../fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../bands.css">
+<link rel="stylesheet" href="../pages.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="wordmark" href="../">Miniature Beasts</a>
+  <nav aria-label="Places">
+    <a href="../world/">World</a>
+    <a href="../game/">Game</a>
+    <a href="../book/">Book</a>
+    <a href="../devices/">Devices</a>
+  </nav>
+  <a class="btn play" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+</div></header>
+
+<main class="pg c-pg" id="credits">
+<section class="c-hero" aria-labelledby="title">
+  <h1 id="title">Made by one person, <span>with help.</span></h1>
+  <p class="lead">Here is everything we used, and who made it.</p>
+</section>
+<div id="c-list"><noscript><p class="c-none">The list needs scripts to show. It is all in <a href="credits.json">credits.json</a>.</p></noscript></div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <nav aria-label="Footer"><a href="../world/">World</a><a href="../game/">Game</a><a href="/play/">Play</a><a href="../book/">Book</a><a href="../devices/">Devices</a><a href="../credits/" aria-current="page">Credits</a></nav>
+</div></footer>
+
+<nav class="tabs" aria-label="Places">
+  <a href="../world/"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg></span>World</a>
+  <a href="../game/"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="4"/><path d="M8 12h3M9.5 10.5v3"/></svg></span>Game</a>
+  <a class="tplay" href="/play/"><span class="ico" aria-hidden="true">✓</span>Play</a>
+  <a href="../book/"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h6a2 2 0 012 2v12a2 2 0 00-2-2H5zM19 5h-6v14a2 2 0 012-2h4z"/></svg></span>Book</a>
+  <a href="../devices/"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><circle cx="12" cy="17" r="1"/></svg></span>Devices</a>
+</nav>
+
+<script src="credits.js"></script>
+</body>
+</html>
