@@ -28,7 +28,7 @@ import { stones_bytes } from '../store/seed-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
-import { map_card_lines, map_card_finder, target_name, card_pieces, land_word } from './map-card.mjs';
+import { map_card_lines, map_card_finder, target_name, card_pieces, land_word, place_where } from './map-card.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
 import { LAND_BESIDE } from '../data/land-beside.mjs';
 import { LAND_BAKED } from '../data/map.mjs';
@@ -189,6 +189,24 @@ test('a Split Stone says "charged by every storm" only where a stone lies near i
   assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night']);
   stone_put(game, map, 0, 1, 1);
   assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night', 'charged by every storm']);
+});
+
+test('the Watch Stone and the Great Root: picture and name only, no gift line; "the" in a sentence', () => {
+  for (const [kind, name] of [[4, 'Watch Stone'], [5, 'Great Root']]) {
+    const pack = mappack_new();
+    mappack_start(pack, 61);
+    const pic = Array.from({ length: 3 }, () => new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H * 9));
+    for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+      mappack_cell(pack, { told: 1, flag_x: 0, flag_y: 0, landmark: cell === 0 ? { kind, x: 1, y: 1, name } : null, pic });
+    }
+    const map = mapfile_new();
+    mapfile_load(map, Uint8Array.from(mappack_bytes(pack)));
+    const game = game_new_on(1);
+    game.world.map = map;
+    lift(game, 0, 1, 1);
+    assert.deepEqual(card(game, 0, { ...loaded, map }), [name + ' · seen today', 'a landmark · rest here at night']);
+    assert.equal(place_where({ ...loaded, map }, game, 0), 'the ' + name);
+  }
 });
 
 test('a Reedpool says "full cups every dawn" only where its place holds a dew cup; else the plain card', () => {

@@ -63,7 +63,8 @@ test('a cell asks its region alone and gets the entry the list holds', () => {
 });
 
 test('the names leave out the one that promises a find, and the words are the kinds\'', () => {
-  assert.deepEqual(LM_WORDS, ['hollow-tree', 'windstep', 'split-stone', 'reedpool']);
+  assert.deepEqual(LM_WORDS, ['hollow-tree', 'windstep', 'split-stone', 'reedpool', 'watch-stone', 'great-root']);
+  assert.deepEqual(LM_NAME_WORDS.slice(4), [['Watch Stone'], ['Great Root']]);
   assert.ok(!LM_NAME_WORDS[LM_HOLLOW].includes('Fruitfall'));
   assert.equal(LM_NAME_WORDS[LM_HOLLOW].length, 11);
 });

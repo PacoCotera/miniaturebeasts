@@ -8,7 +8,9 @@
 // the distance is counted in whole numbers (four times the square).
 import { CW, CH } from './levels-k.mjs';
 import { L_POND, L_WOOD } from './realm-level-k.mjs';
-import { LM_HOLLOW, LM_WINDSTEP, LM_SPLIT } from './landmarks-k.mjs';
+import { LM_HOLLOW, LM_WINDSTEP, LM_SPLIT, LM_STONE, LM_ROOT } from './landmarks-k.mjs';
+import { lmk_sites_in } from './decor-landmark.mjs';
+import { K_STONE } from './decor-k.mjs';
 import { NC } from './edge.mjs';
 import { TV_SAND, TV_SCREE } from './terrain-k.mjs';
 import { LIFE_HERD_SIZE } from './life-k.mjs';
@@ -115,17 +117,38 @@ function landmark_tile(S) {
   else if (!lm_near(S, kind === LM_SPLIT ? NEAR_SAND : NEAR_WET)) lm_near(S, NEAR_ANY);
 }
 
+// The drawn landmark whose site (decor-landmark.mjs) lies in the cell: its kind (LM_STONE, LM_ROOT), its tile into S.lm_tx, S.lm_ty (the
+// cell's own tiles); -1 for none. A site lies a picture's height from every edge of its place, so the cell holds the whole of it.
+function site_kind(S) {
+  const sites = S.D.lmkSites;
+  lmk_sites_in(S.D, S.x0, S.y0, S.x0 + CW - 1, S.y0 + CH - 1);
+  for (let at = 0; at < sites.count; at++) {
+    const col = sites.x[at] - S.x0, row = sites.y[at] - S.y0;
+    if (col < 0 || row < 0 || col >= CW || row >= CH) continue;
+    lm_set(S, col, row);
+    return sites.kind[at] === K_STONE ? LM_STONE : LM_ROOT;
+  }
+  return -1;
+}
+
 // The map file keeps a landmark's tile inside the place's own 24 x 28 (store/mapfile.mjs refuses a land with one outside it): a tile the
-// kind's own rule puts on the window's last column or row (the Hollow Tree's site, a windstep's way up) moves one tile in.
+// kind's own rule puts on the window's last column or row (the Hollow Tree's site, a windstep's way up) moves one tile in. A cell holds one
+// landmark: the realm's own, else the drawn one of its site (named for its kind, the one name of its list).
 export function place_landmark(S, F) {
   lm_set(S, -1, -1);
-  if (S.lm_e < 0) return;
-  landmark_tile(S);
+  let kind = -1, name = 0;
+  if (S.lm_e >= 0) {
+    landmark_tile(S);
+    kind = S.LM.kind[S.lm_e];
+    name = S.LM.name[S.lm_e];
+  } else {
+    kind = site_kind(S);
+  }
+  if (kind < 0 || S.lm_tx < 0) return;
   lm_set(S, Math.min(S.lm_tx, CW - 1), Math.min(S.lm_ty, CH - 1));
-  if (S.lm_tx < 0) return;
   F.nlm = 1;
-  F.lm_kind = S.LM.kind[S.lm_e];
-  F.lm_name = S.LM.name[S.lm_e];
+  F.lm_kind = kind;
+  F.lm_name = name;
   F.lm_x = S.lm_tx;
   F.lm_y = S.lm_ty;
 }
