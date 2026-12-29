@@ -2,7 +2,7 @@
 // These were the older page's acts; the words and the numbers are the same (habitat.json strings, events.moment.heart).
 import * as S from "../state.mjs";
 import * as T from "../sitting.mjs";
-import { portraitOffered } from "../views/sitting-props.mjs";
+import { portraitOffered, portraitKnown } from "../views/sitting-props.mjs";
 import { modulesOf, restingNow } from "../views/habitat-props.mjs";
 import { openNamer } from "./namer.mjs";
 import { doorOpen } from "../nav.mjs";
@@ -47,7 +47,9 @@ export function portrait(h, m) {
   if (openPortraitCrate(h, m)) return;
   const mods = modsOf(h, m), row = mods.rows.portrait;
   if (row) { h.say(row.plate.join("\n")); return; }   // held: the message plate gives the reason (no Take on her page, so the ring stays)
-  if (doorOpen("sitting") && !S.isCarried(h.st, h.sv, m) && (m.portrait || h.st.sitting) && h.enterSitting) h.enterSitting(m, { state: m.portrait ? "portrait" : "pose", from: "page" });
+  if (!(doorOpen("sitting") && !S.isCarried(h.st, h.sv, m) && (m.portrait || h.st.sitting) && h.enterSitting)) return;
+  const enter = () => h.enterSitting(m, { state: m.portrait ? "portrait" : "pose", from: "page" });
+  if (portraitKnown(m) && !portraitOffered(m) && h.keepScenes) h.keepScenes(m).then(enter); else enter();   // a portrait not held (only the last few are) is made again from the save when it is asked for
 }
 
 // ✓ on Rename: the namer over her page (held while she is carried).

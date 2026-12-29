@@ -26,7 +26,7 @@ export async function digestOf(rgba) { const h = new Uint8Array(await crypto.sub
 const PAINTED = new URL("../../../baked/portraits/", import.meta.url).href;
 export async function paintedOpening(digest) {
   try {
-    const res = await fetch(PAINTED + digest + ".png"); if (!res.ok) return null;
+    const res = await fetch(PAINTED + digest + ".png", { signal: AbortSignal.timeout(3000) }); if (!res.ok) return null;
     const bmp = await createImageBitmap(await res.blob());
     if (bmp.width !== 528 || bmp.height !== 392) return null;
     const cx = new OffscreenCanvas(528, 392).getContext("2d"); cx.drawImage(bmp, 0, 0);

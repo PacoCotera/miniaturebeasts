@@ -14,7 +14,7 @@ import { habitsOf, placesOf } from "../state.mjs";
 import { doorOpen } from "../nav.mjs";
 import { fill, spell, capLine } from "./words.mjs";
 import { req as reqOf, slot as slotOf } from "./requests.mjs";
-import { portraitOffered } from "./sitting-props.mjs";
+import { portraitKnown } from "./sitting-props.mjs";
 import { roomIds, nearOf } from "./room-props.mjs";
 
 // The species' face (the top bar's mark, frame.json regions.marks.face), docked or dimmed.
@@ -41,7 +41,7 @@ export function modulesOf(m, shown, Sg, sittingSpec = null) {
   const pst = shown.portrait ? (shown.portrait.state === "delivered" ? "portrayed" : "painting") : st.sitting ? "held" : "none";
   const sitting = pst === "held" && !out && habitsOf(shown).length && placesOf(shown).length;
   const open = pst === "painting" && !out && !!shown.portrait.crate && T.readyCrates(st, settings, m.now ?? Date.now()).some((c) => c.id === shown.portrait.crate);   // her crate is ready: ✓ opens it here (the Bay is gone)
-  const look = pst === "portrayed" && portraitOffered(shown) && doorOpen("sitting") && !out && !!sittingSpec?.strings?.lookPortrait;   // portrayed and its picture held: ✓ opens the sitting's state portrait
+  const look = pst === "portrayed" && portraitKnown(shown) && doorOpen("sitting") && !out && !!sittingSpec?.strings?.lookPortrait;   // portrayed (its picture is made when asked for): ✓ opens the sitting's state portrait
   const noSit = pst === "none" ? (st.welcomeGiven ? { why: Sg.noSittingResearch, plate: Sg.noSittingResearchPlate } : { why: Sg.noSittingWalk, plate: Sg.noSittingWalkPlate.map((l) => fill(l, named)) }) : null;   // dead ends B5: how a sitting is earned, nearest way first (a walk home before the welcome sitting, research after it)
   const why = pst === "none" ? noSit.why : pst === "painting" ? Sg.portraitOnWay : pst === "portrayed" ? Sg.portrayed : out ? null : !habitsOf(shown).length ? Sg.noPose : !placesOf(shown).length ? Sg.noPlace : !doorOpen("sitting") ? Sg.shut.portrait : null;
   if (!look && !open) { if (out) rows.portrait = held(fill(Sg.portray, named), travel, plateT); else if (why) rows.portrait = held(fill(Sg.portray, named), why, noSit ? noSit.plate : [capLine(why)]); }   // a carried mibi's card is held by heldRule whatever else holds it
