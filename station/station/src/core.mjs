@@ -284,20 +284,22 @@ function runHeldKey() {
     const next = waiting.shift();
     if (typeof next === "string") press(next, true); else if (next.run) next.run(); else tap(next.x, next.y, true);
   }
-  hatchConfirm = false;
 }
 // A character typed on the OPEN hatch card after a ✓ the player pressed, while its pictures are still coming, stays behind that ✓ (waits
-// swallowed it), in press order: `run` types it once the namer has opened. With no ✓ waiting, or once ← followed it, nothing is held.
+// pressed), in press order: `run` types it once the namer has opened. With no ✓ waiting, or once ← followed it, nothing is held.
 export function keepBehindConfirm(run) {
-  const at = waiting.lastIndexOf("confirm");
-  if (!hatchConfirm || at < 0 || waiting.indexOf("back", at) >= 0 || !CORE.held) return false;
+  const at = Math.max(0, waiting.lastIndexOf("confirm"));
+  if (!CORE.held) hatchConfirm = false;
+  if (!hatchConfirm || waiting.indexOf("back", at) >= 0) return false;
   waiting.push({ run }); return true;
 }
 function press(k, replay = false) {
   if (!G.ready || !CORE.face) return;   // before the Station has loaded its save a press is ignored quietly (there is no state for syncProps to read)
+  const onCard = !!CORE.host?.ui.hab?.hatchcard;
   try { actNow(k, replay); } catch (e) { if (!holdOn(e)) throw e; waiting.unshift(k); return; }
   if (k !== "confirm" && k !== "back") return;
   syncProps();   // this press changed the screen: if its pictures are not in, the foot answers at once
+  hatchConfirm = k === "confirm" && onCard && CORE.held;   // ← forgets it; only a ✓ on the open hatch card lets letters wait
   if (CORE.held) { waitKey = k; answerWaiting(k); }
 }
 export function act(k) { press(k); }
@@ -325,7 +327,7 @@ function doorKey(key, host) {
 function waits(k, replay) {
   if (replay || k === "dock" || !(waiting.length || CORE.held)) return false;
   if (roomTop(k)) { waiting.length = 0; waitKey = null; hatchConfirm = false; return false; }
-  if (k !== waitKey || waiting.length) { waiting.push(k); waitKey = k; if (k === "confirm" && CORE.host?.ui.hab?.hatchcard) hatchConfirm = true; }
+  if (k !== waitKey || waiting.length) { waiting.push(k); waitKey = k; }
   answerWaiting(k);
   return true;
 }
