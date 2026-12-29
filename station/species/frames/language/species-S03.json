@@ -1,5 +1,6 @@
 {
  "frameVersion": 8,
+ "gridFrame": 10,
  "schema": "mb-species-frame/4",
  "family": "hopper",
  "land": "fells",
@@ -4066,5 +4067,11 @@
    "1"
   ]
  },
- "sealed": {}
+ "sealed": {},
+ "reach": {
+  "signature.size": {
+   "low": 0,
+   "high": 0.26
+  }
+ }
 }
