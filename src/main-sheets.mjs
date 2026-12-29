@@ -11,7 +11,7 @@ import { riding_show, riding_is_open, riding_hide, riding_build } from './ui/rid
 import { riding_images } from './main-faces.mjs';
 import { watch_show, watch_hide, watch_build, watch_id } from './ui/watch.mjs';
 import { watch_slot, watch_read, WATCH_NONE } from './rules/watch.mjs';
-import { screen_up, SCREEN_WATCH } from './main-screen.mjs';
+import { screen_up, SCREEN_WATCH, SCREEN_MAP } from './main-screen.mjs';
 import { menu_is_open, menu_show, menu_hide, menu_ok } from './ui/menu.mjs';
 import { end_case_show, end_case_hide, sealed_show, sealed_menu_show, sealed_hide } from './ui/end.mjs';
 
@@ -23,7 +23,9 @@ export function sheets_show(view, game, scene, loaded, status) {
   }
   const watching = screen_up() === SCREEN_WATCH;
   if (!watching) watch_hide();
-  if (log_is_open() === 1 || riding_is_open() === 1 || watching) {
+  const mapped = screen_up() === SCREEN_MAP;   // the Find her map lies over a Log that stays open under her page
+  if (mapped) log_hide();
+  if ((log_is_open() === 1 && !mapped) || riding_is_open() === 1 || watching) {
     sealed_hide();
     cargo_hide();
     end_case_hide();
