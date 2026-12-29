@@ -133,6 +133,39 @@ function page_cut(module, page) {
   return bgra_cut(module, alone.bgra, alone.width, alone.height, PAGE_SCALE);
 }
 
+// The picture bgra (width x height) halved: each pixel of the result is the first drawn one of its 2 x 2 block (clear when none draws).
+function halved(bgra, width, height) {
+  const wide = width >> 1;
+  const high = height >> 1;
+  const out = new Uint8Array(wide * high * 4);
+  for (let y = 0; y < high; y++) {
+    for (let x = 0; x < wide; x++) {
+      for (let k = 0; k < 4; k++) {
+        const from = ((y * 2 + (k >> 1)) * width + x * 2 + (k & 1)) * 4;
+        if (bgra[from + 3] === 0) continue;
+        out.set(bgra.subarray(from, from + 4), (y * wide + x) * 4);
+        break;
+      }
+    }
+  }
+  return { bgra: out, width: wide, height: high };
+}
+
+// The Log's entry picture of each kind that has her page: the page picture alone, halved to fit an entry's margin; null for the
+// others (the Loika's entry has the sketch). module: the LVGL module; loaded: the art files. Returns a list by kind.
+export function log_pictures(module, loaded) {
+  const out = [];
+  for (let kind = 0; kind < CREATURE_ROWS; kind++) {
+    const page = loaded.probe[her_picture_key(kind) ?? ''];
+    if (!page) { out.push(null); continue; }
+    const alone = page_alone(page.bgra, page.width, page.height);
+    const half = halved(alone.bgra, alone.width, alone.height);
+    const cut = bgra_cut(module, half.bgra, half.width, half.height, 1);
+    out.push(cut === null ? null : cut.dsc);
+  }
+  return out;
+}
+
 // A walk frame of palette numbers (0 clear) as bgra.
 function frame_bgra(pixels, palette) {
   const bytes = new Uint8Array(pixels.length * 4);

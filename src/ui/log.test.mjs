@@ -68,7 +68,7 @@ test('a row reads the name and kind it kept, whatever the land in play holds for
   assert.equal(row_text(game, 0).includes(TUIKIS_NAMES[0]), false);
 });
 
-test('a met Tuikis reads "You call this one <name>." and ✓ opens no page for her', () => {
+test('a met Tuikis reads "You call this one <name>." and ✓ opens her page', () => {
   const game = game_with_book(1, 2);
   night_met_add(game.night, 200, 256 + 1);   // the first of the Tuikis names
   game.book.who[0] = 200;
@@ -77,7 +77,7 @@ test('a met Tuikis reads "You call this one <name>." and ✓ opens no page for h
   assert.deepEqual(row_wrap(game, 0, 362, 3), lines, 'the name line starts its own line');
   log_open(game);
   log_key(game, ACT_UP);
-  assert.equal(log_key(game, ACT_CONFIRM), 0);
+  assert.equal(log_key(game, ACT_CONFIRM), LOG_HER);   // a Tuikis keeps a round, so she has a page
 });
 
 test('▲ and ▼ walk the marks and then the days: down past the last entry turns to the next page, up past the first to the page before', () => {
