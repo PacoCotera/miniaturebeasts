@@ -33,8 +33,8 @@ const CHIPS = {
   coat: { at: [72, 222], from: [26, 28] }, "legs-tail": { at: [48, 388], from: [14, 4] },
 };
 // a kind whose signature feature stands at the far side (the Tuikis' tail bulb, the Azkon's tail curl) has the shape's chip
-// on that side, so its leader does not cross her face
-const FAR_SHAPE = { shape: { at: [66, 62], from: [10, 12] } };
+// on that side, so its leader does not cross her face, and the coat's chip below it: the standard coat chip (72, 222) sits on that feature
+const FAR_SHAPE = { shape: { at: [66, 62], from: [10, 12] }, coat: { at: [36, 306], from: [26, 18] } };
 const scale = PAGE_BODY_BOX.w / 304;
 const spotsAt = (points, own = {}) => Object.fromEntries(Object.entries(CHIPS).map(([chapter, standard]) => {
   const chip = own[chapter] ?? standard, [px, py] = points[chapter];
@@ -70,9 +70,11 @@ const CLOSE_OWN = {
 // Her page's trait that is not its chapter's part (her chapter's lens only; the Loika's chapters keep their places): the head, the torso,
 // the tail, the plume's curl and the gap between her eyes, where the chapter's ring would stand on another part.
 const PAGE_TRAIT = {
+  // the plain crown's middle (the signed larger crown's is REACH_SHAPE's)
+  S01: { "signature-size": [0.565, 0.10], "signature-count": [0.565, 0.10] },
   S03: {
     head: stand(232, 72), "eye-spacing": stand(238, 91), "torso-girth": stand(185, 200),
-    "signature-size": stand(53, 93), "signature-curl": stand(53, 93),
+    "signature-size": stand(43, 108), "signature-curl": stand(43, 108),
     "tail-length": stand(60, 175), "tail-girth": stand(60, 175),
   },
   S07: {
@@ -132,7 +134,7 @@ const PAGE_LENS = {
   },
   S03: {
     head: place(470, 190), "torso-girth": place(470, 250), "eye-spacing": place(470, 170),
-    "signature-size": place(470, 220), "signature-curl": place(470, 220),
+    "signature-size": place(470, 130), "signature-curl": place(470, 130),
     "tail-length": place(470, 170), "tail-girth": place(470, 170),
   },
   S07: {
@@ -150,9 +152,15 @@ const PAGE_LENS = {
 const NEAR_POSE_LAYS = ["lay-saddle", "lay-gradient", "lay-bands", "lay-patches"];
 const plainPose = (species, coat) => species === "S03" && !NEAR_POSE_LAYS.includes(coat?.split("+")[1]);
 const PLAIN_PLACE = { S03: { "eye-spacing": place(470, 200) } };
+// A young with both copies far (her coat ends "+reach") wears the signed larger picture: the part is bigger and stands elsewhere, so
+// the page's close-up of it has its own place and ring, sized from her own part (the Tuikis's bulb: plain 65 stand px, rare 90).
+const REACH_PAGE = { S03: { "signature-size": stand(62, 76), "signature-curl": stand(62, 76) } };
+const REACH_RING = { S03: { "signature-size": place(470, 170), "signature-curl": place(470, 170) } };
+const wearsReach = (coat) => !!coat?.endsWith("+reach");
 const PLAIN_POSE = { S03: { face: stand(173, 94), "eye-spacing": stand(226, 92) } };
 export const pageLensOf = (species, traitId, dflt, coat = null) => {
-  const own = (plainPose(species, coat) && PLAIN_PLACE[species]?.[traitId]) || PAGE_LENS[species]?.[traitId] || {};
+  const own = (plainPose(species, coat) && PLAIN_PLACE[species]?.[traitId]) || (wearsReach(coat) && REACH_RING[species]?.[traitId])
+    || PAGE_LENS[species]?.[traitId] || {};
   return { d: own.ring ?? dflt.d, zoomW: own.zoom ?? dflt.zoomW };
 };
 export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
@@ -179,6 +187,7 @@ function plainPoseAt(species, chapterId, traitId, coat, onPage) {
 }
 function closeAt(species, chapterId, traitId, coat, onPage) {
   const reach = reachPlace(species, chapterId, coat); if (reach) return reach;
+  const reachOnPage = onPage && wearsReach(coat) && REACH_PAGE[species]?.[traitId]; if (reachOnPage) return reachOnPage;
   const pose = plainPoseAt(species, chapterId, traitId, coat, onPage); if (pose) return pose;
   const own = (onPage ? PAGE_TRAIT : CLOSE_TRAIT)[species]?.[traitId] ?? CLOSE_OWN[species]?.[chapterId]; if (own) return own;
   const s = PAGE_SPOTS[species]?.[chapterId]; return s ? [(s.line[2] - PAGE_BODY_BOX.x) / PAGE_BODY_BOX.w, (s.line[3] - PAGE_BODY_BOX.y) / ((PAGE_BODY_BOX.w * 312) / 304)] : [0.5, 0.5];
