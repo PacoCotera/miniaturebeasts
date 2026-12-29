@@ -342,7 +342,8 @@ export function save() {
     G.sv.st = G.st; S.normalize(G.st); S.trimCarryReqs(G.st, G.sv); G.st.at = Date.now();
     const before = localStorage.getItem(saveKey());
     localStorage.setItem(saveKey(), JSON.stringify(G.sv)); G.saveFailed = false;
-    Snap.noteWrite(saveKey(), before);   // the day's first save keeps the bytes as they stood before it
+    // the day's first save keeps the bytes as they stood before it; the copies Home lists are read again once kept
+    Snap.noteWrite(saveKey(), before).then((kept) => { if (kept) refreshCopies(); });
   } catch { G.saveFailed = true; /* storage full, blocked or private: keep playing in memory; the page says so until a save works again (views/words.mjs NOTICE_WORDS.saveFailed) */ }
   changed();
 }
