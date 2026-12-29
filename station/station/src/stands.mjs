@@ -76,7 +76,7 @@ export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")
 function reachMaster(id, species, coat) {
   const [base, lay] = coat.split("+"), size = /-(\d+)x(\d+)$/.exec(id);
   // a marking with no picture of its own (the Rupar's spots are painted on every stand) takes the coat's, as the plain stand does
-  const crown = [lay, null].map((l) => id.replace(`-${species}-`, REACH_PREFIX[species](species, base, l)))
+  const crown = [lay, null].map((marking) => id.replace(`-${species}-`, REACH_PREFIX[species](species, base, marking)))
     .find((named) => named !== id && size && placedAt(named, +size[1], +size[2]));
   return crown ?? null;
 }
