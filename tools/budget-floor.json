@@ -1,5 +1,5 @@
 {
- "total": 2868525,
+ "total": 2868587,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the tables by creature id (the night's record and her pages)": 56495,
   "the creatures' walking-distance fields, 40 at most": 53760
  },
- "internal": 170414,
+ "internal": 170476,
  "raises": [
   {
    "before": 2496710,
@@ -709,6 +709,16 @@
    ],
    "why": "lead ruling 12-27 18:51: total floor 2715929 -> 2869039, all of the rise in the large memory (the heather maker's working lists, used once when a place loads); internal unchanged",
    "commit": "a90cb1a0a4"
+  },
+  {
+   "before": 2868525,
+   "after": 2868587,
+   "rows": [
+    "the total: 2868525 -> 2868587",
+    "the internal rows: 170414 -> 170476"
+   ],
+   "why": "save format 61: the crate and the report keep the cassettes sealed in them (bay_cass_n 3, bay_cass 24, rep_cass in the record): 62 bytes of the game record",
+   "commit": "29371841fd"
   }
  ]
 }
