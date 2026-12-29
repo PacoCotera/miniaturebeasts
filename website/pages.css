@@ -106,3 +106,35 @@
   .pf.cycle img { animation: none; opacity: 0; }
   .pf.cycle img:last-child { opacity: 1; }
 }
+
+/* the World page (site-world-3b): the book's paintings, each whole and full width, the words on the dark below */
+.w-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wp img { display: block; width: 100%; height: auto; }
+.wp img.narrow { width: min(100%, 560px); margin: 0 auto; }
+.wp img.narrow { aspect-ratio: 1600 / 930; object-fit: cover; object-position: 50% 74%; }
+@media (max-width: 699px) { .wp img.narrow { aspect-ratio: auto; object-fit: fill; } }
+@media (min-width: 700px) { .wp img.narrow { width: 100%; } }
+.wc { margin: 0; padding: 14px max(22px, 6vw) 30px; color: #cfd8c6; font-size: 1.05rem; background: #0e1410; }
+.w-hero { background: #0e1410; }
+.w-hero .say { padding: 44px max(22px, 6vw) 36px; }
+.w-hero h1 { font-size: clamp(2.3rem, 4.6vw, 3.8rem); max-width: 16ch; color: #fff; margin: 0; }
+.w-hero h1 span { color: #cfe8bd; }
+.w-hero .lead { color: #eef2e6; margin: 14px 0 0; max-width: 36ch; }
+.w-hero .actions { margin-top: 22px; }
+.wt { padding: 30px max(22px, 6vw) 64px; max-width: 46rem; }
+.wt h2 { font: 650 clamp(2rem, 4.4vw, 3.4rem)/1.05 var(--display); letter-spacing: -.01em; margin: 0; color: #fff; max-width: 18ch; }
+.wt p { font-size: 1.2rem; color: #eef2e6; max-width: 36ch; margin: .6em 0 0; }
+.wt .bk { font: 650 1.35rem/1.25 var(--display); color: #cfe8bd; }
+.wt .note { font-size: .95rem; color: var(--muted); }
+.w-asleep .wt { padding-bottom: 56px; }
+.wm.wp { padding-top: 0; }
+.wm + .wm, .wm + .wl2 { margin-top: 0; }
+.w-kinds { padding: 56px 0 0; background: #ece7d8; color: #26322b; }
+.w-kinds h2 { color: #26322b; max-width: none; }
+.w-kinds .sub, .w-kinds .hint { color: #4d5a4f; }
+.w-kinds .hint { padding-bottom: 36px; }
+.w-kinds .plate span { position: static; display: block; background: none; color: #26322b; padding: 12px 16px 22px; text-align: center; }
+.w-moments { background: #0e1410; padding: 56px 0 28px; }
+.w-moments h2 { font: 650 clamp(1.7rem, 3vw, 2.5rem)/1.1 var(--display); margin: 0; padding: 0 max(22px, 6vw); color: #fff; }
+.g-end .w-book { font: 700 1.1rem var(--text); margin: 22px auto 0; max-width: 36ch; }
+.g-end .w-book a { color: var(--ink); }
