@@ -23,9 +23,13 @@ handle_path /play/* {
 handle @families {
 	redir * /world/ 301
 }
-@next path_regexp nxt ^/next(?:/(.*))?$
+# /next was the preview of the new site. Only paths the site could have are redirected: the rest must start with a letter or digit, so a Location is never a double slash or a slash and a backslash (an open redirect).
+@next path_regexp nxt ^/next(?:/([A-Za-z0-9][A-Za-z0-9._/-]*)?)?$
 handle @next {
 	redir * /{re.nxt.1} 301
+}
+handle /next/* {
+	respond "not found" 404
 }
 @site file {
 	root /srv/companion-lvgl/site/current
