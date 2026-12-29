@@ -19,6 +19,11 @@ export function cut_set(cut, port, sc) {
   const here = game_here(sc.game);
   const half = TILE >> 1;
   cut.count = 0;
+  // at night the dither disc alone leaves him a speck in the dark crown: under one he has the clear patch a wild one has
+  if (sc.light.lamp === 1 && under_crown(sc.lv, sc.game.x, sc.game.y) === 1) {
+    cut.more_x[cut.count] = cut.cx;
+    cut.more_y[cut.count++] = cut.cy;
+  }
   for (let i = 0; i < here.cr_n; i++) {
     const x = here.cr_x[i], y = here.cr_y[i];
     if (here.cr_hide[i] !== 0 || under_crown(sc.lv, x, y) === 0 || creature_seen(sc, x, y) === 0) continue;
