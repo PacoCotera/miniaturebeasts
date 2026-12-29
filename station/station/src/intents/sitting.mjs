@@ -55,7 +55,7 @@ function begin(h, m) {
   h.at(change.at, go);
 }
 // `target`: card.<i> on the pose and place steps; room on the confirm step and the portrait.
-export function intent(h, target, verb) {
+export function intent(h, target, verb, first) {
   const s = h.ui.sit, m = mibi(h);
   if (!s || !m) { if (verb === "back") leave(h); return; }
   if (verb === "back") {
@@ -65,6 +65,7 @@ export function intent(h, target, verb) {
     return;
   }
   if (verb !== "confirm") return;
+  if (first && (s.step === "pose" || s.step === "place")) return;   // a finger on a card the ring was not on: the ring moved there (focus), nothing is picked until the next tap
   const o = offer(h.st, m, h.sv), i = cardAt(target);
   if (s.step === "pose") { const habit = o.poses[i]; if (!habit) return; const before = sittingLook(h); s.pose = habit; s.step = "place"; s.focus = null; windowChange(h, before, true); }
   else if (s.step === "place") { const place = o.places[i]; if (!place || !s.pose) return; s.place = place; s.step = "confirm"; s.focus = null; s.armed = null; }

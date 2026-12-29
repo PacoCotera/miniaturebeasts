@@ -336,6 +336,8 @@ void screens_tap(int x, int y) {
     crate_tap(x, y);   /* a finger on the stage is ✓ */
   else if (strcmp(screen, "settings") == 0 && spec_has("settings") && spec_len("props", "regions") >= 0)
     settings_tap(x, y);   /* a row: the ring moves, ✓ does what it does there */
+  else if (strcmp(screen, "sitting") == 0 && spec_has("sitting") && spec_len("props", "regions") >= 0)
+    screens_tap_target(sitting_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y);   /* a pose or place card: the ring moves there; a tap on the ringed card is ✓ */
   else if (strcmp(screen, "library.family") == 0 && spec_has("library") && spec_len("props", "regions") >= 0)
     screens_tap_target(family_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y);   /* a mibi of the tree: the ring moves, ✓ does what it does there */
 }

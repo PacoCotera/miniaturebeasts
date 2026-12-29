@@ -286,21 +286,21 @@ test("the queue is kept in the save: it survives a save and load and an older sa
   const t = T.beginSitting(old, old.mibis[0], "calm", "wood", settings, T0 + 1); assert.equal(t.ok, false, "a mibi with no pose or place cannot sit; nothing moved"); assert.equal(old.owed.length, 2);
 });
 
-test("the offer: a pose only when a picture of it exists in her own marking; a marking the plain pictures carry keeps every pose", () => {
+test("the offer: every pose she has seen, in the marked picture where one is placed and the plain picture where none is", () => {
   const st = world(2), [spotted, saddle] = st.mibis;
   for (const m of [spotted, saddle]) { walked(st, m); T.recordHabit(st, m, "shake-dry"); }
   assert.deepEqual(T.offer(st, saddle).poses, ["shake-dry", "calm"], "the saddle has marked shake and calm pictures");
-  assert.deepEqual(T.offer(st, spotted).poses, ["stand"], "a marked stand but no marked pose picture: her stand is the one pose");
+  assert.deepEqual(T.offer(st, spotted).poses, ["shake-dry", "calm"], "no marked pose picture for the spotted: the plain pictures carry both poses she has seen");
   const k = world(0); S.seedAdults(k, "S03", 3, 4, settings);
   for (const m of k.mibis) { T.recordHabit(k, m, "dig"); T.recordHabit(k, m, "glow"); T.recordWalk(k, m, "wood"); }
   const lay = (m) => (coatOf("S03", ownLooks(frameOf("S03"), m)) ?? "").split("+")[1] ?? "plain";
   for (const m of k.mibis) assert.equal(T.offer(k, m).poses.join(), "dig,glow", "a Tuikis keeps her habit poses in every marking: " + lay(m));
 });
-test("the stand: a mibi with no habit pose in her marking sits in her stand; one who keeps a habit pose does not", () => {
+test("the stand is offered only when no pose she has seen has a picture; a marked mibi sits in a pose she has seen", () => {
   const st = world(2), [spotted, saddle] = st.mibis; walked(st, spotted); T.devGrantSitting(st, T0);
-  assert.deepEqual(T.offer(st, spotted).poses, ["stand"]);
+  assert.deepEqual(T.offer(st, spotted).poses, ["calm"], "the plain calm picture where no marked one is placed");
   walked(st, saddle);
   const no = T.beginSitting(st, saddle, "stand", "wood", settings, T0);
-  assert.match(no.msg, /pick a pose/, "the saddle Loika keeps her habit poses, so no stand");
-  assert.equal(T.beginSitting(st, spotted, "stand", "wood", settings, T0).ok, true); assert.equal(spotted.portrait.pose, "stand");
+  assert.match(no.msg, /pick a pose/, "every Loika here has a picture of a pose she has seen, so no stand");
+  assert.equal(T.beginSitting(st, spotted, "calm", "wood", settings, T0).ok, true); assert.equal(spotted.portrait.pose, "calm");
 });
