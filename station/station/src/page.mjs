@@ -162,6 +162,10 @@ const wearsReach = (coat) => !!coat?.endsWith("+reach");
 const PLAIN_POSE = {
   S03: { face: stand(173, 94), "eye-spacing": stand(226, 92), "leg-length": stand(170, 274), "leg-girth": stand(170, 274) },
 };
+// the same near front leg in the saddle, shaded, bands and patches stands (their own pose)
+const NEAR_POSE = {
+  S03: { "leg-length": stand(170, 274), "leg-girth": stand(170, 274) },
+};
 export const pageLensOf = (species, traitId, dflt, coat = null) => {
   const own = (plainPose(species, coat) && PLAIN_PLACE[species]?.[traitId]) || (wearsReach(coat) && REACH_RING[species]?.[traitId])
     || PAGE_LENS[species]?.[traitId] || {};
@@ -185,14 +189,14 @@ export const pageCloseOf = (species, chapterId, traitId, coat) => closeOf(specie
 export function closeOf(species, chapterId, traitId = null, coat = null, onPage = false) {
   const [x, y] = closeAt(species, chapterId, traitId, coat, onPage); return coatFacesLeft(species, coat) ? [1 - x, y] : [x, y];
 }
-function plainPoseAt(species, chapterId, traitId, coat, onPage) {
-  if (!plainPose(species, coat)) return null;
-  return (onPage && PLAIN_POSE[species][traitId]) || (chapterId === "face" ? PLAIN_POSE[species].face : null);
+function poseAt(species, chapterId, traitId, coat, onPage) {
+  const plain = plainPose(species, coat), at = (plain ? PLAIN_POSE : NEAR_POSE)[species];
+  return (onPage && at?.[traitId]) || (plain && chapterId === "face" ? at.face : null);
 }
 function closeAt(species, chapterId, traitId, coat, onPage) {
   const reach = reachPlace(species, chapterId, coat); if (reach) return reach;
   const reachOnPage = onPage && wearsReach(coat) && REACH_PAGE[species]?.[traitId]; if (reachOnPage) return reachOnPage;
-  const pose = plainPoseAt(species, chapterId, traitId, coat, onPage); if (pose) return pose;
+  const pose = poseAt(species, chapterId, traitId, coat, onPage); if (pose) return pose;
   const own = (onPage ? PAGE_TRAIT : CLOSE_TRAIT)[species]?.[traitId] ?? CLOSE_OWN[species]?.[chapterId]; if (own) return own;
   const s = PAGE_SPOTS[species]?.[chapterId]; return s ? [(s.line[2] - PAGE_BODY_BOX.x) / PAGE_BODY_BOX.w, (s.line[3] - PAGE_BODY_BOX.y) / ((PAGE_BODY_BOX.w * 312) / 304)] : [0.5, 0.5];
 }
