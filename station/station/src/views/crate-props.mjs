@@ -294,7 +294,8 @@ function learnedProps(context, pic) {
     const picture = (one) => (one.file ? context.req({ kind: "landmark", id: `landmark:${one.file}`, file: one.file }) : "");
     regions.landmarks = { label: words.landmarks, items: learned.landmarks.map((one) => ({ name: one.name, picture: picture(one) })) };
   }
-  return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
+  const came = crate.things.length || SUPPLIES.some((name) => crate.gained[name]);   // "empty" is said only when nothing at all came home
+  return { regions, ok: Sg.last.receipt, subject: came ? "" : Sg.more.none };
 }
 
 // The crate screen's face state (crate.json props.state).
@@ -319,7 +320,10 @@ export function crateBuild(model, spec) {
     regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
     regions.sub = emptyTripWords({ st, Sg, crate }, regions.sub);
-    const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
+    const found = learnedOf(crate).landmarks.map((one) => one.name);   // a walk that brought only a landmark names it, as the receipt does
+    const Rc = Sg.receiptWords, fits = (text) => text.length <= 28;
+    const named = found.length ? `${Rc.found} ${titlesFitting(Rc, found, fits)}` : Sg.more.nothing;
+    const subject = !count ? named : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
   } else {
     const inside = insideOf({ st, Sg, crate, state, req, regionSpec: spec.regions, pods: model.pods }, pic);

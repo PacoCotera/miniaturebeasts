@@ -427,7 +427,7 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
       if (!holding() && h.pendingRoom && cuttingHatch(h)) { h.pendingRoom = null; landHatch(h); }   // a room key kept through the hatch's hold is a cutting key: it lands the meet and is used up (UI/UX "Hatch cutting key")
       if (!holding() && h.pendingRoom) { const k = h.pendingRoom; h.pendingRoom = null; dispatch(h, { screen: UI.screen, target: "room", verb: "room:" + k }); }
     },
-    goto: (name, hold = 0, o = {}) => { const fresh = UI.screen !== name; goScreen(name); if (fresh) { if (!o.cut) play({ kind: "dither", target: "stage", ms: 180, hold }); if (name === "habitat") enterHabitat(h, o); } },   // hold: whole ms of held input (the Vivarium's look holds 180); o.cut: drawn as a cut, no dither (the hatch's cutting key), o.meetHold: the meet's moment holds input that long
+    goto: (name, hold = 0, o = {}) => { const fresh = UI.screen !== name; goScreen(name, o.back); if (fresh) { if (!o.cut) play({ kind: "dither", target: "stage", ms: 180, hold }); if (name === "habitat") enterHabitat(h, o); } },   // hold: whole ms of held input (the Vivarium's look holds 180); o.cut: drawn as a cut, no dither (the hatch's cutting key), o.back: ← is returning the way he came (the Vivarium keeps the view he left), o.meetHold: the meet's moment holds input that long
   };
   onScreenChange(() => { if (UI.pendingArrival) h.at(0, () => arrivePending(h)); });   // a dock mid-decision plays after the player's next screen change (intents/arrival.mjs)
   return h;
