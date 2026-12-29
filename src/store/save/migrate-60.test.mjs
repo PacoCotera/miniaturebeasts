@@ -67,7 +67,7 @@ test('a Tuikis\'s stone cassette (spot 2, the byte past 127) lying and one in th
   assert.deepEqual([back.record.cassette_state[4], back.record.cassette_by[4]], [CASSETTE_CARRIED, CASSETTE_SPOT_STONE << 6 | 7]);
 });
 
-test('a reload in the middle of a visit: each kind\'s lying cassette is where it was, by the same place and owner, and its card and visit are not kept', () => {
+test('a reload in the middle of a visit: each kind\'s lying cassette is where it was, with its place and owner', () => {
   const rec = save_new();
   const kinds = CASSETTE_BLOCK_SP.length;
   for (let block = 0; block < kinds; block++) {

@@ -51,11 +51,22 @@ function owns(game, id) {
   return 0;
 }
 
+// Is (x, y) closer to the thing the cassette lies beside than the kind's gap: under her own picture (a hole's or a burrow's)?
+function too_close(ctx, x, y) {
+  return ctx.gap > 1 && Math.max(Math.abs(x - ctx.cx), Math.abs(y - ctx.cy)) < ctx.gap ? 1 : 0;
+}
+
+// How many tiles clear of its thing a cassette of block `block` lies: a Rupar's hole and a Tuikis's burrow
+// are drawn over the tiles touching them.
+function gap_of(block) {
+  return CASSETTE_BLOCK_SP[block] === SP_RUPAR || CASSETTE_BLOCK_SP[block] === SP_TUIKIS ? 2 : 1;
+}
+
 // Is (x, y) a tile a cassette may lie on: ground a Loika may stand on inside the place's reach, with nothing on it (no stone, pod, slab,
 // Loika or other cassette), no picture drawn over it (a crown hid the Tuliko's) and not the tile of any site (a bed is one).
 function spot_free(ctx, x, y) {
   const { game, lv } = ctx;
-  if (ctx.gap > 1 && Math.max(Math.abs(x - ctx.cx), Math.abs(y - ctx.cy)) < ctx.gap) return 0;   // under her own picture
+  if (too_close(ctx, x, y) === 1) return 0;
   const held = STAND_SET | STAND_POD | STAND_SLAB | STAND_LEFT;
   if (stand_haunt_free(ctx, x, y) === 0 || stand_hidden(lv, x, y) === 1 || (stand_on(game, lv, x, y, -1) & held) !== 0) return 0;
   if (cassette_at(game.cassette, game.trip.atlas, game.cell, x, y) !== CASSETTE_NONE) return 0;
@@ -87,7 +98,7 @@ function place_of(game, lv, i, block) {
   if (CASSETTE_BLOCK_SP[block] !== CASSETTE_SP_UNTUVA) {
     const thing = round_cassette_thing(lv, id, block);
     const spot = round_cassette_stone(lv, id, block) === 1 ? CASSETTE_SPOT_STONE : CASSETTE_SPOT_PLACE;
-    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH, CASSETTE_BLOCK_SP[block] === SP_RUPAR || CASSETTE_BLOCK_SP[block] === SP_TUIKIS ? 2 : 1), spot };
+    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH, gap_of(block)), spot };
   }
   const slot = round_last_bush(game, lv, id);
   if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };

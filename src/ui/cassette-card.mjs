@@ -36,7 +36,8 @@ export function cassette_card_build(box, dsc, dsc_rare) {
   card.pic = image_make(box, dsc, SCREEN_W, 0);
   card.title = type_label_make(box, COL_BONE, TYPE_BIG);
   card.by = type_label_make(box, COL_FOG, TYPE_NORMAL);
-  card.by2 = type_label_make(box, COL_FOG, TYPE_NORMAL);   // the rest of a whose-bed line that broke in two: a line of its own, as the looks are
+  // by2: the rest of a whose-bed line that broke in two, a line of its own as the looks are
+  card.by2 = type_label_make(box, COL_FOG, TYPE_NORMAL);
   for (let i = 0; i < CASSETTE_LOOKS_MAX; i++) card.look[i] = type_label_make(box, COL_LOOK, TYPE_NORMAL);
   card.foot = type_label_make(box, COL_FOG, TYPE_NORMAL);
   card.parts = [card.square, card.pic, card.title, card.by, card.by2, ...card.look, card.foot];
