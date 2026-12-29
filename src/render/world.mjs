@@ -474,8 +474,8 @@ export function neighbour_draw(port, world, set, sc, next) {
 // faced bush) and the veil's mask.
 export function world_draw(port, world, set, art, sc) {
   const light = sc.light;
+  world_ground_draw(port, world, set, sc);   // (first: it makes sc.wl, which cut_set reads)
   cut_set(cut, port, sc);
-  world_ground_draw(port, world, set, sc);
   light_lamp(port, light, cut.cx, cut.cy, sc.game);
   ring_draw(port, sc, cut.cx, cut.cy);
   marks_draw(port, art, sc, world, set);
