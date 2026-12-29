@@ -163,9 +163,8 @@ export function end_case_show(view, game, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(game.hold);
   const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
-  const supplies = game.hold.mat[0] + game.hold.mat[1] + game.hold.mat[2] > 0 ? 1 : 0;
-  const held = { pods: game.hold.pod_n, cass: cargo_cassettes(game), supplies };
-  end_lines_preview(end_branch(game), held, game.bay.count, sleeper_name, lines);
+  end_lines_preview(end_branch(game), { pods: game.hold.pod_n, cass: cargo_cassettes(game), supplies: hold_supplies(game.hold) },
+    game.bay.count, sleeper_name, lines);
   if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
   if (end_seals(game) === 0) {
     tally_hide();
@@ -233,6 +232,11 @@ function crate_bare_label(bay, i, holds) {
   if (!holds) return 'empty';
   const mats = bay.mat[i * MAT_COUNT] + bay.mat[i * MAT_COUNT + 1] + bay.mat[i * MAT_COUNT + 2];
   return bay.cass_n[i] > 0 && bay.pod_n[i] === 0 && mats === 0 ? end_lines_cassettes(bay.cass_n[i]) : '';
+}
+
+// 1 when any of the three supplies is in the case, else 0.
+function hold_supplies(hold) {
+  return hold.mat[0] + hold.mat[1] + hold.mat[2] > 0 ? 1 : 0;
 }
 
 // 1 when any of the three supplies is in the crate the report names (still in the Bay), else 0.
