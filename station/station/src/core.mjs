@@ -287,9 +287,10 @@ function runHeldKey() {
 }
 // A character typed on the OPEN hatch card after a ✓ the player pressed, while its pictures are still coming, stays behind that ✓ (waits
 // pressed), in press order: `run` types it once the namer has opened. With no ✓ waiting, or once ← followed it, nothing is held.
-export function keepBehindConfirm(run) {
+export function keepBehindConfirm(run, key) {
+  if (key === " " && !waiting.some((one) => one.run)) return false;   // a Space is a ✓ again until a letter waits
   const at = Math.max(0, waiting.lastIndexOf("confirm"));
-  if (!CORE.held) hatchConfirm = false;
+  if (!CORE.held && !waiting.length) hatchConfirm = false;
   if (!hatchConfirm || waiting.indexOf("back", at) >= 0) return false;
   if (!waiting.includes("confirm")) waiting.push("confirm");   // the card's own ✓ was the same press: it opens the namer first
   waiting.push({ run }); return true;

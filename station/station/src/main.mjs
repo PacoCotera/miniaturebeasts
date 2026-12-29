@@ -154,7 +154,7 @@ window.addEventListener("keydown", (e) => {
   const t = e.target, inField = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.tagName === "BUTTON" || t.isContentEditable);
   const nv = inField ? null : namerVerb(e);   // the namer open: a typed character is the namer's, never a Station key
   if (nv) { e.preventDefault(); if (!e.repeat) namerKey(nv); return; }
-  const later = !inField && !e.repeat && typedChar(e.key) && keepBehindConfirm(() => typedLater(e.key));
+  const later = !inField && !e.repeat && typedChar(e.key) && keepBehindConfirm(() => typedLater(e.key), e.key);
   if (later) { e.preventDefault(); return; }   // a ✓ still waits for the namer: the letter waits behind it
   const k = KEYMAP[e.code] || { " ": "confirm", Enter: "confirm", Escape: "back" }[e.key]; if (!k) return;
   const inPanel = t && t.closest && (t.closest(".panel") || t.closest(".dev") || t.closest(".debug"));
