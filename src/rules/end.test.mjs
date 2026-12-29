@@ -7,6 +7,8 @@ import { strike_dark_set } from '../state/strike.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in } from '../state/game.mjs';
 import { hold_set_mat, hold_pod_put_her, hold_sample_put } from '../state/hold.mjs';
 import { bay_seal } from '../state/bay.mjs';
+import { cassette_take, cassette_home, cassette_dock_rows } from '../state/cassette.mjs';
+import { CASSETTE_CARRIED, CASSETTE_SEALED, CASSETTE_HOME } from '../data/cassette.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
@@ -253,4 +255,36 @@ test('two expeditions of one night each send home the same days in their trip re
     end_run(g, w);
   }
   assert.deepEqual([g.dock.trip_n, g.dock.trip_days[0], g.dock.trip_days[1]], [2, 2, 2]);
+});
+
+test('a walk that brings only a cassette home seals a crate with it: the card is not an empty crate, the satchel is empty, the dock takes it home', () => {
+  const { g, w } = started();
+  game_set_exp_in(g, 100);
+  g.cassette.count = 8;
+  cassette_take(g.cassette, 1);
+  cassette_take(g.cassette, 6);
+  assert.equal(end_branch(g), END_SEAL);
+  assert.equal(end_run(g, w), END_SEAL);
+  assert.equal(g.report.kind, REP_SEALED);
+  assert.deepEqual([g.report.sealed, g.report.pods, g.report.cass, g.bay.count, g.bay.cass_n[0]], [0, 0, 2, 1, 2]);
+  assert.deepEqual([g.bay.cass[0], g.bay.cass[1]], [1, 6]);
+  assert.equal(g.cassette.state[1], CASSETTE_SEALED);   // out of the satchel
+  assert.equal(cassette_dock_rows(g.cassette, 7).length, 2);   // the Station is still told of them
+  cassette_home(g.cassette);
+  assert.deepEqual([g.cassette.state[1], g.cassette.state[6]], [CASSETTE_HOME, CASSETTE_HOME]);
+});
+
+test('a walk with nothing in the hold and no cassette is still an empty crate; a break leaves the cassette in the satchel', () => {
+  const a = started();
+  game_set_exp_in(a.g, 100);
+  assert.equal(end_run(a.g, a.w), END_EMPTY);
+  assert.equal(a.g.report.cass, 0);
+  const b = started();
+  game_set_exp_in(b.g, 100);
+  b.g.cassette.count = 2;
+  cassette_take(b.g.cassette, 0);
+  strike_dark_set(b.g.strike, 1);
+  assert.equal(end_run(b.g, b.w), END_BREAK);
+  assert.equal(b.g.bay.count, 0);
+  assert.equal(b.g.cassette.state[0], CASSETTE_CARRIED);
 });
