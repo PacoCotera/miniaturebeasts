@@ -20,6 +20,7 @@ export const EDGE_OPEN = 0;
 export const EDGE_CLIFF = 1;
 export const LAND_CLIFF = 5;
 export const LAND_OPEN = 0;                  // the land code of open ground: the Meadows' meadow, the Hills' heath
+export const LAND_WOOD = 3;                  // the land code of the wood: also the word of open ground in the Tallwood
 export const LAND_HEATH = 6;                 // a saved row's open ground written in the Hills (realm_land_written)
 
 // The kind of place a turn's line names (the reference's PLACE_KIND, in the order of WORD_TURN_PLACE): the first four are the lands' own

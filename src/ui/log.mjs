@@ -203,7 +203,7 @@ function lay_of(game, i) {
   // prints and a met one narrow their lines (the reference's pic); the sketch at the right is the met one's only
   lay.pic = (book.kind[i] === BOOK_MET && keeps_routine(game, i) === 1) || book.kind[i] === BOOK_PRINTS ? 1 : 0;
   lay.ls = row_wrap(game, i, lay.pic === 1 ? 288 : 362, 3);
-  const place = WORD_LOG_THE + word_of_land(book.land[i], 0);
+  const place = WORD_LOG_THE + word_of_land(book.land[i]);
   const first = (book.turn[i] > 0 ? 'T' + book.turn[i] + MID : '') + WORD_PARTS[book.part[i]];
   const room = lay.pic === 1 ? 288 : 360;
   const joined = first + MID + place;

@@ -5,9 +5,9 @@ import { DIR_DX, DIR_DY, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
 import { FIRST_START } from '../data/first-start.mjs';
 import { LAND_BESIDE, LAND_BESIDE_KIND } from '../data/land-beside.mjs';
-import { LAND_NONE, LAND_UNBAKED, LAND_BAKED, ATLAS_W, LANDK_MEADOWS, LANDK_HILLS } from '../data/map.mjs';
+import { LAND_NONE, LAND_UNBAKED, LAND_BAKED, ATLAS_W, LANDK_MEADOWS, LANDK_HILLS, LANDK_TALLWOOD } from '../data/map.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
-import { LAND_OPEN, LAND_HEATH } from '../data/turn.mjs';
+import { LAND_OPEN, LAND_WOOD, LAND_HEATH } from '../data/turn.mjs';
 import { FIT_N, FIT_S, FIT_W, FIT_E } from '../data/fit.mjs';
 
 // The cell `dx` columns and `dy` rows from `cell`, or -1 off the map. The one place that says where the map ends.
@@ -94,10 +94,16 @@ export function realm_in_hills(world) {
   return world !== null && realm_land_kind(world.realm, world.slot) === LANDK_HILLS ? 1 : 0;
 }
 
-// The land code a row keeps for the land code `land` of a place of the land in play: open ground in the Hills is written as the heath, so
-// the row reads the same in any land.
+// The land code whose word names the open ground of a land of this kind: the Hills' heath, the Tallwood's wood, else the meadow.
+export function realm_open_land(kind) {
+  if (kind === LANDK_HILLS) return LAND_HEATH;
+  return kind === LANDK_TALLWOOD ? LAND_WOOD : LAND_OPEN;
+}
+
+// The land code that names a place of land code `land` in the land in play (a world; null for none): the code a Log row or her page keeps,
+// so it reads the same in any land, and the code the map card says the word of.
 export function realm_land_written(world, land) {
-  return land === LAND_OPEN && realm_in_hills(world) === 1 ? LAND_HEATH : land;
+  return land === LAND_OPEN && world !== null ? realm_open_land(realm_land_kind(world.realm, world.slot)) : land;
 }
 
 // The place of a first start's list a cell is, or -1.
