@@ -35,12 +35,14 @@ export const coatOf = (species, looks, table = COAT_TRAITS) => {
 };
 // A mibi whose Signature size is past big (both copies far: the rare cassette's young) wears the signed crown.
 // It is painted for every coat and marking (the coat string ends "+reach"): "<tint>-<shade>[+<lay picture>]+reach".
-const REACH_MASTER = { S01: "signature-size", S08: "signature-size" };
-// The signed picture's id for a coat, per kind: the Loika's crown ends "-signature-reach", the Rupar's slats follow her kind
-// (mibi-adult-S08-rare-<coat>[-lay-<marking>]-<size>; her between-between coat with no marking is mibi-adult-S08-rare-<size>).
+const REACH_MASTER = { S01: "signature-size", S02: "signature-size", S07: "signature-size", S08: "signature-size" };
+// The signed picture's id for a coat, per kind: the Loika's crown ends "-signature-reach"; the Rupar's slats, the Azkon's hook and the
+// Untuva's fan follow their kind (mibi-adult-S08-rare-<coat>[-lay-<marking>]-<size>; the between-between coat with no marking is
+// mibi-adult-S08-rare-<size>).
+const RARE_AFTER_KIND = (species, base, lay) => `-${species}-rare-${base === PAINTED_COAT[species] && !lay ? "" : `${base}${lay ? "-" + lay : ""}-`}`;
 const REACH_PREFIX = {
   S01: (species, base, lay) => `-${species}-${base}${lay ? "-" + lay : ""}-signature-reach-`,
-  S08: (species, base, lay) => `-${species}-rare-${base === PAINTED_COAT[species] && !lay ? "" : `${base}${lay ? "-" + lay : ""}-`}`,
+  S02: RARE_AFTER_KIND, S07: RARE_AFTER_KIND, S08: RARE_AFTER_KIND,
 };
 // the master of a coat: the id with the coat after the kind (mibi-adult-S01-304x312 -> mibi-adult-S01-redder-dark-304x312), when that master is placed at the id's own size; the adult's awake stand with a marking takes the marked picture
 // (mibi-adult-S01-redder-dark-lay-spots-304x312); the saddle also marks the calm, curl and shake poses; other poses, the asleep and the young show the coat only; else the painted master's own id (between-dark is the painted master)
