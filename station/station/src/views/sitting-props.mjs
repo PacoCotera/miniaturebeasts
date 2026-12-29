@@ -23,7 +23,7 @@ const GLASS = [544, 408];   // sitting.json regions.glass.rect
 const WINDOW = [304, 312], CARD = [96, 96], THUMB = [48, 48];
 
 // The portrait state is offered only while the portrait is delivered and its 528×392 opening is held on this device (portrait-source.mjs portraitOpening; sitting.json regions.portrait.until).
-// A delivered portrait with its digest in the save can always be opened: its opening is made again when it is asked for (page-acts.mjs portrait), so only the last few are held.
+// A delivered portrait with its digest in the save can always be opened: its opening is made again when asked for (page-acts.mjs).
 export const portraitKnown = (mb) => !!(mb && mb.portrait && mb.portrait.state === "delivered" && mb.portrait.digest);
 export const portraitOffered = (mb) => !!(mb && mb.portrait && mb.portrait.state === "delivered" && mb.portrait.digest && portraitOpening(mb.portrait.digest));
 

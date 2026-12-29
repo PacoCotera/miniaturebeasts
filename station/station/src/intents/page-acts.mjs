@@ -43,13 +43,16 @@ function openPortraitCrate(h, m) {
   (h.keepScenes ? h.keepScenes(m) : Promise.resolve()).then(look);
   return true;
 }
+// Her portrait, or the pose step: a portrait not held (only the last few are) is made again from the save when it is asked for.
+function enterPortrait(host, mibi) {
+  const enter = () => host.enterSitting(mibi, { state: mibi.portrait ? "portrait" : "pose", from: "page" });
+  if (portraitKnown(mibi) && !portraitOffered(mibi) && host.keepScenes) host.keepScenes(mibi).then(enter); else enter();
+}
 export function portrait(h, m) {
   if (openPortraitCrate(h, m)) return;
   const mods = modsOf(h, m), row = mods.rows.portrait;
   if (row) { h.say(row.plate.join("\n")); return; }   // held: the message plate gives the reason (no Take on her page, so the ring stays)
-  if (!(doorOpen("sitting") && !S.isCarried(h.st, h.sv, m) && (m.portrait || h.st.sitting) && h.enterSitting)) return;
-  const enter = () => h.enterSitting(m, { state: m.portrait ? "portrait" : "pose", from: "page" });
-  if (portraitKnown(m) && !portraitOffered(m) && h.keepScenes) h.keepScenes(m).then(enter); else enter();   // a portrait not held (only the last few are) is made again from the save when it is asked for
+  if (doorOpen("sitting") && !S.isCarried(h.st, h.sv, m) && (m.portrait || h.st.sitting) && h.enterSitting) enterPortrait(h, m);
 }
 
 // ✓ on Rename: the namer over her page (held while she is carried).
