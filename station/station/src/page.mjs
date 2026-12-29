@@ -128,7 +128,7 @@ const PAGE_LENS = {
   S20: {
     head: place(470, 170, 1.0), "torso-girth": place(470, 240, 1.1), "eye-spacing": place(470, 150, 1.0),
     "leg-length": place(470, 150, 1.1), "leg-girth": place(470, 150, 1.1),
-    "tail-length": place(470, 170, 1.1), "tail-girth": place(470, 170, 1.1),
+    "tail-length": place(470, 170, 1.1), "tail-girth": place(470, 170, 1.1), "signature-size": gain(0.7),
   },
   S03: {
     iris: gain(1.1), attitude: gain(1.1), "eye-size": gain(1.1),
