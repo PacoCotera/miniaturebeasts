@@ -79,8 +79,11 @@ function suppliesCard(Sg, gained) {
   return [{ kind: "title", text: Sg.supplies.title }, ...rows];
 }
 
-// a cassette's title, as the Nursery row says it with its kind after: "Mallow's cassette · Loika"
-const cassetteTitle = (Sg, held) => fill(Sg.cassette.title, { Name: S.cap(held.name), Kind: kindName(held.species) });
+// a cassette's title, as the Nursery row says it with its kind after: "Mallow's cassette · Loika"; the rare one says so ("rare cassette")
+const cassetteTitle = (Sg, held) => {
+  const words = held.rare ? Sg.cassette.rareTitle : Sg.cassette.title;
+  return fill(words, { Name: S.cap(held.name), Kind: kindName(held.species) });
+};
 const cassettePicture = (context, held) => {
   const master = held.rare ? CASE_CUT.rare : CASE_CUT.plain;
   return context.req({ kind: "casepic", id: `${master}:${CASE_CUT.size.join("x")}`, master, size: CASE_CUT.size });
