@@ -19,8 +19,7 @@ import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs';
 import { way_drawn } from '../state/way-line.mjs';
-import { WORD_LAND_NAME, WORD_LAND_HEATH, WORD_WAY } from '../data/words.mjs';
-import { LAND_OPEN } from '../data/turn.mjs';
+import { word_of_land, WORD_WAY } from '../data/words.mjs';
 import { realm_in_hills } from '../state/realm.mjs';
 import {
   MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_WARM, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20,
@@ -50,7 +49,7 @@ const who = [];      // the Loikas seen in the place being asked about
 
 // The word of a land code in the land in play: open ground is the heath in the Hills, the meadow elsewhere.
 export function land_word(game, land) {
-  return land === LAND_OPEN && realm_in_hills(game.world) === 1 ? WORD_LAND_HEATH : WORD_LAND_NAME[land];
+  return word_of_land(land, realm_in_hills(game.world));
 }
 
 // The place's name: its found landmark's, else its land's word with a capital. The band under the top bar names the target by it too.

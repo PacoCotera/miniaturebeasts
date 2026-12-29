@@ -9,6 +9,7 @@ import {
 import { HAB_NONE, HAB_N, habit_sample, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
+import { realm_in_hills } from '../state/realm.mjs';
 import { her_met_put } from '../state/her.mjs';
 import { young_fill } from './young.mjs';
 import { sharpen_left } from './sharpen.mjs';
@@ -25,7 +26,7 @@ export function her_met(game, realm, id) {
 export function her_record_new() {
   return {
     id: -1, name_no: 0, met_count: 0, at: 0,
-    met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
+    hills: 0, met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
     seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0, find: 0,
     state: HER_STATE_NONE, home_day: 0, pod: HER_POD_NONE,
     // where she keeps: a row a haunt, its parts as bits
@@ -110,6 +111,7 @@ export function her_can_find(game, id) {
 // (realm: the realm's lands), her state and her pod.
 export function her_fill(out, game, realm, id) {
   out.id = id;
+  out.hills = realm_in_hills(game.world);
   out.name_no = game.night.name_no[id];
   out.met_count = 0;
   out.at = 1;

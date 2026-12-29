@@ -1,6 +1,6 @@
 // The lines of her page that stand in the text column (the reference's drawHer, commit f901589): when and where she was met, then the
 // "last seen" pair or her state. Pure: a record of rules/her.mjs in, words out; ui/herpage.mjs wraps and places them.
-import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
+import { WORD_PARTS, word_of_land } from '../data/words.mjs';
 import { HER_STATE_HOME } from '../data/her.mjs';
 import { FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH } from '../data/log.mjs';
 import {
@@ -30,7 +30,7 @@ export function her_lines(rec, text) {
   if (rec.met === 1) {
     const turn = rec.turn > 0 ? WORD_HER_TURN + rec.turn + WORD_HER_MET[1] : '';
     text.push(WORD_HER_MET[0] + rec.day + WORD_HER_MET[1] + turn + WORD_PARTS[rec.part]);
-    text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.land] + WORD_HER_MET[1] + from_words(rec.from));
+    text.push(WORD_HER_PLACE + word_of_land(rec.land, rec.hills) + WORD_HER_MET[1] + from_words(rec.from));
   }
   // her state takes the when-line of the "last seen" pair
   const state = state_words(rec);
@@ -40,5 +40,5 @@ export function her_lines(rec, text) {
     text.push(WORD_HER_SEEN[0] + when + WORD_HER_MET[1] + WORD_HER_TURN + rec.seen_turn);
   }
   // the reference names the place only while its layout is at hand: the place seen today; an earlier day's gets no place line
-  if (rec.seen === 1 && rec.seen_today === 1) text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.seen_land]);
+  if (rec.seen === 1 && rec.seen_today === 1) text.push(WORD_HER_PLACE + word_of_land(rec.seen_land, rec.hills));
 }
