@@ -23,6 +23,7 @@ import { WORD_MENU } from '../data/end-words.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
+export { cassette_carried };   // the End screen asks the satchel's count here too
 import { CASSETTE_PIC_W, CASSETTE_PIC_H, CASSETTE_NONE } from '../data/cassette.mjs';
 import { cassette_case_name, cassette_case_lines } from './cassette-lines.mjs';
 import { cargo_draw } from '../render/cargo.mjs';

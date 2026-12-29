@@ -14,7 +14,7 @@ import {
 } from '../state/game.mjs';
 import { GS_NONE, MAT_D } from '../data/hold.mjs';
 import {
-  hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_empty, end_sleeper, end_branch
+  hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_hold_empty, end_sleeper, end_branch
 } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
 import { her_seen_clear, her_fruit_put } from '../state/her.mjs';
@@ -25,8 +25,8 @@ import { idle_way_of } from './idle-way.mjs';
 
 import { dock_trip_note } from './dock.mjs';
 import { weather_set_anchor, weather_keep } from '../state/weather.mjs';
-import { cassette_seal } from '../state/cassette.mjs';
-import { CASSETTE_CRATE_MAX } from '../data/cassette.mjs';
+import { cassette_seal } from '../state/cassette-seal.mjs';
+import { CASSETTE_CRATE_MAX, CASSETTE_CARRIED } from '../data/cassette.mjs';
 import { bay_seal, report_set, trip_camp, trip_walk_clear } from '../state/bay.mjs';
 import { world_slot } from '../state/world.mjs';
 import { reach_of, REACH_CELLS } from '../state/reach.mjs';
@@ -70,7 +70,8 @@ function walk_tier(game, world) {
   return tier;
 }
 
-const SEAL = { found: 0, total: 0, sealed: -1, pods: 0, data: 0, cass_n: 0, cass: new Uint8Array(CASSETTE_CRATE_MAX) };   // what end_seal counts, the crate it made, the hold's Data
+// what end_seal counts, the crate it made, the hold's Data, the cassettes sealed with it
+const SEAL = { found: 0, total: 0, sealed: -1, pods: 0, data: 0, cass_n: 0, cass: new Uint8Array(CASSETTE_CRATE_MAX) };
 const NO_CRATE = { sealed: -1, pods: 0, cass_n: 0 };                   // the card of an end that sealed none
 
 // The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from
@@ -125,6 +126,12 @@ function end_plates(game, branch) {
 function report_kind(branch, plain) {
   if (branch !== END_BREAK) return plain;
   return plain === REP_WAITED ? REP_BREAK_WAITED : REP_BREAK;
+}
+
+// Does the end carry nothing home: an empty hold and no cassette in the satchel? A dark Probe's End seals none (its hold is emptied;
+// a cassette stays in the satchel).
+function end_empty(game, branch) {
+  return end_hold_empty(game.hold) === 1 && (branch === END_BREAK || !game.cassette.state.includes(CASSETTE_CARRIED));
 }
 
 // What the hold came to at the end: the report's kind, and in SEAL.sealed the crate's number (-1 for none). An empty hold seals none (after

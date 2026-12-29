@@ -45,7 +45,7 @@ export function startShow(h, r, over) {
     ...emptied].sort((x, y) => x.num - y.num);   // oldest first
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   keepLastTrip(h.st, crates);
-  warmCassettes(h, crates);
+  warmCassettes(crates);
   h.save();
   habitPlates(h, a);
   const things = tallyThings(tally), arrival = arrivalFor(pods, tally);
@@ -58,8 +58,9 @@ export function startShow(h, r, over) {
 }
 
 // The cassettes a crate lifts are drawn from the signed cut-out of the case: its master comes in before the press that lifts it.
-function warmCassettes(h, crates) {
-  const cuts = new Set(crates.flatMap((crate) => crate.things).filter((thing) => thing.kind === "cassette").map((thing) => (thing.cassette.rare ? "cassette-case-rare-cut" : "cassette-case-cut")));
+function warmCassettes(crates) {
+  const held = crates.flatMap((crate) => crate.things).filter((thing) => thing.kind === "cassette");
+  const cuts = new Set(held.map((thing) => (thing.cassette.rare ? "cassette-case-rare-cut" : "cassette-case-cut")));
   if (cuts.size) ensureMasters([...cuts]).catch(() => {});
 }
 

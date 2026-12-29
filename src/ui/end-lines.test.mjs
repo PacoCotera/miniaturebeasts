@@ -1,7 +1,7 @@
 // Unit tests of the words of the end of an expedition. Run: node --test src/ui/end-lines.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { end_lines_hint, end_lines_preview, end_lines_mend, end_lines_gave, end_lines_outcome, end_lines_tally_word, end_lines_hold, end_lines_turn, end_lines_crate_has, end_lines_home_outcome } from './end-lines.mjs';
+import { end_lines_hint, end_lines_preview, end_lines_mend, end_lines_gave, end_lines_outcome, end_lines_tally_word, end_lines_hold, end_lines_turn, end_lines_crate_has, end_lines_home_outcome, end_lines_preview_cassettes } from './end-lines.mjs';
 import { END_NOTHING, END_FULL, END_EMPTY, END_SEAL, END_NIGHT, REP_SEALED, REP_WAITED, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
 
 
@@ -65,10 +65,8 @@ test('the sealed screen says what the days gave and what the crate holds', () =>
 
 test('a crate with a cassette says it: the preview, the card, the Case\'s label and the card after the dock; a crate with none is as it was', () => {
   const out = [];
-  end_lines_preview(END_SEAL, 0, 0, '', out, 2);
+  end_lines_preview_cassettes(2, 0, out);
   assert.deepEqual(out, ['Seals 2 cassettes · crate 1 of 3', 'The Station takes it when you dock']);
-  end_lines_preview(END_SEAL, 2, 0, '', out, 1);
-  assert.equal(out[0], 'Seals two pods + supplies · crate 1 of 3');   // pods in the hold: the words are as they were
   const alone = { kind: REP_SEALED, number: 1, days: 1, places: 2, tier: 1, data: 0, acts: 0, cass: 1 };
   const card = { head: '', lines: [] };
   end_lines_outcome(alone, 0, card, null);

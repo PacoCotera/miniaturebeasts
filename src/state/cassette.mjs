@@ -4,7 +4,7 @@
 // tile), saved as cassette_* of store/save/record-map.mjs (format 60). A cassette is the set's k-th: the number is its name, and its
 // kind's block of CASSETTE_BLOCK numbers (data/cassette.mjs) says its kind.
 import {
-  CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_SEALED, CASSETTE_NONE, CASSETTE_BLOCK,
+  CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE, CASSETTE_BLOCK,
 } from '../data/cassette.mjs';
 import { CASSETTE_BLOCK_SP, CASSETTE_NO_OWNER, CASSETTE_SPOT_STONE } from '../data/cassette-kinds.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
@@ -96,22 +96,7 @@ export function cassette_name_no(cassettes, k) {
 
 // Every cassette in the satchel or sealed in a crate went to the Station at a dock: it leaves and is the Station's to keep.
 export function cassette_home(cassettes) {
-  for (let k = 0; k < cassettes.count; k++) {
-    if (cassettes.state[k] === CASSETTE_CARRIED || cassettes.state[k] === CASSETTE_SEALED) cassettes.state[k] = CASSETTE_HOME;
-  }
-}
-
-// An End seals the satchel's cassettes into the crate: each leaves the satchel (state sealed) and its number goes into `into`, in the set's order.
-// Returns how many.
-export function cassette_seal(cassettes, into) {
-  let count = 0;
-  for (let k = 0; k < cassettes.count && count < into.length; k++) {
-    if (cassettes.state[k] !== CASSETTE_CARRIED) continue;
-    cassettes.state[k] = CASSETTE_SEALED;
-    into[count] = k;
-    count += 1;
-  }
-  return count;
+  for (let k = 0; k < cassettes.count; k++) if (cassettes.state[k] >= CASSETTE_CARRIED) cassettes.state[k] = CASSETTE_HOME;
 }
 
 // Cassette `k` is taken into the satchel: it lies on no tile now. Its
@@ -172,7 +157,7 @@ export function cassette_nth(cassettes, place) {
 export function cassette_dock_rows(cassettes, seed, land = null, slot = LAND_MEADOWS) {
   const rows = [];
   for (let no = 0; no < cassettes.count; no++) {
-    if (cassettes.state[no] !== CASSETTE_CARRIED && cassettes.state[no] !== CASSETTE_SEALED && cassettes.state[no] !== CASSETTE_HOME) continue;
+    if (cassettes.state[no] < CASSETTE_CARRIED) continue;   // carried, sealed in a crate or home: the order of the states
     const owner = cassettes.owner[no], row = { no, seed, owner, name: loika_name_of(cassette_name_no(cassettes, no)), words: [], spot: cassette_spot(cassettes, no) };
     for (let i = 0; i < cassettes.look_n[no]; i++) row.words.push(cassettes.look_words[no * CASSETTE_LOOKS_MAX + i]);
     const ground = dock_ground(cassettes, no, land, slot);

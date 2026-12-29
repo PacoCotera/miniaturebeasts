@@ -34,7 +34,7 @@ const PAINTED = [
   /^mappane-([12]-[0-9a-f]{8}|markrow)$/,
   /^landview:\d+-\d+:[0-9a-f]{8}$/,   // your land (station/src/land-picture.mjs): the painted patch with the Companion's own frames set on it; PROPOSED here, the art director confirms the family
   /^kindface:S\d{2}$/,   // homecoming-3c: a kind's painted face (the Library's 64 x 64 by coat) on the crate's What you learned page; PROPOSED here, the art director confirms the family
-  /^cassette-case(-rare)?-cut:\d+x\d+$/,   // the crate's lifted cassette: the signed cut-out reduced once (proposed here, the art director confirms the family)
+  /^cassette-case(-rare)?-cut:\d+x\d+$/,   // the crate's lifted cassette, its cut-out reduced once (proposed; art confirms)
   /^landmark:[a-z-]+(:5-6|:s\d+)?$/,   // a landmark's signed piece on the What you learned page, at its own size or at a step (:5-6, :s<thousandths>)
   /^specimen:S\d{2}:[0-9a-f]{8}:v\d+(:b[234])?$/,   // T-20261019-258: the Library module's specimen and its three brighter breathing levels (station/src/specimen.mjs): the generator's own painted RGB, never snapped to the palette (the art director's ruling, build spec 4.2)
   /^capsule-(room-(day|dusk)|shell|shell-dusk|interior-day|interior-dusk|bar-lit|door-open|seal-ring|glass-closed|stamp-case-front)-\d+x\d+(:\d+x\d+)?$/,   // T-20261016-222: the Incubator capsule's layers and room crops (the capsule masters list); relit pods and juveniles are relit:

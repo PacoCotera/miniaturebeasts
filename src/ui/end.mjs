@@ -8,7 +8,7 @@ import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { MAT_COUNT, POD_MAX } from '../data/hold.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
-  TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_NONE, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
+  TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, END_SEAL, REP_NONE, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
   PANEL_X, PANEL_ROOM, PREVIEW_Y, PREVIEW_STEP, PREVIEW_ROWS, PREVIEW_LINES,
   TALLY_TITLE_Y, TALLY_COUNT_Y, TALLY_WORD_Y, TALLY_WORD_GAP, TALLY_STEP, TALLY_BRACKETS_TAIL, SEAL_Y, SEAL_STEP, SEAL_ROWS,
   SEALED_X, SEALED_ROOM, SEALED_Y, SEALED_ROW, SEALED_DAYS_GAP, SEALED_HEAD_STEP, SEALED_GAP, SEALED_GAP_ONE,
@@ -22,10 +22,9 @@ import { HUD_CRATE } from '../data/hud.mjs';
 import { MID } from './text.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../state/hold.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { cassette_carried } from '../state/cassette.mjs';
 import {
   end_lines_preview, end_lines_mend, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_home, end_lines_home_outcome,
-  end_lines_bay, end_lines_station, end_lines_cassettes,
+  end_lines_bay, end_lines_station, end_lines_cassettes, end_lines_preview_cassettes,
   end_lines_turn_head,
   end_lines_turn,
 } from './end-lines.mjs';
@@ -43,7 +42,7 @@ import {
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
-import { put, cargo_line_set } from './cargo.mjs';
+import { put, cargo_line_set, cassette_carried } from './cargo.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
 
 const LINE_N = 10;
@@ -164,7 +163,8 @@ export function end_case_show(view, game, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(game.hold);
   const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
-  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines, cassette_carried(game.cassette));
+  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines);
+  end_lines_cassettes_preview(game, lines, sleeper_name);
   if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
   if (end_seals(game) === 0) {
     tally_hide();
@@ -226,9 +226,20 @@ function sealed_words_hide() {
   }
 }
 
-// A crate that holds cassettes and nothing else (no pod, no supply): its tile names them where an empty one says "empty".
-function crate_bare_cassettes(bay, i) {
-  return bay.cass_n[i] > 0 && bay.pod_n[i] === 0 && bay.mat[i * MAT_COUNT] + bay.mat[i * MAT_COUNT + 1] + bay.mat[i * MAT_COUNT + 2] === 0 ? 1 : 0;
+// The word a bare crate's tile says in place of its supplies: "empty" for the walk that brought nothing, or its cassettes for a crate that
+// holds them and nothing else (no pod, no supply); '' for a crate with something to count.
+function crate_bare_label(bay, i, holds) {
+  if (!holds) return 'empty';
+  const mats = bay.mat[i * MAT_COUNT] + bay.mat[i * MAT_COUNT + 1] + bay.mat[i * MAT_COUNT + 2];
+  return bay.cass_n[i] > 0 && bay.pod_n[i] === 0 && mats === 0 ? end_lines_cassettes(bay.cass_n[i]) : '';
+}
+
+// A hold of cassettes alone (no pod, no sleeper): what End will do says they go in the crate.
+function end_lines_cassettes_preview(game, lines, sleeper_name) {
+  const cass = cassette_carried(game.cassette);
+  if (cass > 0 && game.hold.pod_n === 0 && sleeper_name === '' && end_branch(game) === END_SEAL) {
+    end_lines_preview_cassettes(cass, game.bay.count, lines);
+  }
 }
 
 // One crate icon of the screen: crate `i` of the Bay, or the empty crate of a walk that brought nothing (spot.none), or a free place, at
@@ -248,8 +259,8 @@ function crate_show(view, hart, game, i, spot) {
   }
   crate_draw(view, x, y, hart.pod_one, { holds: holds ? 1 : 0, pods, grounds });
   put(obj.crate_name[i], 'E' + (holds ? game.bay.num[i] : game.report.number), x + CRATE_TEXT_DX, y + CRATE_NAME_DY);
-  if (!holds) { put(obj.crate_none[i], 'empty', x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
-  if (crate_bare_cassettes(game.bay, i)) { put(obj.crate_none[i], end_lines_cassettes(game.bay.cass_n[i]), x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
+  const bare = crate_bare_label(game.bay, i, holds);
+  if (bare !== '') { put(obj.crate_none[i], bare, x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
   let mx = x + CRATE_TEXT_DX;
   for (let k = 0; k < MAT_COUNT; k++) {
     const count = game.bay.mat[i * MAT_COUNT + k];

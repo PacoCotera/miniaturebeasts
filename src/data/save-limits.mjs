@@ -3,8 +3,8 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (61: the cassettes sealed in each crate and in the report, bay_cass_n, bay_cass and
-// rep_cass of record.mjs; 60: 48 cassettes, with owner, land and spot, cassette_* of record-map.mjs;
+// the rewrite's own save version: the record of record.mjs (61: the cassettes sealed in each crate and in the report,
+// bay_cass_n, bay_cass and rep_cass of record.mjs; 60: 48 cassettes, with owner, land and spot, cassette_* of record-map.mjs;
 // 59: the day the expedition set out on, exp_out_day, -1 when not known;
 // 58: the habits noted and landmarks found on the walk and on each trip,
 // exp_habits, exp_lm, trip_habits, trip_lm; 57: the days and places each trip walked, trip_days and trip_walked of

@@ -41,9 +41,15 @@ export function end_lines_cassettes(count) {
   return plural(count, WORD_CASSETTES);
 }
 
+// What End will do for a hold of nothing but cassettes: they go in the next crate of the Bay (bay_n crates lie in it).
+export function end_lines_preview_cassettes(cass, bay_n, out) {
+  out.length = 0;
+  out.push(WORD_SEALS[0] + end_lines_cassettes(cass) + WORD_SEALS[1] + (bay_n + 1) + WORD_SEALS[2] + BAY, WORD_SEALS_TAIL);
+}
+
 // What End will do, in the Case's panel (the reference's sealPreview): up to two lines. pods: the pods in the case, bay_n: the crates in
 // the Bay, sleeper: the name of the Loika asleep in the case ('' when none).
-export function end_lines_preview(branch, pods, bay_n, sleeper, out, cass = 0) {
+export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
   out.length = 0;
   if (branch === END_NOTHING) { out.push(WORD_WAITS[0], WORD_WAITS[1]); return; }
   if (branch === END_FULL) {
@@ -54,7 +60,6 @@ export function end_lines_preview(branch, pods, bay_n, sleeper, out, cass = 0) {
   if (branch === END_EMPTY || branch === END_BREAK) return;
   const crate = WORD_SEALS[1] + (bay_n + 1) + WORD_SEALS[2] + BAY;
   if (sleeper !== '') out.push(WORD_SLEEP_SEALS[0] + sleeper + WORD_SLEEP_SEALS[1] + end_lines_rest(pods - 1) + crate, WORD_SLEEP_TAIL);
-  else if (pods === 0 && cass > 0) out.push(WORD_SEALS[0] + end_lines_cassettes(cass) + crate, WORD_SEALS_TAIL);
   else out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + crate, WORD_SEALS_TAIL);
 }
 

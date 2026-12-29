@@ -141,7 +141,10 @@ function station_crate(out, i, wid, at, sheds) {
   };
   if (samples.length) crate.samples = samples;
   crate.pods = pods;
-  if (bay.cass_n[i] > 0) crate.cassettes = Array.from({ length: bay.cass_n[i] }, (_, k) => out.seed + ':' + bay.cass[i * CASSETTE_CRATE_MAX + k]);   // the kept keys
+  // the keys the Station keeps the cassettes sealed with it by (seed:number)
+  if (bay.cass_n[i] > 0) {
+    crate.cassettes = Array.from({ length: bay.cass_n[i] }, (_, k) => out.seed + ':' + bay.cass[i * CASSETTE_CRATE_MAX + k]);
+  }
   crate.met = met;
   crate.explored = bay.explored[i];
   crate.of = bay.of[i];
