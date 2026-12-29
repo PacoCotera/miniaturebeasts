@@ -48,7 +48,7 @@ export function check_end(e, g, w, check) {
   } else {
     const lines = [];
     check('branch', [BRANCH[e.branch], e.seals === 1 || e.seals === true], [end_branch(g), end_seals(g) === 1]);
-    end_lines_preview(end_branch(g), g.hold.pod_n, g.bay.count, end_sleeper(g.hold) >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[end_sleeper(g.hold)]) : '', lines);
+    end_lines_preview(end_branch(g), { pods: g.hold.pod_n }, g.bay.count, end_sleeper(g.hold) >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[end_sleeper(g.hold)]) : '', lines);
     check('preview', e.preview, lines);
     const tot = new Int16Array(TALLY_N);
     end_tally(g, tot);

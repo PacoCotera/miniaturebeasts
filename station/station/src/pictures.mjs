@@ -241,6 +241,12 @@ export function registerPictures(reqs, env) {
         }
         break;
       }
+      case "casepic": {   // a cassette's signed cut-out (its rare one too) reduced once (Lanczos) to fit `size`: the crate's lifted one
+        const [wide, high] = r.size, src = masterAt(r.master, 861, 1329);
+        const cut = () => pictureOf([wide, high], fitDown(assetOf(r.master).rgba(), src.w, src.h, wide, high));
+        put(r.id, wide, high, "the cassette's cut-out master", () => (src ? cut() : new PB(wide, high)));
+        break;
+      }
       case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size, or at `scale` of it (crate.mjs landmarkRow): the What you learned page. LandPending until the file is in
         const mark = landMark(r.file), k = r.scale ?? 1;   // a scale below 1: Lanczos
         const w = Math.round(mark.width * k), h = Math.round(mark.height * k);

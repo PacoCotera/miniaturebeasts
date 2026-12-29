@@ -400,6 +400,12 @@ export const bayCrates = (st) => (Array.isArray(st.bayHeld) ? st.bayHeld : []).f
 const cassetteRowOk = (row) => !!row && Number.isInteger(row.no) && Number.isInteger(row.seed) && Number.isInteger(row.owner)
   && typeof row.name === "string" && Array.isArray(row.words) && !!row.cassette && typeof row.cassette === "object";
 const cassetteKey = (row) => row.seed + ":" + row.no;
+// The cassette a crate says it carries (its key, seed:no), as the crate screen names it: whose, her kind, and rare or not.
+// It waits on the shelf or sits in a pod; one already used up is not named. null when the Station keeps no such row.
+export function cassetteHeld(st, key) {
+  const row = (st.cassettes ?? []).find((kept) => kept.key === key) ?? (st.tray ?? []).find((pod) => pod.cassette?.key === key)?.cassette;
+  return row ? { key, name: row.name, species: row.cassette.species, rare: row.cassette.reach === true } : null;
+}
 export function keepCassettes(st, sv) {
   if (!Array.isArray(st.cassettes)) st.cassettes = [];
   const listed = sv && Array.isArray(sv.cassettes) ? sv.cassettes : [];
@@ -672,9 +678,14 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   const habits = [], home = mergeCare(st, sv, habits);
   // after crossCrates: the trip records are there to carry the receipt's pairing line
   const cross = crossCrates(st, sv), n = bayCrates(st).length, rested = turnPairTime(st, sv);
+  const shelved = new Set(st.cassettes.map((kept) => kept.key));
   keepCassettes(st, sv);
+  // the cassettes that came home outside a crate (a dark Probe's End, a full Bay, a dock mid-walk): the arrival names them
+  const aboard = (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay);
+  const crated = new Set(aboard.flatMap((c) => (Array.isArray(c.cassettes) ? c.cassettes : [])));
+  const loose = st.cassettes.map((kept) => kept.key).filter((key) => !shelved.has(key) && !crated.has(key));
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the dock is full" : ""));
-  return { ok: true, docked: true, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
+  return { ok: true, docked: true, loose, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
 }
 // The world's events a crate carries (the Companion's `world.ev`, specs/world-events.md): [kind, place, who, n]. The kinds the Companion says; a kind or a shape this Station does not know is skipped, never an error.
 export const WORLD_EV_KINDS = ["grown", "elder", "lampLow", "lampOut", "shift", "herd", "storm", "fruit", "stirring", "young", "quiet"];
@@ -707,8 +718,9 @@ export function openCrates(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()
     const before = st.turn; st.turn = Math.max(st.turn, c.turn | 0);
     const paid = st.mendFull && st.probe ? payMend(st, settings) : 0;
     const gained = { e: (c.e | 0) + top.e, d: (c.d | 0) + top.d, s: (c.s | 0) + top.s };   // what the crate brought, the top-up with it; the plates it paid for cost `spent` Energy
-    plays.push({ c, ids, skipped, events: readWorldEv(c), paid, spent: paid * price(PRICE.mend, settings), gained, turnFrom: before, turnTo: st.turn, top });
-    logEv(st, "Crate " + c.n + " opened · " + plural(ids.length, "pod") + " · +" + gained.e + " Energy +" + gained.d + " Data +" + gained.s + " Essence" + (skipped.length ? " · not opened, no species: " + skipped.join(", ") : ""));
+    const cass = (Array.isArray(c.cassettes) ? c.cassettes : []).map((key) => cassetteHeld(st, key)).filter(Boolean);   // sealed with it
+    plays.push({ c, ids, cass, skipped, events: readWorldEv(c), paid, spent: paid * price(PRICE.mend, settings), gained, turnFrom: before, turnTo: st.turn, top });
+    logEv(st, "Crate " + c.n + " opened · " + plural(ids.length, "pod") + " · +" + gained.e + " Energy +" + gained.d + " Data +" + gained.s + " Essence" + (cass.length ? " · " + plural(cass.length, "cassette") : "") + (skipped.length ? " · not opened, no species: " + skipped.join(", ") : ""));
   }
   st.devBay = st.devBay.filter((c) => !st.accepted.includes(c.id));
   if (Array.isArray(st.bayHeld)) st.bayHeld = st.bayHeld.filter((c) => !st.accepted.includes(c.id));

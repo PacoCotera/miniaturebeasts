@@ -44,6 +44,8 @@ export const WORD_WAYS = ['', 'north', 'north-east', 'east', 'south-east', 'sout
 export const WORD_CRATE_NAME = 'Crate ';
 export const WORD_CRATE_WHEN = 'sealed · day ';
 export const WORD_CRATE_NONE = 'A crate with nothing in it';
+export const WORD_CASSETTES = [' cassette', ' cassettes'];   // "1 cassette", "2 cassettes": what a crate holds of them
+export const WORD_SATCHEL = [' rides in the satchel.', ' ride in the satchel.'];
 export const WORD_CRATE_HAS = [' pod', ' pods', ' Energy', ' Data', ' Essence'];
 
 // The goal line of the sealed screen (the reference's goalLine after the end, with a crate in the Bay), the teaching line over it, and
