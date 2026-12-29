@@ -155,3 +155,18 @@ test("all 54 coats wear their own larger crown, and the ring has a place on each
   const place = (lay) => closeOf("S01", "shape", null, `between-dark+${lay}+reach`);
   assert.notDeepEqual(place("lay-spots"), place("lay-saddle"), "each picture keeps its own pose");
 });
+
+test("the Rupar's slats: every coat and marking with a picture wears its own; spots and the painted coat take the coat's; a pose keeps the usual", () => {
+  const masters = readIndex(path.resolve(here, "../../ui/assets/masters")).masters;
+  for (const id of Object.keys(masters).filter((k) => k.startsWith("mibi-adult-S08-rare-") && k.endsWith("-304x312"))) {
+    placeMaster({ id, w: 304, h: 312, file: masters[id].file, hash: masters[id].sha256, signed: "test", status: "master" }, { w: 304, h: 312, rgba: () => new Uint8ClampedArray(0) });
+  }
+  const at = (coat, id = "mibi-adult-S08-304x312") => coatMaster(id, "S08", coat);
+  assert.equal(at("redder-dark+lay-bands+reach"), "mibi-adult-S08-rare-redder-dark-lay-bands-304x312");
+  assert.equal(at("redder-dark+reach"), "mibi-adult-S08-rare-redder-dark-304x312");
+  assert.equal(at("between-between+reach"), "mibi-adult-S08-rare-304x312", "the painted coat");
+  assert.equal(at("between-between+lay-spots+reach"), "mibi-adult-S08-rare-304x312", "her spots are painted on every stand");
+  assert.equal(at("between-between+lay-plain+reach"), "mibi-adult-S08-rare-between-between-lay-plain-304x312");
+  assert.notEqual(at("redder-dark+lay-bands+reach", "mibi-adult-S08-curl-304x312"), "mibi-adult-S08-rare-redder-dark-lay-bands-304x312", "a pose keeps the usual picture");
+  assert.equal(at("between-dark+reach", "mibi-adult-S01-304x312"), "mibi-adult-S01-304x312", "a kind with no reach picture of the coat is as before");
+});

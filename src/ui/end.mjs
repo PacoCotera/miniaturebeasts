@@ -49,6 +49,7 @@ const LINE_N = 10;
 const CLIP_LINE = 2;   // the scale type_clip and type_w measure by: the reference's 2x text of a line, and the 3x of a headline
 const CLIP_HEAD = 3;
 const BREAK_LINE = [COL_BONE, COL_PEACH, COL_AMBER];   // the break's lines: the pods, what was lost, what docking does
+const BREAK_LINE_SATCHEL = [COL_BONE, COL_BONE, COL_PEACH, COL_AMBER];   // the same with the satchel line under the pods
 
 const tally = { at: 0, tot: new Int16Array(TALLY_N), shown: new Int16Array(TALLY_N) };   // at: the clock's ms when the count began
 const lines = [];         // the preview's lines, as strings
@@ -323,7 +324,8 @@ CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], turn: 0 };
 // step (to the next row) }, and the Bay's crates as a row of their own
 // ({ crates: 1 when the empty crate of this walk takes the first free place, else 0, step }).
 function sealed_rows(game, rep) {
-  const card = end_lines_home(game) ? CARD_HOME : CARD[rep.kind];
+  let card = end_lines_home(game) ? CARD_HOME : CARD[rep.kind];
+  if (card.lines === BREAK_LINE && outcome.lines.length > BREAK_LINE.length) card = { ...card, lines: BREAK_LINE_SATCHEL };
   const rows = [];
   outcome_rows(card, rows);
   bay_rows(game, card, rows);

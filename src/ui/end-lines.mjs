@@ -147,13 +147,13 @@ function end_lines_sealed(rep, pods, supplies, out) {
   if (rep.places > 0) out.lines.push(end_lines_yield(rep));
 }
 
-// The card of a full Bay: the finds stay in the hold, the cassettes ride in the satchel, a break would lose the finds.
+// The card of a full Bay: the finds stay in the hold, a break would lose the finds, the cassettes ride in the satchel.
 function end_lines_kept(rep, satchel, out) {
   out.head = WORD_BAY_FULL[0];
   out.lines.push(WORD_BAY_FULL[1]);
-  if (satchel > 0) out.lines.push(end_lines_satchel(satchel));
   if (rep.places > 0) out.lines.push(end_lines_yield(rep));
   out.lines.push(WORD_BAY_FULL[2]);
+  if (satchel > 0) out.lines.push(end_lines_satchel(satchel));
 }
 
 // The sealed screen's outcome block: the headline and its lines (reference's drawSealed). out: { head, lines: [] }. Returns
