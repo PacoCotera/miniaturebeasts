@@ -2,7 +2,7 @@
 // words with no icons, `icons` the materials a short step lacks (space-separated), `plain` the nameless sibling of a key with {name} ("" where it has none): the face measures text and icons against its room and draws `plain` when they pass it.
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
-import { fill, capLine } from "./words.mjs";
+import { fill, capLine, restedWho } from "./words.mjs";
 import { growIn } from "../age-words.mjs";
 
 const speciesWord = (id) => (id && frameOf(id)?.species.name) || "";
@@ -28,11 +28,13 @@ export function aboardWords(sv, frame) {
 }
 // The foot's cells for the goal (UI ruling 12-26). Docked mid-expedition with something aboard the line is "The expedition is still out ·
 // <hold part>" and breaks at " · ": the middle keeps the first part and the right cell the hold part when the right cell has no words of
-// its own (`need` empty); when it has, the middle shows only the hold part. A hold part wider than its cell (`fits(cell, text)`, the
-// face's measure) says the plate's own line instead (strings.goal.expHoldShort); the box keeps the full count. Returns { subject, need? }.
+// its own (`need` empty); when it has, the middle shows only the hold part. A line with no hold part says its `plain` when the long one
+// is wider than the middle cell. A hold part wider than its cell (`fits(cell, text)`, the face's measure)
+// says the plate's own line instead (strings.goal.expHoldShort); the box keeps the full count. Returns { subject, need? }.
 export function footCells(goal, need, fits, short) {
   const [head, hold] = goal.aim === "expOut" ? goal.text.split(" · ") : [goal.text];
-  if (!hold) return { subject: goal.text };
+  // no hold part: the nameless line when the long one does not fit (never a cut name)
+  if (!hold) return { subject: goal.plain && !fits("subject", goal.text) ? goal.plain : goal.text };
   const cell = need ? "subject" : "need", said = fits(cell, hold) ? hold : short;
   return need ? { subject: said } : { subject: head, need: said };
 }
@@ -60,6 +62,12 @@ export function goalWords(goal, docked, frame) {
   if (st.key === "findPod" && !vals.species) return out(G.step.goOut);
   if (st.key === "findPod" && goal.key === "pair" && name && G.step.findPodPair) return out(fill(G.step.findPodPair, vals));   // the next goal with its reason (first-session scheme moment 19)
   if (st.key === "grow" && !(st.species ?? goal.species)) return out(G.step.growAny);   // no species known yet: "Grow a pod"
+  if (st.key === "pairTime") {   // the receipt's word for who is rested
+    const { many, who } = restedWho(st.names);
+    // the nameless sibling: the count line, when the names do not fit
+    const count = fill(G.step.pairTimeMany, { who: String(st.names.length) });
+    return out(fill(many ? G.step.pairTimeMany : st.pairs > 1 ? G.step.pairTimeSome : G.step.pairTime, { who }), many ? "" : count);
+  }
   if (st.key === "bud") return budWords(st, G.step.bud);
   if (st.key === "openBay" && st.crates === 1) return out(G.step.openBayOne);   // one crate: the signed one-crate words
   const t = G.step[st.key]; if (typeof t !== "string") return null;

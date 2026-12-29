@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The book · Miniature Beasts</title>
+<meta name="description" content="A book of 256 pages on the mibis and their lands. Read it here, page by page.">
+<script>
+/* Night by the visitor's own clock. */
+(function () { var h = new Date().getHours(); document.documentElement.dataset.time = (h < 6 || h >= 20) ? 'night' : 'day'; })();
+</script>
+<link rel="preload" href="../fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../bands.css">
+<link rel="stylesheet" href="../pages.css">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="wordmark" href="../">Miniature Beasts</a>
+  <nav aria-label="Places">
+    <a href="../#b3">World</a>
+    <a href="../game/">Game</a>
+    <a href="./" class="here" aria-current="page">Book</a>
+    <a href="../devices/">Devices</a>
+  </nav>
+  <a class="btn play" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+</div></header>
+
+<main class="pg">
+<section class="k-open" aria-labelledby="title">
+  <h1 id="title">The <span>book.</span></h1>
+  <p class="lead">256 pages of the mibis and their nine lands: all twenty kinds, painted and set page by page. Read it here, from the first page to the last.</p>
+  <p class="lead">This is the proof, not yet the printed book. Pages still change.</p>
+  <p class="how">Turn with the arrow keys, the buttons, a swipe, or a tap at the edge of a page. The book remembers where you stopped.</p>
+  <a class="btn open" href="#reader">Open the book</a>
+</section>
+
+<section class="reader" id="reader" aria-label="The book" data-pages="pages.json">
+  <div class="book-stage" id="stage">
+    <div class="spread" id="spread" aria-live="off">
+      <div class="slot left" id="slot-left"></div>
+      <div class="slot right" id="slot-right"></div>
+    </div>
+    <div class="edge prev" id="edge-prev" aria-hidden="true"></div>
+    <div class="edge next" id="edge-next" aria-hidden="true"></div>
+  </div>
+  <div class="bar">
+    <button type="button" class="turn" id="prev" aria-label="Previous page">‹</button>
+    <p class="now" id="now" role="status">Page 1 of 256</p>
+    <form class="jump" id="jump">
+      <label for="to">Go to page</label>
+      <input id="to" name="to" type="number" inputmode="numeric" min="1" max="256" value="1">
+      <button type="submit" class="go">Go</button>
+    </form>
+    <button type="button" class="turn" id="next" aria-label="Next page">›</button>
+  </div>
+  <noscript><p class="nojs">The book needs scripts to turn its pages. The first page is <a href="pages/p001.webp">here</a>.</p></noscript>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <nav aria-label="Footer"><a href="../#b3">World</a><a href="../game/">Game</a><a href="/play/">Play</a><a href="./">Book</a><a href="../devices/">Devices</a></nav>
+</div></footer>
+
+<nav class="tabs" aria-label="Places">
+  <a href="../#b3"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg></span>World</a>
+  <a href="../game/"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="4"/><path d="M8 12h3M9.5 10.5v3"/></svg></span>Game</a>
+  <a class="tplay" href="/play/"><span class="ico" aria-hidden="true">✓</span>Play</a>
+  <a href="./" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h6a2 2 0 012 2v12a2 2 0 00-2-2H5zM19 5h-6v14a2 2 0 012-2h4z"/></svg></span>Book</a>
+  <a href="../devices/"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><circle cx="12" cy="17" r="1"/></svg></span>Devices</a>
+</nav>
+
+<script src="book.js"></script>
+</body>
+</html>
