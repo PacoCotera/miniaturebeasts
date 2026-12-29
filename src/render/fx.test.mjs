@@ -252,7 +252,7 @@ test('a Loika\'s game frames: four idle ones a beat (417 ms), six walk ones a ha
   assert.ok(wild_pose(fx, g, i, 8500 + WILD_TWEEN_MS, 1).at < 4);
 });
 
-test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half step) and eats in her four eat frames, '
+test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half step) and eats in her eat frames (head down held), '
   + 'but has no alert or shake picture', () => {
   const g = game_new();
   game_cr_clear(g);
@@ -269,7 +269,7 @@ test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half 
     assert.deepEqual([eating.alert, eating.shake], [-1, -1]);
     if (eaten[eaten.length - 1] !== eating.eat) eaten.push(eating.eat);
   }
-  assert.deepEqual(eaten, [0, 1, 2, 3], 'once through, in order, the last held');
+  assert.deepEqual(eaten, [0, 1, 2], 'once through to the head down, then held');
   assert.deepEqual([...idles].sort(), [0, 1, 2, 3]);
   game_cr_move(g, i, 6, 4, 1);
   wild_sync(fx, g, 8500, 1);
@@ -464,7 +464,7 @@ test('a wild one that hears him turns the carry ring to its heard picture for a 
   assert.equal(fx_live(fx, 200 + RING_HEARD_MS), 0);
 });
 
-test('a Loika eating plays her four eat frames once through, one each 417 ms, the last held; a Loika not eating has none', () => {
+test('a Loika eating plays her eat frames once through, one each 417 ms, to the head down held; a Loika not eating has none', () => {
   const g = game_new();
   game_cr_clear(g);
   const eater = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, st: ST_EAT }));
@@ -484,7 +484,7 @@ test('a Loika eating plays her four eat frames once through, one each 417 ms, th
   assert.equal(wild_pose(fx, g, fed, 5000, 1).eat, -1);
   night_eat_set(g.night, 3, 2);
   assert.ok(wild_pose(fx, g, fed, 5000, 1).eat >= 0, 'fed from his hand');
-  assert.deepEqual(frames, [0, 1, 2, 3], 'once through, in order, the last held');
+  assert.deepEqual(frames, [0, 1, 2], 'once through to the head down, then held');
   assert.equal(wild_pose(fx, g, eater, 5000, 0).eat, 2, 'without motion she holds the bow');
 });
 

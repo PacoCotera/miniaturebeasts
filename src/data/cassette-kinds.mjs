@@ -5,6 +5,8 @@
 export const CASSETTE_BLOCK_SP = [0, 2, 7, 11, 16, 19, 1, 6];
 export const CASSETTE_BLOCK_CODE = ['S01', 'S02', 'S08', 'S12', 'S17', 'S20', 'S03', 'S07'];   // the Station's code of each block's kind
 export const CASSETTE_SP_UNTUVA = 2;   // SP_UNTUVA of data/species.mjs
+export const CASSETTE_SP_RUPAR = 7;   // SP_RUPAR: her cassette lies a tile clear of her hole
+export const CASSETTE_SP_TUIKIS = 1;   // SP_TUIKIS: and a tile clear of her burrow
 export const CASSETTE_SP_LOIKA = 0;   // her cassettes wait until all three of a Loika's habits are noted, any one of another kind's
 // How many of a kind he must know before the next of its cassettes lies: the 1st at 1, then 3, 6, 10, 15, and the rare one at 21 (one
 // row to tune; a first guess, not measured in play).

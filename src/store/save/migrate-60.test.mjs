@@ -8,7 +8,12 @@ import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_FORMAT } from '../../data/save-limits.mjs';
 import { LAND_MEADOWS } from '../../data/hold.mjs';
 import { CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_MAX } from '../../data/cassette.mjs';
-import { CASSETTE_SPOT_STOPS, CASSETTE_SPOT_STONE } from '../../data/cassette-kinds.mjs';
+import { CASSETTE_SPOT_STOPS, CASSETTE_SPOT_STONE, CASSETTE_BLOCK_SP } from '../../data/cassette-kinds.mjs';
+import { CASSETTE_BLOCK } from '../../data/cassette.mjs';
+import { game_new } from '../../state/game.mjs';
+import { cassette_at } from '../../state/cassette.mjs';
+import { load_map } from '../../state/restore-map.mjs';
+import { cassette_place } from '../../ui/cassette-lines.mjs';
 
 test('owner, land and spot of an Untuva\'s cassette round-trip, in her kind\'s block', () => {
   const rec = save_new();
@@ -60,4 +65,34 @@ test('a Tuikis\'s stone cassette (spot 2, the byte past 127) lying and one in th
   assert.equal(back.err, SAVE_OK);
   assert.deepEqual([back.record.cassette_state[3], back.record.cassette_by[3]], [CASSETTE_GROUND, CASSETTE_SPOT_STONE << 6 | 63]);
   assert.deepEqual([back.record.cassette_state[4], back.record.cassette_by[4]], [CASSETTE_CARRIED, CASSETTE_SPOT_STONE << 6 | 7]);
+});
+
+test('a reload in the middle of a visit: each kind\'s lying cassette is where it was, with its place and owner', () => {
+  const rec = save_new();
+  const kinds = CASSETTE_BLOCK_SP.length;
+  for (let block = 0; block < kinds; block++) {
+    const k = block * CASSETTE_BLOCK;
+    rec.cassette_state[k] = CASSETTE_GROUND;
+    rec.cassette_cell[k] = 20 + block;
+    rec.cassette_x[k] = 3 + block;
+    rec.cassette_y[k] = 30 + block;
+    rec.cassette_owner[k] = 100 + block;
+    rec.cassette_land[k] = LAND_MEADOWS;
+    rec.cassette_by[k] = (block === 1 ? CASSETTE_SPOT_STOPS : block === 6 ? CASSETTE_SPOT_STONE : 0) << 6 | (block + 1);
+  }
+  const back = codec_read(codec_write(rec));
+  assert.equal(back.err, SAVE_OK);
+  const game = game_new();
+  game.cassette.count = CASSETTE_MAX;   // the realm's set is handed in by the platform at every start
+  load_map(back.record, game);
+  for (let block = 0; block < kinds; block++) {
+    const k = block * CASSETTE_BLOCK;
+    assert.equal(cassette_at(game.cassette, LAND_MEADOWS, 20 + block, 3 + block, 30 + block), k, 'kind ' + block + ' lies where it was');
+    assert.equal(game.cassette.owner[k], 100 + block);
+    assert.equal(game.cassette.by[k], rec.cassette_by[k]);
+    assert.equal(cassette_place(game.cassette, k), cassette_place(Object.assign(game_new().cassette, {
+      by: rec.cassette_by, owner: rec.cassette_owner }), k), 'the place line is the same');
+  }
+  assert.equal(game.cassette.card, -1);
+  assert.equal(game.cassette.visit, -1);
 });
