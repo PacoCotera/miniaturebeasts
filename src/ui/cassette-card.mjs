@@ -24,7 +24,7 @@ const BOX_MARGIN = 16;            // the box keeps 8 px off each side of the scr
 // Makes the parts as children of the message box (`dsc`, `dsc_rare`: the 18 x 24
 // card pictures' image descriptors, the ordinary one and the rare one); the screen holds them and hands them back.
 export function cassette_card_build(box, dsc, dsc_rare) {
-  const card = { dsc, dsc_rare, square: 0, pic: 0, title: 0, by: 0, look: [0, 0, 0], foot: 0, parts: [] };
+  const card = { dsc, dsc_rare, square: 0, pic: 0, title: 0, by: 0, by2: 0, look: [0, 0, 0], foot: 0, parts: [] };
   card.square = lv.obj_create(box);
   lv.obj_set_scrollable(card.square, 0);
   lv.obj_set_size(card.square, SQUARE_SIZE, SQUARE_SIZE);
@@ -36,9 +36,10 @@ export function cassette_card_build(box, dsc, dsc_rare) {
   card.pic = image_make(box, dsc, SCREEN_W, 0);
   card.title = type_label_make(box, COL_BONE, TYPE_BIG);
   card.by = type_label_make(box, COL_FOG, TYPE_NORMAL);
+  card.by2 = type_label_make(box, COL_FOG, TYPE_NORMAL);   // the rest of a whose-bed line that broke in two: a line of its own, as the looks are
   for (let i = 0; i < CASSETTE_LOOKS_MAX; i++) card.look[i] = type_label_make(box, COL_LOOK, TYPE_NORMAL);
   card.foot = type_label_make(box, COL_FOG, TYPE_NORMAL);
-  card.parts = [card.square, card.pic, card.title, card.by, ...card.look, card.foot];
+  card.parts = [card.square, card.pic, card.title, card.by, card.by2, ...card.look, card.foot];
   return card;
 }
 
@@ -62,8 +63,11 @@ export function cassette_card_put(card, lines, rare) {
   lv.obj_set_pos(card.pic, SQUARE_AT[0] + PIC_AT[0], SQUARE_AT[1] + PIC_AT[1]);
   lv.label_set_text(card.title, lines[0]);
   lv.obj_set_pos(card.title, TEXT_X, TITLE_Y);
-  lv.label_set_text(card.by, lines[1]);
+  const by = lines[1].split('\n');
+  lv.label_set_text(card.by, by[0]);
   lv.obj_set_pos(card.by, TEXT_X, BY_Y);
+  lv.label_set_text(card.by2, rows > 0 ? by[1] : '');
+  if (rows > 0) lv.obj_set_pos(card.by2, TEXT_X, BY_Y + LINE_STEP);
   for (let i = 0; i < CASSETTE_LOOKS_MAX; i++) {
     lv.label_set_text(card.look[i], i < looks ? lines[2 + i] : '');
     if (i < looks) lv.obj_set_pos(card.look[i], TEXT_X, LOOK_Y + (i + rows) * LINE_STEP);
