@@ -265,7 +265,7 @@ export function light_cross_draw(light, status, pixels, draw) {
   other.set(pixels);
   light_set(light, level_of(from), from, level);
   light.hero_by = hero;
-  light.night_cross = from === PART_NIGHT || to === PART_NIGHT ? 1 : 0;   // wild_marks_draw: no sign past the night's sight
+  light.night_cross = status.part === PART_NIGHT ? 1 : 0;   // wild_marks_draw: no sign past the night's sight, only while the clock is in the night
   draw(other);
   light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
   light.hero_by = hero;
