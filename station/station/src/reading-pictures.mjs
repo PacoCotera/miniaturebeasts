@@ -58,11 +58,18 @@ export class Pane {
   constructor(w, h) { this.w = w; this.h = h; this.c = new Float32Array(w * h * 3); this.a = new Float32Array(w * h); }
   // a source colour (rgb 0..1) at alpha `as` over pixel i, in `mode`
   put(i, s, as, mode = "normal") {
+    if (mode === "normal") return this.putRGB(i, s[0], s[1], s[2], as);
     if (as <= 0) return; const ab = this.a[i], o = i * 3;
     let cs = s;
     if (mode === "color") { const cb = [this.c[o], this.c[o + 1], this.c[o + 2]]; const mix = setLum(s, lum(cb)); cs = [0, 1, 2].map((k) => (1 - ab) * s[k] + ab * mix[k]); }
     else if (mode !== "normal") { const f = MODES[mode]; cs = [0, 1, 2].map((k) => (1 - ab) * s[k] + ab * f(this.c[o + k], s[k])); }
     const ao = as + ab * (1 - as); for (let k = 0; k < 3; k++) this.c[o + k] = ao > 0 ? (as * cs[k] + ab * this.c[o + k] * (1 - as)) / ao : 0; this.a[i] = ao;
+  }
+  // a colour (r, g, b: 0..1) at alpha `as` over pixel i, normal mode, with nothing allocated: the put of every pixel loop
+  putRGB(i, r, g, b, as) {
+    if (as <= 0) return; const ab = this.a[i], o = i * 3, c = this.c, ao = as + ab * (1 - as), n = 1 - as;
+    if (ao > 0) { c[o] = (as * r + ab * c[o] * n) / ao; c[o + 1] = (as * g + ab * c[o + 1] * n) / ao; c[o + 2] = (as * b + ab * c[o + 2] * n) / ao; } else { c[o] = 0; c[o + 1] = 0; c[o + 2] = 0; }
+    this.a[i] = ao;
   }
   // another pane over this one at (x, y), its alpha times `k` (a group's mask or opacity)
   over(p, x, y, k = null) { for (let yy = 0; yy < p.h; yy++) for (let xx = 0; xx < p.w; xx++) { const X = x + xx, Y = y + yy; if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) continue; const j = yy * p.w + xx, al = p.a[j] * (k ? k(xx, yy, X, Y) : 1); if (al > 0) this.put(Y * this.w + X, [p.c[j * 3], p.c[j * 3 + 1], p.c[j * 3 + 2]], al); } }
@@ -191,18 +198,26 @@ function paintRingPic(out, rp) {
   const [lx, ly, lw, lh] = rp.rect, x0 = lx + rp.inset, y0 = ly + rp.inset, w = lw - 2 * rp.inset, h = lh - 2 * rp.inset;
   paintPage(out, x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y0, w, h, rp.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null; const inner = clamp01(0.5 - (sd + rp.border)); return edge - inner > 0 ? [PAGE_ORANGE, edge - inner] : null; });
 }
+// The room's 544 x 408 painting scaled to cover a window (W x H): done once for a painting and a size, read by her page's stage and by her chapter's room alike
+const COVERED = new WeakMap();
+function roomCovered(bg, W, H) {
+  const s = Math.max(W / 544, H / 408), bw = Math.round(544 * s), bh = Math.round(408 * s), key = `${bw}x${bh}`; let by = COVERED.get(bg);
+  if (!by) COVERED.set(bg, (by = new Map()));
+  if (!by.has(key)) by.set(key, { sc: resample(bg, 544, 408, bw, bh), bw, bh });
+  return by.get(key);
+}
 export function pageStagePicture(r) {
   const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H);
   const bg = (r.sleep && hasAsset(r.sleep.scene) && assetOf(r.sleep.scene).rgba()) || pixels("vivarium-near-day-544x408");   // a sleeper's page: the scene in the light now on
-  for (let i = 0; i < W * H; i++) { out.c.set(r.panel.ground.map((v) => v / 255), i * 3); out.a[i] = 1; }
-  if (bg) { const s = Math.max(LW / 544, LH / 408), bw = Math.round(544 * s), bh = Math.round(408 * s), sc = resample(bg, 544, 408, bw, bh), ox = Math.round((LW - bw) * 0.5), oy = Math.round((LH - bh) * 0.6);
-    for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.put((LY + y) * W + LX + x, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], 1); } }
+  const ground = r.panel.ground.map((v) => v / 255); for (let i = 0; i < W * H; i++) { out.c.set(ground, i * 3); out.a[i] = 1; }
+  if (bg) { const { sc, bw, bh } = roomCovered(bg, LW, LH), ox = Math.round((LW - bw) * 0.5), oy = Math.round((LH - bh) * 0.6);
+    for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.putRGB((LY + y) * W + LX + x, sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255, 1); } }
   { const cx = LX + LW * 0.45, cy = LY + LH * 0.45, rx = Math.max(LW * 0.45, LW * 0.55) * Math.SQRT2, ry = Math.max(LH * 0.45, LH * 0.55) * Math.SQRT2;   // the shade: clear to 45 % of the ellipse, then 42 % of #080a10 out to the corner
-    paintPage(out, LX, LY, LX + LW, LY + LH, (x, y) => { const t = Math.hypot((x - cx) / rx, (y - cy) / ry); return t <= 0.45 ? null : [[8 / 255, 10 / 255, 16 / 255], 0.42 * clamp01((t - 0.45) / 0.55)]; }); }
+    for (let y = LY; y < LY + LH; y++) for (let x = LX; x < LX + LW; x++) { const t = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (t > 0.45) out.putRGB(y * W + x, 8 / 255, 10 / 255, 16 / 255, clamp01(0.42 * clamp01((t - 0.45) / 0.55))); } }
   if (r.sleep && hasAsset(r.sleep.curl)) paintSleeper(out, r, [LX, LY, LW, LH], assetOf(r.sleep.curl));
   const body = r.bare || r.sleep ? null : pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) { const bw = r.body.w, bh = Math.round((bw * 312) / 304), sc = resample(body, 304, 312, bw, bh);
-    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const X = r.body.x + x, Y = r.body.y + y, i = (y * bw + x) * 4; if (X < LX || Y < LY || X >= LX + LW || Y >= LY + LH || !sc[i + 3]) continue; out.put(Y * W + X, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], sc[i + 3] / 255); } }
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const X = r.body.x + x, Y = r.body.y + y, i = (y * bw + x) * 4; if (X < LX || Y < LY || X >= LX + LW || Y >= LY + LH || !sc[i + 3]) continue; out.putRGB(Y * W + X, sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255, sc[i + 3] / 255); } }
   for (const s of r.spots) { const [x1, y1, x2, y2] = s.line; paintPage(out, Math.min(x1, x2) - 3, Math.min(y1, y2) - 3, Math.max(x1, x2) + 3, Math.max(y1, y2) + 3, (x, y) => [PAGE_CREAM, 0.85 * clamp01(1.5 - segDist(x, y, x1, y1, x2, y2))]); }
   for (const s of r.spots) { const [cx, cy] = s.at;
     if (s.ring) { const R = 44;   // the focus circle (3 px orange, a 4 px halo at 25 %, a soft glow at 40 %) round the chapter mark
@@ -256,7 +271,7 @@ function copyMarks(out, scale, cassIcon) {
 const sample = (rgba, sw, i) => [rgba[i * 4] / 255, rgba[i * 4 + 1] / 255, rgba[i * 4 + 2] / 255, rgba[i * 4 + 3] / 255];
 export function roomRGB(W, H, id, zoom, blur) {   // the room covered to the window (centred across, 60 % down), enlarged about the centre and blurred (box passes), as RGB 0..1; null when it is not placed
   const bg = pixels(id); if (!bg) return null;
-  const s = Math.max(W / 544, H / 408), bw = Math.round(544 * s), bh = Math.round(408 * s), sc = resample(bg, 544, 408, bw, bh), ox = Math.round((W - bw) * 0.5), oy = Math.round((H - bh) * 0.6), c = new Float32Array(W * H * 3);
+  const { sc, bw, bh } = roomCovered(bg, W, H), ox = Math.round((W - bw) * 0.5), oy = Math.round((H - bh) * 0.6), c = new Float32Array(W * H * 3);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = Math.min(bw - 1, Math.max(0, Math.round((x - W / 2) / zoom + W / 2) - ox)), Y = Math.min(bh - 1, Math.max(0, Math.round((y - H / 2) / zoom + H / 2) - oy)), i = (Y * bw + X) * 4; c.set([sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], (y * W + x) * 3); }
   for (let pass = 0; pass < (blur ? 3 : 0); pass++) for (const horiz of [true, false]) { const t = new Float32Array(c.length), n = horiz ? W : H, m = horiz ? H : W, k = Math.round(blur * 0.55);
     for (let b = 0; b < m; b++) for (let a = 0; a < n; a++) { let r = 0, g = 0, bl = 0, cnt = 0; for (let d = -k; d <= k; d++) { const q = Math.min(n - 1, Math.max(0, a + d)), j = (horiz ? b * W + q : q * W + b) * 3; r += c[j]; g += c[j + 1]; bl += c[j + 2]; cnt++; } const o = (horiz ? b * W + a : a * W + b) * 3; t[o] = r / cnt; t[o + 1] = g / cnt; t[o + 2] = bl / cnt; }
