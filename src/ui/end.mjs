@@ -42,7 +42,7 @@ import {
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
-import { put, cargo_line_set, cassette_carried } from './cargo.mjs';
+import { put, cargo_line_set, cargo_cassettes } from './cargo.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
 
 const LINE_N = 10;
@@ -236,7 +236,7 @@ function crate_bare_label(bay, i, holds) {
 
 // A hold of cassettes alone (no pod, no sleeper): what End will do says they go in the crate.
 function end_lines_cassettes_preview(game, lines, sleeper_name) {
-  const cass = cassette_carried(game.cassette);
+  const cass = cargo_cassettes(game);
   if (cass > 0 && game.hold.pod_n === 0 && sleeper_name === '' && end_branch(game) === END_SEAL) {
     end_lines_preview_cassettes(cass, game.bay.count, lines);
   }
