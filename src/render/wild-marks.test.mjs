@@ -149,7 +149,7 @@ test('in a herd the four squares stand under the one whose name shows, else the 
   for (const k of [near, far]) { game_cr_state(g, k, ST_IDLE, 0); game_cr_calm(g, k, 12); }
   const pips_of = (tag, k) => {
     const pixels = new Uint8Array(VIEW_W * VIEW_H);
-    const sc = { game: g, glint: null, marks: MARKS, sunk: 0, st: { tag } };
+    const sc = { game: g, glint: null, light: { night_cross: 0 }, marks: MARKS, sunk: 0, st: { tag } };
     wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), sc, k, X, Y);
     return pixels.filter((c) => c >= 30).length;
   };
