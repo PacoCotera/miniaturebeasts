@@ -1,8 +1,10 @@
 // The step across the map's edge into the land beyond: the rules ask, main changes the land (main-change.mjs), the rule finishes the step
 // (rules/expedition.mjs). slot: that land's slot in the atlas (-1 none); cell: the cell across; tile: the tile he lands on, y * 256 + x
-// (-1 on the reach view); dir: the way he stepped; along: the row or column he left on; from: the cell he left. Run-time, not saved.
+// (-1 on the reach view); dir: the way he stepped; along: the row or column he left on; from: the cell he left; landed: 1 from a crossing
+// on the reach view until his next map step or his going in (the place he goes into is the first of the land he came into).
+// Run-time, not saved.
 export function cross_new() {
-  return { slot: -1, cell: -1, tile: -1, dir: 0, along: -1, from: -1 };
+  return { slot: -1, cell: -1, tile: -1, dir: 0, along: -1, from: -1, landed: 0 };
 }
 
 // The step asks for the land of `slot`, the cell across and the tile he lands on, from `from`; the way and

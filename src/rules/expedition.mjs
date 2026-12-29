@@ -13,7 +13,7 @@ import { finds_action } from './finds.mjs';
 import { pods_put_check, pods_hills_place } from './pods.mjs';
 import { PUT_NONE } from '../data/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { LANDK_HILLS } from '../data/map.mjs';
+import { LANDK_HILLS, LANDK_TALLWOOD } from '../data/map.mjs';
 import { PHASE_SEALED, REP_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
 import { night_fall_elsewhere } from './night.mjs';
@@ -57,6 +57,7 @@ import { landing_of, landing_entry } from './landing.mjs';
 import { map_cross_finish, map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
+import { spawn_meets } from './spawn-meets.mjs';
 import { turn_arrive, turn_world_pass, turn_catch_up } from './turn.mjs';
 import { camp_find_dawn } from './prints.mjs';
 import { feed_name_sight } from './feed.mjs';
@@ -150,6 +151,12 @@ function arrive_place(game, world, slot) {
   dock_pods_place(game, world.lv[slot], game.x, game.y);
 }
 
+// He came into the Hills or the Tallwood from another land: the land's own kind stands where he can walk to her (rules/spawn-meets.mjs).
+function meets_arrive(game, world, slot) {
+  const land = realm_land_kind(world.realm, world.slot);
+  if (land === LANDK_HILLS || land === LANDK_TALLWOOD) spawn_meets(game, world.lv[slot], land);
+}
+
 // He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
@@ -193,6 +200,7 @@ function set_out(game, world) {
   const cell = game.cursor;
   const offered = realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
   if (!offered || world_slot(world, cell) < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
+  game.cross.landed = 0;   // a crossing of the last expedition does not move the kind on this one's first ✓
   dug_set_out(game.dug);   // what a Rupar left is gone; first, so the night below turns a way dug yesterday (not today's)
   night_before_set_out(game);
   dock_expedition_out(game);   // the Probe's plates and tier as they stand
@@ -227,6 +235,8 @@ function go_in(game, world) {
   lines_apply(game, world, slot);
   const at = landing_entry(game, world.lv[slot], game.last_dir);
   arrive(game, world, at, game.last_dir >= 0 ? game.last_dir : DIR_UP, -1);
+  if (game.cross.landed === 1) meets_arrive(game, world, slot);
+  game.cross.landed = 0;
 }
 
 // Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y
@@ -298,14 +308,14 @@ function cross_edge(game, world, dir) {
   game_set_last_dir(game, dir);
   game_cross_ask(game, verdict.far === null ? world.slot : verdict.far.slot, verdict.to, verdict.land, from);
   if (verdict.far !== null) return;   // main changes the land and the rule finishes the step (expedition_cross_finish)
-  cross_step(game, world, game.cross);
+  cross_step(game, world, game.cross, 0);
   game_cross_clear(game);
 }
 
 // The rest of a step across the edge, in the world he steps into (`world`): the cost of the step in the light of the place he comes from,
 // the map's own turns and the arrival. `ask` is the request (state/cross.mjs): the cell across, the tile he lands on, the way, the row or
 // column he left on and the cell he left.
-function cross_step(game, world, ask) {
+function cross_step(game, world, ask, from_land) {
   const left = world.lv[game.slot];
   const slot = world_slot(world, ask.cell);
   game_set_cell(game, ask.cell, slot);
@@ -318,6 +328,7 @@ function cross_step(game, world, ask) {
   // a crossing is a map action: the pods fall in the place across, before he comes down into it
   dark_check(game, world.lv[slot], 1);
   arrive(game, world, ask.tile, ask.dir, ask.along);
+  if (from_land === 1) meets_arrive(game, world, game.slot);
   // the crossing returns before the press's own hold: the tile he crossed on is the one remembered
   status_hold_fruit(game, world.lv[game.slot]);
   game_emit(game, EV_CROSSED, ask.from, game.cell);
@@ -342,7 +353,7 @@ export function expedition_cross_finish(game, world, ask, made) {
   weather_cross(game, ask.dir);   // the rain over him is the rain over him on the far side
   strike_cross(game);   // a strike that waited for him is made none
   if (ask.tile < 0) map_cross_finish(game, world, ask);
-  else cross_step(game, world, ask);
+  else cross_step(game, world, ask, 1);
   // the land is named the first time he stands in it
   if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), 0);
 }
