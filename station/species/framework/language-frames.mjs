@@ -83,9 +83,8 @@ const KEEP = {
 export const LOIKA_REACH = { "signature.size": { low: 0, high: 0.26 } };
 // The kinds with a rare cassette, each the same reach on its own Signature size (same clamp, type 0.265), grown past big: the Loika's
 // crest, the Rupar's slats (S08), the Azkon's hooked tail (S07), the Untuva's lobe fan (S02), the Wickle's plume spiral (S17), the
-// Peplos's quiff (S12): all the kinds with a rare cassette.
-export const RUPAR_REACH = LOIKA_REACH;
-const REACH_OF = { S01: LOIKA_REACH, S08: RUPAR_REACH, S07: LOIKA_REACH, S02: LOIKA_REACH, S17: LOIKA_REACH, S12: LOIKA_REACH };
+// Peplos's quiff (S12), the Tuikis's glowing tail tip (S03), the Tuliko's coin crest (S20): all the kinds with a rare cassette.
+const REACH_OF = Object.fromEntries(["S01", "S02", "S03", "S07", "S08", "S12", "S17", "S20"].map((k) => [k, LOIKA_REACH]));
 
 // The records an anchor's frame fixes by hand (its type), beyond the roster's proportions.
 const FIXED = {

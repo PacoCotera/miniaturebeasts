@@ -15,7 +15,7 @@ const frame = JSON.parse(readFileSync(path.resolve(here, "../../species/frames/l
 const SIZE = "signature.size", size = LOCI.get(SIZE), FAR = 0.363051;
 const ids = Array.from({ length: 12 }, (_, i) => i + 1);
 const num = (c) => (typeof c === "number" ? c : copyValue(gridLocus(size, 10), c));
-const kinds = Object.fromEntries(["S02", "S07", "S08", "S12", "S17"].map((id) => [id, JSON.parse(readFileSync(path.resolve(here, `../../species/frames/language/species-${id}.json`), "utf8"))]));
+const kinds = Object.fromEntries(["S02", "S03", "S07", "S08", "S12", "S17", "S20"].map((id) => [id, JSON.parse(readFileSync(path.resolve(here, `../../species/frames/language/species-${id}.json`), "utf8"))]));
 setFrames([frame, ...Object.values(kinds)]);
 
 test("the catalogue holds far (0.363051, the 74th step) from frame version 10; older frames and older digests do not move", () => {
