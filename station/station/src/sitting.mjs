@@ -155,8 +155,9 @@ const hasOwnPose = (st, m, h) => {
   const sp = speciesOf(m), stage = mibiStage(st, m), pose = poseFor(sp, stage, h).pose;
   return (HABIT_POSE[h] === "curl" || pose !== "curl");
 };
-// Her poses: every habit pose she has seen (a marked picture where one is placed, else the plain picture of her colours); only if none of them has a picture
-// (and a habit is seen) her stand (STAND), the picture of her own coat and marking. Decided from the placed pictures.
+// Her poses: every habit pose she has seen (a marked picture where one is placed, else the plain picture of her colours);
+// only if none of them has a picture (and a habit is seen) her stand (STAND), the picture of her own coat and marking.
+// Decided from the placed pictures.
 const posesOf = (st, m) => {
   const own = inFrameOrder(m, habitsOf(m)).filter((h) => hasOwnPose(st, m, h));
   return own.length || !habitsOf(m).length ? own : [STAND];

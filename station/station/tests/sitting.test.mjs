@@ -290,7 +290,7 @@ test("the offer: every pose she has seen, in the marked picture where one is pla
   const st = world(2), [spotted, saddle] = st.mibis;
   for (const m of [spotted, saddle]) { walked(st, m); T.recordHabit(st, m, "shake-dry"); }
   assert.deepEqual(T.offer(st, saddle).poses, ["shake-dry", "calm"], "the saddle has marked shake and calm pictures");
-  assert.deepEqual(T.offer(st, spotted).poses, ["shake-dry", "calm"], "no marked pose picture for the spotted: the plain pictures carry both poses she has seen");
+  assert.deepEqual(T.offer(st, spotted).poses, ["shake-dry", "calm"], "no marked pose picture for the spotted: the plain ones carry both");
   const k = world(0); S.seedAdults(k, "S03", 3, 4, settings);
   for (const m of k.mibis) { T.recordHabit(k, m, "dig"); T.recordHabit(k, m, "glow"); T.recordWalk(k, m, "wood"); }
   const lay = (m) => (coatOf("S03", ownLooks(frameOf("S03"), m)) ?? "").split("+")[1] ?? "plain";
