@@ -14,7 +14,7 @@ import { WORD_SPECIES } from '../data/species-words.mjs';
 import { WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import {
   WORD_RIDING_NONE, WORD_RIDING_BRING, WORD_RIDING_ALSO, WORD_RIDING_PAGES, WORD_RIDING_NOBODY, WORD_RIDING_TAKE, WORD_RIDING_NO_HEEL,
-  WORD_RIDING_HEEL, WORD_RIDING_WAITS, WORD_RIDING_HELP,
+  WORD_RIDING_YOUNG_ONE, WORD_RIDING_YOUNG_MANY, WORD_RIDING_YOUNG_SHORT, WORD_RIDING_HEEL, WORD_RIDING_WAITS, WORD_RIDING_HELP,
 } from '../data/riding-words.mjs';
 import { fill, panel, dashed } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
@@ -210,8 +210,11 @@ function frame_show(game) {
 function nobody_show(game, young) {
   away([obj.name, obj.kind, obj.heel, obj.her].concat(obj.help));
   if (young.length > 0) {   // young ones ride but none walks
-    away(obj.bring);
     put_centre(obj.none, WORD_RIDING_NO_HEEL, CENTRE, 150, TYPE_BIG);
+    let why = young.length === 1 ? type_clean(name_of(game, young[0])) + WORD_RIDING_YOUNG_ONE : WORD_RIDING_YOUNG_MANY;
+    if (type_w(why, 0, TYPE_NORMAL) > VIEW_W - 2 * MARGIN) why = WORD_RIDING_YOUNG_SHORT;
+    put_centre(obj.bring[0], why, CENTRE, 200, TYPE_NORMAL);
+    put_centre(obj.bring[1], '', CENTRE, 224, TYPE_NORMAL);
     return;
   }
   const first_days = game.dock.mibi_n === 0;

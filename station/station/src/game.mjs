@@ -388,7 +388,7 @@ const asked = (op, fields) => {
   return shellAsk.ask(op, fields);
 };
 // The browser saves the bytes as a file of this name (a link the page clicks); false when it cannot.
-function downloaded(name, bytes) {
+export function downloaded(name, bytes) {
   try {
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" })), link = document.createElement("a");
     link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove();
