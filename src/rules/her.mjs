@@ -107,6 +107,14 @@ export function her_can_find(game, id) {
   return game.her.seen_cell[id] >= 0 && (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) ? 1 : 0;
 }
 
+// Where and when she was last seen.
+function seen_fill(out, game, realm, id) {
+  out.seen = game.her.seen_cell[id] >= 0 ? 1 : 0;
+  out.seen_today = game.her.seen_turn[id] === game.days ? 1 : 0;
+  out.seen_turn = game.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
+  out.seen_land = out.seen === 1 ? realm.land[game.her.seen_cell[id]] : 0;
+}
+
 // Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, where and when she was last seen
 // (realm: the realm's lands), her state and her pod.
 export function her_fill(out, game, realm, id) {
@@ -125,10 +133,7 @@ export function her_fill(out, game, realm, id) {
   out.turn = game.her.turn[id];
   out.part = game.her.part[id];
   out.land = game.her.land[id];
-  out.seen = game.her.seen_cell[id] >= 0 ? 1 : 0;
-  out.seen_today = game.her.seen_turn[id] === game.days ? 1 : 0;
-  out.seen_turn = game.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
-  out.seen_land = out.seen === 1 ? realm.land[game.her.seen_cell[id]] : 0;
+  seen_fill(out, game, realm, id);
   out.find = her_can_find(game, id);
   out.from = game.her.from[id];
   out.pod = pod_of(game, id);
