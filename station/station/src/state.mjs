@@ -681,7 +681,8 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   const shelved = new Set(st.cassettes.map((kept) => kept.key));
   keepCassettes(st, sv);
   // the cassettes that came home outside a crate (a dark Probe's End, a full Bay, a dock mid-walk): the arrival names them
-  const crated = new Set((sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay).flatMap((c) => (Array.isArray(c.cassettes) ? c.cassettes : [])));
+  const aboard = (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay);
+  const crated = new Set(aboard.flatMap((c) => (Array.isArray(c.cassettes) ? c.cassettes : [])));
   const loose = st.cassettes.map((kept) => kept.key).filter((key) => !shelved.has(key) && !crated.has(key));
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the dock is full" : ""));
   return { ok: true, docked: true, loose, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };

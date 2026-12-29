@@ -164,7 +164,8 @@ export function end_case_show(view, game, now, sendable) {
   const sleeper = end_sleeper(game.hold);
   const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
   const supplies = game.hold.mat[0] + game.hold.mat[1] + game.hold.mat[2] > 0 ? 1 : 0;
-  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines, cargo_cassettes(game), supplies);
+  const held = { pods: game.hold.pod_n, cass: cargo_cassettes(game), supplies };
+  end_lines_preview(end_branch(game), held, game.bay.count, sleeper_name, lines);
   if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
   if (end_seals(game) === 0) {
     tally_hide();
@@ -369,7 +370,7 @@ export function sealed_show(view, hart, game, st) {
   topbar_title(obj.top, type_clean(end_lines_title(rep.number)), goal_forms(game, st), game.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(game, st);
-  end_lines_outcome(rep, rep.pods, outcome, game.strike, crate_supplies(game, rep), cargo_cassettes(game));
+  end_lines_outcome(rep, rep.pods, outcome, game.strike, { supplies: crate_supplies(game, rep), satchel: cargo_cassettes(game) });
   if (end_lines_home(game)) end_lines_home_outcome(rep, outcome);
   let y = SEALED_Y;
   for (const row of sealed_rows(game, rep)) {

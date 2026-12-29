@@ -52,10 +52,11 @@ function end_lines_seals_what(pods, cass, supplies, supplies_word) {
   return text;
 }
 
-// What End will do, in the Case's panel (the reference's sealPreview): up to two lines. pods: the pods in the case, bay_n: the crates in
-// the Bay, sleeper: the name of the Loika asleep in the case ('' when none), cass: the cassettes in the satchel, supplies: 1 when any
-// supply is in the case.
-export function end_lines_preview(branch, pods, bay_n, sleeper, out, cass = 0, supplies = 0) {
+// What End will do, in the Case's panel (the reference's sealPreview): up to two lines. hold: { pods: the pods in the case, cass: the
+// cassettes in the satchel, supplies: 1 when any supply is in the case }, bay_n: the crates in the Bay, sleeper: the name of the Loika
+// asleep in the case ('' when none).
+export function end_lines_preview(branch, hold, bay_n, sleeper, out) {
+  const { pods, cass = 0, supplies = 0 } = hold;
   out.length = 0;
   if (branch === END_NOTHING) { out.push(WORD_WAITS[0], WORD_WAITS[1]); return; }
   if (branch === END_FULL) {
@@ -137,10 +138,29 @@ function end_lines_sealed_has(rep, pods, supplies) {
   return [end_lines_hold(pods, WORD_AND, WORD_SUPPLIES), WORD_PLUS.trim() + ' ' + end_lines_cassettes(cass)];
 }
 
+// The card of a crate sealed: "Sealed", what it holds (the cassettes on a line of their own when pods or supplies ride too), the yield.
+function end_lines_sealed(rep, pods, supplies, out) {
+  out.head = WORD_SEALED;
+  const has = end_lines_sealed_has(rep, pods, supplies);
+  out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + has[0]);
+  if (has.length > 1) out.lines.push(has[1]);
+  if (rep.places > 0) out.lines.push(end_lines_yield(rep));
+}
+
+// The card of a full Bay: the finds stay in the hold, the cassettes ride in the satchel, a break would lose the finds.
+function end_lines_kept(rep, satchel, out) {
+  out.head = WORD_BAY_FULL[0];
+  out.lines.push(WORD_BAY_FULL[1]);
+  if (satchel > 0) out.lines.push(end_lines_satchel(satchel));
+  if (rep.places > 0) out.lines.push(end_lines_yield(rep));
+  out.lines.push(WORD_BAY_FULL[2]);
+}
+
 // The sealed screen's outcome block: the headline and its lines (reference's drawSealed). out: { head, lines: [] }. Returns
-// nothing. pods: the pods in the sealed crate (0 when none). strike: the strike record (the break's cost). supplies: 1 when any of the
-// sealed crate's three supplies is in it. satchel: the cassettes that ride in the satchel, outside any crate (a break or a full Bay).
-export function end_lines_outcome(rep, pods, out, strike, supplies = 0, satchel = 0) {
+// nothing. pods: the pods in the sealed crate (0 when none). strike: the strike record (the break's cost). extra: { supplies: 1 when any
+// of the sealed crate's three supplies is in it, satchel: the cassettes that ride outside any crate (a break or a full Bay) }.
+export function end_lines_outcome(rep, pods, out, strike, extra = {}) {
+  const { supplies = 0, satchel = 0 } = extra;
   out.lines.length = 0;
   out.head = '';
   out.gave = end_lines_gave(rep);
@@ -150,19 +170,9 @@ export function end_lines_outcome(rep, pods, out, strike, supplies = 0, satchel 
   } else if (rep.kind === REP_WAITED) {
     out.head = WORD_NOTHING_EXPLORED;
     out.lines.push(WORD_WORLD_WAITS[0], WORD_WORLD_WAITS[1]);
-  } else if (rep.kind === REP_SEALED) {
-    out.head = WORD_SEALED;
-    const has = end_lines_sealed_has(rep, pods, supplies);
-    out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + has[0]);
-    if (has.length > 1) out.lines.push(has[1]);
-    if (rep.places > 0) out.lines.push(end_lines_yield(rep));
-  } else if (rep.kind === REP_KEPT) {
-    out.head = WORD_BAY_FULL[0];
-    out.lines.push(WORD_BAY_FULL[1]);
-    if (satchel > 0) out.lines.push(end_lines_satchel(satchel));
-    if (rep.places > 0) out.lines.push(end_lines_yield(rep));
-    out.lines.push(WORD_BAY_FULL[2]);
-  } else if (rep.kind === REP_EMPTY) {
+  } else if (rep.kind === REP_SEALED) end_lines_sealed(rep, pods, supplies, out);
+  else if (rep.kind === REP_KEPT) end_lines_kept(rep, satchel, out);
+  else if (rep.kind === REP_EMPTY) {
     out.head = WORD_EMPTY_CRATE;
   }
 }

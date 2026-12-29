@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { end_lines_hint, end_lines_preview, end_lines_mend, end_lines_gave, end_lines_outcome, end_lines_tally_word, end_lines_hold, end_lines_turn, end_lines_crate_has, end_lines_home_outcome } from './end-lines.mjs';
-import { END_NOTHING, END_FULL, END_EMPTY, END_SEAL, END_NIGHT, REP_SEALED, REP_KEPT, REP_WAITED, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
+import { END_NOTHING, END_FULL, END_EMPTY, END_SEAL, END_NIGHT, REP_SEALED, REP_WAITED, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
+import { REP_KEPT } from '../data/end.mjs';
 
 
 test('where the start lies: by the way in a place, by the cells on the map', () => {
@@ -13,26 +14,26 @@ test('where the start lies: by the way in a place, by the cells on the map', () 
 
 test('what End will do is said as the reference says it', () => {
   const out = [];
-  end_lines_preview(END_NOTHING, 0, 0, '', out);
+  end_lines_preview(END_NOTHING, { pods: 0 }, 0, '', out);
   assert.deepEqual(out, ['Nothing explored · the world waits', 'your finds stay in the hold']);
-  end_lines_preview(END_SEAL, 0, 0, '', out);
+  end_lines_preview(END_SEAL, { pods: 0 }, 0, '', out);
   assert.deepEqual(out, ['Seals the supplies · crate 1 of 3', 'The Station takes it when you dock']);
-  end_lines_preview(END_SEAL, 2, 1, '', out);
+  end_lines_preview(END_SEAL, { pods: 2 }, 1, '', out);
   assert.equal(out[0], 'Seals two pods + supplies · crate 2 of 3');
-  end_lines_preview(END_NIGHT, 2, 0, 'Gale', out);
+  end_lines_preview(END_NIGHT, { pods: 2 }, 0, 'Gale', out);
   assert.deepEqual(out, ['Seals Gale, asleep + one pod + supplies · crate 1 of 3', 'She wakes at the Station']);
-  end_lines_preview(END_FULL, 1, 3, 'Gale', out);
+  end_lines_preview(END_FULL, { pods: 1 }, 3, 'Gale', out);
   assert.deepEqual(out, ['Bay full · Gale wakes here at first light · dock to empty the bay']);
-  end_lines_preview(END_EMPTY, 0, 0, '', out);
+  end_lines_preview(END_EMPTY, { pods: 0 }, 0, '', out);
   assert.deepEqual(out, []);
 });
 
 test('a lost plate adds "Docking mends the Shield" after what End does, except where End waits', () => {
   const out = [];
-  end_lines_preview(END_EMPTY, 0, 0, '', out);
+  end_lines_preview(END_EMPTY, { pods: 0 }, 0, '', out);
   end_lines_mend(END_EMPTY, out);
   assert.deepEqual(out, ['Docking mends the Shield']);
-  end_lines_preview(END_NOTHING, 0, 0, '', out);
+  end_lines_preview(END_NOTHING, { pods: 0 }, 0, '', out);
   end_lines_mend(END_NOTHING, out);
   assert.equal(out.includes('Docking mends the Shield'), false);
 });
@@ -65,11 +66,11 @@ test('the sealed screen says what the days gave and what the crate holds', () =>
 
 test('a crate with a cassette says it: the preview, the card, the Case\'s label and the card after the dock; a crate with none is as it was', () => {
   const out = [];
-  end_lines_preview(END_SEAL, 0, 0, '', out, 2, 0);
+  end_lines_preview(END_SEAL, { pods: 0, cass: 2, supplies: 0 }, 0, '', out);
   assert.deepEqual(out, ['Seals 2 cassettes · crate 1 of 3', 'The Station takes it when you dock']);
-  end_lines_preview(END_SEAL, 0, 0, '', out, 2, 1);
+  end_lines_preview(END_SEAL, { pods: 0, cass: 2, supplies: 1 }, 0, '', out);
   assert.equal(out[0], 'Seals the supplies + 2 cassettes · crate 1 of 3');
-  end_lines_preview(END_SEAL, 1, 0, '', out, 1, 0);
+  end_lines_preview(END_SEAL, { pods: 1, cass: 1, supplies: 0 }, 0, '', out);
   assert.equal(out[0], 'Seals one pod + supplies + 1 cassette · crate 1 of 3');
   const alone = { kind: REP_SEALED, number: 1, days: 1, places: 2, tier: 1, data: 0, acts: 0, cass: 1 };
   const card = { head: '', lines: [] };
@@ -79,12 +80,12 @@ test('a crate with a cassette says it: the preview, the card, the Case\'s label 
   assert.equal(card.lines[0], 'Expedition 1 · supplies');
   end_lines_outcome({ ...alone, data: 3, cass: 2 }, 1, card, null);
   assert.deepEqual(card.lines.slice(0, 2), ['Expedition 1 · one pod and supplies', '+ 2 cassettes']);
-  end_lines_outcome({ ...alone, cass: 2 }, 0, card, null, 1);
+  end_lines_outcome({ ...alone, cass: 2 }, 0, card, null, { supplies: 1 });
   assert.deepEqual(card.lines.slice(0, 2), ['Expedition 1 · supplies', '+ 2 cassettes']);
   const dark = { ...alone, kind: REP_BREAK, cass: 0 };
-  end_lines_outcome(dark, 0, card, { dark_pods: 0, dark_mat: [0, 0, 0] }, 0, 3);
+  end_lines_outcome(dark, 0, card, { dark_pods: 0, dark_mat: [0, 0, 0] }, { satchel: 3 });
   assert.equal(card.lines[0], '3 cassettes ride in the satchel.');
-  end_lines_outcome({ ...alone, kind: REP_KEPT, cass: 0 }, 0, card, null, 0, 1);
+  end_lines_outcome({ ...alone, kind: REP_KEPT, cass: 0 }, 0, card, null, { satchel: 1 });
   assert.equal(card.lines[1], '1 cassette rides in the satchel.');
   const bay = { pod_n: [0], mat: [0, 0, 0], cass_n: [3], num: [1] };
   assert.equal(end_lines_crate_has(bay, 0), '3 cassettes');

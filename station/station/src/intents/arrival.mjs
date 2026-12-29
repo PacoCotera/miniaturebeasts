@@ -35,7 +35,6 @@ export function interrupted(h) {
 export function startShow(h, r, over) {
   const a = arrivalOf(h.st, h.sv, r);
   const empties = S.emptyWaiting(h.st);
-  const loose = ((r && r.loose) || []).map((key) => S.cassetteHeld(h.st, key)).filter(Boolean);   // came home outside a crate
   if (!a.crates && !empties.length) {   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown
     if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500);   // (no line while the expedition is still out)
     habitPlates(h, a); return true;
@@ -44,7 +43,7 @@ export function startShow(h, r, over) {
   const emptied = empties.map((rec) => { rec.shown = true; return emptyCrateOf(rec); });
   const crates = [...plays.map((play) => withPair(crateOf(play), h.st.tripRecs.find((rec) => rec.num === play.c.n))),
     ...emptied].sort((x, y) => x.num - y.num);   // oldest first
-  if (loose.length) crates.push(withLoose(crates.pop(), loose));
+  addLoose(h.st, r, crates);
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   keepLastTrip(h.st, crates);
   warmCassettes(crates);
@@ -57,6 +56,12 @@ export function startShow(h, r, over) {
   showFirst(h, crates, back);
   warmAhead(h, plays, arrival ? "pods" : "vivarium");
   return true;
+}
+
+// The cassettes that came home outside a crate join the crate that opens last, so the arrival names each (the dock's `loose`).
+function addLoose(st, r, crates) {
+  const held = ((r && r.loose) || []).map((key) => S.cassetteHeld(st, key)).filter(Boolean);
+  if (held.length && crates.length) crates.push(withLoose(crates.pop(), held));
 }
 
 // The cassettes a crate lifts are drawn from the signed cut-out of the case: its master comes in before the press that lifts it.
