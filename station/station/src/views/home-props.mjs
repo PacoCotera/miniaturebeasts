@@ -4,7 +4,7 @@
 import * as S from "../state.mjs";
 import { frameOf, genomeDigest, restLowOf } from "../genome.mjs";
 import { movingIds, playable, movingFigure } from "../moving.mjs";
-import { standLook, placedAt, coatOf, coatMaster, COAT_TRAITS, coatFacesLeft } from "../stands.mjs";
+import { standLook, placedAt, coatOf, coatMaster, youngMarkedReduced, COAT_TRAITS, coatFacesLeft } from "../stands.mjs";
 import { asset as assetOf } from "../../../ui/assets.mjs";
 import { ownLooks } from "../looks.mjs";
 import { layeredStand, standPictureId, standFigure, standVariant, curlPicture, curlOfStand, viewFigureHeight, viewFactor, factorPlace, factorPicture } from "../layered-stand.mjs";
@@ -37,7 +37,7 @@ export const mibiPictureOf = (st, mb, size, settings, light = "day", view = "def
   if (pf) return { id: pf.id + (light === "day" ? "" : ":" + light), stage: pf.stage, size: [...size], factor: pf.f, master: pf.master };
   const fac = factorOf(sp, grown, size, view, coatFor(sp, mb)); if (fac) return { id: fac.id + (light === "day" ? "" : ":" + light), stage: fac.stage, size: [...size], factor: fac.f, master: fac.master };
   const { stage, size: drawn } = lookOf(st, mb, size, settings);
-  const want = coatFor(sp, mb), base = `mibi-${stage === "juvenile" ? "juvenile" : "adult"}-${sp}-${drawn[0]}x${drawn[1]}`, coat = want && coatMaster(base, sp, want) !== base ? want : null;   // a coat is named only where its master is placed
+  const want = coatFor(sp, mb), base = `mibi-${stage === "juvenile" ? "juvenile" : "adult"}-${sp}-${drawn[0]}x${drawn[1]}`, coat = want && (coatMaster(base, sp, want) !== base || (stage === "juvenile" && youngMarkedReduced(sp, want, drawn[0], drawn[1]))) ? want : null;   // a coat is named only where its master is placed
   return { id: mibiPictureId(genomeDigest(mb.genome) + (coat ? "~" + coat : ""), stage, drawn, light), stage, size: drawn, ...(coat ? { coat } : {}) };
 };
 // A species with no layered stand in a factor view (the mibi collection's: vivarium, vivariumHouse, vivariumCard; stand-sizes.json `factor`): its stage's signed 304 x 312 stand reduced once by the view's factor, bottom-centred
