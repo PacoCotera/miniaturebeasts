@@ -46,12 +46,6 @@ function on_site(sites, x, y) {
   return false;
 }
 
-// May she be put on tile (x, y): his ground, MEET_FROM or more from him, free, no bush, stone or site.
-function meets_fits(game, level, walked, x, y) {
-  if (cheb(x, y, game.x, game.y) < MEET_FROM || walked[y * level.grid.width + x] === 0 || spot_free(game, level, x, y) === 0) return false;
-  return (stand_on(game, level, x, y, -1) & (STAND_PIECE | STAND_SET | STAND_PAWN)) === 0 && !on_site(level.cw.sites, x, y);
-}
-
 // The tile nearest him that fits, one in his sight and on the screen before any other, ties to the lower tile; -1 for none.
 function meets_tile(game, level, walked) {
   const grid = level.grid;
@@ -59,9 +53,11 @@ function meets_tile(game, level, walked) {
   let best_key = 1 << 30;
   for (let y = Math.max(0, game.y - MEET_NEAR); y <= Math.min(grid.height - 1, game.y + MEET_NEAR); y++) {
     for (let x = Math.max(0, game.x - MEET_NEAR); x <= Math.min(grid.width - 1, game.x + MEET_NEAR); x++) {
-      if (!meets_fits(game, level, walked, x, y)) continue;
-      const shown = sight_reaches(game, x, y) === 1 && first_shown(game, level, x, y) === 1;
-      const key = (shown ? 0 : NOT_SEEN) + cheb(x, y, game.x, game.y) * 4096 + y * 64 + x;
+      // may she be put here: his ground, MEET_FROM or more from him, free, no bush, stone or site
+      if (cheb(x, y, game.x, game.y) < MEET_FROM || walked[y * grid.width + x] === 0 || spot_free(game, level, x, y) === 0) continue;
+      if ((stand_on(game, level, x, y, -1) & (STAND_PIECE | STAND_SET | STAND_PAWN)) !== 0 || on_site(level.cw.sites, x, y)) continue;
+      const unseen = 1 - sight_reaches(game, x, y) * first_shown(game, level, x, y);
+      const key = unseen * NOT_SEEN + cheb(x, y, game.x, game.y) * 4096 + y * 64 + x;
       if (key < best_key) { best_key = key; best = y * grid.width + x; }
     }
   }
