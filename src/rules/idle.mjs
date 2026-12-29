@@ -30,6 +30,7 @@ import { stones_near, stones_press_check } from './stones.mjs';
 import { marks_near } from './marks.mjs';
 import { partner_dig_check, partner_dig_press } from './partner-dig.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
+import { landmark_rest } from './keep.mjs';
 
 const TARGET_NONE = 0;
 const TARGET_POD = 1;
@@ -112,8 +113,8 @@ function target_next(game, world, lv) {
     target.y = game.y + 60 * idle_way_vy(lead);
     return;
   }
-  // away from the start: the flag is the way back (the reference's nearestSend)
-  if (game.start_cell >= 0 && game.cell !== game.start_cell) {
+  // away from the start: the flag is the way back (the reference's nearestSend); not at night by a found landmark (the rest)
+  if (game.start_cell >= 0 && game.cell !== game.start_cell && landmark_rest(game) === 0) {
     const dx = (game.start_cell % MAP_W) - (game.cell % MAP_W);
     const dy = ((game.start_cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0);
     target.kind = TARGET_FLAG;
