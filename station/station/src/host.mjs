@@ -6,7 +6,7 @@
 // The rules are state.mjs's, the screens' state is game.mjs's UI, and the key's rule call is intents/*: nothing here decides a rule or a layout.
 import {
   G, FX, UI, SPECS, LAYER, msg, goScreen, save, saveSettings, need, docked, hasWorld, podById, mibiById, onScreenChange, stationDate,
-  activeCompanion, mirrorDock, Copies, bringCopyBack, Sleeping, wakeRealm, Move, bringRealmIn, takeOver
+  activeCompanion, mirrorDock, Copies, bringCopyBack, Sleeping, wakeRealm, Move, bringRealmIn, takeOver, downloaded
 } from "./game.mjs";
 import * as S from "./state.mjs";
 import { speciesStatus } from "./library.mjs";
@@ -19,6 +19,7 @@ import { measureRole } from "../../ui/specs/measure.mjs";
 import { goalWords, companionWords, statusWords, nearestWords, footCells } from "./views/goal-words.mjs";
 import { mibiPictureOf, mibiReq } from "./views/home-props.mjs";
 import { dropLight } from "./light-grade.mjs";
+import { portraitsFile, portraitsName } from "./portrait-export.mjs";
 import { readyPortraitName } from "./sitting.mjs";
 import { STEP_ID } from "./room-steps.mjs";
 import { vivariumBuild } from "./views/vivarium-props.mjs";
@@ -42,7 +43,7 @@ import { idleBuild } from "./views/idle-props.mjs";
 import { isPageId, pagePod, PAGE_PREFIX } from "./page.mjs";
 import { incubatorBuild } from "./views/incubator-props.mjs";
 import { sittingBuild } from "./views/sitting-props.mjs";
-import { keepScenes } from "./portrait-scene.mjs";
+import { keepScenes, portraitPieces } from "./portrait-scene.mjs";
 import { newSit } from "./intents/sitting.mjs";
 import { incubatorTick } from "./intents/incubator.mjs";
 import { enter as enterHabitat, endMeet } from "./intents/habitat.mjs";
@@ -276,6 +277,15 @@ export async function keepPortraitScenes(only = null) {
   const deps = { register: (reqs) => registerPictures(reqs, env), asset: (id) => assetOf(id, ENV) };
   const made = await keepScenes({ st: G.st, sv: G.sv, settings: G.settings }, SPECS, deps, only); if (made) save(); return made;
 }
+// Save my portraits (Settings, Move your realm): one file on this device with the scenes of the delivered portraits (portrait-export.mjs). { ok, n, name } or { ok: false, why: "none" | "not saved" }.
+export async function savePortraits() {
+  const env = { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome };
+  const deps = { register: (reqs) => registerPictures(reqs, env), asset: (id) => assetOf(id, ENV) };
+  const pieces = await portraitPieces({ st: G.st, sv: G.sv, settings: G.settings }, SPECS, deps), bytes = await portraitsFile(pieces);
+  if (!bytes) return { ok: false, why: "none" };
+  const name = portraitsName(Date.now());
+  return downloaded(name, bytes) ? { ok: true, n: pieces.length, name } : { ok: false, why: "not saved" };
+}
 // The carry's flight picture (frame.json cues.flight): what the ring is on, small enough to go 1:1 to the key's cue (the face never scales a picture): a mibi's house picture. { id, requests } or null.
 function flightRequest(sub) {
   const C = SPECS.frame.regions.cues.flight ?? {}, requests = [], req = reqOf(requests); let id = "";
@@ -416,7 +426,7 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
     move: Move, bringIn: bringRealmIn, takeover: { get now() { return UI.takeover; }, give: takeOver, drop: () => { UI.takeover = null; } },
     sleeping: { get list() { return Sleeping.list; }, wake: wakeRealm },
     motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
-    keepScenes: keepPortraitScenes,
+    keepScenes: keepPortraitScenes, savePortraits,
     // The frame loop's call: what was scheduled and is due runs, in order; then the room key kept through a hold is dispatched once the hold is over.
     frame: () => {
       const t = nowMs(); timers.sort((a, b) => a.t - b.t);
