@@ -81,10 +81,11 @@ const KEEP = {
 // past big is stamped on the registry's frame 10 (genome.mjs stampFrameOf).
 // A quarter of the wild width past big, capped by the grid's last step ("far", 0.363051).
 export const LOIKA_REACH = { "signature.size": { low: 0, high: 0.26 } };
-// The kinds with a rare cassette, each the same reach on its own Signature size (same clamp, type 0.265): the Loika's crest,
-// the Rupar's slats (S08), the Azkon's hooked tail (S07), the Untuva's lobe fan (S02), grown past big.
+// The kinds with a rare cassette, each the same reach on its own Signature size (same clamp, type 0.265), grown past big: the Loika's
+// crest, the Rupar's slats (S08), the Azkon's hooked tail (S07), the Untuva's lobe fan (S02), the Wickle's plume spiral (S17), the
+// Peplos's quiff (S12): all the kinds with a rare cassette.
 export const RUPAR_REACH = LOIKA_REACH;
-const REACH_OF = { S01: LOIKA_REACH, S08: RUPAR_REACH, S07: LOIKA_REACH, S02: LOIKA_REACH };
+const REACH_OF = { S01: LOIKA_REACH, S08: RUPAR_REACH, S07: LOIKA_REACH, S02: LOIKA_REACH, S17: LOIKA_REACH, S12: LOIKA_REACH };
 
 // The records an anchor's frame fixes by hand (its type), beyond the roster's proportions.
 const FIXED = {
