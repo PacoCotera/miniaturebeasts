@@ -3,7 +3,7 @@
 import { fill, counted, capLine, dayWords } from "./words.mjs";
 import { typedGrid } from "../key-check.mjs";
 
-export const MOVE_LINES = ["out", "in", "key", "portraits"];   // the list's four lines; the ring ids are copy0 to copy3 (the copies list's look)
+export const MOVE_LINES = ["out", "in", "key", "portraits"];   // the four lines; the ring ids are copy0 to copy3 (the copies list's look)
 
 // What the recovery key's line says: ends {kid}, none yet, or (a key waits for its hold) not written down yet.
 function keyWords(move, words) {
@@ -38,7 +38,8 @@ function keyLine(words, move) {
 // Save my portraits: what the file holds, and how many portraits there are to put in it.
 function portraitsLine(words, st) {
   const n = (st?.mibis ?? []).filter((one) => one.portrait?.state === "delivered").length;
-  return { title: words.title, blocks: [{ kind: "para", text: words.para }, { kind: "facts", text: n ? fill(words.count, { n }) : words.none }], foot: words.foot, ok: words.ok };
+  const facts = { kind: "facts", text: n ? fill(words.count, counted(n)) : words.none };
+  return { title: words.title, blocks: [{ kind: "para", text: words.para }, facts], foot: words.foot, ok: words.ok };
 }
 
 // The four lines beside the focused line's detail.
@@ -47,7 +48,8 @@ export function moveList(model, spec) {
   const cur = ids.includes(model.ui?.f) ? model.ui.f : ids[0], at = ids.indexOf(cur);
   const titles = [words.out.title, words.in.title, words.key.title, words.portraits.title];
   const rows = ids.map((id, line) => ({ id, title: titles[line] }));
-  const one = [outLine(words.out, move?.saved, model.docked), inLine(words.in), keyLine(words.key, move), portraitsLine(words.portraits, model.st)][at];
+  const lines = [outLine(words.out, move?.saved, model.docked), inLine(words.in), keyLine(words.key, move)];
+  const one = [...lines, portraitsLine(words.portraits, model.st)][at];
   const detail = { key: cur, title: one.title, blocks: one.blocks, foot: one.foot };
   const focus = { cur, targets: ids.map((id) => ({ id, group: id })) };
   return {

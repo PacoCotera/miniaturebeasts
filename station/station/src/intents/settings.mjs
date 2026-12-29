@@ -3,9 +3,10 @@
 //          opens its three lines; ✓ on Sleeping realms opens the list of the realms asleep (when there are any). ✓ does nothing on the other rows
 //          yet: the plates that Put this realm to sleep opens come with the sleep's own screens. With the developer setting the rows are seven and six fit: the pad past the ones shown moves the window (ui.win;
 //          the face says edge:up and edge:down).
-//   move   Move your realm's four lines (the fourth, "Save my portraits", saves one file of the scenes of the portraits made) (the copies list's look): ✓ on "Take it out as a file" takes the realm out (the first time the
+//   move   Move your realm's four lines (the copies list's look): ✓ on "Take it out as a file" takes the realm out (the first time the
 //          recovery key is shown first); on "Your recovery key" it shows the key that waits or makes a new one; "Bring one in from a file"
 //          opens the browser's file picker, and a file that passes its checks opens the bring-in step; ← goes back to the rows
+//          and "Save my portraits" saves one file with the scenes of the portraits made (none made: it says so)
 //   in     Bring in a realm: the file against now, what is kept first and, for a file this device does not know,
 //          the key typed in the field (UI.settings.typed; the page's own text input); a ✓ held for 3 seconds proves
 //          the file (the docked Companion's signature, or the key), keeps today's realm, brings the file's realm in

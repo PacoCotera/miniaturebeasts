@@ -21,7 +21,8 @@ export function injectPortraitSource(digest, rgba, w = 528, h = 392) {
 export const dropPortraitSources = () => { SOURCES.clear(); OPENINGS.clear(); };
 export async function digestOf(rgba) { const h = new Uint8Array(await crypto.subtle.digest("SHA-256", rgba)); return [...h.slice(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
 
-// The painted picture of a portrait, when the release carries one: baked/portraits/<digest>.png, 528×392 (the digest is that of the scene it was painted from). Opaque RGBA, or null when there is none, it does not load or it is not that size: the scene then stays.
+// The painted picture of a portrait when the release carries one: baked/portraits/<digest>.png, 528×392 (the digest is that of the
+// scene it was painted from). Opaque RGBA; null when there is none, it does not load or it is another size: the scene then stays.
 const PAINTED = new URL("../../../baked/portraits/", import.meta.url).href;
 export async function paintedOpening(digest) {
   try {

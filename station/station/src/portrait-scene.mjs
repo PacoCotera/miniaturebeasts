@@ -5,6 +5,7 @@
 import { sittingBuild } from "./views/sitting-props.mjs";
 import { MasterPending } from "../../ui/assets.mjs";
 import { ensureMasters } from "./masters.mjs";
+import { portraitsFile, portraitsName } from "./portrait-export.mjs";
 import { mibiReq } from "./views/home-props.mjs";
 import { digestOf, injectPortraitSource, portraitOpening, paintedOpening } from "./portrait-source.mjs";
 
@@ -65,7 +66,7 @@ export function sceneOf(state, mibi, specs, { register, asset }, mask = false) {
   return { rgba: out, width: OPENING[0], height: OPENING[1] };
 }
 
-// Her own awake stand in her own coat at the sitting window's 304x312 (transparent around her), as the game draws it: what the art route repaints from.
+// Her own awake stand in her own coat at the sitting window's 304x312 (clear around her), as the game draws it.
 const STAND = [304, 312];
 export function standOf(state, mibi, { register, asset }) {
   const { st, seen } = seenOf(state, mibi), requests = [];
@@ -84,7 +85,8 @@ async function again(make) {
 }
 const sceneWhole = (state, mibi, specs, deps) => again(() => sceneOf(state, mibi, specs, deps));
 
-// For the art route: of every delivered portrait, its scene as the page now makes it (not the painted file), its outline in the scene, her stand and the digest the painted file is named by.
+// For the art route, of every delivered portrait: its scene as the page now makes it (never the painted file), her outline in it,
+// her stand and the digest a painted file is named by.
 export async function portraitPieces(state, specs, deps) {
   const out = [];
   for (const mibi of state.st.mibis) {
@@ -96,6 +98,14 @@ export async function portraitPieces(state, specs, deps) {
   return out;
 }
 
+// Save my portraits (Settings, Move your realm): one file on this device with the pieces of every delivered portrait.
+// { ok, name }, or { ok: false, why: "none" | "not saved" }. `download(name, bytes)` is the browser's save.
+export async function savePortraitsFile(state, specs, deps, download) {
+  const pieces = await portraitPieces(state, specs, deps), bytes = await portraitsFile(pieces), name = portraitsName(Date.now());
+  if (!bytes) return { ok: false, why: "none" };
+  return download(name, bytes) ? { ok: true, name } : { ok: false, why: "not saved" };
+}
+
 // Make the scene of every delivered portrait whose opening is not kept (a new delivery, a reload, an old sitting; `only` limits it
 // to one mibi): writes `digest` and keeps the opening. Returns the number made.
 export async function keepScenes(state, specs, deps, only = null) {
@@ -105,10 +115,13 @@ export async function keepScenes(state, specs, deps, only = null) {
     const sat = mibi.portrait; if (!sat || sat.state !== "delivered") continue;
     if (sat.digest && portraitOpening(sat.digest)) continue;
     const scene = await sceneWhole(state, mibi, specs, deps); if (!scene) continue;
-    const digest = await digestOf(scene.rgba);
-    // a painted picture of this scene (baked/portraits/<digest>.png) is the opening when the release has one; else the scene
-    if (injectPortraitSource(digest, (await paintedOpening(digest)) ?? scene.rgba, scene.width, scene.height).error) continue;
+    const digest = await keepOpening(scene); if (!digest) continue;
     sat.digest = digest; made++;
   }
   return made;
+}
+// Keeps the scene's opening, or the painted picture of it when the release has one (baked/portraits/<digest>.png): the digest, or "".
+async function keepOpening(scene) {
+  const digest = await digestOf(scene.rgba), painted = await paintedOpening(digest);
+  return injectPortraitSource(digest, painted ?? scene.rgba, scene.width, scene.height).error ? "" : digest;
 }
