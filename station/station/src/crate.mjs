@@ -29,6 +29,15 @@ export function crateOf(play) {
   return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], landmarkKinds: crate.landmarkKinds ?? [], gained, things };
 }
 
+// The crate that opens last, with the cassettes that came home outside a crate (keys, the dock's `loose`) among its things: each is named
+// with her name as a sealed one is, before the finds.
+export function withLoose(crate, held) {
+  if (!held.length) return crate;
+  const at = crate.things.findIndex((thing) => thing.kind === "find");
+  const rows = held.map((cassette) => ({ kind: "cassette", cassette }));
+  return { ...crate, things: at < 0 ? [...crate.things, ...rows] : [...crate.things.slice(0, at), ...rows, ...crate.things.slice(at)] };
+}
+
 // The crate with what its expedition did to the pairing time (the trip record's `pair`, state.mjs turnPairTime): the receipt says it.
 export const withPair = (crate, rec) => ({ ...crate, pair: rec?.pair ?? null });
 

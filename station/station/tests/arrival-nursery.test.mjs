@@ -246,6 +246,18 @@ test("a walk that carried nothing opens an empty crate once: sealed, and one ✓
   crateIntent(h, "crate.next", "confirm"); assert.equal(h.ui.crate, null, "one ✓ closes it, never opened, no receipt");
 });
 
+test("a cassette that comes home outside a crate is named at the arrival, on the crate that opens last", () => {
+  const { host: g } = dock({ pods: [], trips: [{ n: 5, days: 1, walked: 1 }] });
+  g.sv.cassettes = [{ no: 3, seed: 7, owner: 4, name: "mallow", words: ["saddle"], spot: 0, cassette: { species: "S01", looks: {} } }];
+  const r = S.dockKey(g.st, g.sv, settings, T0, true);
+  assert.deepEqual(r.loose, ["7:3"]);
+  showCrate(g, r, "home");
+  assert.deepEqual(g.ui.crate.crate.things.map((thing) => [thing.kind, thing.cassette?.name]), [["cassette", "mallow"]]);
+  const words = crateBuild({ st: g.st, ui: g.ui.crate, pods: Sg }, ui("crate.json"));
+  assert.equal(words.line.subject, "One thing to unpack");
+  assert.deepEqual(S.dockKey(g.st, g.sv, settings, T0, true).loose, [], "named once: the next dock has it on the shelf already");
+});
+
 test("a dock waits while her page or the Nursery is open", async () => {
   const { interrupted } = await import("../src/intents/arrival.mjs");
   const { host: h } = dock({ pods: [] }); h.specs.frame = { navigation: { dock: { stays: [], namerStays: true } } };

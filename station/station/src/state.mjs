@@ -678,9 +678,13 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   const habits = [], home = mergeCare(st, sv, habits);
   // after crossCrates: the trip records are there to carry the receipt's pairing line
   const cross = crossCrates(st, sv), n = bayCrates(st).length, rested = turnPairTime(st, sv);
+  const shelved = new Set(st.cassettes.map((kept) => kept.key));
   keepCassettes(st, sv);
+  // the cassettes that came home outside a crate (a dark Probe's End, a full Bay, a dock mid-walk): the arrival names them
+  const crated = new Set((sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay).flatMap((c) => (Array.isArray(c.cassettes) ? c.cassettes : [])));
+  const loose = st.cassettes.map((kept) => kept.key).filter((key) => !shelved.has(key) && !crated.has(key));
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the dock is full" : ""));
-  return { ok: true, docked: true, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
+  return { ok: true, docked: true, loose, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
 }
 // The world's events a crate carries (the Companion's `world.ev`, specs/world-events.md): [kind, place, who, n]. The kinds the Companion says; a kind or a shape this Station does not know is skipped, never an error.
 export const WORLD_EV_KINDS = ["grown", "elder", "lampLow", "lampOut", "shift", "herd", "storm", "fruit", "stirring", "young", "quiet"];

@@ -290,7 +290,6 @@ export function report_new() {
     sealed: -1,         // writer: report_set. The crate's place in the Bay when one was sealed, else -1.
     pods: 0,            // writer: report_set. The pods the sealed crate held; kept after the Station takes the crate, for the card.
     cass: 0,            // writer: report_set. The cassettes the sealed crate held; kept the same way.
-    cass: 0,            // writer: report_set. The cassettes the sealed crate held; kept the same way.
   };
 }
 

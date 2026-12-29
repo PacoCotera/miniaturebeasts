@@ -24,7 +24,7 @@ import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '
 import { loika_name } from '../data/loika-names.mjs';
 import {
   end_lines_preview, end_lines_mend, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_home, end_lines_home_outcome,
-  end_lines_bay, end_lines_station, end_lines_cassettes, end_lines_preview_cassettes,
+  end_lines_bay, end_lines_station, end_lines_cassettes,
   end_lines_turn_head,
   end_lines_turn,
 } from './end-lines.mjs';
@@ -163,8 +163,8 @@ export function end_case_show(view, game, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(game.hold);
   const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
-  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines);
-  end_lines_cassettes_preview(game, lines, sleeper_name);
+  const supplies = game.hold.mat[0] + game.hold.mat[1] + game.hold.mat[2] > 0 ? 1 : 0;
+  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines, cargo_cassettes(game), supplies);
   if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
   if (end_seals(game) === 0) {
     tally_hide();
@@ -234,12 +234,11 @@ function crate_bare_label(bay, i, holds) {
   return bay.cass_n[i] > 0 && bay.pod_n[i] === 0 && mats === 0 ? end_lines_cassettes(bay.cass_n[i]) : '';
 }
 
-// A hold of cassettes alone (no pod, no sleeper): what End will do says they go in the crate.
-function end_lines_cassettes_preview(game, lines, sleeper_name) {
-  const cass = cargo_cassettes(game);
-  if (cass > 0 && game.hold.pod_n === 0 && sleeper_name === '' && end_branch(game) === END_SEAL) {
-    end_lines_preview_cassettes(cass, game.bay.count, lines);
-  }
+// 1 when any of the three supplies is in the crate the report names (still in the Bay), else 0.
+function crate_supplies(game, rep) {
+  if (rep.sealed < 0 || rep.sealed >= game.bay.count) return 0;
+  const at = rep.sealed * MAT_COUNT;
+  return game.bay.mat[at] + game.bay.mat[at + 1] + game.bay.mat[at + 2] > 0 ? 1 : 0;
 }
 
 // One crate icon of the screen: crate `i` of the Bay, or the empty crate of a walk that brought nothing (spot.none), or a free place, at
@@ -370,7 +369,7 @@ export function sealed_show(view, hart, game, st) {
   topbar_title(obj.top, type_clean(end_lines_title(rep.number)), goal_forms(game, st), game.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(game, st);
-  end_lines_outcome(rep, rep.pods, outcome, game.strike);
+  end_lines_outcome(rep, rep.pods, outcome, game.strike, crate_supplies(game, rep), cargo_cassettes(game));
   if (end_lines_home(game)) end_lines_home_outcome(rep, outcome);
   let y = SEALED_Y;
   for (const row of sealed_rows(game, rep)) {

@@ -6,7 +6,7 @@ import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { arrivalOf, tallyThings } from "../arrival.mjs";
 import { openNursery } from "./nursery.mjs";
-import { crateOf, emptyCrateOf, startCrate, keepLastTrip, withPair } from "../crate.mjs";
+import { crateOf, emptyCrateOf, startCrate, keepLastTrip, withPair, withLoose } from "../crate.mjs";
 import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
 import { ensureMasters, screenGroup } from "../masters.mjs";
@@ -35,6 +35,7 @@ export function interrupted(h) {
 export function startShow(h, r, over) {
   const a = arrivalOf(h.st, h.sv, r);
   const empties = S.emptyWaiting(h.st);
+  const loose = ((r && r.loose) || []).map((key) => S.cassetteHeld(h.st, key)).filter(Boolean);   // came home outside a crate
   if (!a.crates && !empties.length) {   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown
     if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500);   // (no line while the expedition is still out)
     habitPlates(h, a); return true;
@@ -43,6 +44,7 @@ export function startShow(h, r, over) {
   const emptied = empties.map((rec) => { rec.shown = true; return emptyCrateOf(rec); });
   const crates = [...plays.map((play) => withPair(crateOf(play), h.st.tripRecs.find((rec) => rec.num === play.c.n))),
     ...emptied].sort((x, y) => x.num - y.num);   // oldest first
+  if (loose.length) crates.push(withLoose(crates.pop(), loose));
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   keepLastTrip(h.st, crates);
   warmCassettes(crates);
