@@ -200,6 +200,7 @@ function set_out(game, world) {
   const cell = game.cursor;
   const offered = realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
   if (!offered || world_slot(world, cell) < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
+  game.cross.landed = 0;   // a crossing of the last expedition does not move the kind on this one's first ✓
   dug_set_out(game.dug);   // what a Rupar left is gone; first, so the night below turns a way dug yesterday (not today's)
   night_before_set_out(game);
   dock_expedition_out(game);   // the Probe's plates and tier as they stand
