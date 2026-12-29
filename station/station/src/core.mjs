@@ -291,6 +291,7 @@ export function keepBehindConfirm(run) {
   const at = Math.max(0, waiting.lastIndexOf("confirm"));
   if (!CORE.held) hatchConfirm = false;
   if (!hatchConfirm || waiting.indexOf("back", at) >= 0) return false;
+  if (!waiting.includes("confirm")) waiting.push("confirm");   // the card's own ✓ was taken as the same press (waits): it opens the namer first
   waiting.push({ run }); return true;
 }
 function press(k, replay = false) {
