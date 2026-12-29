@@ -45,6 +45,7 @@ export function startShow(h, r, over) {
     ...emptied].sort((x, y) => x.num - y.num);   // oldest first
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   keepLastTrip(h.st, crates);
+  warmCassettes(h, crates);
   h.save();
   habitPlates(h, a);
   const things = tallyThings(tally), arrival = arrivalFor(pods, tally);
@@ -54,6 +55,12 @@ export function startShow(h, r, over) {
   showFirst(h, crates, back);
   warmAhead(h, plays, arrival ? "pods" : "vivarium");
   return true;
+}
+
+// The cassettes a crate lifts are drawn from the signed cut-out of the case: its master comes in before the press that lifts it.
+function warmCassettes(h, crates) {
+  const cuts = new Set(crates.flatMap((crate) => crate.things).filter((thing) => thing.kind === "cassette").map((thing) => (thing.cassette.rare ? "cassette-case-rare-cut" : "cassette-case-cut")));
+  if (cuts.size) ensureMasters([...cuts]).catch(() => {});
 }
 
 // He unpacks for many seconds: the pictures of where ✓ and ← go from here (the Nursery's group, or the room's) and the layers the crate's

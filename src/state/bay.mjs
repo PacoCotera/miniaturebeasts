@@ -94,8 +94,8 @@ export function bay_seal(bay, hold, trip, crate) {
   }
   bay.met_n[at] = trip.met_n;
   for (let i = 0; i < trip.met_n; i++) bay.met[at * KNOWN_MAX + i] = trip.met[i];
-  bay.cass_n[at] = crate.cass_n;
-  for (let i = 0; i < crate.cass_n; i++) bay.cass[at * CASSETTE_CRATE_MAX + i] = crate.cass[i];
+  bay.cass_n[at] = crate.cass_n | 0;
+  for (let i = 0; i < (crate.cass_n | 0); i++) bay.cass[at * CASSETTE_CRATE_MAX + i] = crate.cass[i];
   bay.count += 1;
   return at;
 }

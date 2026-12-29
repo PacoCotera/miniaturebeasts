@@ -14,6 +14,7 @@ import {
   WORD_EXPEDITION, WORD_DAYS_UNKNOWN, WORD_HOME_AGAIN, WORD_AT_STATION,
   WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_BROKE, WORD_BROKE_PODS, WORD_BROKE_EMPTY, WORD_BROKE_LOST,
   WORD_BROKE_MENDS, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS,
+  WORD_CASSETTES,
   WORD_MEANWHILE, WORD_WORLD_TURN,
 } from '../data/end-words.mjs';
 
@@ -35,9 +36,14 @@ export function end_lines_hold(pods, join, alone) {
   return WORD_NUM_SMALL[pods] + (pods === 1 ? WORD_POD_ONE : WORD_POD_MANY) + join + WORD_SUPPLIES;
 }
 
+// "1 cassette", "3 cassettes": the cassettes a crate holds.
+export function end_lines_cassettes(count) {
+  return plural(count, WORD_CASSETTES);
+}
+
 // What End will do, in the Case's panel (the reference's sealPreview): up to two lines. pods: the pods in the case, bay_n: the crates in
 // the Bay, sleeper: the name of the Loika asleep in the case ('' when none).
-export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
+export function end_lines_preview(branch, pods, bay_n, sleeper, out, cass = 0) {
   out.length = 0;
   if (branch === END_NOTHING) { out.push(WORD_WAITS[0], WORD_WAITS[1]); return; }
   if (branch === END_FULL) {
@@ -48,6 +54,7 @@ export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
   if (branch === END_EMPTY || branch === END_BREAK) return;
   const crate = WORD_SEALS[1] + (bay_n + 1) + WORD_SEALS[2] + BAY;
   if (sleeper !== '') out.push(WORD_SLEEP_SEALS[0] + sleeper + WORD_SLEEP_SEALS[1] + end_lines_rest(pods - 1) + crate, WORD_SLEEP_TAIL);
+  else if (pods === 0 && cass > 0) out.push(WORD_SEALS[0] + end_lines_cassettes(cass) + crate, WORD_SEALS_TAIL);
   else out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + crate, WORD_SEALS_TAIL);
 }
 
@@ -108,6 +115,14 @@ function end_lines_break(strike, out) {
   out.lines.push(WORD_BROKE_LOST[0] + (lost === '' ? WORD_BROKE_LOST[2] : lost), WORD_BROKE_MENDS);
 }
 
+// What the sealed crate held, as the card says it: the pods and supplies, and the cassettes (a crate of cassettes alone says only them).
+function end_lines_sealed_has(rep, pods) {
+  const cass = rep.cass | 0;
+  if (cass === 0) return end_lines_hold(pods, WORD_AND, WORD_SUPPLIES);
+  if (pods === 0 && rep.data === 0) return end_lines_cassettes(cass);
+  return end_lines_hold(pods, WORD_AND, WORD_SUPPLIES) + WORD_PLUS + end_lines_cassettes(cass);
+}
+
 // The sealed screen's outcome block: the headline and its lines (reference's drawSealed). out: { head, lines: [] }. Returns
 // nothing. pods: the pods in the sealed crate (0 when none). strike: the strike record (the break's cost).
 export function end_lines_outcome(rep, pods, out, strike) {
@@ -122,7 +137,7 @@ export function end_lines_outcome(rep, pods, out, strike) {
     out.lines.push(WORD_WORLD_WAITS[0], WORD_WORLD_WAITS[1]);
   } else if (rep.kind === REP_SEALED) {
     out.head = WORD_SEALED;
-    out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + end_lines_hold(pods, WORD_AND, WORD_SUPPLIES));
+    out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + end_lines_sealed_has(rep, pods));
     if (rep.places > 0) out.lines.push(end_lines_yield(rep));
   } else if (rep.kind === REP_KEPT) {
     out.head = WORD_BAY_FULL[0];
@@ -147,6 +162,7 @@ export function end_lines_home_outcome(rep, out) {
   out.lines.length = 0;
   out.lines.push(WORD_AT_STATION);
   if (rep.pods > 0) out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + plural(rep.pods, [WORD_POD_ONE, WORD_POD_MANY]));
+  else if ((rep.cass | 0) > 0) out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + end_lines_cassettes(rep.cass));
 }
 
 // Under the crates: "2 crates sealed · dock to transfer", then what the Station does.
@@ -168,6 +184,8 @@ export function end_lines_crate_has(bay, at) {
     const count = bay.mat[at * 3 + mats[i]];
     if (count > 0) text += (text === '' ? '' : ' · ') + count + WORD_CRATE_HAS[2 + i];
   }
+  const cass = bay.cass_n[at] | 0;
+  if (cass > 0) text += (text === '' ? '' : ' · ') + end_lines_cassettes(cass);
   return text;
 }
 

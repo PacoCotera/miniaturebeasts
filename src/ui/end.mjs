@@ -22,9 +22,10 @@ import { HUD_CRATE } from '../data/hud.mjs';
 import { MID } from './text.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../state/hold.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+import { cassette_carried } from '../state/cassette.mjs';
 import {
   end_lines_preview, end_lines_mend, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_home, end_lines_home_outcome,
-  end_lines_bay, end_lines_station,
+  end_lines_bay, end_lines_station, end_lines_cassettes,
   end_lines_turn_head,
   end_lines_turn,
 } from './end-lines.mjs';
@@ -163,7 +164,7 @@ export function end_case_show(view, game, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(game.hold);
   const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
-  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines);
+  end_lines_preview(end_branch(game), game.hold.pod_n, game.bay.count, sleeper_name, lines, cassette_carried(game.cassette));
   if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
   if (end_seals(game) === 0) {
     tally_hide();
@@ -225,6 +226,11 @@ function sealed_words_hide() {
   }
 }
 
+// A crate that holds cassettes and nothing else (no pod, no supply): its tile names them where an empty one says "empty".
+function crate_bare_cassettes(bay, i) {
+  return bay.cass_n[i] > 0 && bay.pod_n[i] === 0 && bay.mat[i * MAT_COUNT] + bay.mat[i * MAT_COUNT + 1] + bay.mat[i * MAT_COUNT + 2] === 0 ? 1 : 0;
+}
+
 // One crate icon of the screen: crate `i` of the Bay, or the empty crate of a walk that brought nothing (spot.none), or a free place, at
 // spot { x, y, none }. hart: the pods' pictures.
 function crate_show(view, hart, game, i, spot) {
@@ -243,6 +249,7 @@ function crate_show(view, hart, game, i, spot) {
   crate_draw(view, x, y, hart.pod_one, { holds: holds ? 1 : 0, pods, grounds });
   put(obj.crate_name[i], 'E' + (holds ? game.bay.num[i] : game.report.number), x + CRATE_TEXT_DX, y + CRATE_NAME_DY);
   if (!holds) { put(obj.crate_none[i], 'empty', x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
+  if (crate_bare_cassettes(game.bay, i)) { put(obj.crate_none[i], end_lines_cassettes(game.bay.cass_n[i]), x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
   let mx = x + CRATE_TEXT_DX;
   for (let k = 0; k < MAT_COUNT; k++) {
     const count = game.bay.mat[i * MAT_COUNT + k];

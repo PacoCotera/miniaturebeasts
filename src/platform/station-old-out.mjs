@@ -3,6 +3,7 @@
 // The Station's part (`st`) is carried through as it was stored and never read into the rest. Not C-shaped and never ported: the device has
 // a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
+import { CASSETTE_CRATE_MAX } from '../data/cassette.mjs';
 import {
   POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, SAMPLE_WORDS_WICKLE,
   SAMPLE_WORDS_TUIKIS_SCALE, SAMPLE_WORDS_RUPAR, SAMPLE_WORDS_TULIKO, SAMPLE_WORDS_AZKON, ITEM_TUFT, ITEM_CLAW, IDK_RETURNED,
@@ -140,6 +141,7 @@ function station_crate(out, i, wid, at, sheds) {
   };
   if (samples.length) crate.samples = samples;
   crate.pods = pods;
+  if (bay.cass_n[i] > 0) crate.cassettes = Array.from({ length: bay.cass_n[i] }, (_, k) => out.seed + ':' + bay.cass[i * CASSETTE_CRATE_MAX + k]);   // the kept keys
   crate.met = met;
   crate.explored = bay.explored[i];
   crate.of = bay.of[i];

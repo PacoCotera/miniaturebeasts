@@ -431,3 +431,32 @@ test("Last trip: the dock keeps the receipt; read again, its ✓ and ← come ba
   const old = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(old);
   assert.equal(crateBuild({ st: h.st, ui: old, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.state, "receipt");
 });
+
+test("a cassette comes home in its crate: it is lifted with its picture and its words, named on the receipt and in the log, and the crate is never empty", () => {
+  const crateSpec = ui("crate.json"), key = "7:3";
+  const { host: g, result: rr } = dock({ pods: [1], change: (crate) => { crate.pods = []; crate.e = 0; crate.d = 0; crate.s = 0; crate.met = []; crate.cassettes = [key]; } });
+  g.sv.cassettes = [{ no: 3, seed: 7, owner: 4, name: "mallow", words: ["saddle"], spot: 0, cassette: { species: "S01", looks: {} } }];
+  S.keepCassettes(g.st, g.sv);   // the dock keeps it, as the Companion's offer says it with the crate
+  showCrate(g, rr, "home");
+  const things = g.ui.crate.crate.things;
+  assert.deepEqual(things.map((thing) => thing.kind), ["cassette"]);
+  assert.deepEqual(things[0].cassette, { key, name: "mallow", species: "S01", rare: false });
+  assert.ok(g.st.log.some((line) => /Crate \d+ opened · 0 pods · .* · 1 cassette$/.test(line)), "the log writes one line for the taking");
+  const build = () => crateBuild({ st: g.st, ui: g.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
+  assert.equal(build().props.state, "sealed"); assert.equal(build().line.subject, "One thing to unpack");
+  crateIntent(g, "crate.next", "confirm");   // open
+  let inside = build();
+  assert.deepEqual(inside.props.regions.inside.tags, ["Mallow's cassette · Loika"]); assert.equal(inside.props.regions.inside.ring, "find");
+  assert.equal(inside.line.ok, "Lift out the cassette");
+  crateIntent(g, "crate.next", "confirm");   // lift
+  inside = build();
+  assert.deepEqual(inside.props.regions.inside.card.map((line) => line.text), ["Mallow's cassette · Loika", "On the Cassettes shelf"]);
+  const picture = inside.requests.find((one) => one.kind === "casepic");
+  assert.deepEqual([picture.master, picture.size, inside.props.regions.inside.lifted], ["cassette-case-cut", [114, 176], "cassette-case-cut:114x176"]);
+  crateIntent(g, "crate.next", "confirm");   // the receipt (no kind met: no What you learned)
+  const receipt = build();
+  assert.equal(receipt.props.state, "receipt");
+  assert.deepEqual(receipt.props.regions.receipt.rows.map((row) => [row.label, row.lines?.[0]]), [["A cassette", "Mallow's cassette · Loika"]]);
+  assert.notEqual(receipt.line.subject, crateSpec.strings.more.none);
+  assert.equal(g.st.cassettes.length, 1, "the shelf keeps it, as before");
+});
