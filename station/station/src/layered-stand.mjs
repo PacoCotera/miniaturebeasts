@@ -7,7 +7,8 @@
 //               extended below to hold it, and the whole is reduced once by the figure's factor. It is not a look, so it has no trait; `figure` (the drawn bbox of the figure alone, ink alpha >= 128) never includes it.
 // Layers are applied in `order`. Everything is derived down from the close stand, never scaled up (tools/make-stand-layers.py cuts every size).
 import { standKey, keyToken } from "./looks.mjs";
-import { placedAt } from "./stands.mjs";
+import { placedAt, coatMaster, youngMarkedReduced } from "./stands.mjs";
+import { registerAsset, hasAsset, assetEntry, asset as assetOf } from "../../ui/assets.mjs";
 
 // The art is cut once, at the close stand's 304×312. The figure is composed at the size a place wants HERE, in the logic process (the face never scales). The picture is the place's own size, because the face places a picture 1:1
 // in its slot: the figure is fitted into the config's figure box by the one factor that fits, bottom-centred in the picture, transparent around it, so its feet stay on the picture's foot. The figure box is a parameter of the picture
@@ -110,6 +111,73 @@ const FACTORED = new Map();
 export function factorPicture(src, f, [w, h], key = "") {
   if (key && FACTORED.has(key)) return FACTORED.get(key);
   const px = fitDownBy(src.rgba(), src.w, src.h, f, w, h), r = { w, h, rgba: () => px, figure: inkBox(px, w, h) }; if (key) FACTORED.set(key, r); return r;
+}
+// A young's marked 304 x 312 master drawn at a small place that has no marked file of its size: reduced by AREA AVERAGE
+// (premultiplied, the stripes stay crisp), then set into the box her plain small picture fills there (same feet line,
+// same figure size, centred on her plain figure).
+const overlap = (from, to, at) => {   // the source samples one output sample covers, with the share of each
+  const start = (at * from) / to, end = ((at + 1) * from) / to, shares = [];
+  for (let near = Math.floor(start); near < Math.min(from, Math.ceil(end)); near++) {
+    shares.push([near, (Math.min(end, near + 1) - Math.max(start, near)) / (end - start)]);
+  }
+  return shares;
+};
+const premultiplied = (src, count) => {
+  const out = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const alpha = src[i * 4 + 3] / 255;
+    for (let band = 0; band < 3; band++) out[i * 4 + band] = src[i * 4 + band] * alpha;
+    out[i * 4 + 3] = alpha;
+  }
+  return out;
+};
+const sideways = (pre, fromWide, fromHigh, toWide) => {   // the columns reduced, every row kept
+  const out = new Float32Array(toWide * fromHigh * 4);
+  for (let row = 0; row < fromHigh; row++) for (let col = 0; col < toWide; col++) {
+    for (const [near, share] of overlap(fromWide, toWide, col)) {
+      for (let band = 0; band < 4; band++) out[(row * toWide + col) * 4 + band] += pre[(row * fromWide + near) * 4 + band] * share;
+    }
+  }
+  return out;
+};
+function areaReduce(src, fromWide, fromHigh, toWide, toHigh) {
+  const mid = sideways(premultiplied(src, fromWide * fromHigh), fromWide, fromHigh, toWide);
+  const out = new Uint8ClampedArray(toWide * toHigh * 4);
+  for (let row = 0; row < toHigh; row++) for (let col = 0; col < toWide; col++) {
+    const sum = [0, 0, 0, 0], at = (row * toWide + col) * 4;
+    for (const [near, share] of overlap(fromHigh, toHigh, row)) {
+      for (let band = 0; band < 4; band++) sum[band] += mid[(near * toWide + col) * 4 + band] * share;
+    }
+    for (let band = 0; band < 3 && sum[3] > 0; band++) out[at + band] = Math.round(sum[band] / sum[3]);
+    out[at + 3] = Math.round(sum[3] * 255);
+  }
+  return out;
+}
+const MARKED_SMALL = new Map();
+export function markedSmallPicture(marked, plain, key) {
+  if (MARKED_SMALL.has(key)) return MARKED_SMALL.get(key);
+  const pixels = marked.rgba(), mine = inkBox(pixels, marked.w, marked.h), box = inkBox(plain.rgba(), plain.w, plain.h);
+  const scale = box[3] / mine[3], toWide = Math.max(1, Math.round(marked.w * scale)), toHigh = Math.max(1, Math.round(marked.h * scale));
+  const reduced = areaReduce(pixels, marked.w, marked.h, toWide, toHigh), now = inkBox(reduced, toWide, toHigh);
+  const out = new Uint8ClampedArray(plain.w * plain.h * 4);
+  const shiftX = Math.round(box[0] + box[2] / 2 - (now[0] + now[2] / 2)), shiftY = box[1] + box[3] - (now[1] + now[3]);
+  for (let row = 0; row < toHigh; row++) for (let col = 0; col < toWide; col++) {
+    const x = col + shiftX, y = row + shiftY, from = (row * toWide + col) * 4;
+    if (x >= 0 && x < plain.w && y >= 0 && y < plain.h) out.set(reduced.subarray(from, from + 4), (y * plain.w + x) * 4);
+  }
+  const picture = { ...plain, rgba: () => out, figure: inkBox(out, plain.w, plain.h) };
+  MARKED_SMALL.set(key, picture);
+  return picture;
+}
+// The id of a young's coat picture at a small place: her plain small picture's own id, or (a marking whose small file does
+// not exist) the id of her marked 304 x 312 master reduced into the plain one's box, made here once.
+export function youngSmallId(species, coat, wide, high) {
+  const plain = coatMaster(`mibi-juvenile-${species}-${wide}x${high}`, species, coat), big = youngMarkedReduced(species, coat, wide, high);
+  if (!big) return plain;
+  const id = `${big.replace(/-304x312$/, "")}-${wide}x${high}-reduced`;
+  const build = () => markedSmallPicture(assetOf(big), assetOf(plain), id);
+  if (!hasAsset(id)) registerAsset({ ...assetEntry(plain), id, status: "derived", file: null, hash: null, slice: null, tile: null, build });
+  return id;
 }
 // The variants the collection's views draw a figure in (the collection v2 design §5, §6), made from its picture's pixels, palette names to RGB by `rgb`: dark (x 0.55), cold (sage mixed in at 12 %), outline (a 1 px silhouette of the
 // figure's solid ink, alpha >= 128, in `fog`, nothing inside it). Straight alpha in, straight alpha out.
