@@ -30,6 +30,9 @@ import { stones_near, stones_press_check } from './stones.mjs';
 import { marks_near } from './marks.mjs';
 import { partner_dig_check, partner_dig_press } from './partner-dig.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
+import { day_part } from '../state/night.mjs';
+import { PART_NIGHT } from '../data/day.mjs';
+import { camp_can_rest } from './keep.mjs';
 
 const TARGET_NONE = 0;
 const TARGET_POD = 1;
@@ -206,6 +209,8 @@ export function idle_check(game, world, lv, fx, fy) {
   // the creature he faces comes first; what lies beside him is read by turning to it
   if (creature_faced(game, fx, fy)) return CHECK_STILL;
   target_next(game, world, lv);
+  // at night in reach of a found landmark the rest is offered whichever way he faces; the way back stays on the map and the menu
+  if (target.kind === TARGET_FLAG && day_part(game.spent) === PART_NIGHT && camp_can_rest(game) === 1) return CHECK_STILL;
   if (target.kind !== TARGET_NONE && idle_face_of(game.x, game.y, target.x, target.y) !== game.facing) {
     return target_check();
   }

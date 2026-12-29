@@ -83,8 +83,10 @@ export const eating_of = (pl, game, i) => pl.cr_st[i] === ST_EAT || dew_beat(pl,
   || game.night.eat[pl.cr_id[i]] > 0;
 const alert_of = (pose, since, now) => Number(pose.motion === 0 || now - since >= WILD_ALERT_MS);
 
-const eat_frame = (pose, since, now) =>
-  pose.motion === 0 ? CREATURE_EAT_HEAD_DOWN : Math.min(CREATURE_EAT_FRAMES - 1, Math.floor(Math.max(0, now - since) / WILD_EAT_MS));
+// While she eats the head stays down once it is: the last frame (the head up) is only for the end of her kept clip, after the meal.
+const eat_frame = (pose, since, now, eating) =>
+  pose.motion === 0 ? CREATURE_EAT_HEAD_DOWN
+    : Math.min(eating ? CREATURE_EAT_HEAD_DOWN : CREATURE_EAT_FRAMES - 1, Math.floor(Math.max(0, now - since) / WILD_EAT_MS));
 
 // A Tuikis, a Peplos or a Wickle at a dew cup (standing in ST_EAT: she eats no fruit), or a Peplos in the beats of her dew habit, drinks in
 // her own frames instead of the eat frames.
@@ -294,7 +296,7 @@ function eat_pose(pose, sp, now, eating, at_pod) {
     return;
   }
   if (tdig_eat_pose(pose) === 1) return;   // a Tuikis scrapes, where she dug (render/tuikis-dig.mjs)
-  pose.eat = at_pod === 1 ? CREATURE_EAT_HEAD_DOWN : eat_frame(pose, pose.eat_at, now);
+  pose.eat = at_pod === 1 ? CREATURE_EAT_HEAD_DOWN : eat_frame(pose, pose.eat_at, now, eating);
   if (!eating) pose.dx = 0;   // her kept clip, after her meal (full): no jiggle
   if (lean_of(sp) === null || pose.side === 0) return;
   eat_lean(pose, pose.eat_at, now);
