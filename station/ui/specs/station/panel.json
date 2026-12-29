@@ -130,7 +130,8 @@
    "title": "Add a room?",
    "cards": {
     "add": {
-     "name": "Add the room"
+     "name": "Add the room",
+     "free": "The first is free"
     },
     "keep": {
      "name": "Not now",
