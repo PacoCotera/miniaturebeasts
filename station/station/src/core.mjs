@@ -329,7 +329,7 @@ function doorKey(key, host) {
 function waits(k, replay) {
   if (replay || k === "dock" || !(waiting.length || CORE.held)) return false;
   if (roomTop(k)) { waiting.length = 0; waitKey = null; hatchConfirm = false; return false; }
-  // a ✓ on the open hatch card is a press of its own (the one that opened the card is not): kept once, it opens the namer when the card is ready
+  // a ✓ on the open hatch card is a press of its own (the one that opened it is not): kept once, it opens the namer when the card is ready
   const onCard = k === "confirm" && !!CORE.host?.ui.hab?.hatchcard;
   if (onCard ? !waiting.includes("confirm") : (k !== waitKey || waiting.length)) { waiting.push(k); waitKey = k; }
   answerWaiting(k);
