@@ -75,8 +75,10 @@ export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")
 // mibi-adult-S01-<tint>-<shade>[-lay-<marking>]-signature-reach-304x312.
 function reachMaster(id, species, coat) {
   const [base, lay] = coat.split("+"), size = /-(\d+)x(\d+)$/.exec(id);
-  const crown = id.replace(`-${species}-`, REACH_PREFIX[species](species, base, lay));
-  return size && crown !== id && placedAt(crown, +size[1], +size[2]) ? crown : null;
+  // a marking with no picture of its own (the Rupar's spots are painted on every stand) takes the coat's, as the plain stand does
+  const crown = [lay, null].map((l) => id.replace(`-${species}-`, REACH_PREFIX[species](species, base, l)))
+    .find((named) => named !== id && size && placedAt(named, +size[1], +size[2]));
+  return crown ?? null;
 }
 // { stage, size, step }: stage "juvenile" with the juvenile's size when step 2 applies, else the asked stage and size (step 1: the adult stand is placed; step 3: the genome stand-in)
 export function standLook(species, stage, size) {
