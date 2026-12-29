@@ -24,10 +24,14 @@ const BOX_Y0 = PAWN_DY - (TILE >> 1) - CLEAR_PAD, BOX_Y1 = PAWN_DY + CREATURE_SI
 
 const REACH_X0 = BOX_X0 - CLEAR_STEP2, REACH_X1 = BOX_X1 + CLEAR_STEP2, REACH_Y0 = BOX_Y0 - CLEAR_STEP2, REACH_Y1 = BOX_Y1 + CLEAR_STEP2;
 
+// How far at lies outside [lo, hi]: 0 inside.
+function outside(at, lo, hi) {
+  return at < lo ? lo - at : at > hi ? at - hi : 0;
+}
+
 function clear_hit(dx, dy, bayer) {
   if (dx < REACH_X0 || dx > REACH_X1 || dy < REACH_Y0 || dy > REACH_Y1) return false;
-  const ex = dx < BOX_X0 ? BOX_X0 - dx : dx > BOX_X1 ? dx - BOX_X1 : 0;
-  const ey = dy < BOX_Y0 ? BOX_Y0 - dy : dy > BOX_Y1 ? dy - BOX_Y1 : 0;
+  const ex = outside(dx, BOX_X0, BOX_X1), ey = outside(dy, BOX_Y0, BOX_Y1);
   const d2 = ex * ex + ey * ey;
   if (d2 === 0) return true;
   if (d2 <= CLEAR_STEP1 * CLEAR_STEP1) return bayer < CLEAR_THRESHOLD1;
