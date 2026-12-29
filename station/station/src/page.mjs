@@ -147,7 +147,8 @@ const PAGE_LENS = {
     "signature-size": place(470, 170), "signature-curl": place(470, 170),
   },
 };
-// The Tuikis's saddle, shaded, bands and patches stands share one pose; her plain and spotted stands (no lay part, lay-plain, lay-spots, or no coat) have another, her near eye at stand 173,94.
+// The Tuikis's saddle, shaded, bands and patches stands share one pose; her plain and spotted stands (no lay part, lay-plain,
+// lay-spots, or no coat) have another, her near eye at stand 173,94.
 const NEAR_POSE_LAYS = ["lay-saddle", "lay-gradient", "lay-bands", "lay-patches"];
 const plainPose = (species, coat) => species === "S03" && !NEAR_POSE_LAYS.includes(coat?.split("+")[1]);
 const PLAIN_PLACE = { S03: { "eye-spacing": place(470, 200, 1.0) } };
@@ -174,9 +175,13 @@ export const pageCloseOf = (species, chapterId, traitId, coat) => closeOf(specie
 export function closeOf(species, chapterId, traitId = null, coat = null, onPage = false) {
   const [x, y] = closeAt(species, chapterId, traitId, coat, onPage); return coatFacesLeft(species, coat) ? [1 - x, y] : [x, y];
 }
+function plainPoseAt(species, chapterId, traitId, coat, onPage) {
+  if (!plainPose(species, coat)) return null;
+  return (onPage && PLAIN_POSE[species][traitId]) || (chapterId === "face" ? PLAIN_POSE[species].face : null);
+}
 function closeAt(species, chapterId, traitId, coat, onPage) {
   const reach = reachPlace(species, chapterId, coat); if (reach) return reach;
-  const pose = plainPose(species, coat) && (onPage && PLAIN_POSE[species]?.[traitId] || (chapterId === "face" ? PLAIN_POSE[species].face : null)); if (pose) return pose;
+  const pose = plainPoseAt(species, chapterId, traitId, coat, onPage); if (pose) return pose;
   const own = (onPage ? PAGE_TRAIT : CLOSE_TRAIT)[species]?.[traitId] ?? CLOSE_OWN[species]?.[chapterId]; if (own) return own;
   const s = PAGE_SPOTS[species]?.[chapterId]; return s ? [(s.line[2] - PAGE_BODY_BOX.x) / PAGE_BODY_BOX.w, (s.line[3] - PAGE_BODY_BOX.y) / ((PAGE_BODY_BOX.w * 312) / 304)] : [0.5, 0.5];
 }
