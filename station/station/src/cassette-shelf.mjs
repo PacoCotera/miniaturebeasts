@@ -51,7 +51,7 @@ export function cassetteSaid(Sc, row) {
   const at = row.spot === 1 ? "Stops" : row.spot === 2 ? "Stone" : "";
   const place = fill(kind["place" + at] ?? kind.place, { Name: row.owner });
   const story = fill(Sc.story, { Name: row.owner, Kind: row.kind_name, does: fill(kind["does" + at] ?? kind.does, { there }) });
-  return { place, story, rare: Sc.rareGoes.map((line) => fill(line, { part: kind.part })),
+  return { place, story, rare: Sc.rareGoes,
     tag: fill(Sc.rowKind, { Kind: row.kind_name, from: row.place ? fill(Sc.rowFrom, { place: row.place }) : "" }) };
 }
 
