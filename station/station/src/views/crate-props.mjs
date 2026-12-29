@@ -18,6 +18,8 @@ const SIGNED = "signed (art director, the crate set)";
 // what the sealed crate's first draw needs (crateBuild); the Station places them at start
 export const SEALED_PICTURES = ["crate-sealed-432x272", "crate-shadow-432x24"];
 const POD = { nest: [88, 112], lifted: [144, 176] };   // the pods' 'collection' and 'large' classes (pods.json classes.pod)
+// the signed cut-out of a cassette's case (861 x 1329), reduced to the lifted box's height
+const CASE_CUT = { size: [114, 176], plain: "cassette-case-cut", rare: "cassette-case-rare-cut" };
 const WELLS = ["energy", "essence", "data"];
 const SUPPLIES = ["energy", "data", "essence"];   // the order the card lists them
 
@@ -77,10 +79,18 @@ function suppliesCard(Sg, gained) {
   return [{ kind: "title", text: Sg.supplies.title }, ...rows];
 }
 
+// a cassette's title, as the Nursery row says it with its kind after: "Mallow's cassette · Loika"
+const cassetteTitle = (Sg, held) => fill(Sg.cassette.title, { Name: S.cap(held.name), Kind: kindName(held.species) });
+const cassettePicture = (context, held) => {
+  const master = held.rare ? CASE_CUT.rare : CASE_CUT.plain;
+  return context.req({ kind: "casepic", id: `${master}:${CASE_CUT.size.join("x")}`, master, size: CASE_CUT.size });
+};
+
 // What ✓ would lift next, as the foot says it
 function liftWord(Sg, st, next) {
   if (next.kind === "pod") return fill(Sg.lift.pod, { kind: kindName(S.speciesOf(S.podById(st, next.id))) });
   if (next.kind === "supplies") return Sg.lift.supplies;
+  if (next.kind === "cassette") return Sg.lift.cassette;
   return fill(Sg.lift.find, { item: findWords(Sg, next.find).item });
 }
 
@@ -92,6 +102,9 @@ function cardOfLifted(context, lifted, pods) {
     return podCard(st, Sg, Np, pod, { at: pods.findIndex((one) => one.id === lifted.id) + 1, count: pods.length });
   }
   if (lifted?.kind === "supplies") return suppliesCard(Sg, crate.gained);
+  if (lifted?.kind === "cassette") {
+    return [{ kind: "title", text: cassetteTitle(Sg, lifted.cassette) }, { kind: "keep", text: Sg.cassette.keep }];
+  }
   if (lifted?.kind !== "find") return [];
   const words = findWords(Sg, lifted.find);
   const quiet = words.quiet ? [{ kind: "quiet", text: words.quiet }] : [];
@@ -122,6 +135,14 @@ function wellsOf(context, pic) {
   });
 }
 
+// the picture of the thing lifted: the pod, or the cassette's case (none for supplies and finds)
+function liftedPicture(context, lifted, podPic) {
+  if (lifted?.kind === "pod") return podPic(S.podById(context.st, lifted.id), POD.lifted);
+  return lifted?.kind === "cassette" ? cassettePicture(context, lifted.cassette) : "";
+}
+// the ring is on what comes out next: a cassette waits on a tag, as a find does
+const ringOf = (next) => (next?.kind === "cassette" ? "find" : next?.kind ?? "");
+
 // the look inside: the pods in the nest, the wells, the finds' tags, the ring and the card of the thing lifted
 function insideOf(context, pic) {
   const { st, Sg, crate, state, regionSpec } = context, things = crate.things, at = state.at;
@@ -130,14 +151,16 @@ function insideOf(context, pic) {
     kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${size.join("x")}`, species: S.speciesOf(pod), state: "sealed", size,
   });
   const wells = wellsOf(context, pic);
-  const finds = left.filter((thing) => thing.kind === "find").map((thing) => findWords(Sg, thing.find).title);
+  const cassettes = left.filter((thing) => thing.kind === "cassette").map((thing) => cassetteTitle(Sg, thing.cassette));
+  const finds = [...cassettes, ...left.filter((thing) => thing.kind === "find").map((thing) => findWords(Sg, thing.find).title)];
   const pods = things.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id));
   const inNest = left.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id));
-  const tags = finds.length >= 3 ? [fill(Sg.finds.many, { count: S.cap(spell(finds.length)) })] : finds;
+  const many = cassettes.length ? Sg.finds.manyThings : Sg.finds.many;   // a crate with cassettes says "things": a cassette is not a find
+  const tags = finds.length >= 3 ? [fill(many, { count: S.cap(spell(finds.length)) })] : finds;
   const regions = {
     picture: pic("crate-inside-992x480", [992, 480]), pods: inNest.map((pod) => podPic(pod, POD.nest)),
-    lifted: lifted?.kind === "pod" ? podPic(S.podById(st, lifted.id), POD.lifted) : "",
-    wells, tags, ring: next ? next.kind : "", card: cardOfLifted(context, lifted, pods),   // the ring is on what comes out next
+    lifted: liftedPicture(context, lifted, podPic),
+    wells, tags, ring: ringOf(next), card: cardOfLifted(context, lifted, pods),
   };
   const ok = next ? liftWord(Sg, st, next) : hasLearned(learnedOf(crate)) ? Sg.last.learned : Sg.last.receipt;
   return { regions, ok, subject: leftWords(Sg, lifted, left) };
@@ -221,6 +244,11 @@ function listRows(context, pods, most) {
   const held = SUPPLIES.filter((name) => crate.gained[name]);
   const figures = held.map((name) => ({ icon: `icon:${name}:16`, text: String(crate.gained[name]) }));
   if (figures.length) rows.push({ label: Rc.supplies, figures });
+  const cassettes = crate.things.filter((thing) => thing.kind === "cassette").map((thing) => cassetteTitle(Sg, thing.cassette));
+  if (cassettes.length) {
+    const label = cassettes.length === 1 ? Rc.oneCassette : fill(Rc.cassettes, { count: S.cap(spell(cassettes.length)) });
+    rows.push({ label, lines: [said(cassettes)] });
+  }
   const learned = learnedOf(crate);
   const met = learned.kinds.map(kindName);
   if (met.length) keep.push({ label: Rc.met, lines: [said(met)] });

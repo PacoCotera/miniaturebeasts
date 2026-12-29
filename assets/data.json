@@ -118,7 +118,7 @@
   {
    "name": "words/end-words",
    "file": "src/data/end-words.mjs",
-   "sha256": "d9dd229704dc65832efa0f4a8c09fe481db7ce67017d6a2d220ba39f63ba5880",
+   "sha256": "350d0aebf2710aa2d5dd76677326045583021e1692ce948732a5e499f81eef86",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

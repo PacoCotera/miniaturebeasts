@@ -94,9 +94,9 @@ export function cassette_name_no(cassettes, k) {
   return (cassettes.by[k] & 63) === 0 ? 0 : cassette_sp(k) * 256 + (cassettes.by[k] & 63);
 }
 
-// Every cassette in the satchel went to the Station at a dock: it leaves the satchel and is the Station's to keep.
+// Every cassette in the satchel or sealed in a crate went to the Station at a dock: it leaves and is the Station's to keep.
 export function cassette_home(cassettes) {
-  for (let k = 0; k < cassettes.count; k++) if (cassettes.state[k] === CASSETTE_CARRIED) cassettes.state[k] = CASSETTE_HOME;
+  for (let k = 0; k < cassettes.count; k++) if (cassettes.state[k] >= CASSETTE_CARRIED) cassettes.state[k] = CASSETTE_HOME;
 }
 
 // Cassette `k` is taken into the satchel: it lies on no tile now. Its
@@ -157,7 +157,7 @@ export function cassette_nth(cassettes, place) {
 export function cassette_dock_rows(cassettes, seed, land = null, slot = LAND_MEADOWS) {
   const rows = [];
   for (let no = 0; no < cassettes.count; no++) {
-    if (cassettes.state[no] !== CASSETTE_CARRIED && cassettes.state[no] !== CASSETTE_HOME) continue;
+    if (cassettes.state[no] < CASSETTE_CARRIED) continue;   // carried, sealed in a crate or home: the order of the states
     const owner = cassettes.owner[no], row = { no, seed, owner, name: loika_name_of(cassette_name_no(cassettes, no)), words: [], spot: cassette_spot(cassettes, no) };
     for (let i = 0; i < cassettes.look_n[no]; i++) row.words.push(cassettes.look_words[no * CASSETTE_LOOKS_MAX + i]);
     const ground = dock_ground(cassettes, no, land, slot);

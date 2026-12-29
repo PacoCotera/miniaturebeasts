@@ -244,6 +244,7 @@
   "lift": {
    "pod": "Lift out the {kind} pod",
    "supplies": "Lift out the supplies",
+   "cassette": "Lift out the cassette",
    "find": "Lift out the {item}",
    "finds": "Lift out a find"
   },
@@ -268,6 +269,8 @@
    "pod": "{art} {Kind}",
    "from": "from the {ground}",
    "supplies": "Supplies",
+   "oneCassette": "A cassette",
+   "cassettes": "{count} cassettes",
    "met": "You met",
    "noted": "You noted",
    "found": "You found",
@@ -302,7 +305,13 @@
    "essence": "Essence"
   },
   "finds": {
-   "many": "{count} finds"
+   "many": "{count} finds",
+   "manyThings": "{count} things"
+  },
+  "cassette": {
+   "title": "{Name}'s cassette \u00b7 {Kind}",
+   "keep": "On the Cassettes shelf",
+   "note": "[copy] the words are the Nursery row's (pods.json strings.cassette rowName), the kind after a dot; the log line and the End words are the editor's, asked by bus (homecoming-cassette-row-1); its picture is the cassette's signed cut-out (cassette-case-cut), reduced once"
   },
   "find": {
    "title": "{name}'s {item}",
