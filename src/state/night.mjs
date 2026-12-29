@@ -93,7 +93,12 @@ const SPF_PAGE_KINDS = SPF_ROUTINE | SPF_ROUND | SPF_SUNS;
 // Rupar (her slats to the sun, SPF_SUNS). Only her page, its pad and its count read this; night_has_page stays the rules' test, so a
 // flag of hers does not change anything she does.
 export function night_has_her_page(night, id) {
-  return night_is_named(night, id) === 1 && (SP_FLAGS[night.name_no[id] >> 8] & SPF_PAGE_KINDS) !== 0 ? 1 : 0;
+  return night_is_named(night, id) === 1 && name_has_her_page(night.name_no[id]) === 1 ? 1 : 0;
+}
+
+// Does the kind in a name number (the Log's row keeps it) have a page of its own to open: the same kinds as night_has_her_page.
+export function name_has_her_page(no) {
+  return (SP_FLAGS[no >> 8] & SPF_PAGE_KINDS) !== 0 ? 1 : 0;
 }
 
 // She is met: named at first sight with the name number `no`. Returns 1 when she was not named yet; 0 for one named already and for an

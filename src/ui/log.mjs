@@ -27,7 +27,7 @@ import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { WORD_MENU } from '../data/end-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { book_from } from '../state/book.mjs';
-import { night_is_routine, name_is_routine } from '../state/night.mjs';
+import { night_is_routine, name_is_routine, night_has_her_page, name_has_her_page } from '../state/night.mjs';
 import { fill, panel, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
 import { MID } from './text.mjs';
@@ -159,6 +159,13 @@ function keeps_routine(game, i) {
   return (kept !== 0 ? name_is_routine(kept) : night_is_routine(game.night, game.book.who[i])) === 1 ? 1 : 0;
 }
 
+// Does the entry of a met one have her page to open (and her sketch): every kind with a page, not only the one with a routine.
+function has_her_page(game, i) {
+  if (game.book.kind[i] !== BOOK_MET) return 0;
+  const kept = game.book.name[i];
+  return kept !== 0 ? name_has_her_page(kept) : night_has_her_page(game.night, game.book.who[i]);
+}
+
 // A named one of a kind with no routine: its kind's line, as the row's own first line ('' for any other row).
 function kind_line(game, i) {
   if (keeps_routine(game, i) === 1) return '';
@@ -201,7 +208,7 @@ function note_row_text(game, i, name) {
 function lay_of(game, i) {
   const book = game.book;
   // prints and a met one narrow their lines (the reference's pic); the sketch at the right is the met one's only
-  lay.pic = (book.kind[i] === BOOK_MET && keeps_routine(game, i) === 1) || book.kind[i] === BOOK_PRINTS ? 1 : 0;
+  lay.pic = has_her_page(game, i) === 1 || book.kind[i] === BOOK_PRINTS ? 1 : 0;
   lay.ls = row_wrap(game, i, lay.pic === 1 ? 288 : 362, 3);
   const place = WORD_LOG_THE + word_of_land(book.land[i]);
   const first = (book.turn[i] > 0 ? 'T' + book.turn[i] + MID : '') + WORD_PARTS[book.part[i]];
@@ -264,7 +271,7 @@ function marked_who(game) {
   const i = dv.first[k] + mark_at(k);
   const kind = game.book.kind[i];
   if (game.book.atlas[i] !== game.trip.atlas) return -1;   // the Log is the realm's: her page opens only for a row of the land he is in
-  return (kind === BOOK_MET && keeps_routine(game, i) === 1) || kind === BOOK_PRINTS ? game.book.who[i] : -1;
+  return has_her_page(game, i) === 1 || kind === BOOK_PRINTS ? game.book.who[i] : -1;
 }
 
 export function log_her() {
@@ -410,5 +417,5 @@ function entry_put(game, row, at) {
   lv.obj_set_pos(obj.part[at.slot], 22, at.top);
   for (let j = 0; j < lay.hd.length; j++) put(obj.head[at.lines + j], lay.hd[j], 68, at.top + 2 + j * 24);
   for (let j = 0; j < lay.ls.length; j++) put(obj.body[at.lines + j], lay.ls[j], 68, at.top + 26 + (lay.hd.length - 1) * 24 + j * 24);
-  if (game.book.kind[row] === BOOK_MET && keeps_routine(game, row) === 1) lv.obj_set_pos(obj.sketch[at.slot], 378, at.top + 8);
+  if (has_her_page(game, row) === 1) lv.obj_set_pos(obj.sketch[at.slot], 378, at.top + 8);
 }
