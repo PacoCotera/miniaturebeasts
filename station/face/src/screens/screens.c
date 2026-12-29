@@ -304,6 +304,12 @@ static int habitat_touch(const char *id) {
 }
 /* the Library's board: a finger presses the faces of the people (✓ See the family), never a trait's row */
 static int family_touch(const char *id) { return strncmp(id, "family.", 7) == 0; }
+/* the Sitting's cards: a finger on a card the ring is not on only moves the ring (`focus`); a finger on the ringed card is ✓ (`tap`) */
+static void sitting_tap(int x, int y) {
+  char id[48]; if (!screens_hit(sitting_focus, x, y, TAP_MIN, NULL, NULL, id, sizeof id)) return;
+  if (strcmp(v_focus_cur_at("focus.cur"), id) == 0) { screens_say("intent", id, "tap"); return; }
+  v_focus_set(id); screens_redraw(); screens_say("focus", id, NULL);
+}
 void screens_tap(int x, int y) {
   if (anim_holding()) return;
   anim_cut();
@@ -337,7 +343,7 @@ void screens_tap(int x, int y) {
   else if (strcmp(screen, "settings") == 0 && spec_has("settings") && spec_len("props", "regions") >= 0)
     settings_tap(x, y);   /* a row: the ring moves, ✓ does what it does there */
   else if (strcmp(screen, "sitting") == 0 && spec_has("sitting") && spec_len("props", "regions") >= 0)
-    screens_tap_target(sitting_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y);   /* a pose or place card: the ring moves there; a tap on the ringed card is ✓ */
+    sitting_tap(x, y);   /* a pose or place card: the ring moves there and nothing is picked; a tap on the ringed card is ✓ */
   else if (strcmp(screen, "library.family") == 0 && spec_has("library") && spec_len("props", "regions") >= 0)
     screens_tap_target(family_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y);   /* a mibi of the tree: the ring moves, ✓ does what it does there */
 }
