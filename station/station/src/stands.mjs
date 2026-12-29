@@ -35,7 +35,13 @@ export const coatOf = (species, looks, table = COAT_TRAITS) => {
 };
 // A mibi whose Signature size is past big (both copies far: the rare cassette's young) wears the signed crown.
 // It is painted for every coat and marking (the coat string ends "+reach"): "<tint>-<shade>[+<lay picture>]+reach".
-const REACH_MASTER = { S01: "signature-size" };
+const REACH_MASTER = { S01: "signature-size", S08: "signature-size" };
+// The signed picture's id for a coat, per kind: the Loika's crown ends "-signature-reach", the Rupar's slats follow her kind
+// (mibi-adult-S08-rare-<coat>[-lay-<marking>]-<size>; her between-between coat with no marking is mibi-adult-S08-rare-<size>).
+const REACH_PREFIX = {
+  S01: (species, base, lay) => `-${species}-${base}${lay ? "-" + lay : ""}-signature-reach-`,
+  S08: (species, base, lay) => `-${species}-rare-${base === PAINTED_COAT[species] && !lay ? "" : `${base}${lay ? "-" + lay : ""}-`}`,
+};
 // the master of a coat: the id with the coat after the kind (mibi-adult-S01-304x312 -> mibi-adult-S01-redder-dark-304x312), when that master is placed at the id's own size; the adult's awake stand with a marking takes the marked picture
 // (mibi-adult-S01-redder-dark-lay-spots-304x312); the saddle also marks the calm, curl and shake poses; other poses, the asleep and the young show the coat only; else the painted master's own id (between-dark is the painted master)
 const coatFinder = (id, species) => {
@@ -69,7 +75,7 @@ export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")
 // mibi-adult-S01-<tint>-<shade>[-lay-<marking>]-signature-reach-304x312.
 function reachMaster(id, species, coat) {
   const [base, lay] = coat.split("+"), size = /-(\d+)x(\d+)$/.exec(id);
-  const crown = id.replace(`-${species}-`, `-${species}-${base}${lay ? "-" + lay : ""}-signature-reach-`);
+  const crown = id.replace(`-${species}-`, REACH_PREFIX[species](species, base, lay));
   return size && crown !== id && placedAt(crown, +size[1], +size[2]) ? crown : null;
 }
 // { stage, size, step }: stage "juvenile" with the juvenile's size when step 2 applies, else the asked stage and size (step 1: the adult stand is placed; step 3: the genome stand-in)
