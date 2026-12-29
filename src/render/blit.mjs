@@ -37,13 +37,39 @@ function clear_hit(dx, dy, bayer) {
   return d2 <= CLEAR_STEP2 * CLEAR_STEP2 && bayer < CLEAR_THRESHOLD2;
 }
 
+// The discs that touch the sprite being drawn, found once for it: whether the main disc does, and the centres of the more discs that do.
+let live_main = false, live_n = 0, live_x = new Int32Array(0), live_y = new Int32Array(0);
+
+// Whether the span lo..hi meets the span centre + r0 .. centre + r1.
+function near(lo, hi, centre, r0, r1) {
+  return hi >= centre + r0 && lo <= centre + r1;
+}
+
+// Which of the cut's discs reach the box (x, y, width, height) of a sprite in the destination's pixels; true when any does.
+function cut_live(cut, x, y, width, height) {
+  const wx0 = x + cut.ox, wx1 = wx0 + width - 1, wy0 = y + cut.oy, wy1 = wy0 + height - 1;
+  live_main = near(wx0, wx1, cut.cx, -CUT_RADIUS, CUT_RADIUS) && near(wy0, wy1, cut.cy, -CUT_RADIUS, CUT_RADIUS);
+  live_n = 0;
+  if (live_x.length < cut.count) {
+    live_x = new Int32Array(cut.count);
+    live_y = new Int32Array(cut.count);
+  }
+  for (let k = 0; k < cut.count; k++) {
+    const mx = cut.more_x[k], my = cut.more_y[k];
+    if (!near(wx0, wx1, mx, REACH_X0, REACH_X1) || !near(wy0, wy1, my, REACH_Y0, REACH_Y1)) continue;
+    live_x[live_n] = mx;
+    live_y[live_n++] = my;
+  }
+  return live_main || live_n > 0;
+}
+
 function cut_hit(cut, px, py) {
   const wx = px + cut.ox;
   const wy = py + cut.oy;
   const bayer = BAYER4[(wy & 3) * 4 + (wx & 3)];
-  if (bayer < CUT_THRESHOLD && (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2) return true;
-  for (let k = 0; k < cut.count; k++) {
-    if (clear_hit(wx - cut.more_x[k], wy - cut.more_y[k], bayer)) return true;
+  if (live_main && bayer < CUT_THRESHOLD && (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2) return true;
+  for (let k = 0; k < live_n; k++) {
+    if (clear_hit(wx - live_x[k], wy - live_y[k], bayer)) return true;
   }
   return false;
 }
@@ -112,8 +138,8 @@ export function spr_of(set, kind) {
   return known[kind];
 }
 
-function pixel_put(canvas, x, y, colour) {
-  if (canvas.cut && cut_hit(canvas.cut, x, y)) return;
+function pixel_put(canvas, x, y, colour, cut) {
+  if (cut && cut_hit(cut, x, y)) return;
   if (canvas.lamp && lamp_hit(x + canvas.lamp.ox, y + canvas.lamp.oy, canvas.lamp.light)) {
     canvas.dst[y * canvas.dw + x] = 0;
     return;
@@ -125,6 +151,8 @@ function pixel_put(canvas, x, y, colour) {
 // trailing nothing is not stored).
 export function blit_rle(canvas, x, y, spr) {
   const { rle } = spr;
+  // a sprite no disc touches is drawn by the plain path
+  const cut = canvas.cut && cut_live(canvas.cut, x, y, spr.width, spr.height) ? canvas.cut : null;
   const dh = canvas.dst.length / canvas.dw;
   let cursor = spr.at;
   for (let row = 0; row < spr.height; row++) {
@@ -136,7 +164,7 @@ export function blit_rle(canvas, x, y, spr) {
       cx += skip;
       const k1 = Math.min(run, canvas.dw - cx);
       if (y + row >= 0 && y + row < dh) {
-        for (let k = Math.max(0, -cx); k < k1; k++) pixel_put(canvas, cx + k, y + row, rle[cursor + k]);
+        for (let k = Math.max(0, -cx); k < k1; k++) pixel_put(canvas, cx + k, y + row, rle[cursor + k], cut);
       }
       cursor += run;
       cx += run;
