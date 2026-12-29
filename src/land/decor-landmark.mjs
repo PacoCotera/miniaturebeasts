@@ -86,8 +86,8 @@ function box_free(decor, spec, x, y) {
 }
 
 // Does the cell of the tile hold nothing a drawn landmark could be named and marked for? A cell holds one landmark and the hold makes only
-// land cells: a cell that has one of the realm's own landmarks, or is water or an island, is no site. The decor does not know the realm: the
-// plan's rules hand it `cellTaken` (landmarks.mjs land_cell_taken); a decor with none (its own tests) has no cell taken.
+// land cells: a cell that has one of the realm's own landmarks, or is water or an island, is no site. The decor does not know the realm:
+// the plan's rules hand it `cellTaken` (landmarks.mjs land_cell_taken); a decor with none (its own tests) has no cell taken.
 function cell_unfit(decor, x, y) {
   return !!decor.cellTaken && decor.cellTaken(Math.floor(x / CW), Math.floor(y / CH));
 }

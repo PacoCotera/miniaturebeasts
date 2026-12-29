@@ -55,7 +55,7 @@ export function land_plan_arrays(C) {
 export function land_plan_rules(C, stamps, D) {
   C.pl.ST = land_stamps_make(stamps);
   C.pl.D = D;
-  D.cellTaken = (X, Y) => land_cell_taken(C, D, X, Y);
+  D.cellTaken = (cell_x, cell_y) => land_cell_taken(C, D, cell_x, cell_y);
 }
 
 // ---- the ways in ----
