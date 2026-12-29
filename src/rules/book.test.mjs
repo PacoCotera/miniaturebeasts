@@ -7,6 +7,13 @@ import { game_new } from '../state/game.mjs';
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { BOOK_MET, BOOK_MAX, BOOK_DAYS, FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM_WEST } from '../data/log.mjs';
 import { PART_AFTERNOON } from '../data/day.mjs';
+import { SET_SEEDS } from '../data/sets.mjs';
+import { LAND_BESIDE, LAND_BESIDE_KIND } from '../data/land-beside.mjs';
+import { LAND_BAKED, LANDK_HILLS, LANDK_TALLWOOD } from '../data/map.mjs';
+import { LAND_OPEN, LAND_WOOD, LAND_HEATH } from '../data/turn.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
+import { her_met } from './her.mjs';
+import { word_of_land } from '../data/words.mjs';
 
 const at = (x, y) => y * MAP_W + x;
 const realm = { land: new Uint8Array(MAP_CELLS).fill(2) };
@@ -50,4 +57,39 @@ test('a full book drops its oldest row, whatever the day', () => {
   assert.equal(b.count, BOOK_MAX);
   assert.equal(b.who[0], 3);
   assert.equal(b.who[BOOK_MAX - 1], BOOK_MAX + 2);
+});
+
+// A land of the given kind that lies beside a Meadows of the set: { realm, slot }.
+function world_of_kind(want) {
+  for (let at = 0; at < SET_SEEDS.length; at++) {
+    for (let side = 0; side < 4; side++) {
+      const beside = LAND_BESIDE[at * 4 + side];
+      const kind = LAND_BESIDE_KIND[at * 4 + side];
+      if (kind === want && beside >= LAND_BAKED) return { realm: { seed: SET_SEEDS[at] }, slot: beside - LAND_BAKED };
+    }
+  }
+  throw new Error('no land of that kind beside a Meadows of the set');
+}
+
+test('open ground is written as the heath where it happened in the Hills, the meadow in the Meadows: a row keeps its own word', () => {
+  const g = game_new();
+  g.world = world_of_kind(LANDK_HILLS);
+  g.cell = at(4, 4);
+  const open = { land: new Uint8Array(MAP_CELLS).fill(LAND_OPEN) };
+  book_met(g, open, 94);
+  her_met(g, open, 94);
+  assert.equal(g.book.land[0], LAND_HEATH);
+  assert.equal(g.her.land[94], LAND_HEATH);
+  g.world = { realm: g.world.realm, slot: LAND_MEADOWS };   // read in the Meadows
+  book_met(g, open, 95);
+  assert.equal(g.book.land[1], LAND_OPEN);
+  assert.equal(word_of_land(g.book.land[0], 0), 'heath');
+  assert.equal(word_of_land(g.book.land[1], 0), 'meadow');
+  g.world = world_of_kind(LANDK_HILLS);   // and a row of the Hills read in the Hills, a rock field there is still a rock field
+  book_met(g, realm, 96);
+  assert.equal(g.book.land[2], 2);
+  g.world = world_of_kind(LANDK_TALLWOOD);   // the Tallwood's open ground is the wood, as the map card says it
+  book_met(g, open, 97);
+  assert.equal(g.book.land[3], LAND_WOOD);
+  assert.equal(word_of_land(g.book.land[3]), 'wood');
 });

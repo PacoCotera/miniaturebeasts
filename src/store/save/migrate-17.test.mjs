@@ -57,10 +57,10 @@ test('a format 16 text, which held none of the fields, reads with them at their 
 test('a code the game has no word for is refused: a kind, a part of day, a land, a flag, in a row or on her page', () => {
   assert.equal(codec_read(text_of((d) => { d.book_kind[0] = BOOK_LIES + 1; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.book_part[1] = 6; })).err, SAVE_ERR_FIELD);
-  assert.equal(codec_read(text_of((d) => { d.book_land[0] = 6; })).err, SAVE_ERR_FIELD);
+  assert.equal(codec_read(text_of((d) => { d.book_land[0] = 7; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.book_from[0] = FROM_WEST + 1; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.her_part[87] = 6; })).err, SAVE_ERR_FIELD);
-  assert.equal(codec_read(text_of((d) => { d.her_land[87] = 6; })).err, SAVE_ERR_FIELD);
+  assert.equal(codec_read(text_of((d) => { d.her_land[87] = 7; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.her_from[87] = 5; })).err, SAVE_ERR_FIELD);
 });
 

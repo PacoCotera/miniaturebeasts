@@ -9,6 +9,7 @@ import {
 import { HAB_NONE, HAB_N, habit_sample, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
+import { realm_land_written } from '../state/realm.mjs';
 import { her_met_put } from '../state/her.mjs';
 import { young_fill } from './young.mjs';
 import { sharpen_left } from './sharpen.mjs';
@@ -19,7 +20,8 @@ import { day_part, night_rec, night_has_her_page, night_is_routine } from '../st
 // for the word of the place).
 export function her_met(game, realm, id) {
   const from = book_from(game.start_cell, game.cell);
-  her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land: realm.land[game.cell], from });
+  const land = realm_land_written(game.world, realm.land[game.cell]);
+  her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, from });
 }
 
 export function her_record_new() {
@@ -106,6 +108,14 @@ export function her_can_find(game, id) {
   return game.her.seen_cell[id] >= 0 && (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) ? 1 : 0;
 }
 
+// Where and when she was last seen.
+function seen_fill(out, game, realm, id) {
+  out.seen = game.her.seen_cell[id] >= 0 ? 1 : 0;
+  out.seen_today = game.her.seen_turn[id] === game.days ? 1 : 0;
+  out.seen_turn = game.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
+  out.seen_land = out.seen === 1 ? realm_land_written(game.world, realm.land[game.her.seen_cell[id]]) : 0;
+}
+
 // Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, where and when she was last seen
 // (realm: the realm's lands), her state and her pod.
 export function her_fill(out, game, realm, id) {
@@ -123,10 +133,7 @@ export function her_fill(out, game, realm, id) {
   out.turn = game.her.turn[id];
   out.part = game.her.part[id];
   out.land = game.her.land[id];
-  out.seen = game.her.seen_cell[id] >= 0 ? 1 : 0;
-  out.seen_today = game.her.seen_turn[id] === game.days ? 1 : 0;
-  out.seen_turn = game.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
-  out.seen_land = out.seen === 1 ? realm.land[game.her.seen_cell[id]] : 0;
+  seen_fill(out, game, realm, id);
   out.find = her_can_find(game, id);
   out.from = game.her.from[id];
   out.pod = pod_of(game, id);
