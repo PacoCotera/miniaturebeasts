@@ -3,7 +3,9 @@
 // subtracts its corner first. lut, when given, is a light table: a number is written as lut[number]; the picture's rim, when it has
 // one, is a second table a number goes through after it.
 import { lamp_hit } from './light.mjs';
-import { VIEW_W, VIEW_H, CUT_RADIUS, CUT_THRESHOLD, BAYER4 } from '../data/walk.mjs';
+import { VIEW_W, VIEW_H, CUT_RADIUS, CUT_THRESHOLD, BAYER4, TILE, PAWN_DX, PAWN_DY } from '../data/walk.mjs';
+import { CLEAR_PAD, CLEAR_STEP1, CLEAR_STEP2, CLEAR_THRESHOLD1, CLEAR_THRESHOLD2 } from '../data/walk.mjs';
+import { CREATURE_SIZE } from '../data/creatures.mjs';
 
 const CUT_R2 = CUT_RADIUS * CUT_RADIUS;
 
@@ -15,13 +17,27 @@ export function cut_new(more = 0) {
 }
 
 // The dither disc: a pixel within CUT_RADIUS of the centre is dropped where the Bayer matrix reads under CUT_THRESHOLD.
+// Over a creature under a crown (centre = her tile's middle) the core is her whole picture and CLEAR_PAD px more with no crown pixel, and
+// two dithered steps lie outside it.
+const BOX_X0 = PAWN_DX - (TILE >> 1) - CLEAR_PAD, BOX_X1 = PAWN_DX + CREATURE_SIZE - 1 - (TILE >> 1) + CLEAR_PAD;
+const BOX_Y0 = PAWN_DY - (TILE >> 1) - CLEAR_PAD, BOX_Y1 = PAWN_DY + CREATURE_SIZE - 1 - (TILE >> 1) + CLEAR_PAD;
+
+function clear_hit(dx, dy, bayer) {
+  const ex = dx < BOX_X0 ? BOX_X0 - dx : dx > BOX_X1 ? dx - BOX_X1 : 0;
+  const ey = dy < BOX_Y0 ? BOX_Y0 - dy : dy > BOX_Y1 ? dy - BOX_Y1 : 0;
+  const d2 = ex * ex + ey * ey;
+  if (d2 === 0) return true;
+  if (d2 <= CLEAR_STEP1 * CLEAR_STEP1) return bayer < CLEAR_THRESHOLD1;
+  return d2 <= CLEAR_STEP2 * CLEAR_STEP2 && bayer < CLEAR_THRESHOLD2;
+}
+
 function cut_hit(cut, px, py) {
   const wx = px + cut.ox;
   const wy = py + cut.oy;
-  if (BAYER4[(wy & 3) * 4 + (wx & 3)] >= CUT_THRESHOLD) return false;
-  if ((wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2) return true;
+  const bayer = BAYER4[(wy & 3) * 4 + (wx & 3)];
+  if (bayer < CUT_THRESHOLD && (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2) return true;
   for (let k = 0; k < cut.count; k++) {
-    if ((wx - cut.more_x[k]) * (wx - cut.more_x[k]) + (wy - cut.more_y[k]) * (wy - cut.more_y[k]) < CUT_R2) return true;
+    if (clear_hit(wx - cut.more_x[k], wy - cut.more_y[k], bayer)) return true;
   }
   return false;
 }

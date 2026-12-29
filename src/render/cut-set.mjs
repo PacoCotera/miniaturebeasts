@@ -1,5 +1,5 @@
 // The see-through discs over the crowns besides the pawn's: a wild one, or her partner, who stands under a crown and is in sight gets
-// the same disc, so the one the band speaks of can be seen. They are added to the dither disc (render/blit.mjs cut_new).
+// a clear disc, so the one the band speaks of is seen whole. They are added to the pawn's dither disc, in render/blit.mjs.
 import { TILE, APRON } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { creature_seen } from './veil.mjs';
