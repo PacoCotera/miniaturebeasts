@@ -12,7 +12,7 @@ import { oneStation } from "./fixtures/one-pod.mjs";
 import * as S from "../src/state.mjs";
 import { goalWords } from "../src/views/goal-words.mjs";
 import { G, UI, SPECS } from "../src/game.mjs";
-import { createHost, onFaceMessage } from "../src/host.mjs";
+import { createHost, onFaceMessage, goalNow } from "../src/host.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), fdir = path.resolve(here, "../../species/frames/language"), sdir = path.resolve(here, "../../ui/specs/station");
 setFrames(withSeals(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(fdir, f), "utf8")))));
@@ -46,6 +46,8 @@ test("a pod growing: ✓ opens the Nursery on its capsule", () => {
 });
 test("a pod ready to hatch: ✓ opens the Nursery on its capsule", () => {
   const st = game("ready"); assert.match(line(st), /ready to hatch/); confirmOnRoom(st);
+  S.withCapsule(st, S.readyCapsule(st, S.DEFAULT_SETTINGS, Date.now()), () => { st.bud.kind = "cross"; st.bud.parents = [{ name: "Solovino" }, { name: "Hércules" }]; });
+  assert.equal(goalNow().plain, "A mibi is ready to hatch", "a cross pod: the foot has the short line to fall back on, never a cut name");
   assert.equal(UI.screen, "pods"); assert.deepEqual(UI.pods.ring, { z: "caps", i: S.readyCapsule(st, S.DEFAULT_SETTINGS, Date.now()) });
 });
 test("a young who waits: ✓ opens the Nursery on her capsule", () => {
