@@ -25,7 +25,7 @@ export function cut_set(cut, port, sc) {
     cut.more_x[cut.count] = (x + APRON) * TILE + half;
     cut.more_y[cut.count++] = (y + APRON) * TILE + half;
   }
-  if (partner_drawn(sc.game) === 1 && under_crown(sc.lv, here.pt_x, here.pt_y) === 1) {
+  if (partner_drawn(sc.game) === 1 && under_crown(sc.lv, here.pt_x, here.pt_y) === 1 && creature_seen(sc, here.pt_x, here.pt_y) === 1) {
     cut.more_x[cut.count] = (here.pt_x + APRON) * TILE + half;
     cut.more_y[cut.count++] = (here.pt_y + APRON) * TILE + half;
   }
