@@ -154,7 +154,7 @@ function areaReduce(src, fromWide, fromHigh, toWide, toHigh) {
   return out;
 }
 const MARKED_SMALL = new Map();
-// The ground shadow baked under the master's feet (dark, alpha 112 or less, in the lowest fifth of the figure and below its feet row) cleared:
+// The ground shadow baked under the master's feet (dark, alpha 112 or less, in the lowest fifth of the figure and below it) is cleared:
 // a plain picture that draws nothing below its own feet row has no shadow, and her marked twin takes none; a plain one that has a shadow
 // keeps it through the reduction. Rows are never cut: only the shadow's own pixels go.
 const withoutShadow = (px, wide, [, top, , high]) => {
