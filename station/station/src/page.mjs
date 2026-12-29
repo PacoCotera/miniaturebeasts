@@ -63,7 +63,7 @@ const stand = (x, y) => [x / 304, y / 312];
 const CLOSE_OWN = {
   S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S02: { face: stand(193, 172), "legs-tail": stand(85, 228) },
   S05: { face: [0.634, 0.30] }, S07: { face: [0.727, 0.337] }, S08: { face: stand(227, 169), "legs-tail": stand(148, 262) },
-  S17: { face: [0.530, 0.497], coat: stand(150, 225), shape: stand(182, 38), "legs-tail": stand(160, 258) },
+  S17: { face: [0.530, 0.497], coat: stand(150, 225), shape: stand(168, 50), "legs-tail": stand(160, 258) },
   S20: { face: [0.689, 0.450], "legs-tail": stand(182, 258) },
 };
 // Her page's trait that is not its chapter's part (her chapter's lens only; the Loika's chapters keep their places): the head, the torso,
@@ -75,7 +75,7 @@ const PAGE_TRAIT = {
     "tail-length": stand(24, 214), "tail-girth": stand(24, 214),
   },
   S17: {
-    head: stand(160, 125), "torso-girth": stand(150, 225), "signature-curl": stand(182, 38), "eye-spacing": stand(182, 160),
+    head: stand(160, 125), "torso-girth": stand(150, 225), "signature-curl": stand(168, 50), "eye-spacing": stand(182, 160),
     "tail-length": stand(120, 252), "tail-girth": stand(120, 252),
   },
   S20: {
@@ -87,7 +87,7 @@ const PAGE_TRAIT = {
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 // The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
 const CLOSE_TRAIT = {
-  S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(182, 38) }, S08: { "signature-size": [0.355, 0.295] },
+  S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(168, 50) }, S08: { "signature-size": [0.355, 0.295] },
 };
 const LENS_ZOOM = { S08: { "signature-size": 390 } };
 // Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand): that reads as a bare disc on a head, a torso or
@@ -96,7 +96,7 @@ const PAGE_ZOOM = {
   S02: { head: 270, "torso-girth": 190, "eye-spacing": 300, "tail-length": 230, "tail-girth": 230 },
   S08: { head: 270, "torso-girth": 190, "eye-spacing": 300, "tail-length": 230, "tail-girth": 230 },
   S17: {
-    head: 270, "torso-girth": 190, "eye-spacing": 300, "leg-length": 330, "leg-girth": 330, "signature-size": 600, "signature-curl": 600,
+    head: 270, "torso-girth": 190, "eye-spacing": 300, "leg-length": 330, "leg-girth": 330, "signature-size": 450, "signature-curl": 450,
   },
   S20: { head: 270, "torso-girth": 190, "eye-spacing": 300, "leg-length": 330, "leg-girth": 330 },
 };
