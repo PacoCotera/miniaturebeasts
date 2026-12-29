@@ -15,10 +15,12 @@ function bodyBox(src, cw, ch) {
 // relit figure lie on a shade of this kind). The plane is only the ellipse's box and the blur's reach round it (the stage beyond is 0 either way):
 // { plane, x0, y0, w, h } in stage pixels, clipped to the stage.
 function footShade(wide, high, cx, foot, half) {
-  const sigma = Math.max(1, 0.06 * half), reach = Math.max(1, Math.ceil(sigma * 3)), ry = 0.085 * half, cy = foot + 0.015 * half;
+  const sigma = Math.max(1, 0.06 * half), reach = Math.max(1, Math.ceil(sigma * 3));
+  const ry = 0.085 * half, cy = foot + 0.015 * half;
   const rows = [Math.max(0, Math.floor(cy - ry)), Math.min(high, Math.ceil(cy + ry))];
   const cols = [Math.max(0, Math.floor(cx - half)), Math.min(wide, Math.ceil(cx + half))];
-  const x0 = Math.max(0, cols[0] - reach), y0 = Math.max(0, rows[0] - reach), x1 = Math.min(wide, cols[1] + reach), y1 = Math.min(high, rows[1] + reach);
+  const x0 = Math.max(0, cols[0] - reach), y0 = Math.max(0, rows[0] - reach);
+  const x1 = Math.min(wide, cols[1] + reach), y1 = Math.min(high, rows[1] + reach);
   const w = x1 - x0, h = y1 - y0, plane = new Float32Array(w * h);
   for (let row = rows[0]; row < rows[1]; row++) {
     for (let col = cols[0]; col < cols[1]; col++) {
@@ -49,7 +51,9 @@ export function paintSleeper(out, stage, at, curl) {
   const left = stage.body.x - Math.round(((curl.w - 304) / 2) * scale), top = stage.body.y;
   const soft = footShade(out.w, out.h, left + (box.left + box.right) / 2, top + box.bottom, (box.right - box.left + 1) / 2);
   const shade = new Uint8ClampedArray(soft.plane.length * 4);
-  for (let at4 = 0; at4 < soft.plane.length; at4++) { shade[at4 * 4] = 18; shade[at4 * 4 + 1] = 12; shade[at4 * 4 + 2] = 6; shade[at4 * 4 + 3] = Math.round(153 * soft.plane[at4]); }
+  for (let at4 = 0; at4 < soft.plane.length; at4++) {
+    shade[at4 * 4] = 18; shade[at4 * 4 + 1] = 12; shade[at4 * 4 + 2] = 6; shade[at4 * 4 + 3] = Math.round(153 * soft.plane[at4]);
+  }
   put(out, at, { src: shade, cw: soft.w, ch: soft.h }, [soft.x0, soft.y0]);
   put(out, at, { src, cw, ch }, [left, top]);
 }
