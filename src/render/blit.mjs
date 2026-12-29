@@ -3,22 +3,49 @@
 // subtracts its corner first. lut, when given, is a light table: a number is written as lut[number]; the picture's rim, when it has
 // one, is a second table a number goes through after it.
 import { lamp_hit } from './light.mjs';
-import { VIEW_W, VIEW_H, CUT_RADIUS, CUT_THRESHOLD, BAYER4 } from '../data/walk.mjs';
+import { VIEW_W, VIEW_H, CUT_RADIUS, CUT_THRESHOLD, BAYER4, TILE, PAWN_DX, PAWN_DY, PAWN_SIZE } from '../data/walk.mjs';
+import { CLEAR_PAD, CLEAR_STEP1, CLEAR_STEP2, CLEAR_THRESHOLD1, CLEAR_THRESHOLD2 } from '../data/walk.mjs';
 
 const CUT_R2 = CUT_RADIUS * CUT_RADIUS;
 
 // The dither disc: its centre (cx, cy) in world pixels, and the camera's corner (ox, oy) that turns the destination's pixels into world
 // pixels. The Bayer matrix is read in world pixels, so the pattern stays put while the camera moves.
-export function cut_new() {
-  return { cx: 0, cy: 0, ox: 0, oy: 0 };
+// More discs can be opened at once (count of them, centres more_x[k], more_y[k]): one over each one under a crown (cut-set.mjs).
+export function cut_new(more = 0) {
+  return { cx: 0, cy: 0, ox: 0, oy: 0, count: 0, more_x: new Int32Array(more), more_y: new Int32Array(more) };
 }
 
 // The dither disc: a pixel within CUT_RADIUS of the centre is dropped where the Bayer matrix reads under CUT_THRESHOLD.
+// Over a creature under a crown (centre = her tile's middle) the core is her whole picture and CLEAR_PAD px more with no crown pixel, and
+// two dithered steps lie outside it.
+const BOX_X0 = PAWN_DX - (TILE >> 1) - CLEAR_PAD, BOX_X1 = PAWN_DX + PAWN_SIZE - 1 - (TILE >> 1) + CLEAR_PAD;
+const BOX_Y0 = PAWN_DY - (TILE >> 1) - CLEAR_PAD, BOX_Y1 = PAWN_DY + PAWN_SIZE - 1 - (TILE >> 1) + CLEAR_PAD;
+
+const REACH_X0 = BOX_X0 - CLEAR_STEP2, REACH_X1 = BOX_X1 + CLEAR_STEP2, REACH_Y0 = BOX_Y0 - CLEAR_STEP2, REACH_Y1 = BOX_Y1 + CLEAR_STEP2;
+
+// How far at lies outside [lo, hi]: 0 inside.
+function outside(at, lo, hi) {
+  return at < lo ? lo - at : at > hi ? at - hi : 0;
+}
+
+function clear_hit(dx, dy, bayer) {
+  if (dx < REACH_X0 || dx > REACH_X1 || dy < REACH_Y0 || dy > REACH_Y1) return false;
+  const ex = outside(dx, BOX_X0, BOX_X1), ey = outside(dy, BOX_Y0, BOX_Y1);
+  const d2 = ex * ex + ey * ey;
+  if (d2 === 0) return true;
+  if (d2 <= CLEAR_STEP1 * CLEAR_STEP1) return bayer < CLEAR_THRESHOLD1;
+  return d2 <= CLEAR_STEP2 * CLEAR_STEP2 && bayer < CLEAR_THRESHOLD2;
+}
+
 function cut_hit(cut, px, py) {
   const wx = px + cut.ox;
   const wy = py + cut.oy;
-  if (BAYER4[(wy & 3) * 4 + (wx & 3)] >= CUT_THRESHOLD) return false;
-  return (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2;
+  const bayer = BAYER4[(wy & 3) * 4 + (wx & 3)];
+  if (bayer < CUT_THRESHOLD && (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2) return true;
+  for (let k = 0; k < cut.count; k++) {
+    if (clear_hit(wx - cut.more_x[k], wy - cut.more_y[k], bayer)) return true;
+  }
+  return false;
 }
 
 // A box: its top left corner and its size, in whatever coordinates the drawing function that takes it works in.
