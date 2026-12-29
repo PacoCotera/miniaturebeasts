@@ -315,11 +315,19 @@ function learnedProps(context, pic) {
     regions.habits = { label: words.habits, lines };
   }
   if (learned.landmarks.length) regions.landmarks = landmarkProps(context, learned.landmarks);
-  return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
+  const came = crate.things.length || SUPPLIES.some((name) => crate.gained[name]);   // "empty" is said only when nothing at all came home
+  return { regions, ok: Sg.last.receipt, subject: came ? "" : Sg.more.none };
 }
 
 // The crate screen's face state (crate.json props.state).
 const faceState = (state) => state.receipt ? "receipt" : state.learned ? "learned" : state.opened ? "inside" : "sealed";
+
+// the sealed crate's foot: how many things wait; a crate with none names the landmark the walk found, as the receipt does
+function sealedSubject(Sg, crate) {
+  const count = crate.things.length, found = learnedOf(crate).landmarks.map((one) => one.name), Rc = Sg.receiptWords;
+  if (count) return count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
+  return found.length ? `${Rc.found} ${titlesFitting(Rc, found, (text) => text.length <= 28)}` : Sg.more.nothing;
+}
 
 export function crateBuild(model, spec) {
   const { st, ui: state } = model, Sg = spec.strings, crate = state.crate, requests = [], req = collector(requests, true);
@@ -340,7 +348,7 @@ export function crateBuild(model, spec) {
     regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
     regions.sub = emptyTripWords({ st, Sg, crate }, regions.sub);
-    const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
+    const subject = sealedSubject(Sg, crate);
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
   } else {
     const inside = insideOf({ st, Sg, crate, state, req, regionSpec: spec.regions, pods: model.pods }, pic);

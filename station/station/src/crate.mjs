@@ -32,6 +32,7 @@ export const withPair = (crate, rec) => ({ ...crate, pair: rec?.pair ?? null });
 export const emptyCrateOf = (rec) => ({
   num: rec.num, days: rec.days | 0, walked: rec.walked | 0, pair: rec.pair ?? null, met: [], gained: { energy: 0, data: 0,
     essence: 0 }, things: [],
+  habits: rec.habits ?? [], landmarks: rec.landmarks ?? [], landmarkKinds: rec.landmarkKinds ?? [],
 });
 
 // What the receipt keeps of a pod: its kind and its ground.
