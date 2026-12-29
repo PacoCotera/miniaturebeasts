@@ -334,11 +334,11 @@ export function pageScalePicture(r) {
   const body = pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) sprite(out, body, 304, 312, r.body.left, r.body.top, r.body.w);
   const veil = r.dusk ? [[6 / 255, 8 / 255, 14 / 255], 0.5] : [[8 / 255, 10 / 255, 16 / 255], 0.16]; paintPage(out, 0, 0, LW, H, () => veil);
-  if (r.dusk && r.halves) {   // the two copies side by side: the room as it is behind, then each master, enlarged and brightened, half a lens each, a blue bar between
+  if (r.dusk && r.halves) {   // the two copies side by side: the room as it is behind, then each master, enlarged, as signed, half a lens each, a blue bar between
     const roomHi = roomRGB(LW, H, roomId, 1, 0), box = [L.cx - L.d / 2, L.cy - L.d / 2], half = r.halves.length === 1 ? L.d : L.d / 2;   // one master (a set's hidden look) fills the lens
     for (const [k, id] of r.halves.entries()) { const px = pixels(id), x0 = box[0] + k * half, clip = (x, y) => (x >= x0 && x < x0 + half ? discClip(L.cx, L.cy, L.d / 2)(x, y) : 0);
       if (roomHi) paintPage(out, x0, box[1], x0 + half, box[1] + L.d, (x, y) => { const c = clip(x, y); if (c <= 0) return null; const j = (Math.floor(y) * LW + Math.floor(x)) * 3; return [[Math.min(1, roomHi[j] * 1.15), Math.min(1, roomHi[j + 1] * 1.15), Math.min(1, roomHi[j + 2] * 1.15)], c]; });
-      if (px) sprite(out, px, 304, 312, box[0] + (L.ox ?? -63), box[1] + (L.oy ?? -190), L.zoomW, { bright: 1.35, contrast: 1.06, clip }); }
+      if (px) sprite(out, px, 304, 312, box[0] + (L.ox ?? -63), box[1] + (L.oy ?? -190), L.zoomW, { clip }); }
     if (r.halves.length > 1) paintPage(out, L.cx - 2, L.cy - L.d / 2, L.cx + 2, L.cy + L.d / 2, (x, y) => [PAGE_BLUE, discClip(L.cx, L.cy, L.d / 2)(x, y)]);
     discRim(out, L.cx, L.cy, L.d / 2, 4, PAGE_BLUE, 1, 30);
   } else if (!r.dusk) placeLens(out, body, L, veil);   // the ring on the chapter's place
@@ -434,7 +434,7 @@ export function pageBoardPicture(r) {
     if (a.rim !== "none") paintPage(out, a.x - 4, a.y - 4, a.x + a.d + 4, a.y + a.d + 4, (px, py) => { const sd = rrectSd(px, py, a.x, a.y, a.d, a.d, rad), e = clamp01(0.5 - sd); if (e <= 0) return null; if (a.rim === "seen") return sd > -3 && dashOn(px, py, cx, cy, 84) ? [CREAM, 0.9 * e] : [hex6("#141922"), e]; return sd > -3 ? [a.rim === "green" ? GREEN : a.kind === "carries" ? CREAM : PAGE_GOLD, (a.kind === "carries" ? 0.85 : 1) * e] : [hex6("#141922"), e]; });
     const mpx = a.master ? pixels(a.master) : null;   // the signed crop where a look maps (a coat end: the whole round master as the portrait discs; a look: the card's square window), inside the tile's 3 px rim
     if (mpx && a.kind === "scale") { const k = a.d / 76; sprite(out, mpx, 304, 312, Math.round(cx - a.d / 2 + (2 - 3) * k), Math.round(cy - a.d / 2 + (2 - 3) * k), Math.round(78 * k), { clip: discClip(cx, cy, R - 3) }); }
-    else if (mpx && a.window) { const k = (a.d - 6) / a.window[2], inX = a.x + 3, inY = a.y + 3, inD = a.d - 6, { w: mw, h: mh } = assetEntry(a.master); sprite(out, mpx, mw, mh, inX - a.window[0] * k, inY - a.window[1] * k, Math.round(mw * k), { bright: a.kind === "carries" ? 1.25 : 1, flip: a.flip, clip: (X, Y) => clamp01(0.5 - rrectSd(X, Y, inX, inY, inD, inD, 8)) }); }
+    else if (mpx && a.window) { const k = (a.d - 6) / a.window[2], inX = a.x + 3, inY = a.y + 3, inD = a.d - 6, { w: mw, h: mh } = assetEntry(a.master); sprite(out, mpx, mw, mh, inX - a.window[0] * k, inY - a.window[1] * k, Math.round(mw * k), { flip: a.flip, clip: (X, Y) => clamp01(0.5 - rrectSd(X, Y, inX, inY, inD, inD, 8)) }); }
     else if (a.kind === "scale") paintPage(out, cx - 9, cy - 9, cx + 9, cy + 9, (px, py) => [PAGE_GOLD, clamp01(9.5 - Math.hypot(px - cx, py - cy))]);
     else if (a.kind === "shows") paintPage(out, cx - 10, cy - 10, cx + 10, cy + 10, (px, py) => [PAGE_GOLD, clamp01(0.5 - rrectSd(px, py, cx - 9, cy - 9, 18, 18, 3))]);
     if (a.kind === "carries") paintPage(out, a.x - 8, a.y - 8, a.x + a.d + 8, a.y + a.d + 8, (px, py) => { const sd = rrectSd(px, py, a.x - 3.5, a.y - 3.5, a.d + 7, a.d + 7, 14), e = clamp01(1.75 - Math.abs(sd + 1.25)); return e > 0 && dashOn(px, py, cx, cy, 84) ? [PAGE_BLUE, e] : null; });
