@@ -2,9 +2,13 @@
 // the same disc, so the one the band speaks of can be seen. They are added to the dither disc (render/blit.mjs cut_new).
 import { TILE, APRON } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { stand_hidden } from '../rules/stand.mjs';
 import { creature_seen } from './veil.mjs';
 import { partner_drawn } from './partner.mjs';
+
+// 1 when a mibi on tile (x, y) is under a crown (bit 2 of the level's decal_on, filled when the place loads: store/creatures.mjs).
+function under_crown(lv, x, y) {
+  return lv.decal_on && (lv.decal_on[y * lv.grid.width + x] & 2) !== 0 ? 1 : 0;
+}
 
 // Sets the discs of `cut` for this frame: the pawn's, then the extra ones; sc is the scene record of render/world.mjs.
 export function cut_set(cut, port, sc) {
@@ -17,12 +21,12 @@ export function cut_set(cut, port, sc) {
   cut.count = 0;
   for (let i = 0; i < here.cr_n; i++) {
     const x = here.cr_x[i], y = here.cr_y[i];
-    if (here.cr_hide[i] !== 0 || stand_hidden(sc.lv, x, y) === 0 || creature_seen(sc, x, y) === 0) continue;
-    cut.xs[cut.count] = (x + APRON) * TILE + half;
-    cut.ys[cut.count++] = (y + APRON) * TILE + half;
+    if (here.cr_hide[i] !== 0 || under_crown(sc.lv, x, y) === 0 || creature_seen(sc, x, y) === 0) continue;
+    cut.more_x[cut.count] = (x + APRON) * TILE + half;
+    cut.more_y[cut.count++] = (y + APRON) * TILE + half;
   }
-  if (partner_drawn(sc.game) === 1 && stand_hidden(sc.lv, here.pt_x, here.pt_y) === 1) {
-    cut.xs[cut.count] = (here.pt_x + APRON) * TILE + half;
-    cut.ys[cut.count++] = (here.pt_y + APRON) * TILE + half;
+  if (partner_drawn(sc.game) === 1 && under_crown(sc.lv, here.pt_x, here.pt_y) === 1) {
+    cut.more_x[cut.count] = (here.pt_x + APRON) * TILE + half;
+    cut.more_y[cut.count++] = (here.pt_y + APRON) * TILE + half;
   }
 }
