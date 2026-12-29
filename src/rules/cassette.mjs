@@ -12,7 +12,7 @@ import {
 import {
   CASSETTE_SP_LOIKA, CASSETTE_SP_UNTUVA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
   CASSETTE_SPOT_STONE,
-  CASSETTE_REACH,
+  CASSETTE_REACH, CASSETTE_SP_RUPAR as SP_RUPAR, CASSETTE_SP_TUIKIS as SP_TUIKIS,
 } from '../data/cassette-kinds.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
 import { book_lies } from './book.mjs';
@@ -51,10 +51,22 @@ function owns(game, id) {
   return 0;
 }
 
+// Is (x, y) closer to the thing the cassette lies beside than the kind's gap: under her own picture (a hole's or a burrow's)?
+function too_close(ctx, x, y) {
+  return ctx.gap > 1 && Math.max(Math.abs(x - ctx.cx), Math.abs(y - ctx.cy)) < ctx.gap ? 1 : 0;
+}
+
+// How many tiles clear of its thing a cassette of block `block` lies: a Rupar's hole and a Tuikis's burrow
+// are drawn over the tiles touching them.
+function gap_of(block) {
+  return CASSETTE_BLOCK_SP[block] === SP_RUPAR || CASSETTE_BLOCK_SP[block] === SP_TUIKIS ? 2 : 1;
+}
+
 // Is (x, y) a tile a cassette may lie on: ground a Loika may stand on inside the place's reach, with nothing on it (no stone, pod, slab,
 // Loika or other cassette), no picture drawn over it (a crown hid the Tuliko's) and not the tile of any site (a bed is one).
 function spot_free(ctx, x, y) {
   const { game, lv } = ctx;
+  if (too_close(ctx, x, y) === 1) return 0;
   const held = STAND_SET | STAND_POD | STAND_SLAB | STAND_LEFT;
   if (stand_haunt_free(ctx, x, y) === 0 || stand_hidden(lv, x, y) === 1 || (stand_on(game, lv, x, y, -1) & held) !== 0) return 0;
   if (cassette_at(game.cassette, game.trip.atlas, game.cell, x, y) !== CASSETTE_NONE) return 0;
@@ -63,9 +75,10 @@ function spot_free(ctx, x, y) {
   return 1;
 }
 
-// The free tile (y * 256 + x) nearest `at` (y * 256 + x), never its own tile, at most `reach` tiles from it; -1 when none lies near.
-function beside(game, lv, at, reach = Infinity) {
-  const near = haunts_beside(at & 255, at >> 8, spot_free, { game, lv, self: -1 });
+// The free tile (y * 256 + x) nearest `at` (y * 256 + x), never its own tile, at least `gap` and at most `reach` tiles from it; -1 when
+// none lies near. A gap of 2 leaves the tiles touching `at` alone (a hole's or burrow's picture is drawn over them).
+function beside(game, lv, at, reach = Infinity, gap = 1) {
+  const near = haunts_beside(at & 255, at >> 8, spot_free, { game, lv, self: -1, gap, cx: at & 255, cy: at >> 8 });
   if (near < 0) return -1;
   const x = near & 63, y = near >> 6;
   const apart = Math.max(Math.abs(x - (at & 255)), Math.abs(y - (at >> 8)));
@@ -85,7 +98,7 @@ function place_of(game, lv, i, block) {
   if (CASSETTE_BLOCK_SP[block] !== CASSETTE_SP_UNTUVA) {
     const thing = round_cassette_thing(lv, id, block);
     const spot = round_cassette_stone(lv, id, block) === 1 ? CASSETTE_SPOT_STONE : CASSETTE_SPOT_PLACE;
-    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot };
+    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH, gap_of(block)), spot };
   }
   const slot = round_last_bush(game, lv, id);
   if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };
