@@ -64,7 +64,7 @@ export function markedMaster(id, species, coat) {
 // A young with a marking at a small place whose marked file does not exist (only the 304 x 312 ones do): the marked 304 x 312 master to draw her from, reduced by area average (layered-stand.mjs markedSmallPicture), or null.
 // By rule, not by kind: any kind whose marked young master is placed at 304 x 312 and whose plain young picture of this size is placed.
 export function youngMarkedReduced(species, coat, w, h) {
-  if (!coat || (w === 304 && h === 312)) return null;
+  if (!coat || /\+lay-(plain|spots)$/.test(coat) || (w === 304 && h === 312)) return null;   // a plain or spotted young keeps her painted small picture (the painted master is the spotted one)
   const small = `mibi-juvenile-${species}-${w}x${h}`;
   if (markedMaster(small, species, coat) || !placedAt(small, w, h)) return null;
   const big = markedMaster(`mibi-juvenile-${species}-304x312`, species, coat);
