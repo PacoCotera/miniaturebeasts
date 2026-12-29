@@ -2,7 +2,8 @@
   "kinds": [
     { "key": "code", "head": "Code and fonts", "note": "Open work the game and this site ship to you." },
     { "key": "art", "head": "Art we started from", "note": "Free pictures we reworked into our own. None is shown as it came." },
-    { "key": "tools", "head": "How we make it", "note": "The game is made by one person and generative AI. These are the tools we used." },
+    { "key": "sounds", "head": "Sounds we started from", "note": "Free recordings we cut and mixed into the Station’s sounds." },
+    { "key": "tools", "head": "How we make it", "note": "The game is made by one person with generative AI. These are the tools." },
     { "key": "book", "head": "The book", "note": "" }
   ],
   "entries": [
@@ -12,14 +13,23 @@
     { "kind": "code", "what": "Fraunces", "by": "The Fraunces Project Authors", "licence": { "name": "SIL Open Font License 1.1", "url": "https://openfontlicense.org/" }, "url": "https://github.com/undercasetype/Fraunces", "where": "Headlines on this site." },
     { "kind": "code", "what": "Nunito", "by": "The Nunito Project Authors", "licence": { "name": "SIL Open Font License 1.1", "url": "https://openfontlicense.org/" }, "url": "https://github.com/googlefonts/nunito", "where": "Text on this site." },
 
+    { "kind": "code", "what": "p-queue", "by": "Sindre Sorhus", "licence": { "name": "MIT", "url": "https://opensource.org/license/mit" }, "url": "https://github.com/sindresorhus/p-queue", "where": "Keeps the Station’s picture loading in order." },
+    { "kind": "code", "what": "jsmn", "by": "Serge Zaitsev", "licence": { "name": "MIT", "url": "https://opensource.org/license/mit" }, "url": "https://github.com/zserge/jsmn", "where": "Reads the messages the Station’s screens get." },
+
     { "kind": "art", "what": "Happyland tileset", "by": "Buch; Wang arrangement by noodle", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://opengameart.org/content/happyland-tileset-wang-compatible", "where": "A starting point for the grass tiles." },
     { "kind": "art", "what": "Mud&Water 16x16 tiles", "by": "josehzz", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://opengameart.org/content/mudwater-16x16-tiles", "where": "A starting point for the mud and the ripples in the shallows." },
-    { "kind": "art", "what": "Ninja Adventure asset pack", "by": "Pixel-boy and AAA", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack", "where": "An early test kit for land pieces." },
+    { "kind": "art", "what": "Ninja Adventure asset pack", "by": "Pixel-boy and AAA", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack", "where": "A starting point for the cliffs." },
+
+    { "kind": "sounds", "what": "rotary_swich_relay", "by": "xdrav", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://freesound.org/people/xdrav/sounds/112844/", "where": "The relay click in the lab." },
+    { "kind": "sounds", "what": "Microwave oven beeps", "by": "TRP", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://freesound.org/people/TRP/sounds/572534/", "where": "The key beep and the reading-done beep in the lab." },
+    { "kind": "sounds", "what": "computer hard drive access fan click", "by": "martian", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://freesound.org/people/martian/sounds/570733/", "where": "The reading-done sound in the lab." },
+    { "kind": "sounds", "what": "latch old plastic case open close", "by": "kyles", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://freesound.org/people/kyles/sounds/637647/", "where": "The latch in the cargo room." },
+    { "kind": "sounds", "what": "Page Turn 01", "by": "LilMati", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://freesound.org/people/LilMati/sounds/397548/", "where": "The page turn in the library." },
 
     { "kind": "tools", "what": "Claude", "by": "Anthropic", "licence": null, "url": "https://www.anthropic.com/claude", "where": "Writes the code and the plans, reviews the work and helps with the words." },
     { "kind": "tools", "what": "Nano Banana Pro and Gemini image models", "by": "Google", "licence": null, "url": "https://deepmind.google/models/gemini-image/", "where": "Paints most of the pictures: creatures, land, props and the book’s paintings." },
     { "kind": "tools", "what": "GPT Image", "by": "OpenAI", "licence": null, "url": "https://openai.com/", "where": "Edits and reworks pictures." },
-    { "kind": "tools", "what": "Seedream and Seedance", "by": "ByteDance", "licence": null, "url": "https://seed.bytedance.com/", "where": "Edits pictures (Seedream) and tries short moving pictures (Seedance)." },
+    { "kind": "tools", "what": "Seedream and Seedance", "by": "ByteDance", "licence": null, "url": "https://seed.bytedance.com/", "where": "Seedream edits pictures. Seedance makes short test animations." },
     { "kind": "tools", "what": "FLUX", "by": "Black Forest Labs", "licence": null, "url": "https://bfl.ai/", "where": "Fills and edits parts of pictures." },
     { "kind": "tools", "what": "Qwen Image", "by": "Alibaba", "licence": null, "url": "https://qwen.ai/", "where": "Edits pictures." },
     { "kind": "tools", "what": "Ideogram", "by": "Ideogram", "licence": null, "url": "https://ideogram.ai/", "where": "Edits pictures." },
@@ -28,9 +38,9 @@
     { "kind": "tools", "what": "Pixellab", "by": "Pixellab", "licence": null, "url": "https://www.pixellab.ai/", "where": "Makes pixel art and animation frames." },
     { "kind": "tools", "what": "Hunyuan3D", "by": "Tencent", "licence": null, "url": "https://hunyuan.tencent.com/", "where": "Turns a picture into a 3D model." },
     { "kind": "tools", "what": "Tripo", "by": "Tripo", "licence": null, "url": "https://www.tripo3d.ai/", "where": "Turns a picture into a 3D model." },
-    { "kind": "tools", "what": "Stable Audio", "by": "Stability AI", "licence": null, "url": "https://stability.ai/stable-audio", "where": "Makes sound effects." },
+    { "kind": "tools", "what": "Stable Audio", "by": "Stability AI", "licence": null, "url": "https://stability.ai/stable-audio", "where": "Makes trial sound effects." },
     { "kind": "tools", "what": "fal", "by": "fal.ai", "licence": null, "url": "https://fal.ai/", "where": "Runs many of the picture, 3D and sound models above." },
 
-    { "kind": "book", "what": "The Miniature Beasts book", "by": "The same team", "licence": null, "url": "../book/", "where": "Written and painted by the owner and the same generative AI tools as the game." }
+    { "kind": "book", "what": "The Miniature Beasts book", "by": "Dirty Pawz Press", "licence": null, "url": "../book/", "where": "Written and painted the same way as the game: by one person, with the tools listed above." }
   ]
 }

@@ -23,5 +23,5 @@
       });
       sec.appendChild(ul); box.appendChild(sec);
     });
-  }).catch(function () { box.appendChild(el('p', 'c-none', 'The list did not load. It is the file credits.json.')); });
+  }).catch(function () { box.appendChild(el('p', 'c-none', 'The list did not load. It is all in credits.json.')); });
 })();
