@@ -45,7 +45,7 @@
     if (document.querySelector('[data-arm-now]')) arm();
   }
 
-  /* the mibi plates: each kind with a clip (all but the Loika) plays its own, laid over the plate that is being watched; the clip is fetched only when its plate is asked to play */
+  /* the mibi plates: each kind plays its own, laid over the plate that is being watched; the clip is fetched only when its plate is asked to play */
   var plates = document.querySelectorAll('.plate.watchable');
   if (still || !plates.length) return;
   var clip = document.createElement('video');

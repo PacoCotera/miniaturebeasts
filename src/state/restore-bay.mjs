@@ -3,6 +3,7 @@
 // directly and go through no rule; the crate's world-turn facts and events are state/restore-crate.mjs's.
 import { POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { BAY } from '../data/cargo.mjs';
+import { CASSETTE_CRATE_MAX } from '../data/cassette.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { night_home_set } from './night.mjs';
 
@@ -28,6 +29,8 @@ function load_bay_crate(rec, game, crate) {
   bay.of[crate] = rec.bay_of[crate];
   bay.pod_n[crate] = rec.bay_pod_n[crate];
   bay.sample_n[crate] = rec.bay_sample_n[crate];
+  bay.cass_n[crate] = rec.bay_cass_n[crate];
+  for (let k = 0; k < CASSETTE_CRATE_MAX; k++) bay.cass[crate * CASSETTE_CRATE_MAX + k] = rec.bay_cass[crate * CASSETTE_CRATE_MAX + k];
   for (let k = 0; k < 3; k++) bay.mat[crate * 3 + k] = rec.bay_mat[crate * 3 + k];
   load_crate_pods(rec, game, crate);
   for (let k = 0; k < SAMPLE_MAX; k++) {
@@ -49,6 +52,7 @@ export function load_bay(rec, game) {
   report.acts = rec.rep_acts;
   report.sealed = rec.rep_sealed;
   report.pods = rec.rep_pods;
+  report.cass = rec.rep_cass;
 }
 
 function write_bay_crate(rec, game, crate) {
@@ -58,6 +62,8 @@ function write_bay_crate(rec, game, crate) {
   rec.bay_of[crate] = bay.of[crate];
   rec.bay_pod_n[crate] = bay.pod_n[crate];
   rec.bay_sample_n[crate] = bay.sample_n[crate];
+  rec.bay_cass_n[crate] = bay.cass_n[crate];
+  for (let k = 0; k < CASSETTE_CRATE_MAX; k++) rec.bay_cass[crate * CASSETTE_CRATE_MAX + k] = bay.cass[crate * CASSETTE_CRATE_MAX + k];
   for (let k = 0; k < 3; k++) rec.bay_mat[crate * 3 + k] = bay.mat[crate * 3 + k];
   for (let k = 0; k < POD_MAX; k++) {
     const row = crate * POD_MAX + k;
@@ -85,4 +91,5 @@ export function write_bay(rec, game) {
   rec.rep_acts = report.acts;
   rec.rep_sealed = report.sealed;
   rec.rep_pods = report.pods;
+  rec.rep_cass = report.cass;
 }

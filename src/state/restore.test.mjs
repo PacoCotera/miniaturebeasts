@@ -352,18 +352,19 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   hold_sample_set_whose(g.hold, sample, g.night.name_no[94], roster_sp(g.roster, 94));
   g.trip.turn = 7; g.trip.camps = 1;
   trip_met_add(g.trip, LOIKA_KIND);
-  const at = bay_seal(g.bay, g.hold, g.trip, { num: 1, day_end: 1, explored: 2, of: 3 });
+  const at = bay_seal(g.bay, g.hold, g.trip, { num: 1, day_end: 1, explored: 2, of: 3, cass_n: 2, cass: [5, 11] });
   // The crate carries the events a converted save gives it: no rule seals any.
   g.bay.ev_n[at] = 2;
   g.bay.ev_kind.set([WEV_FRUIT, WEV_QUIET], at * WEV_MAX);
   g.bay.ev_place.set([2, 0], at * WEV_MAX);
   g.bay.ev_who.set([-1, -1], at * WEV_MAX);
   g.bay.ev_amt.set([3, 0], at * WEV_MAX);
-  report_set(g.report, { kind: 2, number: 1, days: 1, places: 2, tier: 1, data: 0, acts: 4 }, { sealed: 0, pods: 2 });
+  report_set(g.report, { kind: 2, number: 1, days: 1, places: 2, tier: 1, data: 0, acts: 4 }, { sealed: 0, pods: 2, cass_n: 2 });
   game_count_exp(g);
   game_count_moment(g);
   game_set_phase(g, PHASE_SEALED);
   const back = through_bytes(rec, g, w);
+  assert.deepEqual([back.g.bay.cass_n[0], back.g.bay.cass[0], back.g.bay.cass[1], back.g.report.cass], [2, 5, 11, 2]);   // the crate keeps its cassettes across a reload
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   assert.equal(back.g.phase, PHASE_SEALED);
   assert.equal(back.g.bay.count, 1);

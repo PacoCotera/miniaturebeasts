@@ -16,6 +16,7 @@ export const WORD_LOG_MET = ['A Loika keeps her own places. You call her ', '.']
 export const WORD_LOG_MET_KIND = [
   '', 'A Tuikis keeps to her stones. ', 'An Untuva never hurries. ', '', '', '', 'An Azkon stays where she stands. ',
   'A Rupar digs in soft ground. ', '', '', '', 'A Peplos is never still for long. ', '', '', '', '', 'A Wickle sways with the stems. ',
+  '', '', 'A Tuliko walks straight across loose scree. ',
 ];
 export const WORD_LOG_CALL = ['You call this one ', '.'];
 export const WORD_LOG_KIND = ' move as a herd · you know them by kind';   // after the kind's plural
