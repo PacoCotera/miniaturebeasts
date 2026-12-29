@@ -959,6 +959,14 @@ export function shortFrom(st, e, d, s) {
   if (dS && (eS || sS)) return "fieldAndBench"; if (dS) return "bench";
   return sS && !eS && st.tray.length ? "fieldOrPod" : "field";
 }
+// The pairing step: while a pair could be paired now and Pair them would go through (the cost is met), the first pair's names,
+// or with more than one pair every mibi of them. null when none.
+function pairingTime(st, sv, settings) {
+  const cost = crossCost(settings), pairs = canPay(st, cost.e, cost.d, cost.s) ? pairsNow(st, sv, settings) : [];
+  if (!pairs.length) return null;
+  const every = [...new Set(pairs.flat())].sort((first, second) => first.id - second.id);
+  return { key: "pairTime", names: (pairs.length === 1 ? pairs[0] : every).map((mibi) => mibi.name), pairs: pairs.length };
+}
 // What the player works toward, as facts only (no words, no rects): where needKey answers "what needs me now". The first rung that holds; `doors` is { cross: boolean } (state.mjs does not import nav.mjs): a missing
 // `doors`, or `doors.cross !== true`, is a shut Cross, and then the cross and readChild rungs are skipped and the ladder falls through to the guide. Returns
 // { key, ...facts, step, meanwhile, probe } or null.
@@ -994,9 +1002,10 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     if (st.tray.some((p) => !p.idd && speciesOf(p) === sp)) return { key: "grow", species: sp, free: true };
     return { key: "findPod", species: sp };
   };
-  let g = null;
+  let g = null, pairStep = null;
   if (!living.length && !bud && !st.tray.length && !st.waiting.length && !nc) g = { key: "firstPod", step: { key: "goOut" } };
   else if (!living.length) g = { key: "firstMibi", step: bud ? budStep() : chain(null) };   // no species named: the chain runs on the first pod there is
+  else if ((pairStep = pairingTime(st, sv, settings))) g = { key: "pairTime", step: pairStep };   // pairing time comes first
   else {
     const spOrder = [...new Set(living.map(speciesIn))], count = (sp) => members(sp).length + (bud && speciesOf(bud) === sp ? 1 : 0);
     if (!spOrder.some((sp) => count(sp) >= 2)) { const m = living[0], sp = speciesIn(m); g = { key: "pair", name: m.name, species: sp, step: chain(sp) }; }
@@ -1414,11 +1423,15 @@ export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
 export const rests = (mibi) => !!mibi?.rests;
 export const pairTimeAway = (st) => Math.max(0, PAIR_TIME.length - (st.pairTime?.walks | 0));
 export const anyRests = (st) => st.mibis.some(rests);
-// True when two mibis at home could be paired now: no block, nobody rests.
-export function pairableNow(st, sv, settings = DEFAULT_SETTINGS) {
-  const living = st.mibis.filter((m) => !m.released);
-  return living.some((a) => living.some((b) => b.id > a.id && !pairBlock(st, sv, a, b, settings) && !restingLine(st, a, b)));
+// The pairs at home that could be paired now (lowest ids first, the Pair screen's order): no block, nobody rests.
+export function pairsNow(st, sv, settings = DEFAULT_SETTINGS) {
+  const living = st.mibis.filter((mibi) => !mibi.released).sort((first, second) => first.id - second.id), pairs = [];
+  for (const first of living) for (const second of living) {
+    if (second.id > first.id && !pairBlock(st, sv, first, second, settings) && !restingLine(st, first, second)) pairs.push([first, second]);
+  }
+  return pairs;
 }
+export const pairableNow = (st, sv, settings = DEFAULT_SETTINGS) => pairsNow(st, sv, settings).length > 0;
 // The refusal for a pair where one rests: names the first who rests; "" when both are rested.
 export function restingLine(st, first, second) {
   const who = [first, second].find(rests);

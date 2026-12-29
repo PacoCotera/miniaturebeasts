@@ -10,7 +10,7 @@ import { wordText } from "../look-words.mjs";
 import { kindName, unpacked, learnedOf, hasLearned, podRecord } from "../crate.mjs";
 import { PAINTED_COAT } from "../stands.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
-import { fill, spell } from "./words.mjs";
+import { fill, spell, restedWho } from "./words.mjs";
 import { measureRole, wrapCount } from "../../../ui/specs/measure.mjs";
 
 const SIGNED = "signed (art director, the crate set)";
@@ -247,8 +247,7 @@ function pairingRow(context) {
   if (pair?.came) {
     const names = pair.came.map((id) => S.mibiById(st, id)).filter((mibi) => mibi && !mibi.released).map((mibi) => mibi.name);
     if (!names.length) return null;
-    const many = names.length > Rc.pairNames,
-      who = many ? String(names.length) : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    const { many, who } = restedWho(names);
     return { label: fill(many ? Rc.pairTimeMany : names.length > 1 ? Rc.pairTime : Rc.pairTimeOne, { who }), keep: "yes" };
   }
   if (Number.isInteger(pair?.short)) {
