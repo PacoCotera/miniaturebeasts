@@ -148,7 +148,9 @@ if (missing.length > 0) {
 
 const problems = raised_by(floor);
 for (const problem of problems) console.log(problem);
-const bad = problems.length > 0 ? 1 : 0;
+// The lines-over-140 count only reports (owner ruling 12-28, rule 16): it prints when it rises and never fails the build.
+const report_only = (problem) => problem.startsWith('RATCHET: lines over ' + LINE_MAX + ' rose');
+const bad = problems.some((problem) => !report_only(problem)) ? 1 : 0;
 
 const totals = [];
 for (const [key, label] of NUMBERS) {
