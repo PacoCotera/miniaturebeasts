@@ -3,9 +3,10 @@
 //          opens its three lines; ✓ on Sleeping realms opens the list of the realms asleep (when there are any). ✓ does nothing on the other rows
 //          yet: the plates that Put this realm to sleep opens come with the sleep's own screens. With the developer setting the rows are seven and six fit: the pad past the ones shown moves the window (ui.win;
 //          the face says edge:up and edge:down).
-//   move   Move your realm's three lines (the copies list's look): ✓ on "Take it out as a file" takes the realm out (the first time the
+//   move   Move your realm's four lines (the copies list's look): ✓ on "Take it out as a file" takes the realm out (the first time the
 //          recovery key is shown first); on "Your recovery key" it shows the key that waits or makes a new one; "Bring one in from a file"
 //          opens the browser's file picker, and a file that passes its checks opens the bring-in step; ← goes back to the rows
+//          and "Save my portraits" saves one file with the scenes of the portraits made (none made: it says so)
 //   in     Bring in a realm: the file against now, what is kept first and, for a file this device does not know,
 //          the key typed in the field (UI.settings.typed; the page's own text input); a ✓ held for 3 seconds proves
 //          the file (the docked Companion's signature, or the key), keeps today's realm, brings the file's realm in
@@ -37,7 +38,7 @@ const slotsOf = (what) => (what === "sleeping" ? SLEEP_SLOTS : SLOTS);
 const ringBack = (host, ui) => "copy" + Math.max(0, listOf(host, ui.what).findIndex((one) => one.id === ui.pick) - ui.row0);
 
 // Move your realm: the lines' ring ids are the copies list's (copy0 to copy2).
-const OUT = "copy0", IN = "copy1", KEY = "copy2";   // the Move list's three lines
+const OUT = "copy0", IN = "copy1", KEY = "copy2", PORTRAITS = "copy3";   // the Move list's four lines
 const moveWords = (host) => host.specs.settings.strings.move;
 
 // A key made and waiting is shown; else a new key is made. Both open the hold step (`from` is the line it goes back to and, for the
@@ -62,11 +63,21 @@ async function saveFile(host, ui) {
     host.say(done.ok ? fill(words.move.out.saved, { name: done.name }) : say);
   } finally { ui.busy = false; }
 }
+// ✓ on "Save my portraits": one file of the scenes of the portraits made; none made says so and saves nothing.
+async function savePortraits(host, ui) {
+  if (ui.busy) return;
+  ui.busy = true;
+  try {
+    const done = await host.savePortraits(), words = moveWords(host).portraits;
+    host.say(done.ok ? fill(words.saved, { name: done.name }) : words[done.why === "none" ? "noneSaid" : "failed"]);
+  } finally { ui.busy = false; }
+}
 function moveStep(host, ui, target, verb) {
   if (verb === "back") go(ui, "rows", "move");
   else if (verb !== "confirm") return;
   else if (target === OUT) takeOut(host, ui);
   else if (target === IN) pickIn(host, ui);
+  else if (target === PORTRAITS) savePortraits(host, ui);
   else if (target === KEY && !ui.busy) { ui.busy = true; showKey(host, ui, KEY).finally(() => { ui.busy = false; }); }
 }
 // ✓ on "Bring one in from a file": the browser's file picker, opened at once in this press or tap (no await or timer before it). A file

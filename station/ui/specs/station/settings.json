@@ -477,6 +477,17 @@
      "ok": "I have it"
     }
    },
+   "portraits": {
+    "title": "Save my portraits",
+    "para": "Saves one file to this device with the scenes of the portraits you have made.",
+    "count": "You have made {n} {portrait|portraits}.",
+    "none": "You have not made a portrait yet.",
+    "foot": "Press ✓ to save the file.",
+    "ok": "Save it",
+    "saved": "Saved as {name}",
+    "noneSaid": "You have no portrait yet, so nothing was saved.",
+    "failed": "The file could not be saved."
+   },
    "failed": {
     "no key": "A recovery key could not be made, so nothing was saved.",
     "not saved": "The file could not be made, so nothing was saved.",
