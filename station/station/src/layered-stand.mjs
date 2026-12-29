@@ -154,9 +154,24 @@ function areaReduce(src, fromWide, fromHigh, toWide, toHigh) {
   return out;
 }
 const MARKED_SMALL = new Map();
+// The ground shadow baked under the master's feet (dark, alpha 112 or less, in the lowest fifth of the figure and below it) is cleared:
+// a plain picture that draws nothing below its own feet row has no shadow, and her marked twin takes none; a plain one that has a shadow
+// keeps it through the reduction. Rows are never cut: only the shadow's own pixels go.
+const withoutShadow = (px, wide, [, top, , high]) => {
+  const out = px.slice();
+  for (let at = (top + Math.floor(high * 0.8)) * wide * 4; at < out.length; at += 4) {
+    if (out[at + 3] > 0 && out[at + 3] <= 112 && Math.max(out[at], out[at + 1], out[at + 2]) <= 60) out[at + 3] = 0;
+  }
+  return out;
+};
+const drawsBelow = (px, wide, feet) => {
+  for (let at = (feet + 1) * wide * 4 + 3; at < px.length; at += 4) if (px[at] > 0) return true;
+  return false;
+};
 export function markedSmallPicture(marked, plain, key) {
   if (MARKED_SMALL.has(key)) return MARKED_SMALL.get(key);
-  const pixels = marked.rgba(), mine = inkBox(pixels, marked.w, marked.h), box = inkBox(plain.rgba(), plain.w, plain.h);
+  const plainPx = plain.rgba(), box = inkBox(plainPx, plain.w, plain.h), mine = inkBox(marked.rgba(), marked.w, marked.h);
+  const pixels = drawsBelow(plainPx, plain.w, box[1] + box[3] - 1) ? marked.rgba() : withoutShadow(marked.rgba(), marked.w, mine);
   const scale = box[3] / mine[3], toWide = Math.max(1, Math.round(marked.w * scale)), toHigh = Math.max(1, Math.round(marked.h * scale));
   const reduced = areaReduce(pixels, marked.w, marked.h, toWide, toHigh), now = inkBox(reduced, toWide, toHigh);
   const out = new Uint8ClampedArray(plain.w * plain.h * 4);
