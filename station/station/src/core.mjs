@@ -281,8 +281,18 @@ function runHeldKey() {
     syncProps();   // the pictures may be in now: draws the new screen, or holds again (the next arrival comes back here)
     if (CORE.held) return;
     const next = waiting.shift();
-    if (typeof next === "string") press(next, true); else tap(next.x, next.y, true);
+    if (typeof next === "string") press(next, true); else if (next.run) next.run(); else tap(next.x, next.y, true);
   }
+}
+// A character typed while the namer's way is still opening stays behind the ✓ that opens it, in press order; `run` says what it means
+// once that ✓ has landed. On the hatch card whose pictures are still coming, a second ✓ is the same press (waits) and opens nothing:
+// the typist's letter is the ✓ they did not wait to see.
+export function keepBehindConfirm(run) {
+  if (!waiting.includes("confirm")) {
+    if (!(CORE.held && CORE.host?.ui.hab?.hatchcard)) return false;
+    waiting.push("confirm");
+  }
+  waiting.push({ run }); return true;
 }
 function press(k, replay = false) {
   if (!G.ready || !CORE.face) return;   // before the Station has loaded its save a press is ignored quietly (there is no state for syncProps to read)
@@ -343,9 +353,10 @@ function actNow(k, replay = false) {
 }
 // The keyboard in the namer (namer.json keys.back): a letter, digit, space, dash or apostrophe types that character.
 // Enter is the ✓ key and presses what the ring is on; ← (Backspace) goes the usual way. Returns the namer verb a key means, or null.
+export const typedChar = (key) => key.length === 1 && /^[\p{L}\p{N} '’-]$/u.test(key);
 export function namerVerb(event) {
   if (!G.ready || !CORE.face || !CORE.host || UI.idle || CORE.host.holding() || !namerOf(CORE.host)) return null;
-  return event.key.length === 1 && /^[\p{L}\p{N} '’-]$/u.test(event.key) ? "type:" + event.key : null;
+  return typedChar(event.key) ? "type:" + event.key : null;
 }
 export function namerKey(verb) {
   const host = CORE.host, open = namerOf(host); clock.now = performance.now(); UI.lastInput = clock.now; stamp(); syncProps();

@@ -30,7 +30,7 @@ import { ensureMasters } from "./masters.mjs";
 import { SEALED_PICTURES } from "./views/crate-props.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
 import { namerOf } from "./views/namer-props.mjs";
-import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
+import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, typedChar, keepBehindConfirm, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
 const vis = $("screen");   // the page's screen: the face copies what it redrew onto it (face.display)
@@ -138,6 +138,11 @@ const noTouchPlay = (e) => { if (e.cancelable && e.target.id !== "keyField") e.p
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", NumpadEnter: "confirm",
   Space: "confirm", Escape: "back", Backspace: "back", KeyH: "home", KeyR: "research", KeyL: "library", KeyB: "habitat", KeyC: "call",
   Digit1: "home", Digit2: "research", Digit3: "habitat", Digit4: "library", KeyD: "dock", Tab: "bar" };
+// A letter kept behind a waiting ✓ (keepBehindConfirm), once it has landed: the namer's if it opened, else its own key.
+const typedLater = (key, code) => {
+  const nv = namerVerb({ key }); if (nv) { namerKey(nv); return; }
+  const k = KEYMAP[code]; if (k) act(k);
+};
 const EMBED = document.documentElement.classList.contains("embed");   // ?embed: the screen alone in the play page
 // Bring in a realm's key field: the page's own text input over the face's box (key-field.mjs);
 // built once the page knows it is framed or not
@@ -152,6 +157,8 @@ window.addEventListener("keydown", (e) => {
   const t = e.target, inField = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.tagName === "BUTTON" || t.isContentEditable);
   const nv = inField ? null : namerVerb(e);   // the namer open: a typed character is the namer's, never a Station key
   if (nv) { e.preventDefault(); if (!e.repeat) namerKey(nv); return; }
+  const later = !inField && !e.repeat && typedChar(e.key) && keepBehindConfirm(() => typedLater(e.key, e.code));
+  if (later) { e.preventDefault(); return; }   // a ✓ still waits for the namer: the letter waits behind it
   const k = KEYMAP[e.code] || { " ": "confirm", Enter: "confirm", Escape: "back" }[e.key]; if (!k) return;
   const inPanel = t && t.closest && (t.closest(".panel") || t.closest(".dev") || t.closest(".debug"));
   if (inField || (inPanel && (k === "confirm" || k === "back"))) return;
