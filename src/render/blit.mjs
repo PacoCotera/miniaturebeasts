@@ -31,14 +31,17 @@ function outside(at, lo, hi) {
   return at < lo ? lo - at : at > hi ? at - hi : 0;
 }
 
+const R1_2 = (CLEAR_ROUND + CLEAR_STEP1) ** 2, R2_2 = (CLEAR_ROUND + CLEAR_STEP2) ** 2, R0_2 = CLEAR_ROUND * CLEAR_ROUND;
+const CORE_X0 = BOX_X0 + CLEAR_ROUND, CORE_X1 = BOX_X1 - CLEAR_ROUND, CORE_Y0 = BOX_Y0 + CLEAR_ROUND, CORE_Y1 = BOX_Y1 - CLEAR_ROUND;
+
 function clear_hit(dx, dy, bayer) {
   if (dx < REACH_X0 || dx > REACH_X1 || dy < REACH_Y0 || dy > REACH_Y1) return false;
   // the box is drawn in by CLEAR_ROUND on every side, so that the rings round it have rounded corners and its straight edges stay put
-  const ex = outside(dx, BOX_X0 + CLEAR_ROUND, BOX_X1 - CLEAR_ROUND), ey = outside(dy, BOX_Y0 + CLEAR_ROUND, BOX_Y1 - CLEAR_ROUND);
+  const ex = outside(dx, CORE_X0, CORE_X1), ey = outside(dy, CORE_Y0, CORE_Y1);
   const d2 = ex * ex + ey * ey;
-  if (d2 <= CLEAR_ROUND * CLEAR_ROUND) return true;
-  if (d2 <= (CLEAR_ROUND + CLEAR_STEP1) * (CLEAR_ROUND + CLEAR_STEP1)) return bayer < CLEAR_THRESHOLD1;
-  return d2 <= (CLEAR_ROUND + CLEAR_STEP2) * (CLEAR_ROUND + CLEAR_STEP2) && bayer < CLEAR_THRESHOLD2;
+  if (d2 <= R0_2) return true;
+  if (d2 <= R1_2) return bayer < CLEAR_THRESHOLD1;
+  return d2 <= R2_2 && bayer < CLEAR_THRESHOLD2;
 }
 
 // Whether the span lo..hi meets the span centre + r0 .. centre + r1.
