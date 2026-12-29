@@ -240,3 +240,13 @@ export function resample(src, sw, sh, nw, nh) {
     const o = (y * nw + x) * 4; a = Math.min(1, Math.max(0, a)); if (a > 0) { out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; } out[o + 3] = Math.round(a * 255); }
   return out;
 }
+
+// The room's 544 x 408 painting scaled to cover a window: once for a painting and a size, shared by her page's stage and her chapter's room
+const COVERED = new WeakMap();
+export function roomCovered(painting, width, height) {
+  const scale = Math.max(width / 544, height / 408), bw = Math.round(544 * scale), bh = Math.round(408 * scale), key = `${bw}x${bh}`;
+  if (!COVERED.has(painting)) COVERED.set(painting, new Map());
+  const sizes = COVERED.get(painting);
+  if (!sizes.has(key)) sizes.set(key, { sc: resample(painting, 544, 408, bw, bh), bw, bh });
+  return sizes.get(key);
+}
