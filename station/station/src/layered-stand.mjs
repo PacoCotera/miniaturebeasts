@@ -7,7 +7,8 @@
 //               extended below to hold it, and the whole is reduced once by the figure's factor. It is not a look, so it has no trait; `figure` (the drawn bbox of the figure alone, ink alpha >= 128) never includes it.
 // Layers are applied in `order`. Everything is derived down from the close stand, never scaled up (tools/make-stand-layers.py cuts every size).
 import { standKey, keyToken } from "./looks.mjs";
-import { placedAt } from "./stands.mjs";
+import { placedAt, coatMaster, youngMarkedReduced } from "./stands.mjs";
+import { registerAsset, hasAsset, asset as assetOf } from "../../ui/assets.mjs";
 
 // The art is cut once, at the close stand's 304×312. The figure is composed at the size a place wants HERE, in the logic process (the face never scales). The picture is the place's own size, because the face places a picture 1:1
 // in its slot: the figure is fitted into the config's figure box by the one factor that fits, bottom-centred in the picture, transparent around it, so its feet stay on the picture's foot. The figure box is a parameter of the picture
@@ -110,6 +111,39 @@ const FACTORED = new Map();
 export function factorPicture(src, f, [w, h], key = "") {
   if (key && FACTORED.has(key)) return FACTORED.get(key);
   const px = fitDownBy(src.rgba(), src.w, src.h, f, w, h), r = { w, h, rgba: () => px, figure: inkBox(px, w, h) }; if (key) FACTORED.set(key, r); return r;
+}
+// A young's marked 304 x 312 master drawn at a small place that has no marked file of its size: reduced by AREA AVERAGE (premultiplied, the stripes stay crisp), then set into the box her
+// plain small picture fills there (same feet line, same figure size, centred on her plain figure). { w, h, rgba, figure }, kept by `key`
+function areaReduce(src, sw, sh, nw, nh) {
+  const pre = new Float32Array(sw * sh * 4);
+  for (let i = 0; i < sw * sh; i++) { const a = src[i * 4 + 3] / 255; pre[i * 4] = src[i * 4] * a; pre[i * 4 + 1] = src[i * 4 + 1] * a; pre[i * 4 + 2] = src[i * 4 + 2] * a; pre[i * 4 + 3] = a; }
+  const span = (n, m, o) => { const a = (o * n) / m, b = ((o + 1) * n) / m, list = []; for (let j = Math.floor(a); j < Math.min(n, Math.ceil(b)); j++) { const k = Math.min(b, j + 1) - Math.max(a, j); if (k > 0) list.push([j, k / (b - a)]); } return list; };
+  const mid = new Float32Array(nw * sh * 4);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < nw; x++) for (const [j, k] of span(sw, nw, x)) for (let c = 0; c < 4; c++) mid[(y * nw + x) * 4 + c] += pre[(y * sw + j) * 4 + c] * k;
+  const out = new Uint8ClampedArray(nw * nh * 4);
+  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) { const acc = [0, 0, 0, 0]; for (const [j, k] of span(sh, nh, y)) for (let c = 0; c < 4; c++) acc[c] += mid[(j * nw + x) * 4 + c] * k;
+    const a = acc[3], o = (y * nw + x) * 4; if (a > 0) { out[o] = Math.min(255, Math.round(acc[0] / a)); out[o + 1] = Math.min(255, Math.round(acc[1] / a)); out[o + 2] = Math.min(255, Math.round(acc[2] / a)); out[o + 3] = Math.min(255, Math.round(a * 255)); } }
+  return out;
+}
+const MARKED_SMALL = new Map();
+export function markedSmallPicture(marked, plain, [w, h], key = "") {
+  if (key && MARKED_SMALL.has(key)) return MARKED_SMALL.get(key);
+  const mpx = marked.rgba(), mb = inkBox(mpx, marked.w, marked.h), pb = inkBox(plain.rgba(), w, h), out = new Uint8ClampedArray(w * h * 4);
+  let figure = null;
+  if (mb && pb) {
+    const s = pb[3] / mb[3], nw = Math.max(1, Math.round(marked.w * s)), nh = Math.max(1, Math.round(marked.h * s)), red = areaReduce(mpx, marked.w, marked.h, nw, nh), rb = inkBox(red, nw, nh);
+    const dx = Math.round(pb[0] + pb[2] / 2 - (rb[0] + rb[2] / 2)), dy = pb[1] + pb[3] - (rb[1] + rb[3]);   // her figure's centre on her plain figure's centre, her feet line on her plain feet line
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) { const px = x + dx, py = y + dy; if (px < 0 || px >= w || py < 0 || py >= h) continue; const o = (py * w + px) * 4, i = (y * nw + x) * 4; out.set(red.subarray(i, i + 4), o); }
+    figure = inkBox(out, w, h);
+  }
+  const r = { w, h, rgba: () => out, figure }; if (key) MARKED_SMALL.set(key, r); return r;
+}
+// The id of a young's coat picture at a small place: her plain small picture's own id, or (a marking whose small file does not exist) the id of her marked 304 x 312 master reduced into the plain one's box, made here once.
+export function youngSmallId(species, coat, w, h) {
+  const plain = coatMaster(`mibi-juvenile-${species}-${w}x${h}`, species, coat), big = youngMarkedReduced(species, coat, w, h); if (!big) return plain;
+  const id = `${big.replace(/-304x312$/, "")}-${w}x${h}-reduced`;
+  if (!hasAsset(id)) registerAsset({ id, w, h, status: "derived", until: null, build: () => markedSmallPicture(assetOf(big), assetOf(plain), [w, h], id) });
+  return id;
 }
 // The variants the collection's views draw a figure in (the collection v2 design §5, §6), made from its picture's pixels, palette names to RGB by `rgb`: dark (x 0.55), cold (sage mixed in at 12 %), outline (a 1 px silhouette of the
 // figure's solid ink, alpha >= 128, in `fog`, nothing inside it). Straight alpha in, straight alpha out.

@@ -10,7 +10,9 @@ import { faceOf } from "./page-props.mjs";
 import { fill } from "./words.mjs";
 import { markingChoices } from "../pairing-model.mjs";
 import { landView, looksOf } from "./land-props.mjs";
-import { coatOf, coatMaster, placedAt } from "../stands.mjs";
+import { coatOf, placedAt } from "../stands.mjs";
+import { youngSmallId } from "../layered-stand.mjs";
+import { assetEntry } from "../../../ui/assets.mjs";
 import { arrivalView } from "./arrival-props.mjs";
 import { newTagOf } from "./new-tag.mjs";
 import { wordText, byShelfOrder } from "../look-words.mjs";
@@ -121,7 +123,7 @@ function shelfCount(st, sum, Z, Sg, text) {
 function youngStand(st, id, capsules) {
   const mb = S.mibiById(st, id); if (!mb) return null;
   const sp = S.speciesOf(mb), fr = frameOf(sp);
-  const coat = coatMaster(`mibi-juvenile-${sp}-96x88`, sp, coatOf(sp, looksOf(fr, mb))), disc = !placedAt(coat, 96, 88);
+  const coat = youngSmallId(sp, coatOf(sp, looksOf(fr, mb)), 96, 88), disc = !placedAt(coat, 96, 88) && assetEntry(coat)?.status !== "derived";
   return { id: disc ? faceOf(sp, mb, fr) : coat, disc, x: capsules.pod.cx - 48, y: capsules.pod.foot - 88, w: 96, h: 88 };
 }
 
