@@ -171,6 +171,11 @@ export const pageLensOf = (species, traitId, dflt, coat = null) => {
     || PAGE_LENS[species]?.[traitId] || {};
   return { d: own.ring ?? dflt.d, zoomW: own.zoom ?? dflt.zoomW };
 };
+// The Library's picture is cut at the waist where a Legs & tail ring stands: it does not hold the tail or its tip. Those tabs show the
+// picture with no ring, never a ring on a part that is not the trait (a per-trait place of the kind, CLOSE_TRAIT, keeps its ring).
+const LIBRARY_TAIL = ["signature-curl", "tail-length", "tail-girth"];
+export const libraryHolds = (species, chapterId, traitId) =>
+  chapterId !== "legs-tail" || !LIBRARY_TAIL.includes(traitId) || !!CLOSE_TRAIT[species]?.[traitId];
 export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
 // Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture
