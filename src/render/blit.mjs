@@ -12,7 +12,10 @@ const CUT_R2 = CUT_RADIUS * CUT_RADIUS;
 // pixels. The Bayer matrix is read in world pixels, so the pattern stays put while the camera moves.
 // More discs can be opened at once (count of them, centres more_x[k], more_y[k]): one over each one under a crown (cut-set.mjs).
 export function cut_new(more = 0) {
-  return { cx: 0, cy: 0, ox: 0, oy: 0, count: 0, more_x: new Int32Array(more), more_y: new Int32Array(more) };
+  return {
+    cx: 0, cy: 0, ox: 0, oy: 0, count: 0, more_x: new Int32Array(more), more_y: new Int32Array(more),
+    live_main: false, live_n: 0, live_x: new Int32Array(more), live_y: new Int32Array(more)
+  };
 }
 
 // The dither disc: a pixel within CUT_RADIUS of the centre is dropped where the Bayer matrix reads under CUT_THRESHOLD.
@@ -37,39 +40,33 @@ function clear_hit(dx, dy, bayer) {
   return d2 <= CLEAR_STEP2 * CLEAR_STEP2 && bayer < CLEAR_THRESHOLD2;
 }
 
-// The discs that touch the sprite being drawn, found once for it: whether the main disc does, and the centres of the more discs that do.
-let live_main = false, live_n = 0, live_x = new Int32Array(0), live_y = new Int32Array(0);
-
 // Whether the span lo..hi meets the span centre + r0 .. centre + r1.
 function near(lo, hi, centre, r0, r1) {
   return hi >= centre + r0 && lo <= centre + r1;
 }
 
-// Which of the cut's discs reach the box (x, y, width, height) of a sprite in the destination's pixels; true when any does.
+// Which of the cut's discs reach the box (x, y, width, height) of a sprite in the destination's pixels, found once for the sprite: the
+// cut's live_main says whether the main disc does, live_x and live_y hold the centres of the more discs that do; true when any does.
 function cut_live(cut, x, y, width, height) {
   const wx0 = x + cut.ox, wx1 = wx0 + width - 1, wy0 = y + cut.oy, wy1 = wy0 + height - 1;
-  live_main = near(wx0, wx1, cut.cx, -CUT_RADIUS, CUT_RADIUS) && near(wy0, wy1, cut.cy, -CUT_RADIUS, CUT_RADIUS);
-  live_n = 0;
-  if (live_x.length < cut.count) {
-    live_x = new Int32Array(cut.count);
-    live_y = new Int32Array(cut.count);
-  }
+  cut.live_main = near(wx0, wx1, cut.cx, -CUT_RADIUS, CUT_RADIUS) && near(wy0, wy1, cut.cy, -CUT_RADIUS, CUT_RADIUS);
+  cut.live_n = 0;
   for (let k = 0; k < cut.count; k++) {
     const mx = cut.more_x[k], my = cut.more_y[k];
     if (!near(wx0, wx1, mx, REACH_X0, REACH_X1) || !near(wy0, wy1, my, REACH_Y0, REACH_Y1)) continue;
-    live_x[live_n] = mx;
-    live_y[live_n++] = my;
+    cut.live_x[cut.live_n] = mx;
+    cut.live_y[cut.live_n++] = my;
   }
-  return live_main || live_n > 0;
+  return cut.live_main || cut.live_n > 0;
 }
 
 function cut_hit(cut, px, py) {
   const wx = px + cut.ox;
   const wy = py + cut.oy;
   const bayer = BAYER4[(wy & 3) * 4 + (wx & 3)];
-  if (live_main && bayer < CUT_THRESHOLD && (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2) return true;
-  for (let k = 0; k < live_n; k++) {
-    if (clear_hit(wx - live_x[k], wy - live_y[k], bayer)) return true;
+  if (cut.live_main && bayer < CUT_THRESHOLD && (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2) return true;
+  for (let k = 0; k < cut.live_n; k++) {
+    if (clear_hit(wx - cut.live_x[k], wy - cut.live_y[k], bayer)) return true;
   }
   return false;
 }
@@ -147,12 +144,16 @@ function pixel_put(canvas, x, y, colour, cut) {
   canvas.dst[y * canvas.dw + x] = canvas.light ? canvas.light(x, y, colour) : canvas.lut ? canvas.lut[colour] : colour;
 }
 
+// The cut a sprite is drawn through: null when no disc touches it, and it is drawn by the plain path.
+function cut_of(canvas, x, y, spr) {
+  return canvas.cut && cut_live(canvas.cut, x, y, spr.width, spr.height) ? canvas.cut : null;
+}
+
 // A picture stored as the tile set stores sprites: for each row, records [skip, run, run numbers] ended by [0, 0] (skip and run are 0..255;
 // trailing nothing is not stored).
 export function blit_rle(canvas, x, y, spr) {
   const { rle } = spr;
-  // a sprite no disc touches is drawn by the plain path
-  const cut = canvas.cut && cut_live(canvas.cut, x, y, spr.width, spr.height) ? canvas.cut : null;
+  const cut = cut_of(canvas, x, y, spr);
   const dh = canvas.dst.length / canvas.dw;
   let cursor = spr.at;
   for (let row = 0; row < spr.height; row++) {
