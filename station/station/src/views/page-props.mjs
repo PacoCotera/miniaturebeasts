@@ -5,7 +5,7 @@
 import * as C from "../care.mjs";
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
-import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
+import { pageSpotsOf, PAGE_BODY_BOX, pageCloseOf, pageZoomOf, pagePod } from "../page.mjs";
 import { coatOf, coatFacesLeft, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel, openPlace, hasReach, reachPlace } from "../trait-shapes.mjs";
@@ -202,8 +202,8 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     const at = lensCentreOf(sid, t.id, hid?.look), zoom = (hid ? Z.set.lens : C).zoomW / 304;
     if (at) lens = { ...lens, ox: Math.round(lens.d / 2 - at[0] * zoom), oy: Math.round(lens.d / 2 - at[1] * zoom) };
     halves = hid ? (sq ? [sq.master] : null) : mast ? model.copies.map((c) => mast[c < 0.5 ? 0 : 2]) : null; }
-  else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = closeOf(sid, ch.id, null, coatProp(sid, mibi, fr).coat);
-    body = C.body; lens = { cx: C.body.left + Math.round(fx * C.body.w), cy: C.body.top + Math.round(fy * bh), d: C.d, zoomW: C.zoomW, fx, fy }; }
+  else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = pageCloseOf(sid, ch.id, t.id, coatProp(sid, mibi, fr).coat); body = C.body;
+    lens = { cx: body.left + Math.round(fx * body.w), cy: body.top + Math.round(fy * bh), d: C.d, fx, fy, zoomW: pageZoomOf(sid, t.id, C.zoomW) }; }
   const pic = {
     species: sid, ...coatProp(sid, mibi, fr), size: [W, H], dusk, copies, body, lens, halves, panel: { x: Z.panel.x },
     ring: { cx: Hd.cx, cy: Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set,

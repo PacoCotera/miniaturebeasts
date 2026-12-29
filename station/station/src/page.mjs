@@ -55,15 +55,52 @@ export const pageSpotsOf = (species) => Object.entries(PAGE_SPOTS[species] ?? {}
 // dark coat meets her cream); the Face's is her near eye (as the Tepor's, whose page has no leader): the Face traits are mostly the eye; the others are the end of each chapter's leader on her page (PAGE_SPOTS), a kind with none puts it in the middle.
 // loika-page-coat-1: the Loika's coat is on her back, where the saddle lies (was [0.533, 0.612], the neck and chest, off the saddle).
 // The Azkon's, Wickle's and Tuliko's Face is their near eye, from art (bus 2c6da96617), good to about 0.015.
+// stand(x, y): a point of her 304 x 312 stand picture as a fraction of it (read off the signed stand picture)
+const stand = (x, y) => [x / 304, y / 312];
+// The Rupar's and the Untuva's Face is the near eye. The Wickle's Coat is her chest fur, away from the rim of her body, and her Shape is
+// the plume's curl. A Legs & tail ring stands above the picture's foot (the ring is 110 of its 539 lp, so a stand point below
+// y 262 is cut by the foot).
 const CLOSE_OWN = {
-  S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { face: [0.634, 0.30] },
-  S07: { face: [0.727, 0.337] }, S17: { face: [0.530, 0.497] }, S20: { face: [0.689, 0.450] },
+  S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S02: { face: stand(193, 172), "legs-tail": stand(85, 228) },
+  S05: { face: [0.634, 0.30] }, S07: { face: [0.727, 0.337] }, S08: { face: stand(227, 169), "legs-tail": stand(148, 262) },
+  S17: { face: [0.530, 0.497], coat: stand(150, 225), shape: stand(168, 50), "legs-tail": stand(160, 258) },
+  S20: { face: [0.689, 0.450], "legs-tail": stand(182, 258) },
+};
+// Her page's trait that is not its chapter's part (her chapter's lens only; the Loika's chapters keep their places): the head, the torso,
+// the tail, the plume's curl and the gap between her eyes, where the chapter's ring would stand on another part.
+const PAGE_TRAIT = {
+  S02: { head: stand(200, 118), "torso-girth": stand(140, 215), "eye-spacing": stand(232, 168) },
+  S08: {
+    head: stand(200, 130), "eye-spacing": stand(253, 168), "torso-girth": stand(125, 195),
+    "tail-length": stand(24, 214), "tail-girth": stand(24, 214),
+  },
+  S17: {
+    head: stand(160, 125), "torso-girth": stand(150, 225), "signature-curl": stand(168, 50), "eye-spacing": stand(182, 160),
+    "tail-length": stand(120, 252), "tail-girth": stand(120, 252),
+  },
+  S20: {
+    head: stand(210, 108), "torso-girth": stand(190, 205), "eye-spacing": stand(248, 140),
+    "tail-length": stand(45, 203), "tail-girth": stand(45, 203),
+  },
 };
 // A trait whose place is not its chapter's: the Library's page for a kind rings the trait in hand,
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 // The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
-const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at }, S08: { "signature-size": [0.355, 0.295] } };
+const CLOSE_TRAIT = {
+  S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(168, 50) }, S08: { "signature-size": [0.355, 0.295] },
+};
 const LENS_ZOOM = { S08: { "signature-size": 390 } };
+// Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand): that reads as a bare disc on a head, a torso or
+// the gap between the eyes, so those traits show more of her, by a lower width (stand pictures enlarged to this many px; her lens only).
+const PAGE_ZOOM = {
+  S02: { head: 270, "torso-girth": 190, "eye-spacing": 300, "tail-length": 230, "tail-girth": 230 },
+  S08: { head: 270, "torso-girth": 190, "eye-spacing": 300, "tail-length": 230, "tail-girth": 230 },
+  S17: {
+    head: 270, "torso-girth": 190, "eye-spacing": 300, "leg-length": 330, "leg-girth": 330, "signature-size": 450, "signature-curl": 450,
+  },
+  S20: { head: 270, "torso-girth": 190, "eye-spacing": 300, "leg-length": 330, "leg-girth": 330 },
+};
+export const pageZoomOf = (species, traitId, dflt) => PAGE_ZOOM[species]?.[traitId] ?? dflt;
 export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
 // Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture
@@ -78,12 +115,13 @@ const reachPlace = (species, chapterId, coat) => {
   const parts = coat?.endsWith("+reach") ? coat.split("+") : null;
   return parts ? CLOSE_REACH[species]?.[chapterId]?.[parts.length > 2 ? parts[1] : "plain"] : null;
 };
-export function closeOf(species, chapterId, traitId = null, coat = null) {
-  const [x, y] = closeAt(species, chapterId, traitId, coat); return coatFacesLeft(species, coat) ? [1 - x, y] : [x, y];
+export const pageCloseOf = (species, chapterId, traitId, coat) => closeOf(species, chapterId, traitId, coat, true);
+export function closeOf(species, chapterId, traitId = null, coat = null, onPage = false) {
+  const [x, y] = closeAt(species, chapterId, traitId, coat, onPage); return coatFacesLeft(species, coat) ? [1 - x, y] : [x, y];
 }
-function closeAt(species, chapterId, traitId, coat) {
+function closeAt(species, chapterId, traitId, coat, onPage) {
   const reach = reachPlace(species, chapterId, coat); if (reach) return reach;
-  const own = CLOSE_TRAIT[species]?.[traitId] ?? CLOSE_OWN[species]?.[chapterId]; if (own) return own;
+  const own = (onPage ? PAGE_TRAIT : CLOSE_TRAIT)[species]?.[traitId] ?? CLOSE_OWN[species]?.[chapterId]; if (own) return own;
   const s = PAGE_SPOTS[species]?.[chapterId]; return s ? [(s.line[2] - PAGE_BODY_BOX.x) / PAGE_BODY_BOX.w, (s.line[3] - PAGE_BODY_BOX.y) / ((PAGE_BODY_BOX.w * 312) / 304)] : [0.5, 0.5];
 }
 export const bodyPlaceOf =(species, chapterId) => PLACES[species]?.[chapterId] ?? null;
