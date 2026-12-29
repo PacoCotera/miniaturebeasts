@@ -1172,6 +1172,9 @@ export const canAddRoom = (st, settings = DEFAULT_SETTINGS) => (st.rooms || 1) <
 export const nextTheme = (st, settings = DEFAULT_SETTINGS, want = null) => { const R = roomRules(settings),
   un = unbuiltThemes(st, settings), fs = findsHome(st, settings); if (R.needFind) return want && fs.includes(want) ? want : fs[0] ?? null;
   return want && un.includes(want) ? want : un[0] ?? null; };
+// What the Add a room row and its card show for a price: nothing for the free first room (its words say it), the price otherwise
+export const roomPriceText = (cost) => (cost === 0 ? "" : priceText(cost, 0, 0));
+export const roomAddWord = (cost, words) => (cost === 0 ? words.addFree : words.add);
 export const roomPrice = (st, settings = DEFAULT_SETTINGS) => (canAddRoom(st, settings) ? price(ladderPrice(st.rooms || 1, roomRules(settings)), settings) : null);
 export function addRoomBlock(st, settings = DEFAULT_SETTINGS) {
   const p = roomPrice(st, settings); if (p === null) return { key: "all" };

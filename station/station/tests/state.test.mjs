@@ -607,8 +607,11 @@ test("rooms: a new world has one room and eight places; the ninth mibi has none;
 });
 test("rooms: addRoom spends 0, 4, 8 Energy under a tuned economy, refuses when every themed room is built (all) and when short (short)", () => {
   const st = S.freshSt("w1", 4, 1000); S.normalize(st); const tuned = { ...settings, economy: "tuned" };
-  st.e = 0; assert.equal(S.addRoomBlock(st, tuned), null, "the first room is free, even at 0 Energy"); assert.equal(S.roomPrice(st, tuned), 0); assert.equal(S.addRoom(st, tuned).ok, true); assert.deepEqual([st.e, st.rooms], [0, 2]); assert.match(st.log.at(-1), /^T\d+ · Added the Reeds room · the first is free$/);
-  st.e = 3; assert.deepEqual(S.addRoomBlock(st, tuned), { key: "short", short: ["e"] }); assert.deepEqual(S.addRoom(st, tuned), { ok: false, key: "short", short: ["e"] }); assert.deepEqual([st.e, st.rooms], [3, 2]);
+  st.e = 0; assert.equal(S.addRoomBlock(st, tuned), null, "the first room is free, even at 0 Energy"); assert.equal(S.roomPrice(st, tuned), 0);
+  assert.equal(S.addRoom(st, tuned).ok, true); assert.deepEqual([st.e, st.rooms], [0, 2]);
+  assert.match(st.log.at(-1), /^T\d+ · Added the Reeds room · the first is free$/);
+  st.e = 3; assert.deepEqual(S.addRoomBlock(st, tuned), { key: "short", short: ["e"] });
+  assert.deepEqual(S.addRoom(st, tuned), { ok: false, key: "short", short: ["e"] }); assert.deepEqual([st.e, st.rooms], [3, 2]);
   st.e = 100; const spent = [0];
   for (const want of [4, 8]) { assert.equal(S.addRoomBlock(st, tuned), null); assert.equal(S.roomPrice(st, tuned), want); const e0 = st.e, r = S.addRoom(st, tuned); spent.push(e0 - st.e); assert.deepEqual([r.ok, r.room], [true, st.rooms - 1]); }
   assert.deepEqual(spent, [0, 4, 8]); assert.equal(st.rooms, 4); assert.equal(S.roomPrice(st, tuned), null);

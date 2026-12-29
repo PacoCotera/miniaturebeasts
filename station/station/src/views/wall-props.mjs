@@ -130,7 +130,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   if (canAdd) {
     const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings), finds = S.findsHome(st, settings), need = rules.needFind;
     const findText = !need ? "" : finds.length > 1 ? fill(Sg.rail.found, { n: finds.length }) : finds.length === 1 ? fill(Sg.rail.foundOne, { Room: S.ROOM_NAMES[S.ROOM_THEMES.indexOf(finds[0])] }) : Sg.rail.needFind;
-    rows.push({ id: "add", kind: "add", name: p === 0 ? Sg.rail.addFree : Sg.rail.add, price: p === 0 ? "" : S.priceText(p, 0, 0), short: !S.canPay(st, p, 0, 0), find: need ? { lit: finds.length > 0, text: findText } : null, live: !block, held: block ? block.key : null });
+    rows.push({ id: "add", kind: "add", name: S.roomAddWord(p, Sg.rail), price: S.roomPriceText(p), short: !S.canPay(st, p, 0, 0), find: need ? { lit: finds.length > 0, text: findText } : null, live: !block, held: block ? block.key : null });
   }
   regions.rail = { n: nRooms, first, pane: nRooms > W.rail.pane.rows ? { first, rows: winN, more: { top: first > 0, bottom: first + winN < nRooms } } : null, rows };
   rows.forEach((r, i) => add("rail." + r.id, "rail", { index: i }));
@@ -160,7 +160,7 @@ export function wallBuild(m, spec, frame, home, pods) {
         count: state === "here" ? Sg.move.here : state === "tight" ? (free === 0 ? Sg.move.full : fill(Sg.move.tight, { f: free, k: need - free })) : fill(Sg.move.count, { a: n, b }),
         picture: !cid ? "" : slot(cid, MV.row.slice(2)), n, after: b });
     }
-    if (canAdd) { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); list.push({ id: "add", kind: "add", name: p === 0 ? Sg.rail.addFree : Sg.rail.add, price: p === 0 ? "" : S.priceText(p, 0, 0), short: !S.canPay(st, p, 0, 0), live: !block, held: block ? block.key : null }); }
+    if (canAdd) { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); list.push({ id: "add", kind: "add", name: S.roomAddWord(p, Sg.rail), price: S.roomPriceText(p), short: !S.canPay(st, p, 0, 0), live: !block, held: block ? block.key : null }); }
     moveAll = list.map((x) => x.id); const winN = several ? MV.pane.severalRows : MV.pane.rows; let first = Math.max(0, Math.min(m.moveFirst | 0, Math.max(0, list.length - winN)));
     const at = /^move\.(.+)$/.exec(m.focus ?? ""), ix = at ? list.findIndex((x) => x.id === at[1]) : -1; if (ix >= 0) { if (ix < first) first = ix; else if (ix >= first + winN) first = ix - winN + 1; }
     const strip = several ? { faces: movers.slice(0, MV.strip.max).map((x) => req(mibiRequest(st, x, [36, 37], settings, light, "vivariumFace36"))), more: Math.max(0, movers.length - MV.strip.max) } : {};

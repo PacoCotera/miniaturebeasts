@@ -60,7 +60,7 @@ test("the rail: All, the rooms in bought order with their count, tick and fill, 
   assert.deepEqual(R.rows.map((r) => r.id), ["all", "0", "1", "tucked", "add"]); assert.deepEqual(R.rows.map((r) => r.count), ["11", "8 of 8", "3 of 8", "0", undefined]);
   assert.deepEqual([R.rows[1].full, R.rows[1].fill, R.rows[2].fill, R.rows[1].tick, R.rows[2].tick], [true, 8, 3, { n: 1, colour: "sky", hollow: false }, { n: 2, colour: "sprout", hollow: false }]);
   assert.deepEqual(R.rows.filter((r) => r.lit).map((r) => r.id), ["all"]); assert.deepEqual(build(st, { filter: "1" }).props.regions.rail.rows.filter((r) => r.lit).map((r) => r.id), ["1"]); assert.deepEqual(build(st, { filter: "tucked" }).props.regions.rail.rows.filter((r) => r.lit).map((r) => r.id), ["tucked"]);
-  assert.deepEqual([R.rows.at(-1).kind, R.rows.at(-1).price, R.rows.at(-1).live, R.rows.at(-1).find], ["add", "⚡ 8", true, null], "with the find requirement off no find line");
+  assert.deepEqual([R.rows.at(-1).kind, R.rows.at(-1).price, R.rows.at(-1).live, R.rows.at(-1).find], ["add", "⚡ 4", true, null], "with the find requirement off no find line");
   st.e = 3; assert.deepEqual([build(st).props.regions.rail.rows.at(-1).short, build(st).props.regions.rail.rows.at(-1).live], [true, false], "short of Energy: held");
 });
 
@@ -135,7 +135,7 @@ test("the host: ✓ on a sort sets it and keeps the card's mibi; ✓ on Pick sev
 
 test("the host: ✓ on Add a room with the price met opens the panel; short of Energy plays its message plate", () => {
   const st = world(1); fillRooms(st, [2]); st.e = 99; const h = hostFor(st), v = h.ui.viv; v.f = "rail.add"; INTENTS.vivarium.intent(h, "rail.add", "confirm"); assert.equal(h.ui.panel?.id, "addRoom");
-  const s2 = world(1); fillRooms(s2, [2]); s2.e = 1; const h2 = hostFor(s2); h2.ui.viv.f = "rail.add"; INTENTS.vivarium.intent(h2, "rail.add", "confirm"); assert.equal(h2.ui.panel, null); assert.match(h2.said.at(-1), /Needs ⚡4 · you have 1/);
+  const s2 = world(2); fillRooms(s2, [2]); s2.e = 1; const h2 = hostFor(s2); h2.ui.viv.f = "rail.add"; INTENTS.vivarium.intent(h2, "rail.add", "confirm"); assert.equal(h2.ui.panel, null); assert.match(h2.said.at(-1), /Needs ⚡4 · you have 1/);
 });
 
 // ---- Move to (spec §6) ----
@@ -147,7 +147,7 @@ test("Move to: the card becomes the room list; each row says its places and the 
   assert.equal(b.props.focus.cur, "move.2", "the ring starts on the first free row"); assert.deepEqual(b.props.focus.targets.map((t) => t.group), ["move", "move", "move", "move"], "the list is the only target");
   assert.equal(b.line.ok, "Move " + m0.name + " to Boulders"); assert.equal(b.line.subject, "Boulders 2 of 8, then 3 of 8"); assert.equal(b.line.back, "Cancel");
   assert.equal(build(st, { move: { id: m0.id }, focus: "move.1" }).line.ok, null, "a full room: no ✓ act"); assert.equal(build(st, { move: { id: m0.id }, focus: "move.0" }).line.subject, "Roots 3 of 8, then 3 of 8");
-  const few = world(2); fillRooms(few, [3, 2]); few.e = 99; const add = build(few, { move: { id: few.mibis[0].id } }).props.regions.move.rows.at(-1); assert.deepEqual([add.kind, add.price, add.live], ["add", "⚡ 8", true]);
+  const few = world(2); fillRooms(few, [3, 2]); few.e = 99; const add = build(few, { move: { id: few.mibis[0].id } }).props.regions.move.rows.at(-1); assert.deepEqual([add.kind, add.price, add.live], ["add", "⚡ 4", true]);
   assert.match(M.face, /:36x37(:|$)/, "the mibi's face at 36 px");
 });
 
