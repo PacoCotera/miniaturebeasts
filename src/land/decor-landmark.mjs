@@ -69,10 +69,11 @@ function hollow_touches(decor, spec, x, y) {
   return false;
 }
 
-// The whole picture lies inside ONE place (the cell), at least its own height (below, side) from each of the place's edges.
+// The whole picture lies inside ONE place (the cell): its foot is `above` rows from the place's top edge, `below` from its bottom
+// edge and `side` columns from the sides.
 function inside_place(spec, x, y) {
   const column = ((x % CW) + CW) % CW, row = ((y % CH) + CH) % CH;
-  return row >= spec.below && row <= CH - 1 - spec.below && column >= spec.side && column <= CW - 1 - spec.side;
+  return row >= spec.above && row <= CH - 1 - spec.below && column >= spec.side && column <= CW - 1 - spec.side;
 }
 
 // Does the pin's own decor (no landmark) leave the landmark's box round the tile free of props, trees apart where the landmark clears
@@ -84,22 +85,35 @@ function box_free(decor, spec, x, y) {
   return probe.lost === 0;
 }
 
-// The rings round the target, three tiles a ring: the first fit tile. Writes the tile to `out`; 0 when none.
+// Does the cell of the tile hold nothing a drawn landmark could be named and marked for? A cell holds one landmark and the hold makes only
+// land cells: a cell that has one of the realm's own landmarks, or is water or an island, is no site. The decor does not know the realm:
+// the plan's rules hand it `cellTaken` (landmarks.mjs land_cell_taken); a decor with none (its own tests) has no cell taken.
+function cell_unfit(decor, x, y) {
+  return !!decor.cellTaken && decor.cellTaken(Math.floor(x / CW), Math.floor(y / CH));
+}
+
+function site_fit(decor, slot, spec, x, y) {
+  return in_margin(decor.L, slot, x, y, LMK_MARGIN) && inside_place(spec, x, y) && !cell_unfit(decor, x, y) &&
+      clearing_fit(decor, spec, x, y) && !hollow_touches(decor, spec, x, y) && box_free(decor, spec, x, y);
+}
+
+// The rings round the target: the first fit tile. Writes the tile to `out`; 0 when none. Rings three tiles apart, eight tiles round for
+// each step of three, are tried first: where they find none, every tile of every ring (the next best tile) is.
 function site_search(decor, slot, k, out) {
   const land = decor.L, spec = LMK[k], tx = target_x(decor, slot, k), ty = target_y(decor, slot, k);
   const found = { x: 0, y: 0 };
   const offset = (H(decor.seed, TAG.LMK + k * 3 + 2, land.sax[slot], land.say[slot], 0) % 100) / 100;
-  for (let ring = 0; ring <= RINGS; ring += 3) {
-    const around = 8 * Math.max(ring / 3, 1);
-    for (let i = 0; i < around; i++) {
-      const angle = (2 * Math.PI * i) / around + offset;
-      ring_tile(tx, ty, ring, angle, found);
-      const x = found.x, y = found.y;
-      if (!in_margin(land, slot, x, y, LMK_MARGIN) || !inside_place(spec, x, y)) continue;
-      if (!clearing_fit(decor, spec, x, y) || hollow_touches(decor, spec, x, y) || !box_free(decor, spec, x, y)) continue;
-      out.x = x;
-      out.y = y;
-      return 1;
+  for (let pass = 0; pass < 2; pass++) {
+    const step = pass === 0 ? 3 : 1;
+    for (let ring = 0; ring <= RINGS; ring += step) {
+      const around = pass === 0 ? 8 * Math.max(ring / 3, 1) : Math.max(8, Math.ceil(2 * Math.PI * ring));
+      for (let i = 0; i < around; i++) {
+        ring_tile(tx, ty, ring, (2 * Math.PI * i) / around + offset, found);
+        if (!site_fit(decor, slot, spec, found.x, found.y)) continue;
+        out.x = found.x;
+        out.y = found.y;
+        return 1;
+      }
     }
   }
   return 0;

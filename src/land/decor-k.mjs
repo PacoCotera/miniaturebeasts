@@ -44,18 +44,21 @@ export const K_ROOT = 157;      // the Great Root's picture (the Tallwood)
 // word: its sprite's kind; biome: the rules' word; pic: [width, height, foot x, foot y] of its picture in pixels (the tile set's sprite,
 // foot = bottom row); foot: the tiles it stands on, from its own tile (dx, dy pairs: the tile set's footprint of the sprite); clear: the
 // box of ground a site needs, tiles round the site; keep: the box where the pin's props may not be (none but trees, and those are taken
-// away when `clears` says so); below, side: the picture's height in tiles, kept from every edge of its place (the whole picture lies in
-// one place);
+// away when `clears` says so); above, below, side: the tiles kept from the top, the bottom and the sides of its place, so the whole
+// picture lies in one place (the stone's height, 4, from every edge; the root, 9.2 tiles tall and 8 wide: 10 above its foot, 6 to the
+// sides). The Great Root is two pictures hung from one foot (the trunk is the prop, `pic`; the crown a canopy sprite of the tile set,
+// 384 x 355, foot 178, 442): its box is the whole 384 x 443 picture and the crowns of the trees that would be drawn over it (a tree's
+// crown reaches 67 px to each side and 131 px above its foot);
 // knoll: the site stands on raised ground (a knoll's top); deep: tiles of the wood's own ground it needs all round.
 export const LMK = [
   {
     kind: K_STONE, word: 'standing-stone-tall', biome: 'downs', pic: [80, 143, 64, 142], foot: [-1, 0, 0, 0], knoll: true, deep: 0,
-    clears: false, below: 4, side: 4, clear: { left: 3, right: 3, up: 4, down: 2 }, keep: { left: 3, right: 3, up: 3, down: 2 },
+    clears: false, above: 4, below: 4, side: 4, clear: { left: 3, right: 3, up: 4, down: 2 }, keep: { left: 3, right: 3, up: 3, down: 2 },
   },
   {
-    kind: K_ROOT, word: 'great-root', biome: 'tallwood', pic: [250, 250, 125, 249],
-    foot: [-1, 0, 0, 0, 1, 0, -2, -1, -1, -1, 0, -1, 1, -1, 2, -1], clears: true, knoll: false, deep: 8, below: 7, side: 7,
-    clear: { left: 3, right: 3, up: 2, down: 1 }, keep: { left: 3, right: 3, up: 2, down: 1 },
+    kind: K_ROOT, word: 'great-root', biome: 'tallwood', pic: [384, 226, 178, 225],
+    foot: [-1, 0, 0, 0, 1, 0, -2, -1, -1, -1, 0, -1, 1, -1, 2, -1], clears: true, knoll: false, deep: 8, above: 10, below: 4, side: 6,
+    clear: { left: 3, right: 3, up: 2, down: 1 }, keep: { left: 5, right: 5, up: 9, down: 2 },
   },
 ];
 // Tiles a site keeps from its slot's border: more than the widest keep-off box, so no box crosses into a neighbour land.
