@@ -153,8 +153,7 @@ const NEAR_POSE_LAYS = ["lay-saddle", "lay-gradient", "lay-bands", "lay-patches"
 const plainPose = (species, coat) => species === "S03" && !NEAR_POSE_LAYS.includes(coat?.split("+")[1]);
 const PLAIN_PLACE = { S03: { "eye-spacing": place(470, 200) } };
 // A young with both copies far (her coat ends "+reach") wears the signed larger picture: the part is bigger and stands elsewhere, so
-// the page's close-up of it has its own place and ring, sized from her own part (the Tuikis's plain bulb is 65 stand px across,
-// her rare ball 90).
+// the page's close-up of it has its own place and ring, sized from her own part (the Tuikis's bulb: plain 65 stand px, rare 90).
 const REACH_PAGE = { S03: { "signature-size": stand(62, 76), "signature-curl": stand(62, 76) } };
 const REACH_RING = { S03: { "signature-size": place(470, 170), "signature-curl": place(470, 170) } };
 const wearsReach = (coat) => !!coat?.endsWith("+reach");
