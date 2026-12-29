@@ -85,6 +85,13 @@ export const CAM_MARGIN = 72;
 export const CUT_RADIUS = 22;
 export const CUT_THRESHOLD = 8;
 export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// A disc over a wild one or the partner under a crown (render/cut-set.mjs): the core is clear over her whole 32 x 32 picture (drawn at
+// PAWN_DX, PAWN_DY on her tile) and 2 px more, then two dithered steps outside it: 4 px at 12 of 16, 3 px at 5 of 16.
+export const CLEAR_PAD = 2;
+export const CLEAR_STEP1 = 4;
+export const CLEAR_STEP2 = 7;
+export const CLEAR_THRESHOLD1 = 12;
+export const CLEAR_THRESHOLD2 = 5;
 
 // ---- the veil, the Call, one find ----
 
