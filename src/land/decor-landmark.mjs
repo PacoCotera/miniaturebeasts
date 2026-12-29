@@ -72,8 +72,8 @@ function hollow_touches(decor, spec, x, y) {
   return false;
 }
 
-// The whole picture lies inside ONE place (the cell): its foot is `above` rows from the place's top edge, `below` from its bottom edge and
-// `side` columns from the sides.
+// The whole picture lies inside ONE place (the cell): its foot is `above` rows from the place's top edge, `below` from its bottom
+// edge and `side` columns from the sides.
 function inside_place(spec, x, y) {
   const column = ((x % CW) + CW) % CW, row = ((y % CH) + CH) % CH;
   return row >= spec.above && row <= CH - 1 - spec.below && column >= spec.side && column <= CW - 1 - spec.side;
@@ -91,14 +91,14 @@ function box_free(decor, spec, x, y) {
 // Does the cell of the tile hold nothing a drawn landmark could be named and marked for? A cell holds one landmark and the hold makes only
 // land cells: a cell that has one of the realm's own landmarks, or is water or an island (hold.mjs cell_load), is no site.
 function cell_unfit(decor, x, y) {
-  const C = decor.L.C;
-  if (!C) return false;        // a land record with no realm behind it (the decor's own tests): no cell is taken
-  const X = Math.floor(x / CW), Y = Math.floor(y / CH);
-  const G = C.W.regions[Math.floor(Y / MH) * ATLAS + Math.floor(X / MW)];
-  if (!G) return true;
-  const c = (Y % MH) * MW + (X % MW);
-  if (G.land[c] === L_WATER || G.island[c] !== 0) return true;
-  return land_landmark_at(C, C.pl.LM, decor, X, Y) >= 0;
+  const realm = decor.L.C;
+  if (!realm) return false;        // a land record with no realm behind it (the decor's own tests): no cell is taken
+  const cell_x = Math.floor(x / CW), cell_y = Math.floor(y / CH);
+  const region = realm.W.regions[Math.floor(cell_y / MH) * ATLAS + Math.floor(cell_x / MW)];
+  if (!region) return true;
+  const at = (cell_y % MH) * MW + (cell_x % MW);
+  if (region.land[at] === L_WATER || region.island[at] !== 0) return true;
+  return land_landmark_at(realm, realm.pl.LM, decor, cell_x, cell_y) >= 0;
 }
 
 function site_fit(decor, slot, spec, x, y) {

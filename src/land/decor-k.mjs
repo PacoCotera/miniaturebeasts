@@ -45,9 +45,10 @@ export const K_ROOT = 157;      // the Great Root's picture (the Tallwood)
 // foot = bottom row); foot: the tiles it stands on, from its own tile (dx, dy pairs: the tile set's footprint of the sprite); clear: the
 // box of ground a site needs, tiles round the site; keep: the box where the pin's props may not be (none but trees, and those are taken
 // away when `clears` says so); above, below, side: the tiles kept from the top, the bottom and the sides of its place, so the whole
-// picture lies in one place (the stone's height, 4, from every edge; the root, 9.2 tiles tall and 8 wide: 10 above its foot, 6 to the sides). The Great Root is two pictures hung from one foot (the trunk is the prop, `pic`; the crown a canopy sprite of the tile set,
-// 384 x 355, foot 178, 442): its box is the whole 384 x 443 picture and the crowns of the trees that would be drawn over it (a tree's crown
-// reaches 67 px to each side and 131 px above its foot);
+// picture lies in one place (the stone's height, 4, from every edge; the root, 9.2 tiles tall and 8 wide: 10 above its foot, 6 to the
+// sides). The Great Root is two pictures hung from one foot (the trunk is the prop, `pic`; the crown a canopy sprite of the tile set,
+// 384 x 355, foot 178, 442): its box is the whole 384 x 443 picture and the crowns of the trees that would be drawn over it (a tree's
+// crown reaches 67 px to each side and 131 px above its foot);
 // knoll: the site stands on raised ground (a knoll's top); deep: tiles of the wood's own ground it needs all round.
 export const LMK = [
   {
