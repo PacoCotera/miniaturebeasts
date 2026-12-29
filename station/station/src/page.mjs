@@ -84,6 +84,15 @@ const PAGE_TRAIT = {
 // The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
 const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at }, S08: { "signature-size": [0.355, 0.295] } };
 const LENS_ZOOM = { S08: { "signature-size": 390 } };
+// Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand): that reads as a bare disc on a head, a torso or the gap
+// between the eyes, so those traits show more of her, by a lower width (stand pictures enlarged to this many px; her chapter's lens only).
+const PAGE_ZOOM = {
+  S02: { head: 330, "torso-girth": 250, "eye-spacing": 400 },
+  S08: { head: 330, "torso-girth": 250, "eye-spacing": 400, "tail-length": 400, "tail-girth": 400 },
+  S17: { head: 330, "torso-girth": 250, "eye-spacing": 400, "leg-length": 400, "leg-girth": 400, "signature-size": 600, "signature-curl": 600 },
+  S20: { head: 330, "torso-girth": 250, "eye-spacing": 400 },
+};
+export const pageZoomOf = (species, traitId, dflt) => PAGE_ZOOM[species]?.[traitId] ?? dflt;
 export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
 // Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture
