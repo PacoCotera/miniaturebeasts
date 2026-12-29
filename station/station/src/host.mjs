@@ -356,7 +356,7 @@ export function goalNow() {
   if (out) return { aim: "expOut", step: "expOut", text: out.text, icons: "", companion: null }; if (UI.crate?.queue?.length) return null;   // another crate of this dock is still to open (its receipt's ✓ says "To the next crate"): the foot's middle sends him nowhere yet
   const now = Date.now(), near = nearestWords(G.st, G.settings, now, readyPortraitName(G.st, G.settings, now), SPECS.frame);
   const g = S.goalKey(G.st, G.sv, G.settings), w = g && goalWords(g, docked(), SPECS.frame);
-  if (near && g?.step.key !== "openBay") return { aim: "near", step: "near", text: near.text, icons: "", companion: g ? companionWords(g, SPECS.frame) : null };
+  if (near && g?.step.key !== "openBay") return { aim: "near", step: "near", text: near.text, plain: near.plain, icons: "", companion: g ? companionWords(g, SPECS.frame) : null };
   return w ? { aim: g.key, step: g.step.key, text: w.text, plain: w.plain, icons: w.icons || "", companion: companionWords(g, SPECS.frame) } : null;   // companion: the Companion's own line, or null for a Station step (the Station decides, so the two devices never disagree)
 }
 let shownLight = null;  // the light of the props the face was last given (fix 7): the swap's from names the id of the light shown, not a fresh read
@@ -427,7 +427,7 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
       if (!holding() && h.pendingRoom && cuttingHatch(h)) { h.pendingRoom = null; landHatch(h); }   // a room key kept through the hatch's hold is a cutting key: it lands the meet and is used up (UI/UX "Hatch cutting key")
       if (!holding() && h.pendingRoom) { const k = h.pendingRoom; h.pendingRoom = null; dispatch(h, { screen: UI.screen, target: "room", verb: "room:" + k }); }
     },
-    goto: (name, hold = 0, o = {}) => { const fresh = UI.screen !== name; goScreen(name); if (fresh) { if (!o.cut) play({ kind: "dither", target: "stage", ms: 180, hold }); if (name === "habitat") enterHabitat(h, o); } },   // hold: whole ms of held input (the Vivarium's look holds 180); o.cut: drawn as a cut, no dither (the hatch's cutting key), o.meetHold: the meet's moment holds input that long
+    goto: (name, hold = 0, o = {}) => { const fresh = UI.screen !== name; goScreen(name, o.back); if (fresh) { if (!o.cut) play({ kind: "dither", target: "stage", ms: 180, hold }); if (name === "habitat") enterHabitat(h, o); } },   // hold: whole ms of held input (the Vivarium's look holds 180); o.cut: drawn as a cut, no dither (the hatch's cutting key), o.back: ← is returning the way he came (the Vivarium keeps the view he left), o.meetHold: the meet's moment holds input that long
   };
   onScreenChange(() => { if (UI.pendingArrival) h.at(0, () => arrivePending(h)); });   // a dock mid-decision plays after the player's next screen change (intents/arrival.mjs)
   return h;

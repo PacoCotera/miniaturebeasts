@@ -32,6 +32,7 @@
 .pf.s-wide { --w: 864px; --h: 507px; }
 .pf.s-half { --w: 432px; --h: 253.5px; }
 .pf.s-watch { --w: 450px; --h: 600px; }
+@media (min-width: 761px) and (max-height: 640px) { .pf.s-watch { --w: 225px; --h: 300px; } }
 .pf.s-hills { --w: 303px; --h: 403px; }
 .pf.cycle { position: relative; }
 @media (min-width: 1281px) { .pf.s-wide.cycle { --w: 432px; --h: 253.5px; } }
@@ -77,7 +78,7 @@
   .g-hero, .step { flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 22px; min-height: 100svh; padding: 0 22px 110px; }
   .g-hero { min-height: calc(100svh - 64px); }
   .step.right { flex-direction: column; }
-  .g-hero::after { background: linear-gradient(rgb(10 16 12 / .78), rgb(10 16 12 / .35) 45%, rgb(10 16 12 / .1)); }
+  .g-hero::after { background: linear-gradient(rgb(10 16 12 / .78) 330px, rgb(10 16 12 / .35) 440px, rgb(10 16 12 / .1)); }
   .step::after, .step.right::after { background: linear-gradient(rgb(10 16 12 / .6), rgb(10 16 12 / .72) 40%, rgb(10 16 12 / .85)); }
   .g-hero .say, .step .say { align-self: flex-start; }
   .g-hero .say { padding-top: 28px; }
