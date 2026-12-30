@@ -50,7 +50,12 @@ Object.assign(PAGE_SPOTS, {
   S17: spotsAt({ shape: [215, 50], face: [165, 185], coat: [110, 235], "legs-tail": [140, 292] }),
   S20: spotsAt({ shape: [200, 60], face: [205, 175], coat: [120, 175], "legs-tail": [125, 262] }),
 });
-export const pageSpotsOf = (species) => Object.entries(PAGE_SPOTS[species] ?? {}).map(([chapter, s]) => ({ chapter, ...s }));
+// A Loika whose picture faces left (coatFacesLeft) takes the mirror of every mark; the mirror of her Face chip (476) falls past
+// the picture's left edge. So her Face has its own place, in the right-facing equivalent (markSpots mirrors it):
+// the chip inside the picture, the line on her cheek fur.
+const FACE_FACING_LEFT = { S01: { at: [450, 224], line: [436, 232, 382, 267] } };
+export const pageSpotsOf = (species, left = false) => Object.entries(PAGE_SPOTS[species] ?? {})
+  .map(([chapter, s]) => ({ chapter, ...s, ...(left && chapter === "face" ? FACE_FACING_LEFT[species] : null) }));
 // Her chapter's close up (station-match-5; the accepted walk-4-scale): where the ring stands on her body, as a fraction of her body's picture (x from the left, y from the top). The Coat's is the accepted picture's own (where her
 // dark coat meets her cream); the Face's is her near eye (as the Tepor's, whose page has no leader): the Face traits are mostly the eye; the others are the end of each chapter's leader on her page (PAGE_SPOTS), a kind with none puts it in the middle.
 // loika-page-coat-1: the Loika's coat is on her back, where the saddle lies (was [0.533, 0.612], the neck and chest, off the saddle).
@@ -104,8 +109,10 @@ const PAGE_TRAIT = {
 // A trait whose place is not its chapter's: the Library's page for a kind rings the trait in hand,
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 // The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
+const RUPAR_LEG = stand(148, 281);   // the Rupar's legs: the ring on her near front leg (ochre foot), its foot and the ground in the disc
 const CLOSE_TRAIT = {
-  S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(168, 50) }, S08: { "signature-size": [0.355, 0.295] },
+  S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(168, 50) },
+  S08: { "signature-size": [0.355, 0.295], "leg-length": RUPAR_LEG, "leg-girth": RUPAR_LEG },
 };
 const LENS_ZOOM = { S08: { "signature-size": 390 } };
 // Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand), the ring 110 across. A trait whose part is
@@ -174,8 +181,11 @@ export const pageLensOf = (species, traitId, dflt, coat = null) => {
 // The Library's picture is cut at the waist where a Legs & tail ring stands: it does not hold the tail or its tip. Those tabs show the
 // picture with no ring, never a ring on a part that is not the trait (a per-trait place of the kind, CLOSE_TRAIT, keeps its ring).
 const LIBRARY_TAIL = ["signature-curl", "tail-length", "tail-girth"];
+// The Wickle's Library picture shows no legs: her Leg length and Leg girth tabs show it with no ring too.
+const LIBRARY_NO_LEGS = { S17: ["leg-length", "leg-girth"] };
 export const libraryHolds = (species, chapterId, traitId) =>
-  chapterId !== "legs-tail" || !LIBRARY_TAIL.includes(traitId) || !!CLOSE_TRAIT[species]?.[traitId];
+  !LIBRARY_NO_LEGS[species]?.includes(traitId)
+  && (chapterId !== "legs-tail" || !LIBRARY_TAIL.includes(traitId) || !!CLOSE_TRAIT[species]?.[traitId]);
 export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
 // Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture

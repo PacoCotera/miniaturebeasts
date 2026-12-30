@@ -419,7 +419,7 @@ function markSpots(sid, chs, ch, mibi, body) {
   const k = body.w / PAGE_BODY_BOX.w, flip = coatFacesLeft(sid, coatProp(sid, mibi, frameOf(sid)).coat);
   const mapX = (at) => Math.round(body.x + (flip ? PAGE_BODY_BOX.x + PAGE_BODY_BOX.w - at : at - PAGE_BODY_BOX.x) * k);
   const mapY = (y) => Math.round(body.y + (y - PAGE_BODY_BOX.y) * k);
-  return pageSpotsOf(sid).filter((s) => chs.some((c) => c.id === s.chapter)).map((s) => ({
+  return pageSpotsOf(sid, flip).filter((s) => chs.some((c) => c.id === s.chapter)).map((s) => ({
     chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
     ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
 }
