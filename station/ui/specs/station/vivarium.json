@@ -1255,7 +1255,7 @@
   },
   "newRoom": {
    "action": "strings.newRoom.action with its price (⚡ and the figure, state.roomPrice); dimmed with the short icons while short",
-   "context": "strings.newRoom.context; short of Energy the notice is pods.json strings.needMoreFrom (state.shortFrom)"
+   "context": "strings.newRoom.context; short of Energy the notice is strings.newRoom.short"
   },
   "notice": "the frame's notice only, the need (Full · a new mibi waits)",
   "back": "strings.back; strings.putBack while carrying; strings.dropPick in the pick of two"
@@ -1587,7 +1587,8 @@
   },
   "newRoom": {
    "action": "Add a room",
-   "context": "eight more places"
+   "context": "eight more places",
+   "short": "More {icons} is in stones outside"
   },
   "measured": "the face's metrics (prototypes/face/tests/vectors/metrics.json): the plates' verbs at 15 px in 272 − 12 with the price at 16 px; the why lines at 14 px in 3 lines of 272; a name at 16 px in 120, else 14 px; the looks' worst case in three lines of 120 at 14 px",
   "note": "the collection v2 design §10: the copy's words; text only for what varies",

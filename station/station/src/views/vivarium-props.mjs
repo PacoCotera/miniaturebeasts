@@ -262,6 +262,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the bottom line and the why line ----
   const p0 = plates.find((x) => x.id === cur);
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
+  // a held plate that says what the strip under the portrait says (young · grows up in 2 hours) says it once
+  if (card.why && card.why === String(card.words ?? "").split("\n").join(" \u00b7 ")) card.why = "";
   const ringed = /^feature\.(\d+)$/.exec(cur ?? "");   // the ring is on a built feature: its own line (call.mjs)
   const line = featLine ?? (ringed ? callLine({ ok: null, subject: "", back: "", need: null }, st, +ringed[1], ring)
     : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame, now: m.now ?? Date.now() }));
@@ -331,7 +333,15 @@ const tabFoot = (st, cur, foot) => {
 function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, frame, now }) {
   const rules = { st, sv, settings, frame, now };
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
-  if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
+  if (cur === "room.new") {
+    const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings);
+    line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0);
+    if (block) {
+      const icons = S.shortIcons(st, p, 0, 0);
+      line.dim = true; line.short = icons; line.need = fill(Sg.newRoom.short, { icons });
+    }
+    return line;
+  }
   if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
   if (onFeatureTab(st, cur)) return Object.assign(line, featTabFoot(st));   // a room with no spot has nothing to add
   if (/^room\./.test(cur ?? "")) return Object.assign(line, tabFoot(st, cur, F));
