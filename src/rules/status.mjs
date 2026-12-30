@@ -9,6 +9,7 @@ import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
+import { cold_due } from './cold.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_knoll_read } from '../state/landmark-gift.mjs';
 import { MSG_SWEEP_SAYS } from '../data/codes.mjs';
@@ -22,7 +23,7 @@ import {
   GOAL_FRUIT, LAST_NO_WAY, BED_HERE,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
-  MSG_TEACH_STRIKE, MSG_TEACH_WARM } from '../data/codes.mjs';
+  MSG_TEACH_STRIKE, MSG_TEACH_WARM, MSG_TEACH_COLD } from '../data/codes.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { cheb } from './cheb.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
@@ -52,7 +53,7 @@ import { day_part, day_is_light } from '../state/night.mjs';
 const scan = left_new();
 
 // The teaching line takes the message box only when no other line holds it (it needs out.her, so it is filled after her).
-function teach_fill(out, game, lv) {
+function teach_fill(out, game, lv, world) {
   sweep_arrival_fill(out, game, lv);   // before the teaching line: that one comes back at the next press
   if (out.msg_kind !== MSG_NONE) return;
   if (teach_fruit_due(game, out.her) === 1) {
@@ -61,13 +62,30 @@ function teach_fill(out, game, lv) {
     return;
   }
   out.msg_kind = teach_take_due(game, lv);
+  // the cold stones' line comes last: a creature's, a block's, the arrival's or the stone's own line is worth more at that moment
+  if (out.msg_kind === MSG_NONE && cold_due(game, world) === 1) out.msg_kind = MSG_TEACH_COLD;
+}
+
+const COLD_OUT = { msg_kind: MSG_NONE, msg_a: 0, msg_b: 0, her: -1 };
+
+// A press begins: when the box shows the cold stones' line now (nothing else holds it), it is said for this expedition.
+function status_cold_shows(game, lv, world) {
+  if (cold_due(game, world) === 0 || game.night.confirm >= 0 || game.cassette.card >= 0) return 0;
+  COLD_OUT.msg_kind = game.msg_kind;
+  COLD_OUT.her = her_screen(game, lv);
+  teach_fill(COLD_OUT, game, lv, world);
+  return COLD_OUT.msg_kind === MSG_TEACH_COLD ? 1 : 0;
+}
+
+export function status_cold_spend(game, lv, world) {
+  if (status_cold_shows(game, lv, world) === 1) game.cold_exp = game.exp_n;
 }
 
 // Is the line in the message box a standing one (a first-walk teaching line, the sweep's arrival line)? No menu or map shows it.
 export function status_is_teach(out) {
   const kind = out.msg_kind;
   return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE ||
-    kind === MSG_TEACH_WARM || kind === MSG_TEACH_STRIKE || kind === MSG_SWEEP_SAYS ? 1 : 0;
+    kind === MSG_TEACH_WARM || kind === MSG_TEACH_COLD || kind === MSG_TEACH_STRIKE || kind === MSG_SWEEP_SAYS ? 1 : 0;
 }
 
 // The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
@@ -235,6 +253,8 @@ export function status_new() {
     wx: conditions_new(),
     // the start map's storm words for the cell under the cursor (rules/weather.mjs weather_start_gap), GAP_NONE on every other screen
     storm: GAP_NONE,
+    // 1 on the start map after the first expedition when the ring is on a place with no bolt (no charged, no warm stone): its foot says so
+    start_cold: 0,
     // the reach view's bottom line: what lies in the cell he faces (map-ahead.mjs, ahead an AHEAD_ code) and whether the side to it is shut
     // (ahead_cliff is a SIDE_ code; the signs are SIGN_ bits of his own cell and the faced one; the names are the landmarks'
     // of the two cells when he has been in them, main-scene.mjs goal_fill_name)
@@ -458,5 +478,5 @@ export function status_fill(out, game, lv, world = null) {
   out.her = her;
   out.tag = tag_screen(game, lv, her, creature);
   wild_line_fill(out.wl, game, lv, her);
-  teach_fill(out, game, lv);
+  teach_fill(out, game, lv, world);
 }

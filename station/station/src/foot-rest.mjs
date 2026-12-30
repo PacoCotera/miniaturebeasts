@@ -1,7 +1,7 @@
 // The foot's middle at rest (first-hour-1, piece 1): one line of what is next, the nearest first, parts joined by " · ", never empty.
 // Pure: reads the save, the clock the caller passes and the words of frame.json idle.strings.rest; the room's own timers, none new.
 //   a portrait come (first, "{Name}'s portrait has come"), a feature being built, a pod growing,
-//   a young one growing up (each with its time left), then "an expedition brings Energy";
+//   a young one growing up (each with its time left), then "an expedition to another place brings Energy";
 //   parts are dropped from the end until the line fits `fits` (text => bool); the first part stays whatever its width.
 import * as S from "./state.mjs";
 import * as F from "./features.mjs";
