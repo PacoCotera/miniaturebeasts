@@ -6,13 +6,13 @@
   var btn = document.getElementById('c-btn'), say = document.getElementById('c-say'), sr = document.getElementById('c-sr');
   var stage = root.querySelector('.cscene');
   var steps = [
-    { say: 'This one came home sealed. Break it.', btn: 'Break the seal' },
+    { say: 'This one came home sealed, so you will have to break the seal.', btn: 'Break the seal' },
     { say: '', btn: 'Lift out the Loika pod', sr: 'Open from above.' },
     { say: '', btn: 'Lift out the supplies', sr: 'A pod' },
     { say: '', btn: 'Lift out a find', sr: 'Supplies: Energy 6, Data 3, Essence 2' },
     { say: '', btn: 'What you learned', sr: 'A find' },
     { say: '', btn: 'The receipt', sr: 'What you learned' },
-    { say: 'That’s a walk. The pod opens at the Station.', btn: '', sr: 'Receipt: a pod, supplies, a find.' }
+    { say: 'That was the walk, and the pod opens at the Station.', btn: '', sr: 'Receipt: a pod, supplies, a find.' }
   ];
   var n = 0;
   function show(i) {
