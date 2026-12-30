@@ -11,7 +11,7 @@ import * as Lib from "../library.mjs";
 import { frameIds, frameOf } from "../genome.mjs";
 import { speciesOf } from "../state.mjs";
 import { familyAll } from "../views/library-props.mjs";
-import { lineageOf, targetsOf, resolveOf, fitsClose, extentOf, camAt, farGeometry } from "../lineage.mjs";
+import { lineageOf, targetsOf, canCompare, resolveOf, fitsClose, extentOf, camAt, farGeometry } from "../lineage.mjs";
 import { camOffset, camFromOffset, panFor, nameBelow } from "../lineage.mjs";
 
 const cellSpecies = (target) => (typeof target === "string" && target.startsWith("cell.") && frameIds().includes(target.slice(5)) ? target.slice(5) : null);
@@ -158,6 +158,7 @@ function familyIntent(h, target, verb) {
   if (mem.zoom === "close" || mem.zoom === "compare") {
     const n = lin.nodes.find((q) => q.id === target); if (n?.kind !== "mibi") return;   // the bud: no ✓
     if (mem.zoom === "compare" && mem.held === target) { const m = h.st.mibis.find((x) => x.id === n.mibi); if (m && !m.released) { h.ui.hab.id = m.id; openPage(h, m, null); } return; }   // ✓ Look at {name}: her page
+    if (!canCompare(lin)) return;
     mem.zoom = "compare"; mem.held = target; mem.pan = null; return;   // ✓ Compare from {name}: holds it (or moves the hold)
   }
   if (mem.zoom !== "far") return;

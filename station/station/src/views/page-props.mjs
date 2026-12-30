@@ -21,7 +21,7 @@ import { youngBlocks } from "../copies-young.mjs";
 import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
-import { railSub, foundWords, foundWord, asleepNow } from "./rail-words.mjs";
+import { railSub, sightsIn, foundWords, foundWord, asleepNow } from "./rail-words.mjs";
 import { buttonsOf, rowFit, rowsOf, lensLine, pageBody, pageLine, sleeperScene, lensArea, ringAreas } from "./page-acts-props.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -233,7 +233,7 @@ function boardScreen(view, m, spec, req, mibi, fr) {
   fr.chapters.forEach((ch) => {
     const col = colOf.get(ch.id), C = Bd.cols[col], barW = C.w - label[col] - Bd.barGap, y0 = colY[col], looked = S.pageRead(mibi).includes(ch.id), doing = isDoings(ch), shutChapter = !looked && !doing;
     const others = st.mibis.filter((x) => !x.released && x.id !== mibi.id && S.speciesOf(x) === sid && x.genome && S.pageRead(x).includes(ch.id)).map((x) => x.genome);
-    const sights = doing ? Math.min(...ch.traits.map((t) => Math.round(S.pageKnown(mibi, t) * S.PAGE_SIGHTS))) : S.PAGE_SIGHTS;
+    const sights = sightsIn(mibi, ch);
     const note = shutChapter ? Sg.boardToLook : doing ? (sights <= 0 ? Sg.boardNotSeen : sights === 1 ? Sg.boardSeenOnce : sights < S.PAGE_SIGHTS ? Sg.boardWatch : "") : "";
     const quiet = shutChapter || (doing && sights <= 0);
     text(ch.name, C.x + 31, y0 + Bd.headBase, Bd.headRole, "l"); text(note, C.x + C.w - 2, y0 + Bd.headBase, Bd.noteRole, "r");
@@ -436,7 +436,7 @@ function railCells(model, mibi, chs, Sg, Wd) {
     const found = isDoings(c) || left ? "" : foundWords(c, shownOf, foundWord(S.speciesOf(mibi)));
     const tail = care && care.chapter === c.id ? ` \u00b7 ${care.noun}` : "";
     const room = Rw.subRight - (Rw.nameX + nameOf(c.name) + Rw.nameGap);
-    const sub = railSub(subOf, Sg, { doings: isDoings(c), left, found, tail, room, gap: Rw.subGap, asleep });
+    const sub = railSub(subOf, Sg, { doings: isDoings(c), left, sights: sightsIn(mibi, c), found, tail, room, gap: Rw.subGap, asleep });
     return { id: c.id, name: c.name, sub, petals: p, y: fit.top + i * (fit.rowH + fit.gap) };
   });
 }

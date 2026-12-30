@@ -14,7 +14,7 @@ import { req as collector, slot as slotOf, lineageFar as lineageFarReq, lineageM
 import { faceId } from "../face-pictures.mjs";
 import { formCell } from "../../../ui/specs/derive.mjs";
 import { createMeasure, measureRole, clipTo, wrapCount } from "../../../ui/specs/measure.mjs";
-import { lineageOf, targetsOf, resolveOf, fitsClose, farGeometry, camAt, camFromOffset, panSteps, slotsOf, overviewBox, nameBelow, compareLooks, pathBetween } from "../lineage.mjs";
+import { lineageOf, targetsOf, resolveOf, fitsClose, farGeometry, camAt, camFromOffset, panSteps, slotsOf, overviewBox, nameBelow, compareLooks, pathBetween, canCompare } from "../lineage.mjs";
 import { bodyColour } from "../lineage-pictures.mjs";
 
 // The subject of Level 1 (strings.subjects): n looks new this visit, across every species. One is "a new look"; two to six spell n; seven or more drop the count; none is empty; no species met is its own line.
@@ -140,7 +140,7 @@ function closeBuild(m, spec, lin, { targets, cur, mem, top, requests, req, slot,
   }
   // the line
   const name = S.cap(mb?.name ?? ""), fitsRoom = (s, room) => !!s && measureLine(s) <= room, line = { ok: null, subject: "", back: compare ? Sg.done : fits ? fr.species.name : Sg.backFar, need: null };
-  if (mb && !compare) line.ok = fill(Sg.compareFrom, { name });
+  if (mb && !compare) line.ok = canCompare(lin) ? fill(Sg.compareFrom, { name }) : null;
   else if (mb && cur === held) { line.ok = mb.released ? null : fill(Sg.lookAt, { name }); line.subject = fitsRoom(name, Sg.holdingRoom) ? fill(Sg.holding, { Name: name }) : Sg.holdingNameless; }
   else if (n?.kind === "bud" && compare) { const hn = S.cap(hm.name ?? ""); line.subject = fitsRoom(hn, Sg.holdingRoom) ? fill(Sg.holding, { Name: hn }) : Sg.holdingNameless; }   // the bud has no name: the subject is the held mibi's, as on the held mibi itself
   else if (mb) { const hn = S.cap(hm.name ?? ""); line.ok = fill(Sg.compareFrom, { name }); line.subject = fitsRoom(hn, Sg.comparedRoom) ? fill(Sg.comparedWith, { Held: hn }) : Sg.comparedNameless; }
