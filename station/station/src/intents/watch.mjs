@@ -14,11 +14,19 @@ export function watchSaid(host, mibi, result) {
   if (habit) return fill(host.specs.habitat.strings.watchPlate, { name: mibi.name, habit });
   return result.earned ? fill(host.specs.habitat.strings.watchPaid, { name: mibi.name }) : null;
 }
+// The foot of her page says what the watch noted, for a few seconds, then goes back to what it shows (ui-watch-noted-1).
+function noteOnFoot(host, mibi, habit) {
+  const note = { id: mibi.id, text: fill(host.specs.habitat.strings.watchNoted, { habit }) };
+  host.ui.hab.noted = note;
+  host.at(host.specs.habitat.events.moment.heart?.notedShowMs ?? 4000, () => { if (host.ui.hab.noted === note) host.ui.hab.noted = null; });
+}
 export function watch(h, dt) {
   const id = watchedId(h), m = id != null ? S.mibiById(h.st, id) : null;
   const w = watchFrame(input(h, dt));
   if (!w || !m) return null;
   const said = watchSaid(h, m, w); if (said) h.say(said);
+  const habit = w.habit ? h.specs.habitat.strings.watchHabits[w.habit] : null;
+  if (habit) noteOnFoot(h, m, habit);
   if (w.earned || w.habit) h.save();
   return w;
 }

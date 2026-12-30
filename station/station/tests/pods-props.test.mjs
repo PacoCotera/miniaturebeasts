@@ -147,3 +147,15 @@ test("her page (ui-watch-minute-1): the foot counts the minute of watching her d
   portrait(host, m);
   assert.deepEqual(said, [words.noPoseAsleep], "pressing the row while she sleeps says the same as the row");
 });
+test("her page (ui-watch-noted-1): when a watch notes a habit the foot says so, named as her Data row names it", () => {
+  const st = home(0); S.seedAdults(st, "S01", 5, 2, settings); const mibi = st.mibis[0], words = J("habitat.json").strings;
+  const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 };
+  mibi.page = { looked: [], sights: {} }; mibi.habits = [];
+  let result = null;
+  for (let at = 0; at < 60000; at += 250) result = S.benchWatch(st, sv, mibi, 250, settings);
+  assert.ok(result.habit, "the minute noted a habit");
+  const noted = { id: mibi.id, text: words.watchNoted.replace("{habit}", words.watchHabits[result.habit]) };
+  const view = model(st, { view: "room", page: mibi.id, lane: 0, ring: "pic" }, "pic");
+  assert.equal(body({ ...view, sv, noted }).line.subject, "Noted on her page · " + words.watchHabits[result.habit]);
+  assert.equal(body({ ...view, sv, noted: null }).line.subject, "", "after the few seconds the foot is as it was");
+});

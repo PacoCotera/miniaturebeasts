@@ -38,10 +38,10 @@ export function careLine(m, mibi, back) { const words = C.wordsOf(mibi); return 
 const greetWords = (greet, Sh, named) =>
   (greet ? greet.note || fill(greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : "");
 // The foot line: ✓'s word and the middle by the ring (picture: Greet; Portrait; Rename), held while she is carried, as the older page held them.
-export function footLine(m, mibi, ring, { carried, Sg, back, watching = "" }) {
+export function footLine(m, mibi, ring, { carried, Sg, back, watching = "", noted = "" }) {
   const Sh = HABITAT.strings, named = { name: S.cap(mibi.name) }, travel = Sh.travellerContext[m.docked ? "docked" : "away"], hold = carried ? { dim: true } : {}, base = { back, need: "" };
   const greeted = greetWords(m.greet, Sh, named);
-  if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted || watching, ...base };
+  if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted || noted || watching, ...base };
   if (ring === "btn.rename") return { ok: Sg.footRename, ...hold, subject: carried ? travel : "", ...base };
   return { ...portraitLine(m, mibi, Sg, named), ...base };
 }
@@ -95,7 +95,8 @@ export function pageLine(model, spec, mibi, rail) {
   if (rail.careK) return careLine(model, mibi, back);
   // a chapter's name may be wider than the way back's slot: backWide gives it the wide room (frame.json back.wide)
   if (rail.ring !== "rail") {
-    const line = footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back, watching: watchingWords(model, mibi, rail) });
+    const noted = model.noted?.id === mibi.id ? model.noted.text : "";
+    const line = footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back, watching: watchingWords(model, mibi, rail), noted });
     return rail.watch ? { ...line, backWide: true } : line;
   }
   return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, ""), need: "" };
