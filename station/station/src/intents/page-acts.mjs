@@ -17,7 +17,7 @@ export function heldPlate(h, m) {
 }
 
 // ✓ on her picture: Greet. The heart and "{Name} greets you back" (asleep: "stirs, then sleeps on") over the still for greetShowMs, and the sighting of what she does (state.mjs pageSight).
-// A Greet that counted then says so for the same time: her page got clearer, or a trait is pinned and the lens can open it.
+// A Greet that counted then says so for the same time: her page is a little clearer, and how far it has come (n of PAGE_SIGHTS).
 // Nothing else is rewarded or said.
 export function greet(h, m) {
   if (S.isCarried(h.st, h.sv, m)) { heldPlate(h, m); return; }
@@ -29,7 +29,7 @@ export function greet(h, m) {
   h.ui.hab.greet = g;
   h.at(ms, () => {
     if (h.ui.hab.greet !== g || !sight.ok) return end();
-    g.note = sight.pinned ? words.lensCanOpen : words.pageClearer; h.at(ms, end);
+    g.note = fill(words.pageClearer, { done: sight.count, total: S.PAGE_SIGHTS }); h.at(ms, end);
   });
 }
 
