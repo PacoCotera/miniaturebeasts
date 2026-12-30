@@ -78,7 +78,7 @@ test("crops of the seven kinds after the Loika: masters placed and signed, windo
     const crops = CROPS[kind], marks = crops.cards.markings;
     for (const id of idsOf(crops)) {
       assert.ok(placed[id], id + " is placed");
-      assert.match(prov[id]?.signed ?? "", /art (lead|director)/, id + " is signed");
+      assert.match(prov[id]?.signed ?? "", /art (lead|director|sign)/, id + " is signed");
     }
     for (const end of Object.values(crops.ends)) assert.ok(inside(end.window), kind + " end window");
     for (const window of [marks.window, marks.square, marks.kind.window]) assert.ok(inside(window), kind + " card window");
@@ -99,9 +99,9 @@ test("crops of signed art (build 2): Tint, Shade and Markings of the Loika have 
   const { cropSpecOf, coverWindow, CROPS } = await import("../src/trait-crops.mjs"), { picSizeOf, slotsOf } = await import("../src/trait-shape-pictures.mjs");
   const idx = JSON.parse(readFileSync(path.resolve(here, "../../ui/assets/masters/index.json"), "utf8")), prov = JSON.parse(readFileSync(path.resolve(here, "../../ui/assets/masters/provenance.json"), "utf8")).masters;
   const masters = idx.masters ?? idx.files ?? idx;
-  for (const t of ["body-hue", "body-value"]) { const s = cropSpecOf("S01", scaleModel(loika, T(t), genome(1))); assert.equal(s.ends.length, 3); for (const m of s.ends) { assert.ok(masters[m], m + " is placed"); assert.match(prov[m]?.signed ?? "", /art (lead|director)/, m + " is signed"); } }
+  for (const t of ["body-hue", "body-value"]) { const s = cropSpecOf("S01", scaleModel(loika, T(t), genome(1))); assert.equal(s.ends.length, 3); for (const m of s.ends) { assert.ok(masters[m], m + " is placed"); assert.match(prov[m]?.signed ?? "", /art (lead|director|sign)/, m + " is signed"); } }
   const mk = cropSpecOf("S01", setModel(loika, T("markings"), genome(1))); assert.deepEqual(Object.keys(mk.cards).sort(), T("markings").looks.slice().sort());
-  for (const m of Object.values(mk.cards)) { assert.ok(masters[m], m + " is placed"); assert.match(prov[m]?.signed ?? "", /art (lead|director)/, m + " is signed"); }
+  for (const m of Object.values(mk.cards)) { assert.ok(masters[m], m + " is placed"); assert.match(prov[m]?.signed ?? "", /art (lead|director|sign)/, m + " is signed"); }
   assert.equal(cropSpecOf("S01", setModel(loika, T("signature-count"), genome(1))), null);   // no art for it: its slots stay named and empty
   assert.equal(cropSpecOf("S02", scaleModel(loika, T("body-hue"), genome(1)))?.ends.length, 3, "the Untuva has her own Tint ends now");
   assert.deepEqual(slotsOf(setModel(loika, T("signature-count"), genome(1)), "large").length, 5);

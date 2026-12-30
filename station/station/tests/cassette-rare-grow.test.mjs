@@ -134,7 +134,9 @@ test("a young of two carriers can have both copies far; only she wears the signe
 test("the ring of her Shape chapter stands on the signed larger crown only for the stand that has it", () => {
   assert.notDeepEqual(closeOf("S01", "shape", null, "between-dark+reach"), closeOf("S01", "shape"));
   assert.deepEqual(closeOf("S01", "shape", null, "between-dark"), closeOf("S01", "shape"));
-  assert.deepEqual(closeOf("S01", "coat", null, "between-dark+reach"), closeOf("S01", "coat"));
+  const [cx, cy] = closeOf("S01", "coat");
+  assert.deepEqual(closeOf("S01", "coat", null, "between-dark+reach"), [1 - cx, cy],
+    "the bare larger crown faces left: the coat ring stands on the same flank, mirrored");
 });
 
 test("all 54 coats wear their own larger crown, and the ring has a place on each", () => {
