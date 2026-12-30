@@ -56,7 +56,9 @@ export function createMasterLoader({ fetch: fx = (...a) => fetch(...a), decode =
   const famKey = (id) => {
     const t = id.split("-"), si = t.findIndex((x) => /^[SC]\d\d$/.test(x)), sp = si < 0 ? "" : t[si], size = /(\d+x\d+)$/.exec(id)?.[1] ?? "";
     let coat = ""; if (si >= 0 && t[0] === "mibi") { const v = t.slice(si + 1).filter((x) => x !== size), k = v.findIndex((x) => poses.has(x)); coat = (k < 0 ? v : v.slice(0, k)).join("-"); }
-    return t.slice(0, 2).join("-") + "|" + sp + "|" + size + "|" + coat;
+    // the signed crown (-signature-reach) is a family of its own: the ordinary coat's family does not fetch it
+    const signed = t[0] === "mibi" && t.includes("signature") ? "+signature" : "";
+    return t.slice(0, 2).join("-") + "|" + sp + "|" + size + "|" + coat + signed;
   };
   // cache warming: fetch and drop (a later ensure finds the file in the HTTP cache, immutable by its ?v=), a couple at a time, and only while nothing is being asked for
   const warmNext = () => {
