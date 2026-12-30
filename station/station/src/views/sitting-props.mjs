@@ -95,7 +95,8 @@ export function sittingBuild(m, spec, habitat) {
   const line = state === "pose" ? { ok: Sg.thisPose, subject: poseWord, back: mb.name, need: null }
     : state === "place" ? { ok: Sg.thisPlace, subject: focused ? placeWord(focused) : "", back: Sg.steps.pose, need: null }
     : state === "confirm" && out ? { ok: null, subject: habitat.strings.travellerContext[S.docked(st) ? "docked" : "away"], back: Sg.steps.place, need: null }
-    : state === "confirm" ? { ok: fill(armed ? Sg.portrayAgain : Sg.portray, named), subject: Sg.once, back: Sg.steps.place, need: null }
+    : state === "confirm" ? { ok: fill(armed ? Sg.portrayAgain : Sg.portray, named), subject: armed ? Sg.onceArmed : Sg.once,
+      back: Sg.steps.place, need: null }
     : state === "begin" ? { ok: null, subject: "", back: null, need: null }
     : { ok: null, subject: Sg.portraitContext ?? "", back: mb.name, need: null };
   return { props: { state, regions, focus: { cur, targets, armed } }, line, requests };

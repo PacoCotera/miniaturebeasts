@@ -647,7 +647,7 @@ const benchIdle = () => page.waitForFunction(() => !window.__st.holding(), null,
   console.log(`bench steps: ${Object.entries(steps).map(([id, t]) => id + " " + t.length).join(" · ")} actions recorded`); }
 // The sitting on the face (sitting.json; its door open, nav.mjs BUILT): Habitat's Portrait ✓ Portray {name} opens the pose step with the ring on card.0; ← from the pose step is Habitat with the ring on Portrait;
 // ✓ on a card goes a step forward (pose, place, confirm) and ← a step back keeping the choice (place → pose, confirm → place); a room key on the confirm step drops the choices and spends nothing; the first ✓ on the
-// confirm step arms ("Again: portray"), the second begins (reduced motion: on the key's frame), Habitat with the ring on Portrait, the plate and the sitting spent; portrayed with its picture held, Habitat's
+// confirm step arms ("Portray ... now?"), the second begins (reduced motion: on the key's frame), Habitat with the ring on Portrait, the plate and the sitting spent; portrayed with its picture held, Habitat's
 // ✓ Look at the portrait opens the portrait, where ✓ and the pad do nothing and ← is Habitat with the ring on Portrait. The focus the face says and the intents are held to prototypes/face/golden/journey-sitting.json.
 // The world is put back as it was after the step.
 { const { portraitFixture } = await import("../../face/tools/portrait-fixture.mjs"), { digestOf } = await import("../src/portrait-source.mjs"), DIG = await digestOf(portraitFixture());
@@ -687,9 +687,9 @@ const benchIdle = () => page.waitForFunction(() => !window.__st.holding(), null,
   await enter(); await page.waitForTimeout(400);
   r = await spress("confirm", 400); expect(r.p.state === "pose" && r.ring === "card.0" && r.u.pose === null, "sitting-walk: back in, the choices are gone: " + JSON.stringify([r.p.state, r.ring, r.u.pose]));
   r = await spress("confirm"); r = await spress("right"); r = await spress("confirm"); expect(r.p.state === "confirm", "sitting-walk: the pose and the pond picked again: " + r.p.state);
-  r = await spress("confirm"); expect(r.p.state === "confirm" && r.p.focus.armed === "room" && r.l.ok === `Again: portray ${name}` &&
+  r = await spress("confirm"); expect(r.p.state === "confirm" && r.p.focus.armed === "room" && r.l.ok === `Portray ${name} now?` &&
     r.p.regions.gilt.picture === "sitting-gilt-lit-560x424",
-    "sitting-walk: the first ✓ arms: the lit gilt, Again: portray: " + JSON.stringify([r.p.focus.armed, r.l.ok, r.p.regions.gilt.picture]));
+    "sitting-walk: the first ✓ arms: the lit gilt, Portray now?: " + JSON.stringify([r.p.focus.armed, r.l.ok, r.p.regions.gilt.picture]));
   r = await spress("confirm", 600); expect(r.u.screen === "habitat" && r.ring === "portrait" && !r.u.held && r.u.portrait === "painting" && r.p.regions.portrait.state === "painting" && (await page.evaluate(() => window.__st.msg)) === `${name}'s portrait is on its way`, "sitting-walk: the second ✓ begins: Habitat with the ring on Portrait, the plate, the sitting spent, the portrait painting: " + JSON.stringify([r.u, r.ring, r.p.regions.portrait.state]));
   await page.evaluate(([id, dig, fx]) => { const S = window.__st, m = S.ST.mibis.find((x) => x.id === id);
     const k = S.portraitSource(dig, eval(`(${fx})`)()); if (!k.ok) throw new Error(k.error);
