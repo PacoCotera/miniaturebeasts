@@ -23,7 +23,7 @@ export const PLACES = {
 // line from the chip to the part of her body it reads (`line`: x1, y1 at the chip, x2, y2 on the body). The body stands at left 52, top 78, 384 px wide. A chapter with no entry has no chip.
 export const PAGE_BODY_BOX = { x: 52, y: 78, w: 384 };
 export const PAGE_SPOTS = {
-  S01: { shape: { at: [394, 72], line: [382, 82, 326, 128] }, face: { at: [476, 224], line: [462, 232, 412, 258] }, coat: { at: [72, 222], line: [98, 250, 140, 282] }, "legs-tail": { at: [48, 388], line: [62, 392, 104, 408] } },
+  S01: { shape: { at: [394, 72], line: [382, 82, 326, 128] }, face: { at: [450, 224], line: [436, 232, 396, 262] }, coat: { at: [72, 222], line: [98, 250, 140, 282] }, "legs-tail": { at: [48, 388], line: [62, 392, 104, 408] } },
 };
 // The seven kinds after the Loika: the part of her stand each chapter reads, in pixels of the 304 x 312 stand (x, y): the shape's
 // signature feature, the face just under the near eye (never on it), the coat on the flank (a clean stretch of the coat crops),
@@ -53,6 +53,7 @@ Object.assign(PAGE_SPOTS, {
 // A Loika whose picture faces left (coatFacesLeft) takes the mirror of every mark; the mirror of her Face chip (476) falls past
 // the picture's left edge. So her Face has its own place, in the right-facing equivalent (markSpots mirrors it):
 // the chip inside the picture, the line on her cheek fur.
+// A right-facing Loika's Face chip stands at 450 (at 476 the picture's edge cut its ring and glow), its line on her cheek (PAGE_SPOTS).
 const FACE_FACING_LEFT = { S01: { at: [450, 224], line: [436, 232, 382, 267] } };
 export const pageSpotsOf = (species, left = false) => Object.entries(PAGE_SPOTS[species] ?? {})
   .map(([chapter, s]) => ({ chapter, ...s, ...(left && chapter === "face" ? FACE_FACING_LEFT[species] : null) }));
@@ -110,9 +111,11 @@ const PAGE_TRAIT = {
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 // The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
 const RUPAR_LEG = stand(148, 281);   // the Rupar's legs: the ring on her near front leg (ochre foot), its foot and the ground in the disc
+const TULIKO_LEG = stand(165, 258);   // the Tuliko's legs: the ring on her near hind leg, not the belly
 const CLOSE_TRAIT = {
   S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(168, 50) },
   S08: { "signature-size": [0.355, 0.295], "leg-length": RUPAR_LEG, "leg-girth": RUPAR_LEG },
+  S20: { "leg-length": TULIKO_LEG, "leg-girth": TULIKO_LEG },
 };
 const LENS_ZOOM = { S08: { "signature-size": 390 } };
 // Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand), the ring 110 across. A trait whose part is
