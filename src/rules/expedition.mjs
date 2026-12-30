@@ -20,7 +20,7 @@ import { night_fall_elsewhere } from './night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out,
   game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
-  game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
+  game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam, game_place,
 } from '../state/game.mjs';
 import { game_cross_ask, game_cross_clear, game_flag_is_start } from '../state/cross.mjs';
 import { sweep_read, sweep_arrive } from './sweep.mjs';
@@ -368,8 +368,10 @@ export function expedition_status(out, game, world) {
   const first = realm_first_cell(world.realm, world.slot);
   out.put = PUT_NONE;
   out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, first, game.cursor) : GAP_NONE;
+  // after the first expedition only, on a start with no bolt: no charged stone and no warm one. A place he entered on the last expedition
+  // counts as having none: its warm stone of the last set-out stays on the list until the next set-out clears it (warm_choose skips it)
   out.start_cold = game.phase === PHASE_START && game.exp_n > 1 && stones_charged(game, world, game.cursor) === 0 &&
-    stones_warm(game, world, game.cursor) === 0 ? 1 : 0;   // after the first expedition only: the first has no last_in to explain
+    (stones_warm(game, world, game.cursor) === 0 || game_place(game, game.cursor).last_in !== 0) ? 1 : 0;
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);
     out.put = pods_put_check(game, world.lv[game.slot]);
