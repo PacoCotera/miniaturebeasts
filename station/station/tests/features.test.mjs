@@ -48,11 +48,11 @@ test("a room lists only the features painted for its light: Reeds the wading poo
   assert.deepEqual(F.pictureIds("roots", "day"), []);
   assert.ok(F.pictureIds("boulders", "dusk").every((id) => /^room-boulders-(turf|path|shelf|shingle|cup)-(front|back)-dusk-\d+x\d+$/.test(id)));
 });
-test("prices and times: 1 Energy and 15 min for the reed bed, turf and worn path, 2 Energy and 30 min for the pool, the rock shelf and the shingle bank", () => {
+test("prices and times: 15 min for the reed bed, turf, worn path and pool; 30 min for the rock shelf and the shingle bank", () => {
   const st = world(); st.rooms = 4; S.normalize(st); st.featBuilt = 1;
-  assert.deepEqual(["pool", "reedbed", "turf", "path", "shelf", "shingle"].map((kind) => [F.kindOf(kind).e, F.minutesFor(st, kind)]), [[2, 30], [1, 15], [1, 15], [1, 15], [2, 30], [2, 30]]);
+  assert.deepEqual(["pool", "reedbed", "turf", "path", "shelf", "shingle"].map((kind) => [F.kindOf(kind).e, F.minutesFor(st, kind)]), [[2, 15], [1, 15], [1, 15], [1, 15], [2, 30], [2, 30]]);
 });
-test("building takes the price once, starts the clock, fills the spot; the first feature ever takes 3 minutes, the next 30", () => {
+test("building takes the price once, starts the clock, fills the spot; the first feature ever takes 3 minutes, the next 15", () => {
   const st = world(), r = F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "pool", now: T0 });
   assert.equal(r.ok, true); assert.equal(st.e, 7, "2 Energy, once"); assert.equal(r.feature.minutes, 3);
   assert.equal(F.spotFree(st, REEDS, 0), false);
