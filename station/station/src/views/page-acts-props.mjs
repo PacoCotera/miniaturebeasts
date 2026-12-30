@@ -35,10 +35,10 @@ export function careLine(m, mibi, back) { const words = C.wordsOf(mibi); return 
 const greetWords = (greet, Sh, named) =>
   (greet ? greet.note || fill(greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : "");
 // The foot line: ✓'s word and the middle by the ring (picture: Greet; Portrait; Rename), held while she is carried, as the older page held them.
-export function footLine(m, mibi, ring, { carried, Sg, back }) {
+export function footLine(m, mibi, ring, { carried, Sg, back, watching = "" }) {
   const Sh = HABITAT.strings, named = { name: S.cap(mibi.name) }, travel = Sh.travellerContext[m.docked ? "docked" : "away"], hold = carried ? { dim: true } : {}, base = { back, need: "" };
   const greeted = greetWords(m.greet, Sh, named);
-  if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted, ...base };
+  if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted || watching, ...base };
   if (ring === "btn.rename") return { ok: Sg.footRename, ...hold, subject: carried ? travel : "", ...base };
   return { ...portraitLine(m, mibi, Sg, named), ...base };
 }
@@ -79,6 +79,12 @@ export function pageBody(model, spec, req, mibi, rail) {
   else if (model.greet && !model.greet.note && !carried) page.heart = heartOf(req);
   return page;
 }
+// The middle of the foot while the minute of watching her runs (ring on her picture, she awake, a pose or the day's pay to come).
+const watchingWords = (model, mibi, rail) => {
+  const off = rail.sleep || rail.carried || rail.careK || !S.watchPays(model.st, mibi);
+  const left = off ? null : S.watchLeftMs(model.st, mibi, model.settings);
+  return left == null ? "" : fill(HABITAT.strings.watching, { seconds: Math.max(1, Math.ceil(left / 1000)) });
+};
 // Her page's foot line: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
 export function pageLine(model, spec, mibi, rail) {
   const Sg = spec.strings.read, home = model.frameSpec.strings.answer.rooms.habitat;
@@ -86,7 +92,7 @@ export function pageLine(model, spec, mibi, rail) {
   if (rail.careK) return careLine(model, mibi, back);
   // a chapter's name may be wider than the way back's slot: backWide gives it the wide room (frame.json back.wide)
   if (rail.ring !== "rail") {
-    const line = footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back });
+    const line = footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back, watching: watchingWords(model, mibi, rail) });
     return rail.watch ? { ...line, backWide: true } : line;
   }
   return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, ""), need: "" };
