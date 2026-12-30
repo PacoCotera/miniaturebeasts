@@ -22,7 +22,7 @@ import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
 import { railSub, foundWords, foundWord, asleepNow } from "./rail-words.mjs";
-import { buttonsOf, rowFit, rowsOf, lensLine, pageBody, pageLine, sleeperScene } from "./page-acts-props.mjs";
+import { buttonsOf, rowFit, rowsOf, lensLine, pageBody, pageLine, sleeperScene, lensArea, ringAreas } from "./page-acts-props.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 // A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
@@ -209,7 +209,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     ring: { cx: Hd.cx, cy: Hd.cy, s: Hd.ring, chapter: ch.id, petals }, chips, sc, set,
     ...(gaveHere ? { cassIcon: { id: gave.rare ? cassIcon.rareId : cassIcon.id, window: cassIcon.window } } : {})
   };
-  const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
+  const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic }); areas.push(lensArea(lens));
   return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, trait: t, lens: S.canLens(mibi, ch, t), held: S.lensHeld(mibi, ch, t), watch: S.toWatch(mibi, t) && !S.isCarried(m.st, m.sv, mibi) };
 }
 
@@ -463,15 +463,15 @@ function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: 
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, ...(night ? { sleep: night } : {}), size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "", bare: !!o.bare,
     tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows, buttons, buttonFill: Rw.fill, buttonRadius: Rw.radius, frame: Rw.frame, ringPic });
   const origin = shownOrigin(model, Wd, mibi, spec.strings.read, onHand.picture.rect[0]);
-  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin, buttons };
+  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin, buttons, spots, chs };
 }
 // The page's targets (the rows, then the two buttons; her picture alone in her care moment) and where a finger lands: a row sets the lane then ✓, her picture or a button is ✓ there, the pill opens her board
-function targetsOf(careK, cells, buttons, Wd, Rw) {
+function targetsOf(careK, { cells, buttons, Wd, Rw, spots, chs }) {
   // a finger needs 48 tall
   const pic = { id: "pic", group: "pic" }, picArea = { id: "pic", rect: Wd.left }, rowH = rowFit(Wd, cells.length).rowH;
   if (careK) return { targets: [pic], areas: [picArea] };
   return { targets: [pic, ...cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })), { id: "btn.portrait", group: "btn" }, { id: "btn.rename", group: "btn" }],
-    areas: [picArea, ...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, rowH] })),
+    areas: [picArea, ...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, rowH] })), ...ringAreas(spots, chs),
       ...buttons.map((b) => ({ id: "btn." + b.id, rect: [b.x, b.y - 2, b.w, b.h + 4] })), { id: "tag", rect: Wd.tag.rect }] };
 }
 // The page's other faces (ui.at): her copies, her board, one chapter's scale; null on her chapters.
@@ -493,7 +493,7 @@ export function pageView(view, m, spec, req) {
   const ring = careK ? "pic" : ui.ring ?? "rail";
   const sleep = !carried && !careK && asleepNow(m, mibi), r = { ...railStage(m, spec, req, mibi, { lane: ui.lane, ring, bare: !!careK, sleep }), carried, careK, ring, sleep, watch: !!ui.watch }, { cells, Wd, Rw, hand, buttons } = r;
   view.page = pageBody(m, spec, req, mibi, r); view.line = pageLine(m, spec, mibi, r);
-  Object.assign(view, targetsOf(careK, cells, buttons, Wd, Rw));
+  Object.assign(view, targetsOf(careK, r));
   view.cur = ring === "rail" ? (hand < cells.length ? "rail." + hand : null) : ring; view.resolve = {};
   return view;
 }
