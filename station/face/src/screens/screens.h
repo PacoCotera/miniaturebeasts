@@ -68,6 +68,9 @@ int home_viv_box(const char *id, int r[4]);   /* a room-view target's box as the
 int home_viv_figure(const char *id, int r[4]);   /* a resident's picture rectangle as drawn (the finger's target; the ring's box is its feet): 1, or 0 when it is not drawn */
 int home_viv_care_at(int x, int y, char *id, int cap);   /* her care moment is offered and (x, y) is on her figure or her ring: 1 and her target id (a tap there is her care moment, whichever picture lies under it), else 0 */
 void home_viv_nudge(int dx, int dy);   /* the room view's ring nudged by (dx, dy) (a press with nothing beyond) */
+#define VIV_TAGS_MAX 18   /* eight mibis, a tag and a figure each, and two more */
+/* the boxes of the name tags the room view drew this frame, so a feature's plate keeps clear of them (screens/home.c) */
+int home_viv_tags(int out[][4], int max);
 /* One mibi up close (screens/habitat.c): its words, the targets as they drew them, its keys */
 void habitat_words(void);
 int habitat_focus(focus_target_t *out, int cap);
