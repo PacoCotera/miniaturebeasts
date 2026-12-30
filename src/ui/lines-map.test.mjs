@@ -128,8 +128,9 @@ test('the start map foot says a start has no warm stone today, after the first e
   st.phase = PHASE_START;
   assert.deepEqual(lines_middle(st, 'meadow'), ['meadow']);   // the first expedition: nothing added
   st.start_cold = 1;
-  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · no warm stone here today', 'meadow']);
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · no warm stone here today', 'no warm stone here today', 'meadow']);
   st.storm = GAP_IN;
   assert.deepEqual(lines_middle(st, 'meadow'), [
-    'meadow · in the storm · no warm stone here today', 'meadow · in the storm', 'meadow · no warm stone here today', 'in the storm', 'meadow']);
+    'meadow · in the storm · no warm stone here today', 'meadow · no warm stone here today', 'no warm stone here today',
+    'meadow · in the storm', 'in the storm', 'meadow']);
 });
