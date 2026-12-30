@@ -16,11 +16,12 @@ export function careProps(m, mibi, kind, Cr, req) {
 }
 // Greet's heart over the still (events.moment.heart): the picture's id.
 export const heartOf = (req) => slotOf(req, "the Greet heart (events.moment.heart.asset): the art desk's fx-greet-heart-16x16")(HABITAT.events.moment.heart.asset, [16, 16]);
-// ✓ on Portrait: the sitting held (and why), her crate's door, the first look, or the plain word.
-function portraitLine(m, mibi, Sg, named) {
+// ✓ on Portrait: the sitting held (and why), her crate's door, the first look, or the plain word. While the minute of
+// watching her runs the held "no pose seen yet" gives its place to the countdown (the minute counts wherever the ring is).
+function portraitLine(m, mibi, Sg, named, watching) {
   const Sh = HABITAT.strings;
   const mods = modulesOf(m, mibi, Sh, SITTING), held = mods.rows.portrait;
-  const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject }
+  const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject === Sh.noPose && watching ? watching : held.subject }
     : mods.open ? { ok: Sh.seePortrait, subject: fill(Sh.portraitCameLine, named) }
     : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sh.portrayed }
     : { ok: Sg.footPortray, subject: mods.pst === "held" ? Sh.sittingWaits : "" };
@@ -43,7 +44,7 @@ export function footLine(m, mibi, ring, { carried, Sg, back, watching = "", note
   const greeted = greetWords(m.greet, Sh, named);
   if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted || noted || watching, ...base };
   if (ring === "btn.rename") return { ok: Sg.footRename, ...hold, subject: carried ? travel : "", ...base };
-  return { ...portraitLine(m, mibi, Sg, named), ...base };
+  return { ...portraitLine(m, mibi, Sg, named, watching), ...base };
 }
 // The two buttons under the last chapter row (pods.json regions.page.wide.buttons): { id, x, y, w, h, ring }; none while her care moment is on.
 export function buttonsOf(Wd, cells, ring, bare) {
