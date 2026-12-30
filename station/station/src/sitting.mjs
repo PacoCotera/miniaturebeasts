@@ -28,6 +28,11 @@ export const SITTING_WAIT_MS = { hours: 3 * 3600000, minute: 60000, now: 0 };
 export const DEEP_LINE = 4;   // generations of crosses in a mibi's recorded tree; a testing number, "tuned with the cross and the real economy"
 export const LAMP_SHORT = 31 / 32;   // the lamp with the wait over and the crate not yet able to open: just short of full
 export const sittingWaitMs = (settings = DEFAULT_SETTINGS) => SITTING_WAIT_MS[settings.sittingWait ?? "hours"] ?? SITTING_WAIT_MS.hours;
+// The first sitting crate a world begins (id "sit1") waits this long under the default setting; later ones wait the setting's.
+export const FIRST_PORTRAIT_WAIT_MS = 15 * 60000;
+// The wait of one crate: what its fraction, its state, its lamp and beginSitting all read.
+export const crateWaitMs = (c, settings = DEFAULT_SETTINGS) =>
+  (c.id === "sit1" && (settings.sittingWait ?? "hours") === "hours" ? FIRST_PORTRAIT_WAIT_MS : sittingWaitMs(settings));
 
 // --- the held sitting ----------------------------------------------------------------------------------------------------------
 export const sittingHeld = (st) => !!st.sitting;
@@ -196,7 +201,7 @@ export function beginSitting(st, m, pose, place, settings = DEFAULT_SETTINGS, no
   st.sittingCrates.push(crate); m.portrait = { state: "painting", pose, place, crate: crate.id, start: now, stage: mibiStage(st, m, settings) };   // the portrait shows this stage forever
   logEv(st, m.name + " sits for its portrait · " + pose + " · " + place);
   const o = giveOwed(st, now);   // one queue, oldest first
-  return { ok: true, crate, wait: sittingWaitMs(settings), next: !!o.ok };
+  return { ok: true, crate, wait: crateWaitMs(crate, settings), next: !!o.ok };
 }
 
 // --- the crate: the lamp fills, the painting lands, the bay opens --------------------------------------------------------------
@@ -204,7 +209,7 @@ export function beginSitting(st, m, pose, place, settings = DEFAULT_SETTINGS, no
 // portrait landed. In the first build no portrait is painted, so the wait alone binds and the portrait lands when it ends (unless the developer's painter is off); a painting that is
 // late says nothing and the lamp holds just short of full; "waiting for a signal" shows only when the Caddy is unreachable (or the painter is off).
 const reachable = (settings) => settings.caddyReachable !== false && settings.painter !== "off";
-export const crateWaitFraction = (c, settings = DEFAULT_SETTINGS, now = Date.now()) => { const w = sittingWaitMs(settings); return w === 0 ? 1 : clamp((now - c.start) / w, 0, 1); };
+export const crateWaitFraction = (c, settings = DEFAULT_SETTINGS, now = Date.now()) => { const w = crateWaitMs(c, settings); return w === 0 ? 1 : clamp((now - c.start) / w, 0, 1); };
 export const portraitLanded = (c, settings = DEFAULT_SETTINGS) => !!c.painted || (!settings.paintPortraits && settings.painter !== "off");
 export function crateState(c, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (c.opened) return "opened";
