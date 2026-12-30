@@ -178,7 +178,7 @@ function care_row(out, i, own) {
     id: out.care_id[i], name: own ? own.name : '', sp: own ? own.sp : 0, born: own ? own.born || 0 : 0,
     from: own && own.from ? own.from.n : 0
   };
-  row.outings = out.care_outings[i];
+  row.outings = (own ? own.outings || 0 : 0) + out.care_outings[i];
   row.notches = out.care_notches[i];
   row.plays = out.care_plays[i];
   row.grownTurn = out.care_grown[i] === CARE_NO_GROWN ? null : out.care_grown[i];
