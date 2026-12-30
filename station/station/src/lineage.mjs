@@ -100,7 +100,9 @@ export function lineageOf(st, species, opts = {}) {
   return { species, nodes, links, rows: nodes.length ? Math.max(...nodes.map((n) => n.row)) + 1 : 0, span: nodes.length ? [Math.min(...us), Math.max(...us)] : [0, 0], blocks: out };
 }
 // The focus targets: the mibis and the bud, never a pod (node ids, by row then u).
-export const targetsOf = (lin) => lin.nodes.filter((n) => n.kind !== "pod").map((n) => n.id);
+// Compare needs two mibis in the tree: with one, she would be compared with herself.
+export const canCompare = (lin) => lin.nodes.filter((node) => node.kind === "mibi").length >= 2;
+export const targetsOf = (lin) =>lin.nodes.filter((n) => n.kind !== "pod").map((n) => n.id);
 
 // The host's answers to l3.focus.graph's selectors for the ring on `cur` (library.json l3.focus.selectors), in zoom `zoom` ("far" | "close"), after `last` (the move that brought the ring to cur:
 // { up: <the child the ring came up from> } straight after a ▲, else null). Returns { "node.parent", "node.child", "node.left", "node.right" }, each a node id, a selector with no answer left out (the graph's "none").

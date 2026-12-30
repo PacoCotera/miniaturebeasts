@@ -2,6 +2,7 @@
 // What was found is cut by whole words from the end, never in the middle of one, and keeps a gap before the row's edge;
 // anything else is cut the usual way (clipTo).
 import { clipTo } from "../../../ui/specs/measure.mjs";
+import * as S from "../state.mjs";
 import { restingNow } from "./habitat-props.mjs";
 import { skipWord, lookText, SIGNATURE_COUNT, BROW_TASSELS } from "../look-words.mjs";
 
@@ -10,13 +11,21 @@ function wholeWords(measure, found, tail, room) {
   while (words.length > 1 && measure(text()) > room) words.pop();
   return measure(text()) > room ? clipTo(measure, text(), room) : text();
 }
+// How many times a chapter has been seen: the least-seen trait of one about what she does; a chapter about her body is whole.
+export function sightsIn(mibi, chapter) {
+  if (!chapter.traits.every((trait) => trait.nature === "doing")) return S.PAGE_SIGHTS;
+  return Math.min(...chapter.traits.map((trait) => Math.round(S.pageKnown(mibi, trait) * S.PAGE_SIGHTS)));
+}
 // Asleep now: "watch her" then says to come by day
 export const asleepNow = (model, mibi) => model.time != null && !!model.restRules
   && restingNow(model.st, model.sv, model.settings, model.time, model.restRules, mibi);
 // at: { doings: a chapter of what she does, left: traits still to see, found: her looks as words ("" for none),
-//       tail: the care sample's words, room, gap }
+//       sights: times seen (sightsIn; 1 reads "seen once", as the board does), tail: the care sample's words, room, gap }
 export function railSub(measure, Sg, at) {
-  if (at.doings) return clipTo(measure, (at.left ? (at.asleep ? Sg.railAsleep : Sg.railWatch) : Sg.railDone) + at.tail, at.room);
+  if (at.doings) {
+    const watch = at.asleep ? Sg.railAsleep : at.sights === 1 ? Sg.boardSeenOnce : Sg.railWatch;
+    return clipTo(measure, (at.left ? watch : Sg.railDone) + at.tail, at.room);
+  }
   if (at.left) return clipTo(measure, Sg.railToSee + at.tail, at.room);
   return at.found ? wholeWords(measure, at.found, at.tail, at.room - at.gap) : clipTo(measure, Sg.railSeen + at.tail, at.room);
 }
