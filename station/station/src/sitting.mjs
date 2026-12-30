@@ -28,9 +28,11 @@ export const SITTING_WAIT_MS = { hours: 3 * 3600000, minute: 60000, now: 0 };
 export const DEEP_LINE = 4;   // generations of crosses in a mibi's recorded tree; a testing number, "tuned with the cross and the real economy"
 export const LAMP_SHORT = 31 / 32;   // the lamp with the wait over and the crate not yet able to open: just short of full
 export const sittingWaitMs = (settings = DEFAULT_SETTINGS) => SITTING_WAIT_MS[settings.sittingWait ?? "hours"] ?? SITTING_WAIT_MS.hours;
-export const FIRST_PORTRAIT_WAIT_MS = 15 * 60000;   // the first sitting crate a world ever begins (id "sit1") waits this long under the default setting; every later one waits the setting's wait
+// The first sitting crate a world begins (id "sit1") waits this long under the default setting; later ones wait the setting's.
+export const FIRST_PORTRAIT_WAIT_MS = 15 * 60000;
 // The wait of one crate: what its fraction, its state, its lamp and beginSitting all read.
-export const crateWaitMs = (c, settings = DEFAULT_SETTINGS) => (c.id === "sit1" && (settings.sittingWait ?? "hours") === "hours" ? FIRST_PORTRAIT_WAIT_MS : sittingWaitMs(settings));
+export const crateWaitMs = (c, settings = DEFAULT_SETTINGS) =>
+  (c.id === "sit1" && (settings.sittingWait ?? "hours") === "hours" ? FIRST_PORTRAIT_WAIT_MS : sittingWaitMs(settings));
 
 // --- the held sitting ----------------------------------------------------------------------------------------------------------
 export const sittingHeld = (st) => !!st.sitting;
