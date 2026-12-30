@@ -52,7 +52,7 @@ export function startShow(h, r, over) {
   const things = tallyThings(tally), arrival = arrivalFor(pods, tally);
   const suppliesHome = h.specs.pods.strings.nursery.suppliesHome;   // the room's status line, until his next key press
   const said = things.length && !arrival ? fill(suppliesHome, { things: things.join(", ") }) : null;
-  const back = { from: over === "pods" || over === "crate" ? "home" : over, arrival, said };
+  const back = { from: over === "pods" || over === "crate" ? "home" : over, arrival, said, first: h.ui.homeFirst };
   showFirst(h, crates, back);
   warmAhead(h, plays, arrival ? "pods" : "vivarium");
   return true;
