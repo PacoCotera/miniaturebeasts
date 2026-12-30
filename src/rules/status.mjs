@@ -68,13 +68,17 @@ function teach_fill(out, game, lv, world) {
 
 const COLD_OUT = { msg_kind: MSG_NONE, msg_a: 0, msg_b: 0, her: -1 };
 
-// A press begins: 1 when the box shows the cold stones' line now (nothing else holds it), so the press spends it for the expedition.
-export function status_cold_shows(game, lv, world) {
+// A press begins: when the box shows the cold stones' line now (nothing else holds it), it is said for this expedition.
+function status_cold_shows(game, lv, world) {
   if (cold_due(game, world) === 0 || game.night.confirm >= 0 || game.cassette.card >= 0) return 0;
   COLD_OUT.msg_kind = game.msg_kind;
   COLD_OUT.her = her_screen(game, lv);
   teach_fill(COLD_OUT, game, lv, world);
   return COLD_OUT.msg_kind === MSG_TEACH_COLD ? 1 : 0;
+}
+
+export function status_cold_spend(game, lv, world) {
+  if (status_cold_shows(game, lv, world) === 1) game.cold_exp = game.exp_n;
 }
 
 // Is the line in the message box a standing one (a first-walk teaching line, the sweep's arrival line)? No menu or map shows it.

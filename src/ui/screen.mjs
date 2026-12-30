@@ -224,9 +224,10 @@ function line_set(st, land) {
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
   const middle = lines_middle(st, land);
+  const kept = st.phase === PHASE_START && st.start_cold === 1 ? WORD_START_COLD : '';   // words the start's foot must not lose
   const words = {
     ok: type_clean(lines_check(st)), back: back_words(st), head: in_place ? land + MID : '',
-    forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle, st.phase === PHASE_START && st.start_cold === 1 ? WORD_START_COLD : '')).map(type_clean),   // the maps name the layers
+    forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle, kept)).map(type_clean),   // the maps name the layers
     need: st.phase === PHASE_PLACE && st.wild < 0 ? lines_sweep_need(st) : '',
   };
   const word = line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b });

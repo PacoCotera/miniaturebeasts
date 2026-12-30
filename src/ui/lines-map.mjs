@@ -38,7 +38,7 @@ export function lines_map_storm(gap) {
 export function lines_map_start(st, land) {
   const storm = lines_map_storm(st.storm);
   if (st.start_cold !== 1) return storm === '' ? [land] : [land + MID + storm, storm, land];
-  // a start with no bolt, after the first expedition: its words are kept before the storm's, the place's name goes first when they are short
+  // a start with no bolt, after the first expedition: its words are kept before the storm's; the place's name goes when they are long
   const cold = WORD_START_COLD;
   if (storm === '') return [land + MID + cold, cold, land];
   return [land + MID + storm + MID + cold, land + MID + cold, cold, land + MID + storm, storm, land];
