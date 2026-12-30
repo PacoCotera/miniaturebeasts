@@ -27,7 +27,8 @@ export function leave(host, room = false, whole = room) {
   if (!whole && shown.queue.length) return openNext(host, shown);
   host.ui.crate = null; host.ui.cargo.shown = null;
   const { from, arrival, said } = shown.back;
-  if (said) host.ui.homeSaid = said;
+  const first = host.ui.homeFirst; host.ui.homeFirst = null;   // the first expedition home says the sitting it earned, once
+  if (first || said) host.ui.homeSaid = first || said;
   if (arrival && !room) openNursery(host, { from, arrival });
   else host.goto(from === "pods" ? "home" : from);
 }

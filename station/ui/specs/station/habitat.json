@@ -800,6 +800,7 @@
   "travellerContext": {"docked": "ready to go exploring", "away": "out exploring"},
   "travellerPlate": {"docked": ["{name} is ready to go exploring", "Bring {name} home first"], "away": ["{name} is out exploring", "Bring {name} home when you dock"]},
   "noSitting": "no sitting held",
+  "sittingWaits": "A sitting waits for her",
   "noSittingWalk": "an expedition earns one",
   "noSittingWalkPlate": ["No sitting held yet", "Take {name} on an expedition to earn one"],
   "noSittingResearch": "research earns the next",

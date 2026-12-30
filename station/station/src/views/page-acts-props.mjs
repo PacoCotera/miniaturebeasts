@@ -20,7 +20,7 @@ export const heartOf = (req) => slotOf(req, "the Greet heart (events.moment.hear
 function portraitLine(m, mibi, Sg, named) {
   const Sh = HABITAT.strings;
   const mods = modulesOf(m, mibi, Sh, SITTING), held = mods.rows.portrait;
-  const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject } : mods.open ? { ok: Sh.seePortrait, subject: fill(Sh.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sh.portrayed } : { ok: Sg.footPortray, subject: "" };
+  const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject } : mods.open ? { ok: Sh.seePortrait, subject: fill(Sh.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sh.portrayed } : { ok: Sg.footPortray, subject: mods.pst === "held" ? Sh.sittingWaits : "" };
   return line;
 }
 // The foot of her chapter: ✓ Watch her (a trait about what she does, not pinned yet), ✓ Lens (free, or "uses a tuft"

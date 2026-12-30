@@ -2,6 +2,7 @@
  "note": "The dock's arrival keeps only these two lines of the retired Bay: the empty trip's line and the ribbon said when the arrival waits for the player's next screen.",
  "strings": {
   "empty": "Nothing came back",
-  "ribbon": "The Companion is home"
+  "ribbon": "The Companion is home",
+  "firstHome": "{Name} is home from her first expedition · she has earned a sitting"
  }
 }

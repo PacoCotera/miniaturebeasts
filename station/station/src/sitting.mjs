@@ -131,6 +131,18 @@ export function checkWelcome(st, now = Date.now(), home = []) {
   if (st.sitting) { queueSitting(st, "welcome", null, now); logEv(st, "The welcome sitting waits behind the held one"); return { ok: true, queued: true, position: st.owed.length }; }   // grantSitting's shape
   return grantSitting(st, "welcome", null, now);
 }
+// The welcome sitting was just earned at this dock: the room's line says whose first expedition it was (null when it was not earned now).
+export function firstHomeWords(st, welcome, home, cargo) {
+  if (!welcome || !welcome.ok) return null;
+  const id = (home || []).find((one) => { const mibi = mibiById(st, one); return mibi && !mibi.released; });
+  const name = id == null ? "" : mibiById(st, id).name;
+  return name ? cargo.strings.firstHome.replace("{Name}", name.charAt(0).toUpperCase() + name.slice(1)) : null;
+}
+// Said on the room's line, and kept for the crate's leaving (intents/crate.mjs), which would put the supplies' line over it.
+export function sayFirstHome(ui, st, found, cargo) {
+  const line = firstHomeWords(st, found.welcome, found.home, cargo);
+  if (line) ui.homeSaid = ui.homeFirst = line;
+}
 // The dock, with the welcome: the Companion docks, what came home is recorded (habits, places), and the first walk home gives the welcome.
 export function dock(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), again = false) {
   const r = dockKey(st, sv, settings, now, again);
