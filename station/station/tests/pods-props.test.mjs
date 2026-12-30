@@ -121,7 +121,7 @@ test("a row's found words: the brow tassels read 'tassels' when on and leave the
   assert.equal(row("on"), "tassels"); assert.equal(row("off"), "");
 });
 test("her page (ui-watch-minute-1): the foot counts the minute of watching her down; her Portrait row says what to do", () => {
-  const st = home(0); S.seedAdults(st, "S01", 5, 1, settings); const m = st.mibis[0], words = J("habitat.json").strings;
+  const st = home(0); S.seedAdults(st, "S01", 5, 2, settings); const m = st.mibis[0], words = J("habitat.json").strings;
   const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 };
   const foot = (ring, extra = {}) => {
     const view = model(st, { view: "room", page: m.id, lane: 0, ring }, ring);
