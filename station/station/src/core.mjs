@@ -308,7 +308,7 @@ function sayInFoot(slot, word) {
 function tapAnswer(hit) {
   if (!hit) return;
   if (hit.verb === "back") { waitKey = "back"; answerWaiting("back"); return; }
-  if (!/^rail\./.test(hit.target || "")) return;
+  if (UI.screen !== "pods" || UI.pods.page == null || !/^rail\./.test(hit.target || "")) return;
   waitKey = "confirm"; answerWaiting("confirm", SPECS.pods.strings.read.pageHintLook);
 }
 // Home at rest opens Settings, on a room or on your land
