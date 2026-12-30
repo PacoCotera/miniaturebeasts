@@ -354,7 +354,8 @@ function learnedProps(context, pic) {
 const faceState = (state) => state.receipt ? "receipt" : state.learned ? "learned" : state.opened ? "inside" : "sealed";
 
 // the sealed crate's foot: how many things wait; a crate with none names the landmark the walk found, as the receipt does
-function sealedSubject(Sg, crate) {
+function sealedSubject(Sg, crate, first) {
+  if (first) return first;   // the first expedition home: the sitting it earned (sitting.mjs sayFirstHome)
   const count = crate.things.length, found = learnedOf(crate).landmarks.map((one) => one.name), Rc = Sg.receiptWords;
   if (count) return count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
   return found.length ? `${Rc.found} ${titlesFitting(Rc, found, (text) => text.length <= 28)}` : Sg.more.nothing;
@@ -379,7 +380,7 @@ export function crateBuild(model, spec) {
     regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
     regions.sub = emptyTripWords({ st, Sg, crate }, regions.sub);
-    const subject = sealedSubject(Sg, crate);
+    const subject = sealedSubject(Sg, crate, state.back.first);
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
   } else {
     const inside = insideOf({ st, Sg, crate, state, req, regionSpec: spec.regions, pods: model.pods }, pic);

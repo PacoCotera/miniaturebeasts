@@ -117,8 +117,8 @@ export function dock(h, fromIdle = false, keysElsewhere = false, again = false) 
   if (r.back && r.back.length) h.ui.arrived = [...new Set([...(h.ui.arrived ?? []), ...r.back.map(String)])];   // R4b: the travellers home walk in from their room's rest edge
   if (r.docked) {
     h.play({ kind: "tick", target: "dock", ms: 0 });
-    arrive(h, r, fromIdle);
     T.sayFirstHome(h.ui, h.st, r, h.specs.cargo);
+    arrive(h, r, fromIdle);
     const aboard = aboardWords(h.sv, h.specs.frame);
     // docked mid-expedition: what stays aboard, a few seconds; the foot keeps the whole line
     if (aboard) h.say(aboard, h.specs.frame.navigation.dock.plates.aboardMs);

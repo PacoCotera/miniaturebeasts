@@ -33,7 +33,7 @@ export const UI = { screen: "home", bar: null, prev: [], home: { f: "room" }, po
     viv: { f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0,
     nudge: null, move: null, moveFirst: 0 }, bench: { f: null, install: false }, settings: { f: null },
     map: { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null },
-  cargo: { arrival: null }, crate: null, pendingArrival: null, homeSaid: null, homeFirst: null, arrived: [], meet: null, takeover: null, lastInput: 0, touchWall: 0, idleAt: 0, idle: false, landRest: null };
+  cargo: { arrival: null }, crate: null, pendingArrival: null, homeSaid: null, arrived: [], meet: null, takeover: null, lastInput: 0, touchWall: 0, idleAt: 0, idle: false, landRest: null };
 // The timeline: presentation events on its own clock and the input holds of the screens on the layer.
 export const TL = createTimeline();
 // What the screen layer needs from the page's boot: the spec files, the components' context and the frame's presenter.
@@ -369,7 +369,7 @@ export function storageChanged() {
   if (companionElsewhere(cur)) { keepRealm(cur, G.st); G.sv = cur; save(); return; }   // the household stays
   if (cur.wid !== G.st.wid) { adopt(cur); UI.lib.pending = null; goScreen("home"); save(); return; }
   const mine = G.st; G.sv = cur; G.sv.st = mine;
-  const mh = S.docked(mine) ? T.mergeHome(mine, cur) : null; if (mh) { noteArrived(mh.back); T.sayFirstHome(UI, mine, mh, SPECS.cargo); }
+  const mh = S.docked(mine) ? T.mergeHome(mine, cur) : null; if (mh) noteArrived(mh.back);
   if (mh && mh.home.length) { save(); return; }   // docked: the care and the welcome; save() calls changed()
   changed();
 }

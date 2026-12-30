@@ -138,10 +138,9 @@ export function firstHomeWords(st, welcome, home, cargo) {
   const name = id == null ? "" : mibiById(st, id).name;
   return name ? cargo.strings.firstHome.replace("{Name}", name.charAt(0).toUpperCase() + name.slice(1)) : null;
 }
-// Said on the room's line, and kept for the crate's leaving (intents/crate.mjs), which would put the supplies' line over it.
+// Kept for the arrival (intents/arrival.mjs): the sealed crate's foot says it, once, in place of what is waiting in the crate.
 export function sayFirstHome(ui, st, found, cargo) {
-  const line = firstHomeWords(st, found.welcome, found.home, cargo);
-  if (line) ui.homeSaid = ui.homeFirst = line;
+  ui.homeFirst = firstHomeWords(st, found.welcome, found.home, cargo);
 }
 // The dock, with the welcome: the Companion docks, what came home is recorded (habits, places), and the first walk home gives the welcome.
 export function dock(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), again = false) {
