@@ -309,7 +309,7 @@ test("the dock line for the first expedition home is said when the welcome sitti
   const cargo = JSON.parse(readFileSync(new URL("../../ui/specs/station/cargo.json", import.meta.url), "utf8"));
   const st = world(1), mibi = st.mibis[0], docked = sv([{ id: mibi.id, outings: 1 }]);
   const first = T.dock(st, docked, settings, T0), line = T.firstHomeWords(st, first.welcome, first.home || [], cargo);
-  assert.equal(line, S.cap(mibi.name) + " is home from her first expedition · she has earned a sitting");
+  assert.equal(line, S.cap(mibi.name) + " earned her first sitting");
   const next = T.dock(st, docked, settings, T0 + 1);
   assert.equal(T.firstHomeWords(st, next.welcome, next.home || [], cargo), null, "the second homecoming says nothing");
 });
