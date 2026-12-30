@@ -49,9 +49,10 @@ export function goalWords(goal, docked, frame) {
   const G = frame.strings.goal, st = goal.step, name = goal.names ? goal.names[0] : goal.name ?? st.name, vals = { name, species: speciesWord(goal.species ?? st.species), a: article(speciesWord(goal.species ?? st.species)), Art: S.art(speciesWord(goal.species ?? st.species), true), when: growIn(goal.leftMs ?? S.GROW_UP_MS) };
   const out = (text, plain = "", icons = "") => ({ text, icons, plain });
   // away, a goOut step reads the aim: what the Companion is out for
-  if (!docked && st.key === "goOut" && G.aim[goal.key]) {
-    const nameless = { growUp: G.aim.growUpNoName, readChild: G.aim.readChildNoName }[goal.key];
-    return out(fill(G.aim[goal.key], vals), nameless ? fill(nameless, vals) : "");
+  const aimKey = goal.key === "pair" && goal.young ? "growUp" : goal.key;   // a lone young mibi: the same words as two young of a kind
+  if (!docked && st.key === "goOut" && G.aim[aimKey]) {
+    const nameless = { growUp: G.aim.growUpNoName, readChild: G.aim.readChildNoName }[goal.young ? "" : aimKey];
+    return out(fill(G.aim[aimKey], vals), nameless ? fill(nameless, vals) : "");
   }
   if (st.key === "goOut" && goal.key === "growUp") {
     return out(fill(goal.walks <= 1 ? G.step.growUp.one : G.step.growUp.more, vals));
@@ -101,9 +102,10 @@ export function companionWords(goal, frame) {
   if (!goal) return null;
   const G = frame.strings.goal, st = goal.step, name = goal.names ? goal.names[0] : goal.name ?? st.name, vals = { name, species: speciesWord(goal.species ?? st.species), a: article(speciesWord(goal.species ?? st.species)), Art: S.art(speciesWord(goal.species ?? st.species), true), when: growIn(goal.leftMs ?? S.GROW_UP_MS).replace(" minutes", " min") }   // the Companion header is narrow: "in 30 min" [copy];
   if (st.key === "goOut") {
-    if (G.aim[goal.key]) {
-      const nameless = { growUp: G.aim.growUpNoName, readChild: G.aim.readChildNoName, pair: G.aim.pairNoName }[goal.key];
-      return { text: fill(!name && nameless ? nameless : G.aim[goal.key], vals), icons: "" };
+    const aimKey = goal.key === "pair" && goal.young ? "growUp" : goal.key;
+    if (G.aim[aimKey]) {
+      const nameless = { growUp: G.aim.growUpNoName, readChild: G.aim.readChildNoName, pair: G.aim.pairNoName }[aimKey];
+      return { text: fill(!name && nameless ? nameless : G.aim[aimKey], vals), icons: "" };
     }
     if (goal.key === "growUp") { return { text: fill(goal.walks <= 1 ? G.step.growUp.one : G.step.growUp.more, vals), icons: "" }; }
     return null;

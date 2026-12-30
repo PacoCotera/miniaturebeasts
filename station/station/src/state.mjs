@@ -1020,7 +1020,14 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   else if ((pairStep = pairingTime(st, sv, settings))) g = { key: "pairTime", step: pairStep };   // pairing time comes first
   else {
     const spOrder = [...new Set(living.map(speciesIn))], count = (sp) => members(sp).length + (bud && speciesOf(bud) === sp ? 1 : 0);
-    if (!spOrder.some((sp) => count(sp) >= 2)) { const m = living[0], sp = speciesIn(m); g = { key: "pair", name: m.name, species: sp, step: chain(sp) }; }
+    // one mibi and no partner: while she is young no pair can be made, so the step points at a pod that grows or hatches, else a walk;
+    // the pod of her own kind to pair with is asked for once she is grown
+    if (!spOrder.some((sp) => count(sp) >= 2)) {
+      const m = living[0], sp = speciesIn(m), grown = isAdult(st, m, settings), one = grown ? chain(sp) : bud ? budStep() : chain(null);
+      const leftMs = m.growAt > 0 ? Math.max(0, m.growAt - Date.now()) : GROW_UP_MS;   // young: the growUp words' time
+      const step = one.key === "findPod" && !grown ? { key: "goOut" } : one;
+      g = { key: "pair", name: m.name, species: grown ? sp : null, step, ...(grown ? {} : { young: true, leftMs }) };
+    }
     if (!g) for (const sp of spOrder.concat(bud ? [speciesOf(bud)] : [])) {
       if (count(sp) < 2) continue;
       const adults = members(sp).filter((m) => isAdult(st, m, settings)); if (adults.length >= 2) continue;
