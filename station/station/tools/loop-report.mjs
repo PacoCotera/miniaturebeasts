@@ -18,7 +18,7 @@ const clock = (ms) => { const m = Math.round(ms / MIN); return m < 60 ? m + " mi
 const pad = (s, n) => String(s).padEnd(n), lpad = (s, n) => String(s).padStart(n);
 console.log(`The loop, ${species}, from a fresh world · ${loose ? "the loose test economy" : "the decided prices"} · seed ${seed}`);
 console.log(`A walk pays ${energy} Energy, ${WALK.d} Data, ${WALK.s} Essence (a starter place) and takes ${WALK_MS / MIN} minutes. In the field it spends ${field.calls} Call (${FIELD.call} each), ${field.beacons} beacon (${FIELD.beacon}), ${field.patches} patch (${FIELD.patch}) a walk: the report's own assumption, the docs give the prices and not the counts.`);
-console.log(`A bud takes 5 minutes the first time, then 20 plus one per shaped trait; a sitting waits ${sittingWaitMs(P.settings) / 3600000} hours; a world turn is one walk; Probe tier 2 (12 Energy, 4 Data) is bought at the first dock that can afford it.\n`);
+console.log(`A bud takes 5 minutes the first time, then 20 plus one per shaped trait; the first portrait of a world waits 15 minutes and each later sitting ${sittingWaitMs(P.settings) / 3600000} hours; a world turn is one walk; Probe tier 2 (12 Energy, 4 Data) is bought at the first dock that can afford it.\n`);
 console.log(pad("at", 11) + pad("step", 50) + lpad("Energy", 8) + lpad("Data", 7) + lpad("Essence", 9) + "   stock (E D S)");
 const earned = { e: 0, d: 0, s: 0 }, spent = { e: 0, d: 0, s: 0 }; let waited = 0, ruleWaits = 0;
 for (const s of P.steps) {
@@ -31,6 +31,6 @@ const busy = P.steps.filter((s) => /^the (bud|crate) /.test(s.name) === false).r
 console.log("\n" + pad("earned in the field", 61) + lpad(earned.e, 8) + lpad(earned.d, 7) + lpad(earned.s, 9));
 console.log(pad("spent (the loop, the field, the Probe)", 61) + lpad(spent.e, 8) + lpad(spent.d, 7) + lpad(spent.s, 9));
 console.log(pad("surplus at the first crate", 61) + lpad(P.st.e, 8) + lpad(P.st.d, 7) + lpad(P.st.s, 9));
-console.log(`\nTime: the welcome sitting at ${clock(P.marks.welcome ?? NaN)}, the first crate opened at ${clock(P.marks.crate ?? NaN)} (${walks} walks of ${clock(WALK_MS)}; the rest is waiting for the crate's three hours and the buds; the sitting's wait started at the welcome and overlapped everything after it).`);
+console.log(`\nTime: the welcome sitting at ${clock(P.marks.welcome ?? NaN)}, the first crate opened at ${clock(P.marks.crate ?? NaN)} (${walks} walks of ${clock(WALK_MS)}; the rest is waiting for the buds; the first crate's 15 minutes started at the welcome and overlapped everything after it).`);
 console.log(`Time spent waiting for a bud or the crate with nothing else to do: ${clock(waited)}. ${P.marks.probe != null ? "Probe tier 2 bought at " + clock(P.marks.probe) + "." : "Probe tier 2 was not affordable in this journey."}`);
 console.log("The bench's own minutes (identify, read, shape, cross, open) are not counted: the docs give a bench turn five to fifteen minutes a day.");
