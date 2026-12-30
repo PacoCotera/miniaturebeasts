@@ -1024,7 +1024,9 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     // the pod of her own kind to pair with is asked for once she is grown
     if (!spOrder.some((sp) => count(sp) >= 2)) {
       const m = living[0], sp = speciesIn(m), grown = isAdult(st, m, settings), one = grown ? chain(sp) : bud ? budStep() : chain(null);
-      g = { key: "pair", name: m.name, species: sp, step: one.key === "findPod" && !grown ? { key: "goOut" } : one };
+      const leftMs = m.growAt > 0 ? Math.max(0, m.growAt - Date.now()) : GROW_UP_MS;   // young: the growUp words' time
+      const step = one.key === "findPod" && !grown ? { key: "goOut" } : one;
+      g = { key: "pair", name: m.name, species: grown ? sp : null, young: !grown, leftMs, step };
     }
     if (!g) for (const sp of spOrder.concat(bud ? [speciesOf(bud)] : [])) {
       if (count(sp) < 2) continue;
