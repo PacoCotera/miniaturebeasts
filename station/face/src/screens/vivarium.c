@@ -108,6 +108,19 @@ static void feat_rings(void) {
     v_region("rings", LAYER_CHROME); v_composed(v_fmt("ring.%d", i), rg[0], rg[1], rg[2], rg[3], ops);
   }
 }
+/* where a plate stands: over its ring, else the least step up that clears the mibis' name tags, else under the ring */
+static int plate_top(const char *text, const int rg[4], int over) {
+  int tags[VIV_TAGS_MAX][4], n = home_viv_tags(tags, VIV_TAGS_MAX), top = over, m[4];
+  for (int step = 0; step < 6; step++, top = over - step * 6) {
+    int hit = 0; nametag_measure(V, "regions.window", text, rg, top, m);
+    for (int k = 0; k < n; k++) {
+      const int *t = tags[k];
+      if (m[0] < t[0] + t[2] && t[0] < m[0] + m[2] && m[1] < t[1] + t[3] && t[1] < m[1] + m[3]) hit = 1;
+    }
+    if (!hit) return top;
+  }
+  return rg[1] + rg[3] + 4;
+}
 static void feat_plates(void) {   /* a spot being built: its name and the minutes left, over its ring */
   int n = v_plen("regions.room.features.items");
   for (int i = 0; i < n; i++) {
@@ -115,7 +128,9 @@ static void feat_plates(void) {   /* a spot being built: its name and the minute
     int rg[4], tap[4], tag[4]; if (!feat_spot(v_pint(v_fmt("%s.spot", b), i), v_pstr(v_fmt("%s.size", b)), rg, tap)) continue;
     char text[64]; snprintf(text, sizeof text, "%s", v_pstr(v_fmt("%s.plate", b)));
     char pf[16]; snprintf(pf, sizeof pf, "fp%d.", i); nametag_idprefix(pf);
-    kit_nameTag(V, "regions.window", text, rg, rg[1] + rg[3] + 4, rg[1] - 4 - v_si(V, "regions.nameTag.h", 24), KIT_TAG_OVER, 0, v_scol(V, "colours.nameTag.fill"), v_scol(V, "colours.nameTag.edge"), NULL, tag);
+    int over = rg[1] - 4 - v_si(V, "regions.nameTag.h", 24), top = plate_top(text, rg, over);
+    kit_nameTag(V, "regions.window", text, rg, rg[1] + rg[3] + 4, top, KIT_TAG_OVER, 0,
+      v_scol(V, "colours.nameTag.fill"), v_scol(V, "colours.nameTag.edge"), NULL, tag);
     nametag_idprefix("");
   }
 }

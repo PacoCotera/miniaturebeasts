@@ -1160,7 +1160,18 @@ static void ent_tag_in(const ent_t *e, const char *glass) {
 }
 
 /* the name tag, with an elder's family mark before her name (the tag widens to hold it) */
-static void ent_tag(const ent_t *e, const char *glass) { nametag_mark(e->emark); ent_tag_in(e, glass); nametag_mark(""); }
+/* the boxes of the room's name tags drawn this frame: a feature's plate (screens/vivarium.c) keeps clear of them */
+static int g_vtags[VIV_TAGS_MAX][4], g_nvtags;
+static void vtag_note(void) {
+  int t[4]; nametag_last(t);
+  if (t[2] > 0 && g_nvtags < VIV_TAGS_MAX) memcpy(g_vtags[g_nvtags++], t, sizeof t);
+}
+int home_viv_tags(int out[][4], int max) {
+  int n = g_nvtags < max ? g_nvtags : max;
+  for (int i = 0; i < n; i++) memcpy(out[i], g_vtags[i], sizeof g_vtags[i]);
+  return n;
+}
+static void ent_tag(const ent_t *e, const char *glass) { nametag_mark(e->emark); ent_tag_in(e, glass); nametag_mark(""); vtag_note(); }
 
 /* ---- the collection v2 room view's extras (the collection v2 design §3, §6): the hand, the drop spots, the reserved silhouettes, the mark discs and the pick frame ---- */
 typedef struct { int ok, fx, feet, self, other; } hand_t;   /* the ground point the hand is over (a drop spot or a mibi's feet), whether it is the carried one's own point, and the mibi under it (an index into g_e, or -1) */
@@ -1529,7 +1540,7 @@ static void viv_labels(const char *cur) {
     int ya = fr[1] - 24 - 12; if (ya < gy + 2) ya = gy + 2; int yb = fr[1] + fr[3] + 4; { int wh = v_pint("windowH", 0), bot = wh > 0 && wh < gy + gh ? wh : gy + gh; if (yb + 24 > bot - 2) yb = bot - 2 - 24; }
     int y = ya, hit = 0; nametag_measure("vivarium", "regions.window", text, anc, ya, m); for (int k = 0; k < no; k++) if (box_hit(m, obs[k])) hit = 1;
     if (hit) { nametag_measure("vivarium", "regions.window", text, anc, yb, m); int hit2 = 0; for (int k = 0; k < no; k++) if (box_hit(m, obs[k])) hit2 = 1; if (!hit2) y = yb; }   /* above would cover a neighbour: below, when that is clear */
-    kit_nameTag("vivarium", "regions.window", text, anc, y, y, KIT_TAG_OVER, 0, fill, edge, NULL, tag); }
+    kit_nameTag("vivarium", "regions.window", text, anc, y, y, KIT_TAG_OVER, 0, fill, edge, NULL, tag); vtag_note(); }
   nametag_idprefix("");
 }
 
@@ -1538,7 +1549,7 @@ static void viv_labels(const char *cur) {
    glass and Idle's painting on the spec's own rectangles. The empty state (no mibi housed in the room shown) is the window, the rooms pane, the places pane's free places and the frame. While the room shown changes (events.swap, the dither of target
    `window`) the window and each place's thumbnail cross-dither from the old room's. ---- */
 void home_viv_room(const char *cur) {   /* the room view's field (screens/vivarium.c draws the rest): the window of the room's painting at its crop, its mibis at one scale, the bed, the drop spots, the reserved silhouettes, the hand and the marks */
-  g_viv = 1;
+  g_viv = 1; g_nvtags = 0;
   ent_load(cur);
   { anim_state_t t; char from[96] = ""; int level = 16, c[2]; room_crop(v_pstr("regions.room.id"), c);   /* the swap: the window's painting from the old room's (the event's from), 16 levels over its 200 ms */
     if (v_pbool("motion", 1) && anim_get(ANIM_DITHER, "window", &t) && t.from_id[0] && t.ms > 0) { snprintf(from, sizeof from, "%s", t.from_id); level = 16 * t.elapsed / t.ms; if (level > 16) level = 16; }
