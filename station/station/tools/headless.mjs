@@ -94,7 +94,7 @@ export class Player {
   // The sitting: the held sitting (from the welcome), a ceremony, a wait that overlaps the rest, the crate.
   // The sitting is begun at the dock (a mibi that is out with the Companion sits only while it is docked; the sitting goes on after the Companion sets out again).
   sit(m, pose, place) { return this.step("begin the sitting", () => { this.with = null; this.sv.carried = [];   /* R4b: a carried mibi sits for nobody, docked or away, so it is brought home first */ const was = S.docked(this.st); this.st.dock = { ...(this.st.dock || {}), docked: true }; const r = T.beginSitting(this.st, m, pose, place, this.settings, this.now, this.sv); this.st.dock.docked = was; return r; }); }
-  waitCrate(c) { const ms = Math.max(0, c.start + T.sittingWaitMs(this.settings) - this.now); return this.step("the crate fills (" + Math.round(T.sittingWaitMs(this.settings) / MIN) + " min" + (ms ? ", " + Math.round(ms / MIN) + " left" : ", done") + ")", () => ({ ok: true }), { wait: ms }); }
+  waitCrate(c) { const ms = Math.max(0, c.start + T.crateWaitMs(c, this.settings) - this.now); return this.step("the crate fills (" + Math.round(T.crateWaitMs(c, this.settings) / MIN) + " min" + (ms ? ", " + Math.round(ms / MIN) + " left" : ", done") + ")", () => ({ ok: true }), { wait: ms }); }
   openCrate(c) { const r = this.step("the crate opens", () => T.openSittingCrate(this.st, c.id, this.settings, this.now)); if (r.ok) this.mark("crate"); return r; }
 }
 function mulberry(a) { return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

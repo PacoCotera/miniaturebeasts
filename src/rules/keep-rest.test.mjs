@@ -29,7 +29,7 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 import { keep_line } from '../ui/keep-lines.mjs';
 import { lines_check } from '../ui/lines.mjs';
 import { status_new } from './status.mjs';
-import { CHECK_KEEP_TO } from '../data/codes.mjs';
+import { CHECK_KEEP_TO, GOAL_POD } from '../data/codes.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 const ID = 8;
@@ -199,4 +199,7 @@ test('each slice settles the box: the hold\'s line is the message when the rest 
 test('the check button reads "Keep still · until <part>" at camp', () => {
   const st = { ...status_new(), check: CHECK_KEEP_TO, part: 2 };
   assert.equal(lines_check(st), 'Keep still · until afternoon');
+  assert.equal(lines_check({ ...st, goal: GOAL_POD, part: 2 }), 'Keep still · until afternoon');   // a pod lying by day: as today
+  assert.equal(lines_check({ ...st, goal: GOAL_POD, part: 5 }), 'Leave her until dawn');   // at night the press leaves her
+  assert.equal(lines_check({ ...st, part: 5 }), 'Keep still · until dawn');
 });

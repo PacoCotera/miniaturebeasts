@@ -29,6 +29,7 @@ import { loika_name } from '../data/loika-names.mjs';
 import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_HERE } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 import { WORD_PARTNER_COME } from '../data/partner-words.mjs';
+import { WORD_LEAVE_TO } from '../data/ease-words.mjs';
 import { lines_wild_forms } from './lines-wild.mjs';
 import { lines_last } from './lines-last.mjs';
 import { pieces_mark_ctx } from './pieces-lines.mjs';
@@ -71,7 +72,11 @@ export function lines_check(st) {
   if (st.check === CHECK_COME) return st.pt_name + WORD_PARTNER_COME;
   if (st.check === CHECK_TAKE_CHARGE && st.check_a === 1) return WORD_CHECK_TAKE_ENERGY;   // a stone that is only warm
   // a hold at camp runs to the next part of day (dawn at night)
-  if (st.check === CHECK_KEEP_TO) return CHECK_TEXT[st.check] + WORD_PARTS[(st.part + 1) % WORD_PARTS.length];
+  if (st.check === CHECK_KEEP_TO) {
+    const night = st.part === WORD_PARTS.length - 1;   // the last part of day
+    const hold = st.goal === GOAL_POD && night ? WORD_LEAVE_TO : CHECK_TEXT[st.check];
+    return hold + WORD_PARTS[(st.part + 1) % WORD_PARTS.length];
+  }
   return CHECK_TEXT[st.check];
 }
 

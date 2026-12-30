@@ -64,9 +64,9 @@ test("the child is known only where its switch parents matched; reading the rest
 });
 
 test("the sitting's wait overlaps the rest of the journey: it started at the welcome, and only what was left of it was waited for; the crate opens to the mibi", () => {
-  const wait = one(/^the crate fills/), full = T.sittingWaitMs(P.settings);
-  assert.ok(wait.ms < full, "the wait ran while the cross and the reads happened"); assert.equal(wait.t - P.marks.welcome, full, "the crate opened exactly when its three hours were over");
-  assert.equal(P.marks.crate, P.marks.welcome + full); assert.equal(st.sitting, null); assert.deepEqual(st.sittingCrates, []);
+  const wait = one(/^the crate fills/), full = T.crateWaitMs({ id: "sit1" }, P.settings);
+  assert.equal(wait.ms, 0, "the first portrait's 15 minutes were over while the cross and the reads happened: nothing was left to wait for"); assert.ok(wait.t - P.marks.welcome >= full, "the crate opened no sooner than its first-portrait wait");
+  assert.equal(P.marks.crate, wait.t); assert.equal(st.sitting, null); assert.deepEqual(st.sittingCrates, []);
   assert.equal(a.portrait.state, "delivered"); assert.equal(a.portrait.pose, T.habitsOf(a)[0]); assert.equal(a.portrait.place, "wood"); assert.match(T.portraitBlock(st, a), /one sitting each/);
 });
 
