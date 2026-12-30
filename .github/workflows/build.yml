@@ -24,13 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Gate, the part a runner can run (tools/ci-build.sh; lean when no path of tools/gate-paths.txt changed)
+      - name: Fetch the base (this commit's own history and the base, no other branch or tag)
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
-        run: sh tools/ci-build.sh "${PR_BASE:-$BEFORE}"
+        run: |
+          set -eu
+          BASE="${PR_BASE:-$BEFORE}"
+          git fetch --no-tags --depth=2147483647 origin "$GITHUB_SHA"
+          if [ -n "$BASE" ]; then git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch --no-tags origin "$BASE" || true; fi
+          echo "BASE=$BASE" >> "$GITHUB_ENV"
+      - name: Gate, the part a runner can run (tools/ci-build.sh; lean when no path of tools/gate-paths.txt changed)
+        run: sh tools/ci-build.sh "$BASE"
