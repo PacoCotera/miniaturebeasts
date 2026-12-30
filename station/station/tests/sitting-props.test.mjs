@@ -127,7 +127,7 @@ test("the regions by state: the glass, the gilt, the heading, the cards, the cho
   assert.deepEqual(b.pose.line, { ok: Sg.thisPose, subject: habitat.strings.watchHabits["shake-dry"], back: "Dot", need: null });
   assert.equal(build(w, { step: "pose", focus: "card.1" }).line.subject, "curled up asleep");
   assert.deepEqual(b.place.line, { ok: Sg.thisPlace, subject: "the meadow", back: Sg.steps.pose, need: null });
-  assert.deepEqual(b.confirm.line, { ok: "Portray Dot", subject: Sg.once, back: Sg.steps.place, need: null }); assert.equal(b.armed.line.ok, "Again: portray Dot");
+  assert.deepEqual(b.confirm.line, { ok: "Portray Dot", subject: Sg.once, back: Sg.steps.place, need: null }); assert.deepEqual([b.armed.line.ok, b.armed.line.subject], ["Portray Dot now?", "she sits only once"]);
   assert.deepEqual(b.begin.line, { ok: null, subject: "", back: null, need: null });
 });
 
