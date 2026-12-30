@@ -192,7 +192,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const chips = [];
   for (let i = 0; i < nRooms; i++) { const n = S.inRoom(st, i).length, c = roomData(i).chip; chips.push({ id: String(i), kind: "room", name: S.roomName(st, i), count: n >= S.ROOM ? Sg.chip.full : fill(Sg.chip.count, { a: n }), full: n >= S.ROOM, lit: i === shown, picture: c && sizeOf(c).join("x") === "128x32" ? slot(withLight(c, light), [128, 32]) : "" }); }
   if ((st.tuckSeq | 0) > 0) chips.push({ id: "land", kind: "land", name: landWord(st, Sg.chip.tucked), count: String(S.tuckedAway(st).length), full: false, lit: false, picture: "" });   // the door to your land: once anything was ever tucked away, before Add a room
-  if (nRooms < S.ROOM_THEMES.length && S.canAddRoom(st, settings)) { const p = S.roomPrice(st, settings); chips.push({ id: "new", kind: "new", name: Sg.chip.add, count: p == null ? "" : S.priceText(p, 0, 0), full: false, lit: false, picture: "" }); }
+  if (nRooms < S.ROOM_THEMES.length && S.canAddRoom(st, settings)) { const p = S.roomPrice(st, settings); chips.push({ id: "new", kind: "new", name: S.roomAddWord(p, Sg.chip), count: p == null ? "" : S.roomPriceText(p), full: false, lit: false, picture: "" }); }
   regions.rooms = { items: chips };
   chips.forEach((c, i) => add("room." + c.id, "room", { index: i }));
 
@@ -335,7 +335,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, f
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") {
     const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings);
-    line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0);
+    line.ok = Sg.newRoom.action; line.price = S.roomPriceText(p);
     if (block) {
       const icons = S.shortIcons(st, p, 0, 0);
       line.dim = true; line.short = icons; line.need = fill(Sg.newRoom.short, { icons });

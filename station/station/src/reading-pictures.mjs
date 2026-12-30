@@ -341,7 +341,7 @@ export function pageScalePicture(r) {
       if (px) sprite(out, px, 304, 312, box[0] + (L.ox ?? -63), box[1] + (L.oy ?? -190), L.zoomW, { clip }); }
     if (r.halves.length > 1) paintPage(out, L.cx - 2, L.cy - L.d / 2, L.cx + 2, L.cy + L.d / 2, (x, y) => [PAGE_BLUE, discClip(L.cx, L.cy, L.d / 2)(x, y)]);
     discRim(out, L.cx, L.cy, L.d / 2, 4, PAGE_BLUE, 1, 30);
-  } else if (!r.dusk) placeLens(out, body, L, veil);   // the ring on the chapter's place
+  } else if (!r.dusk && L) placeLens(out, body, L, veil);   // the ring on the chapter's place
   if (r.panel) paintPage(out, LW, 0, W, H, () => [PAGE_INK, 1]);   // her chapter: the right column is a flat panel, her close up the left
   else { const T = r.tray, g = (t) => (t < T.fade ? (0.92 * t) / T.fade : 0.92 + (0.05 * (t - T.fade)) / (T.h - T.fade)); paintPage(out, 0, T.top - 0, W, H, (x, y) => [PAGE_INK, g(y - T.top)]); }
   { const q = r.ring; pageRing(out, q.cx, q.cy, q.s, q.petals.split(","), q.chapter); }

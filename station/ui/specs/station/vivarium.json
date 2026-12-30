@@ -1377,7 +1377,8 @@
    "full": "full",
    "all": "All rooms",
    "tucked": "Your land",
-   "add": "Add a room"
+   "add": "Add a room",
+   "addFree": "Add a room · the first is free"
   },
   "band": {
    "add": "Add a room ⚡{p}",
@@ -1596,6 +1597,7 @@
    "all": "All",
    "tucked": "Your land",
    "add": "Add a room",
+   "addFree": "Add a room · the first is free",
    "count": "{a} of 8",
    "needFind": "needs a find",
    "foundOne": "{Room} found",

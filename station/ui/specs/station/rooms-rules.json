@@ -1,7 +1,7 @@
 {
  "_note": "The rules of the Vivarium's rooms, read by station/src/state.mjs and by every view that shows a price, or a find: nothing here is typed in a layout. A room takes Energy on the ladder, its theme's one find (only while `needFind` is on); a room takes mibis at once.",
  "max": 10,
- "ladder": { "first": [4, 8, 12], "step": 4, "note": "Energy for rooms 2, 3 and 4, then 4 more each room" },
+ "ladder": { "first": [0, 4, 8, 12], "step": 4, "note": "Energy for rooms 2, 3, 4 and 5: the first room added is free, then 4, 8, 12, then 4 more each room" },
  "needFind": false,
  "needFindNote": "the themed find is produced on Companion trips (a later pass): until it lands the flag is off and a room needs only its price; on, the Add a room row and panel need a find at home, and building the room consumes it",
  "themes": [
