@@ -141,7 +141,7 @@ test("begin: the frame leaves the slot, the crate goes to the bay, the mibi is m
 });
 
 test("the crate: the lamp fills with the start and the rule; in the first build the wait alone binds; ready at the later of the wait and the landing; the bay lamp goes amber", () => {
-  const st = world(1), m = walked(st, st.mibis[0]); T.devGrantSitting(st, T0); const c = T.beginSitting(st, m, "calm", "wood", settings, T0).crate, sv = { bay: [] };
+  const st = world(1), m = walked(st, st.mibis[0]); st.crateN = 1; T.devGrantSitting(st, T0); const c = T.beginSitting(st, m, "calm", "wood", settings, T0).crate, sv = { bay: [] };
   const at = (ms, s = settings) => T.crateState(c, s, T0 + ms);
   assert.equal(T.crateLamp(c, settings, T0), 0); assert.equal(T.crateLamp(c, settings, T0 + 1.5 * H), 0.5); assert.equal(at(H), "filling");
   assert.equal(T.openSittingCrate(st, c.id, settings, T0 + H).msg, "the crate is still filling");
@@ -149,10 +149,15 @@ test("the crate: the lamp fills with the start and the rule; in the first build 
   // the rule is the developer's: a minute, or now, recomputed from the same start
   assert.equal(at(61000, { ...settings, sittingWait: "minute" }), "ready"); assert.equal(at(59000, { ...settings, sittingWait: "minute" }), "filling"); assert.equal(at(0, { ...settings, sittingWait: "now" }), "ready");
   assert.equal(T.sittingWaitMs(settings), 3 * H); assert.equal(T.sittingWaitMs({}), 3 * H, "three hours without a setting");
+  // the first crate of a world (sit1) waits 15 minutes under the default setting; the developer's rules keep their meaning for it; the second is the setting's
+  const st1 = world(1), m1 = walked(st1, st1.mibis[0]); T.devGrantSitting(st1, T0); const f = T.beginSitting(st1, m1, "calm", "wood", settings, T0); assert.equal(f.crate.id, "sit1"); assert.equal(f.wait, 15 * 60000);
+  assert.equal(T.crateState(f.crate, settings, T0 + 14 * 60000), "filling"); assert.equal(T.crateState(f.crate, settings, T0 + 15 * 60000), "ready"); assert.equal(T.crateLamp(f.crate, settings, T0 + 7.5 * 60000), 0.5);
+  assert.equal(T.crateState(f.crate, { ...settings, sittingWait: "minute" }, T0 + 59000), "filling"); assert.equal(T.crateState(f.crate, { ...settings, sittingWait: "now" }, T0), "ready");
+  assert.equal(T.crateState(c, settings, T0 + 16 * 60000), "filling", "the later crate still waits the setting's three hours");
 });
 
 test("a painted portrait is a second wait: with the wait over and the painting not landed the lamp holds just short of full and says nothing; waiting for a signal only when the Caddy is unreachable", () => {
-  const st = world(1), m = walked(st, st.mibis[0]); T.devGrantSitting(st, T0); const c = T.beginSitting(st, m, "calm", "wood", settings, T0).crate;
+  const st = world(1), m = walked(st, st.mibis[0]); st.crateN = 1; T.devGrantSitting(st, T0); const c = T.beginSitting(st, m, "calm", "wood", settings, T0).crate;
   const painting = { ...settings, paintPortraits: true };
   assert.equal(T.crateState(c, painting, T0 + 3 * H), "painting"); assert.equal(T.crateLamp(c, painting, T0 + 3 * H), T.LAMP_SHORT); assert.ok(T.LAMP_SHORT < 1 && T.LAMP_SHORT > 0.9);
   assert.equal(T.crateLamp(c, painting, T0 + 100 * H), T.LAMP_SHORT, "a late painting only makes the crate later"); assert.match(T.openSittingCrate(st, c.id, painting, T0 + 4 * H).msg, /still filling/);
