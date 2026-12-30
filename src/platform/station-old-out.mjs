@@ -172,13 +172,18 @@ function mibi_rows(out, st) {
   return rows;
 }
 
+// The outings the Station already holds for a mibi (none for one it has no row for).
+function held_outings(own) {
+  return own ? own.outings || 0 : 0;
+}
+
 // One mibi's row: the Station's own (or none) with the care numbers of the i-th care row laid over it.
 function care_row(out, i, own) {
   const row = {
     id: out.care_id[i], name: own ? own.name : '', sp: own ? own.sp : 0, born: own ? own.born || 0 : 0,
     from: own && own.from ? own.from.n : 0
   };
-  row.outings = (own ? own.outings || 0 : 0) + out.care_outings[i];
+  row.outings = held_outings(own) + out.care_outings[i];   // what the dock sends now is added to what the Station already holds
   row.notches = out.care_notches[i];
   row.plays = out.care_plays[i];
   row.grownTurn = out.care_grown[i] === CARE_NO_GROWN ? null : out.care_grown[i];
