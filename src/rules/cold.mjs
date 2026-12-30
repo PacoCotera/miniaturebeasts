@@ -13,9 +13,9 @@ export function cold_due(game, world) {
   return stones_charged(game, world, cell) === 0 && stones_warm(game, world, cell) === 0 ? 1 : 0;
 }
 
-// 1 on the start map after the first expedition when the start at `cell` has no bolt: no charged stone and no warm one.
-// A place he entered on the last expedition counts as having none: its listed warm stone is cleared at the next set-out
+// 1 on the start map after the first expedition where no warm stone can come at `cell`: no charged stone, and he entered it on his last
+// expedition (set_out never warms such a place) or it has no stones at all. Never from the last list: set_out chooses a new one.
 export function cold_start(game, world, cell) {
   if (game.phase !== PHASE_START || game.exp_n <= 1 || stones_charged(game, world, cell) !== 0) return 0;
-  return stones_warm(game, world, cell) === 0 || game_place(game, cell).last_in !== 0 ? 1 : 0;
+  return game_place(game, cell).last_in !== 0 || world.stones.has[cell] === 0 ? 1 : 0;
 }

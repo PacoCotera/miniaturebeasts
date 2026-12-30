@@ -35,3 +35,15 @@ test('the start map says it only after the first expedition and only on the star
   game.exp_n = 2; game.phase = PHASE_PLACE;
   assert.equal(cold_start(game, NO_STONES, 196), 0);
 });
+
+test('a start with stones that he did not enter last time says nothing; one he entered, or one with no stones, says it', () => {
+  const game = game_new();
+  game.exp_n = 2; game.phase = PHASE_START;
+  const realm = { pass: new Uint8Array(1000), water: new Uint8Array(1000) };   // no cell passes: no charge
+  const world = { stones: { has: new Uint8Array(1000) }, realm };
+  world.stones.has[196] = 1;
+  assert.equal(cold_start(game, world, 196), 0);   // stones, last_in 0: a warm one may come
+  game_place(game, 196).last_in = 1;
+  assert.equal(cold_start(game, world, 196), 1);   // entered last time: none can come
+  assert.equal(cold_start(game, world, 197), 1);   // no stones at all
+});
