@@ -108,10 +108,10 @@ static void feat_rings(void) {
     v_region("rings", LAYER_CHROME); v_composed(v_fmt("ring.%d", i), rg[0], rg[1], rg[2], rg[3], ops);
   }
 }
-/* where a plate stands: over its ring, else the least step up that clears the mibis' name tags, else under the ring */
+/* where a plate stands: over its ring, else the least step up (to 48 px) that clears the mibis' name tags, else under the ring, kept inside the room */
 static int plate_top(const char *text, const int rg[4], int over) {
   int tags[VIV_TAGS_MAX][4], n = home_viv_tags(tags, VIV_TAGS_MAX), top = over, m[4];
-  for (int step = 0; step < 6; step++, top = over - step * 6) {
+  for (int step = 0; step < 9; step++, top = over - step * 6) {
     int hit = 0; nametag_measure(V, "regions.window", text, rg, top, m);
     for (int k = 0; k < n; k++) {
       const int *t = tags[k];
@@ -119,7 +119,10 @@ static int plate_top(const char *text, const int rg[4], int over) {
     }
     if (!hit) return top;
   }
-  return rg[1] + rg[3] + 4;
+  int low = rg[1] + rg[3] + 4;
+  int floor = v_sk(V, "regions.window.rect", 1) + v_sk(V, "regions.window.rect", 3) - 8 - v_si(V, "regions.nameTag.h", 24);
+  /* never under the room's bottom edge, the foot bar */
+  return low < floor ? low : floor;
 }
 static void feat_plates(void) {   /* a spot being built: its name and the minutes left, over its ring */
   int n = v_plen("regions.room.features.items");
