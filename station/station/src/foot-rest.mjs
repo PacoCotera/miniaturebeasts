@@ -24,10 +24,17 @@ export function timedParts(st, settings, now, words) {
   }
   return parts.sort((one, other) => one.ms - other.ms);
 }
-// Her page is full: someone lives here and every living species' page in the field guide is complete.
+// Her page is full: someone lives here and each living mibi's own page is complete:
+// every chapter not still sealed read, every trait of it known whole.
+const pageComplete = (mibi, settings) => {
+  const fr = S.frameFor(mibi); if (!fr) return false;
+  const read = S.pageRead(mibi);
+  const known = (ch) => read.includes(ch.id) && ch.traits.every((t) => S.pageKnown(mibi, t) >= 1);
+  return fr.chapters.every((ch) => S.shutSealed(ch, settings) || known(ch));
+};
 export const pagesFull = (st, settings) => {
   const living = st.mibis.filter((mibi) => !mibi.released);
-  return living.length > 0 && living.every((mibi) => S.guideComplete(st, S.speciesOf(mibi), settings));
+  return living.length > 0 && living.every((mibi) => pageComplete(mibi, settings));
 };
 export function restLine(st, settings, now, words, fits = () => true) {
   const timed = timedParts(st, settings, now, words).map((part) => part.text);

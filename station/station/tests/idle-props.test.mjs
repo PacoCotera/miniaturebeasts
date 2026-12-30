@@ -35,6 +35,8 @@ const crate = (n) => ({ id: "c" + n, n, turn: 0, at: T0, e: 3, d: 3, s: 4, pods:
 const sv0 = (over = {}) => ({ v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3, ...over });
 const RULES = J("vivarium.json").rules;
 const build = (st, sv, light = "day") => idleBuild({ st, sv, settings, docked: S.docked(st), light, time: 12 * 3600, now: T0 + 12 * 3600 * 1000, restRules: RULES.rest, rules: RULES }, frame);
+// a page not yet full: the rest line shows its timed or Energy line
+const unreadPages = (st) => { for (const m of st.mibis) m.page = { looked: [], sights: {}, carried: {} }; };
 const adults = (st, n) => { S.seedAdults(st, "S01", 5, n, settings); for (const m of st.mibis) m.paint = { state: "landed" }; };
 
 test("Idle's props validate against idle.props.json, name no rectangle, carry the line as props.frame.idle.line and nothing of the frame", () => {
@@ -78,7 +80,7 @@ test("the line: the first that holds of crates (docked), the bud ready, the bud 
   const L = (st, sv) => { st.bayHeld = sv.bay.slice(); return idleLine({ st, sv, settings, docked: S.docked(st) }, frame.idle); };
   { const st = world(); assert.equal(L(st, sv0()), "An expedition brings Energy", "nothing timed: the rest line, never empty"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock"); assert.equal(L(st, sv0({ bay: [crate(1), crate(2)] })), "Two crates wait at the dock"); assert.equal(L(st, sv0({ bay: [1, 2, 3, 4].map(crate) })), "Crates wait at the dock", "more than three: the count is dropped"); }
   { const st = world(); st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; assert.equal(L(st, sv0()), "A pod hatches in 5 min · an expedition brings Energy"); st.bud.start = Date.now() - 1e9; assert.equal(L(st, sv0()), "A mibi is ready to hatch"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock", "the crates come first"); }
-  { const st = world(); adults(st, 3); st.dock = { docked: false, at: T0 }; const one = L(st, sv0({ carried: [st.mibis[0].id] })); assert.equal(one, `${st.mibis[0].name} is out with the Companion`);
+  { const st = world(); adults(st, 3); unreadPages(st); st.dock = { docked: false, at: T0 }; const one = L(st, sv0({ carried: [st.mibis[0].id] })); assert.equal(one, `${st.mibis[0].name} is out with the Companion`);
     assert.equal(L(st, sv0({ carried: [st.mibis[0].id, st.mibis[1].id] })), "Two mibis are with the Companion"); assert.equal(L(st, sv0({ carried: st.mibis.map((m) => m.id) })), "Three mibis are with the Companion");
     st.dock = { docked: true, at: T0 };
     assert.equal(L(st, sv0({ carried: [st.mibis[0].id] })), "An expedition brings Energy", "docked: the rest line"); }
@@ -117,7 +119,7 @@ test("leftWords: whole minutes rounded up, hours from sixty", () => {
   assert.deepEqual(got, ["1 min", "12 min", "1 h", "1 h", "1 h 40", "2 h"]);
 });
 test("the rest line: timed parts nearest first, then the expedition; the first capital, the rest lower but a name; never empty", () => {
-  const W = frame.idle.strings.rest, st = world(), now = Date.now(); adults(st, 1);
+  const W = frame.idle.strings.rest, st = world(), now = Date.now(); adults(st, 1); unreadPages(st);
   assert.equal(restLine(st, settings, now, W), "An expedition brings Energy");
   st.features = [{ room: 0, spot: 0, kind: "wading_pool", start: now - 18 * 60000, minutes: 30 }];
   st.mibis[0].growAt = now + 100 * 60000; st.mibis[0].grownTurn = null; st.mibis[0].name = "Tita";
@@ -129,4 +131,19 @@ test("the rest line: timed parts nearest first, then the expedition; the first c
   const line = restLine(st, settings, now, W, (text) => text.length <= 90);
   assert.ok(line.endsWith("grown in 1 h 40"), "the expedition is dropped first");
   assert.equal(restLine(st, settings, now, W, () => false), `A pod hatches in 5 min`, "the first part stays");
+});
+test("the rest line: 'her page is full' reads her own page, not the species' field guide", () => {
+  const W = frame.idle.strings.rest, st = world(), now = Date.now(); adults(st, 1);
+  const m = st.mibis[0], fr = S.frameFor(m);
+  m.page = { looked: [], sights: {}, carried: {} };
+  assert.equal(restLine(st, settings, now, W), "An expedition brings Energy", "her page is empty");
+  const open = fr.chapters.filter((ch) => !S.shutSealed(ch, settings));
+  for (const ch of open) {
+    m.page.looked.push(ch.id);
+    for (const t of ch.traits) if (t.nature === "doing") m.page.sights[t.id] = S.PAGE_SIGHTS;
+  }
+  assert.ok(open.every((ch) => S.pageRead(m).includes(ch.id) && ch.traits.every((t) => S.pageKnown(m, t) >= 1)));
+  assert.equal(restLine(st, settings, now, W), W.full, "every open chapter read, every trait known");
+  const doing = fr.chapters.flatMap((ch) => ch.traits).find((t) => t.nature === "doing");
+  if (doing) { m.page.sights[doing.id] = 1; assert.notEqual(restLine(st, settings, now, W), W.full, "one trait still a stretch"); }
 });
