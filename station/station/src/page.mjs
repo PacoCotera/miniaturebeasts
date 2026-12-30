@@ -112,7 +112,7 @@ const PAGE_TRAIT = {
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 // The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
 const RUPAR_LEG = stand(148, 281);   // the Rupar's legs: the ring on her near front leg (ochre foot), its foot and the ground in the disc
-const TULIKO_LEG = stand(165, 258);   // the Tuliko's legs: the ring on her near hind leg (leg through the disc), not the belly between the legs
+const TULIKO_LEG = stand(165, 258);   // the Tuliko's legs: the ring on her near hind leg, not the belly
 const CLOSE_TRAIT = {
   S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(168, 50) },
   S08: { "signature-size": [0.355, 0.295], "leg-length": RUPAR_LEG, "leg-girth": RUPAR_LEG },
