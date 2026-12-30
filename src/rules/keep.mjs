@@ -290,7 +290,13 @@ export function camp_can_rest(game) {
 // The light a hold at camp runs for: to the next part of day's first light (at night, the new day's dawn); 0 anywhere else, where a
 // hold is KEEP_MAX at most. (The reference stopped the rest at dusk; a dusk of 50 light was 50 presses of one light.)
 export function keep_rest_left(game) {
-  return camp_can_rest(game) === 1 ? keep_part_left(game) : 0;
+  return camp_can_rest(game) === 1 && !waits_at_her_bed(game) ? keep_part_left(game) : 0;
+}
+
+// From dusk on he stands at the bed of a fed Loika whose pod does not yet lie: he waits for her, so a hold stays plain waits that her
+// coming stops (the rest to the next part of day would sleep the night through and lose her bed).
+function waits_at_her_bed(game) {
+  return day_part(game.spent) >= PART_DUSK && follow_bed_near(game, null) >= 0;
 }
 
 // Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp, day or

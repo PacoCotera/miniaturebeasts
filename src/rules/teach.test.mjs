@@ -117,7 +117,7 @@ test('a stone that is only warm says so: the same line with "A warm stone"', () 
   piece_set_ws(here, 0, g.trip.turn);   // lifted by the sun this turn, no storm charge
   assert.equal(teach_take_due(g, lv), MSG_TEACH_WARM);
   assert.equal(status_is_teach({ msg_kind: MSG_TEACH_WARM }), 1);
-  assert.equal(MSG_TEXT[MSG_TEACH_WARM], 'A warm stone · ✓ takes its Energy');
+  assert.equal(MSG_TEXT[MSG_TEACH_WARM], 'A warm stone · its Energy builds things at home');
 });
 
 test('no line for a stone or a mark under the veil, nor once a pod is home, nor with Energy in the hold', () => {
