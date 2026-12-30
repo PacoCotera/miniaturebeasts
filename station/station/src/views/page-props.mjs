@@ -5,7 +5,7 @@
 import * as C from "../care.mjs";
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
-import { pageSpotsOf, FACE_FACING_LEFT, PAGE_BODY_BOX, pageCloseOf, pageLensOf, pagePod } from "../page.mjs";
+import { pageSpotsOf, PAGE_BODY_BOX, pageCloseOf, pageLensOf, pagePod } from "../page.mjs";
 import { coatOf, coatFacesLeft, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel, openPlace, hasReach, reachPlace } from "../trait-shapes.mjs";
@@ -419,8 +419,7 @@ function markSpots(sid, chs, ch, mibi, body) {
   const k = body.w / PAGE_BODY_BOX.w, flip = coatFacesLeft(sid, coatProp(sid, mibi, frameOf(sid)).coat);
   const mapX = (at) => Math.round(body.x + (flip ? PAGE_BODY_BOX.x + PAGE_BODY_BOX.w - at : at - PAGE_BODY_BOX.x) * k);
   const mapY = (y) => Math.round(body.y + (y - PAGE_BODY_BOX.y) * k);
-  return pageSpotsOf(sid).map((s) => (flip && s.chapter === "face" && FACE_FACING_LEFT[sid]) ? { ...s, ...FACE_FACING_LEFT[sid] } : s)
-    .filter((s) => chs.some((c) => c.id === s.chapter)).map((s) => ({
+  return pageSpotsOf(sid, flip).filter((s) => chs.some((c) => c.id === s.chapter)).map((s) => ({
     chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
     ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
 }
