@@ -28,8 +28,11 @@ export function map_layers_forms(call) {
 }
 
 // The line of the start map and the reach view, which say things of their own (the place, the storm, what lies ahead): each of their
-// forms, longest first, with the state's words after it, as many of them as fit; then the forms as they are.
-export function map_layers_join(forms) {
+// forms, longest first, with the state's words after it, as many of them as fit; then the forms as they are. A form that holds `keep`
+// (words the line must not lose, the start's "no warm stone here today") is tried bare right after its own tails, before the shorter forms.
+export function map_layers_join(forms, keep = '') {
   const tails = map_layers_forms('');
-  return forms.flatMap((form) => tails.map((tail) => form + MID + tail)).concat(forms);
+  const kept = (form) => keep !== '' && form.includes(keep);
+  return forms.flatMap((form) => [...tails.map((tail) => form + MID + tail), ...(kept(form) ? [form] : [])])
+    .concat(forms.filter((form) => !kept(form)));
 }
