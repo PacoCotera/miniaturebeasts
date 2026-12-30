@@ -12,7 +12,7 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE,
   TELL_WARY_PLUS, TELL_WARY_AT, TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE,
   WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, ROW_PLANT, HAB_LUMBER, TELL_FIRST_STOP, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
-  habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN,
+  TELL_WHO_SHIFT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN,
   ROW_GAZE, ROW_SWAY, HAB_SUN, HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, GAZE_NEAR, DIG_DAY_BIT, HAB_DIG, GLOW_IDLE, GLOW_DUSK,
   GLOW_NAMED, GLOW_DONE, DIG_PART, DIG_DONE,
 } from '../data/habit.mjs';
@@ -290,8 +290,6 @@ export function habit_may_start(game, i) {
   return st === ST_FLEE || st === ST_ALERT || st === ST_APPROACH || st === ST_WATCH ? 0 : 1;
 }
 
-// The tell's note says what is still to learn in its first three bits and who told above them (her id + 1), for the words' first name.
-const TELL_WHO_SHIFT = 3;
 
 // The habit that is due starts: she holds still on the count 0 with her tell, which lifts the veil on the line between them when it is
 // seen so (priority 4), else is said when she is in sight (priority 2).

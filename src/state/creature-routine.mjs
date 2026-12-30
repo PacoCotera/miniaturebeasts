@@ -2,7 +2,10 @@
 // The rules habit, note and ease import them from here; the record and its adders are state/creature.mjs,
 // the writers of a turn state/creature-turn.mjs.
 import { ST_HAB, ST_IDLE, GO_BOLT, NO_VISITOR } from '../data/creatures.mjs';
-import { game_here } from './game.mjs';
+import { MSG_HAB_TELL } from '../data/codes.mjs';
+import { TELL_WHO_SHIFT } from '../data/habit.mjs';
+import { game_here, game_msg_clear } from './game.mjs';
+import { game_note_drop } from './note-say.mjs';
 
 // A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it
 // plays (the reference's c.st = 'hab').
@@ -30,9 +33,12 @@ export function game_cr_hab_hold(game, i) {
   game_here(game).cr_hab_tell[i] += 1;
 }
 
-// The habit is over (played or lost): she plays none, is idle again with no timer (the reference's end()).
+// The habit is over (played or lost): she plays none, is idle again with no timer (the reference's end()), and her tell is no longer
+// said: not among the press's notes, nor as the line the box shows (a hold's slices would put that line back as the press's own).
 export function game_cr_hab_end(game, i) {
   const place = game_here(game);
+  game_note_drop(game, MSG_HAB_TELL, place.cr_id[i], TELL_WHO_SHIFT);
+  if (game.msg_kind === MSG_HAB_TELL && (game.msg_a >> TELL_WHO_SHIFT) === place.cr_id[i] + 1) game_msg_clear(game);
   place.cr_st[i] = ST_IDLE;
   place.cr_t[i] = 0;
   place.cr_hab[i] = 0;

@@ -49,11 +49,12 @@ export function game_note_room(game, pri) {
   return 1;
 }
 
-// The notes of kind `kind` that wait are dropped: a newer one of the same kind replaces them.
-export function game_note_drop(game, kind) {
+// The notes of kind `kind` that wait are dropped: a newer one of the same kind replaces them. With `who` (a creature's id) only the notes
+// about her go: her id + 1 stands in note_a above `shift` bits (the tell's and the beat's).
+export function game_note_drop(game, kind, who = -1, shift = 0) {
   let to = 0;
   for (let i = 0; i < game.note_n; i++) {
-    if (game.note_kind[i] === kind) continue;
+    if (game.note_kind[i] === kind && (who < 0 || (game.note_a[i] >> shift) === who + 1)) continue;
     game.note_kind[to] = game.note_kind[i];
     game.note_a[to] = game.note_a[i];
     game.note_b[to] = game.note_b[i];
