@@ -354,13 +354,13 @@ export function dock_out_new() {
 
 // One outing for each finished expedition this mibi was aboard for (the trips keep who was carried at the end of each).
 function dock_outings_of(dock, id) {
-  let n = 0;
-  for (let t = 0; t < dock.trip_n; t++) {
-    for (let k = 0; k < dock.trip_carried_n[t]; k++) {
-      if (dock.trip_carried[t * CARRY_MAX + k] === id) { n += 1; break; }
+  let count = 0;
+  for (let trip = 0; trip < dock.trip_n; trip++) {
+    for (let at = 0; at < dock.trip_carried_n[trip]; at++) {
+      if (dock.trip_carried[trip * CARRY_MAX + at] === id) { count += 1; break; }
     }
   }
-  return n;
+  return count;
 }
 
 // One row of care for each mibi the Station knows: the id, the bond and the outings are the rewrite's; the rest is sent as its start value.
