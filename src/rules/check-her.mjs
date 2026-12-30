@@ -3,9 +3,9 @@
 // One answer, one CHECK_ code: `finds_action` returns it, the status
 // record carries it to the words, and `finds_confirm` acts on the same code. The creature it is about is check_label_slot(): the amber
 // corners stand on her tile, not always the one in front. The order is the reference's: the one in front (but the Loika he follows, her
-// habit playing in view, takes it from another in front); else one playing a habit or
-// asleep on the screen when the front is ground; else one near when a print read already or a tuft is the button's other answer; else the
-// nearest known one within ten when the button would only wait.
+// habit playing in view, or one whose tell shows and whose note is still to make, takes it from another in front); else one playing a
+// habit or asleep on the screen when the front is ground; else one near when a print read already or a tuft is the button's other answer;
+// else the nearest known one within ten when the button would only wait.
 // Reads the game; writes nothing. Not here: the rows of a creature that keeps no routine and whose kind is known ("Watch, or Call",
 // "Doesn't eat fruit", "Offer fruit · <kind>": the next species jobs), the idle word's "a creature near has noticed him" (it reads her
 // alert state) and the storm line of the shake habit (the rewrite does not play it). At camp by day a Keep still reads "until <part>"
@@ -110,12 +110,15 @@ function playing_in_view(game, lv, place, i) {
   return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
 
-// The Loika he follows, her habit playing (not asleep) and she in view and on the screen: her place in the list, else -1. She takes the
-// check button from any other creature in front of him: its press makes her note.
-function her_followed_playing(game, lv) {
+// The one who takes the check button from another in front of him, her place in the list, else -1: the best of those playing or asleep
+// in view (her_playing), when her habit plays and she is the Loika he follows (her press makes her note), or her tell was shown and her
+// note at his range is still to make (the band on screen names her: the press is about her).
+function her_takes_front(game, lv) {
   const place = game_here(game);
   const i = her_playing(game, lv);
-  return i >= 0 && place.cr_id[i] === game.her.follow && place.cr_hab[i] !== HAB_NONE ? i : -1;
+  if (i < 0 || place.cr_hab[i] === HAB_NONE) return -1;
+  const to_note = note_habit_made(game, i, note_range(cheb(place.cr_x[i], place.cr_y[i], game.x, game.y))) === 0;
+  return place.cr_id[i] === game.her.follow || (game.told.has(place.cr_id[i]) && to_note) ? i : -1;
 }
 
 // The nearest creature of a known kind that keeps a routine, in view and at ease, within IDLE_RANGE tiles (the first of equal ones), or -1.
@@ -167,9 +170,10 @@ function her_fed(game, place, i, known) {
   return offered ? her_fruit(game, place, i) : her_rest(game, place, i, known);
 }
 
-// The Loika in front, at place `i` of the list: the one he follows takes the button from her when that one's habit plays in view.
+// The Loika in front, at place `i` of the list: the one he follows, or one whose tell shows with her note still to make, takes the
+// button from her when her habit plays in view.
 function her_in_front(game, lv, i) {
-  const mine = her_followed_playing(game, lv);
+  const mine = her_takes_front(game, lv);
   return mine >= 0 && mine !== i ? keep(game, mine) : her_front(game, game_here(game), i);
 }
 
