@@ -137,6 +137,8 @@ test("her page (ui-watch-minute-1): the foot counts the minute of watching her d
   assert.equal(foot("pic"), "Watching her · 5 s", "55 s in");
   assert.equal(S.watchLeftMs(st, m, settings), 5000);
   T.devGrantSitting(st, 5000); m.habits = []; m.walked = [];
+  assert.equal(foot("btn.portrait"), "Watching her · 5 s", "the minute counts with the ring on Portrait too");
+  watchFor(5000); m.habits = [];
   assert.equal(foot("btn.portrait"), "No pose seen yet · watch her for a minute", "no pose seen yet, awake");
   st.upTrip = S.lastTripNum(st);   // nobody is kept up for the evening
   const rest = J("vivarium.json").rules.rest, times = Array.from({ length: 144 }, (_, at) => at * 600);
