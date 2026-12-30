@@ -170,11 +170,17 @@ function her_fed(game, place, i, known) {
   return offered ? her_fruit(game, place, i) : her_rest(game, place, i, known);
 }
 
-// The Loika in front, at place `i` of the list: the one he follows, or one whose tell shows with her note still to make, takes the
-// button from her when her habit plays in view.
+// The Loika in front, at place `i` of the list: the one he follows, or one whose tell shows with her note still to make (only when the one
+// in front would keep still), takes
+// the button from her when her habit plays in view.
 function her_in_front(game, lv, i) {
+  const place = game_here(game);
   const mine = her_takes_front(game, lv);
-  return mine >= 0 && mine !== i ? keep(game, mine) : her_front(game, game_here(game), i);
+  if (mine < 0 || mine === i) return her_front(game, place, i);
+  if (place.cr_id[mine] === game.her.follow) return keep(game, mine);
+  // a told one takes only a press the one in front would keep still for: fruit, her name and prints stay with the one in front
+  const front = her_front(game, place, i);
+  return front === CHECK_KEEP || front === CHECK_KEEP_TO ? keep(game, mine) : front;
 }
 
 // With a new print to read: while her bed line shows and she is in view and at ease, her place in the list: Keep still comes before the
