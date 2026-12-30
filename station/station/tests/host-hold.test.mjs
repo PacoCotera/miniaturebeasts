@@ -216,6 +216,14 @@ test("her page: ▼ from the last chapter reaches Portrait, ◀ ▶ swap the two
   on(h, "pods", "pic", "confirm"); assert.ok(UI.hab.greet, "Greet: the heart and the line stand"); at(2499); assert.ok(UI.hab.greet); at(2500); assert.equal(UI.hab.greet, null, "gone after greetShowMs");
   G.sv.carried = [m.id]; G.sv.carryReqs = []; on(h, "pods", "pic", "confirm"); assert.equal(UI.hab.greet, null, "held while she is carried"); assert.equal(said.length, 1, "the traveller's plate says why");
 });
+test("her page: a Greet that counted says how far her page has come, the same line at the last one", () => {
+  const { h, m, at } = namerRig(); at(0); UI.meet = null; m.page = { looked: [], sights: {}, carried: {} }; openPage(h, m, null);
+  for (let greeted = 1; greeted <= S.PAGE_SIGHTS; greeted++) {
+    const start = greeted * 10000; at(start); on(h, "pods", "pic", "confirm"); at(start + 2500);
+    const line = `Her page is a little clearer \u00b7 ${greeted} of ${S.PAGE_SIGHTS}`;
+    assert.equal(UI.hab.greet.note, line, "Greet " + greeted); at(start + 5000);
+  }
+});
 test("her page: ✓ on Portrait with no sitting held says why and stays; ← from her page returns to the Vivarium, the ring on her", () => {
   const { h, m, at } = namerRig(); at(0); UI.meet = null; openPage(h, m, null, "vivarium"); const said = []; h.say = (x) => said.push(x);
   on(h, "pods", "btn.portrait", "confirm"); assert.equal(UI.screen, "pods"); assert.ok(said.length === 1, "the held plate");
