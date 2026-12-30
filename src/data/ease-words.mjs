@@ -82,7 +82,7 @@ export const WORD_KEPT = [
 // The check button's label at camp: the part of day the hold runs to follows (the reference's WORDS.ease.keepTo).
 export const WORD_KEEP_TO = 'Keep still · until ';
 // The same label at night while a fed Loika's pod lies untaken (the top line says "Take her up"): the press leaves her there.
-export const WORD_LEAVE_TO = 'Leave her · until ';
+export const WORD_LEAVE_TO = 'Leave her until ';
 // The menu's Wait row at camp, the same way (WORDS.ease.waitTo); the plain row says "Wait". The screen draws it (ui-2).
 export const WORD_WAIT_TO = 'Wait · until ';
 
