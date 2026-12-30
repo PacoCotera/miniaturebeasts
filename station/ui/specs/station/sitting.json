@@ -134,7 +134,7 @@
   "once": "one sitting each, ever",
   "habits": "the habit as its phrase in habitat.json strings.watchHabits (every phrase of watchHabits, one per habit key; \"sleep-curled\" is \"curled up asleep\")",
   "places": "the place's word: \"the meadow\", \"the pond edge\", \"the rock field\", \"the wood\", \"the cave\"",
-  "beganPlate": "{name}'s portrait is on its way",
+  "beganPlate": "The sitting is done · her portrait comes in {time}",
   "portraitContext": "painted and framed",
   "lookPortrait": "Look at the portrait",
   "note": "the frame's zones (station-layouts.md, The frame): a verb phrase of four words or fewer for the action, a label of six words or fewer for the context; no dot-joined parts; \"Again: …\" is the arm's wording"

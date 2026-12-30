@@ -120,3 +120,19 @@ test("fix 7: the close view's resident takes the scene's light; the Companion's 
   assert.ok(day.every((r) => !("light" in r)));
   for (const light of ["dawn", "dusk", "night"]) { const got = reqs(light), big = got.filter((r) => r.size[0] > 48); assert.equal(got.length, day.length); assert.ok(big.length >= 1 && big.every((r) => r.light === light && r.id.endsWith(":" + light)), light); assert.ok(got.filter((r) => r.size[0] === 48).every((r) => !("light" in r))); }
 });
+test("her page's foot while her portrait waits: her name and the time left on her crate's own timer", () => {
+  const realm = world(); dock(realm.st); const [mibi] = mibis(realm, 1), wait = T.sittingWaitMs(realm.settings);
+  mibi.name = "Loika";
+  realm.st.sittingCrates.push({ id: "sit2", mibiId: mibi.id, start: T0, painted: false, opened: false });
+  mibi.portrait = { state: "painting", crate: "sit2" };
+  const foot = (now, settings = realm.settings) =>
+    modulesOf({ st: realm.st, sv: sv0(), settings, docked: true, now }, mibi, spec.strings, sittingSpec).rows.portrait.subject;
+  assert.equal(foot(T0 + wait - 12 * 60000), "Loika's portrait is on its way · 12 min", "the time left, in the game's own form");
+  assert.equal(foot(T0 + wait - 160 * 60000), "Loika's portrait is on its way · 2 h 40");
+  const late = { ...realm.settings, paintPortraits: true };
+  assert.equal(foot(T0 + wait + 1, late), "her portrait is on its way", "the wait over, the painting late: the words alone");
+  realm.st.sittingCrates[0].id = "sit1"; mibi.portrait.crate = "sit1";
+  assert.equal(foot(T0), "Loika's portrait is on its way · 15 min", "the first portrait waits 15 min");
+  assert.equal(foot(T0 + 3 * 60000), "Loika's portrait is on its way · 12 min");
+  assert.equal(spec.strings.portraitOnWayTimed.replace(/\d/g, ""), spec.strings.portraitOnWayTimed, "no number in the words");
+});

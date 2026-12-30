@@ -147,3 +147,13 @@ test("the rest line: 'her page is full' reads her own page, not the species' fie
   const doing = fr.chapters.flatMap((ch) => ch.traits).find((t) => t.nature === "doing");
   if (doing) { m.page.sights[doing.id] = 1; assert.notEqual(restLine(st, settings, now, W), W.full, "one trait still a stretch"); }
 });
+test("the rest line: a portrait come is the first part, keeping its capital; the parts after it lower case", () => {
+  const W = frame.idle.strings.rest, st = world(), now = Date.now(); adults(st, 1); unreadPages(st);
+  const mibi = st.mibis[0]; mibi.name = "Loika";
+  st.sittingCrates.push({ id: "sit1", mibiId: mibi.id, start: now - 4 * 3600000, painted: true, opened: false });
+  assert.equal(restLine(st, settings, now, W), "Loika's portrait has come · an expedition brings Energy");
+  st.bud = { kind: "founder", species: "S01", start: now, minutes: 5 };
+  assert.equal(restLine(st, settings, now, W), "Loika's portrait has come · a pod hatches in 5 min · an expedition brings Energy");
+  assert.equal(restLine(st, settings, now, W, () => false), "Loika's portrait has come", "the first part stays");
+  st.sittingCrates[0].opened = true; assert.ok(!restLine(st, settings, now, W).includes("portrait"), "kept: gone");
+});
