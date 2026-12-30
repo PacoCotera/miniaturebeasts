@@ -59,6 +59,6 @@ test('words the line must keep are tried bare right after their own tails, befor
   const forms = map_layers_join(['meadow · no warm stone here today', 'no warm stone here today', 'meadow'], 'no warm stone here today');
   const bare = forms.indexOf('no warm stone here today');
   assert.ok(forms.indexOf('meadow · no warm stone here today') < bare);
-  assert.ok(bare < forms.indexOf('meadow · All marks'));
+  assert.ok(bare < forms.indexOf('meadow · ' + map_layers_forms('')[2]));
   assert.equal(forms.filter((form) => form === 'meadow').length, 1);
 });
