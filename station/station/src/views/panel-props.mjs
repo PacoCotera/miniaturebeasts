@@ -68,7 +68,7 @@ export function addRoomCards(m, spec, frame, requests) {
     pv = ti >= 0 ? roomData(ti).preview : null; // { from: the room's Idle painting, rect: the cut }
   const short = S.canPay(st, p, 0, 0) ? "" : S.shortIcons(st, p, 0, 0);
   return [
-    { id: "add", act: "addRoom", room: null, picture: pv ? previewOf(req, pv, m.light ?? "day", roomName(ti)) : "", pictureSize: ROOM_PREVIEW, bare: true, mark: "", name: Sg.cards.add.name, cost: p === 0 ? Sg.cards.add.free : S.priceText(p, 0, 0), gain: false, short, line: "", loss: false, dim: !!short },
+    { id: "add", act: "addRoom", room: null, picture: pv ? previewOf(req, pv, m.light ?? "day", roomName(ti)) : "", pictureSize: ROOM_PREVIEW, bare: true, mark: "", name: Sg.cards.add.name, cost: p === 0 ? Sg.cards.add.free : S.priceText(p, 0, 0), gain: false, short, line: p === 0 ? Sg.cards.add.free : "", loss: false, dim: !!short },
     { id: "keep", act: "keep", room: null, picture: "", pictureSize: ROOM_PREVIEW, mark: "", name: Sg.cards.keep.name, cost: "", gain: false, short: "", line: Sg.cards.keep.line, loss: false, dim: false },
   ];
 }

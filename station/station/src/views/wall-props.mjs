@@ -130,7 +130,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   if (canAdd) {
     const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings), finds = S.findsHome(st, settings), need = rules.needFind;
     const findText = !need ? "" : finds.length > 1 ? fill(Sg.rail.found, { n: finds.length }) : finds.length === 1 ? fill(Sg.rail.foundOne, { Room: S.ROOM_NAMES[S.ROOM_THEMES.indexOf(finds[0])] }) : Sg.rail.needFind;
-    rows.push({ id: "add", kind: "add", name: S.roomAddWord(p, Sg.rail), price: S.roomPriceText(p), short: !S.canPay(st, p, 0, 0), find: need ? { lit: finds.length > 0, text: findText } : null, live: !block, held: block ? block.key : null });
+    rows.push({ id: "add", kind: "add", name: Sg.rail.add, price: S.roomPriceText(p), short: !S.canPay(st, p, 0, 0), find: need ? { lit: finds.length > 0, text: findText } : null, live: !block, held: block ? block.key : null });
   }
   regions.rail = { n: nRooms, first, pane: nRooms > W.rail.pane.rows ? { first, rows: winN, more: { top: first > 0, bottom: first + winN < nRooms } } : null, rows };
   rows.forEach((r, i) => add("rail." + r.id, "rail", { index: i }));
