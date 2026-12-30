@@ -8,7 +8,7 @@ import { openNamer } from "./namer.mjs";
 import { doorOpen } from "../nav.mjs";
 
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
-const modsOf = (h, m) => modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), now: h.now() }, m, h.specs.habitat.strings, h.specs.sitting);
+const modsOf = (h, m) => modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), now: h.now(), time: h.time(), restRules: h.specs.vivarium?.rules?.rest }, m, h.specs.habitat.strings, h.specs.sitting);
 
 // ✓ on an act held while she is carried, docked or away (habitat.json heldRule): the message plate says why, one plate with both lines.
 export function heldPlate(h, m) {

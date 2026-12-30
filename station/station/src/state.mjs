@@ -783,6 +783,11 @@ function tickWatchClock(st, mibi, dtMs, need) {
   if (clocks[mibi.id] < need) return false;
   clocks[mibi.id] = 0; return true;
 }
+// The ms of watching her still to run before this watch is done, or null before it has begun (the clock of tickWatchClock, never saved).
+export const watchLeftMs = (st, mibi, settings = DEFAULT_SETTINGS) => {
+  const ran = watchClocks.get(st)?.[mibi.id];
+  return ran ? (settings.watchMs ?? WATCH_MS) - ran : null;
+};
 // A done watch pays: the first habit not yet seen, else the day's one if none was paid today.
 function payWatch(st, mibi, habit) {
   if (habit) { const seen = seeAtHome(st, mibi, habit); return { ok: true, done: true, earned: seen.ok ? HABIT_DATA : 0, habit: seen.ok ? habit : null }; }

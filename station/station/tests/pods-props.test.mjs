@@ -11,6 +11,9 @@ import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import { foundWords, foundWord } from "../src/views/rail-words.mjs";
+import * as T from "../src/sitting.mjs";
+import { portrait } from "../src/intents/page-acts.mjs";
+import { restingNow } from "../src/views/habitat-props.mjs";
 import { podsProps as podsPropsUnchecked } from "../src/views/pods-props.mjs";
 S.useNameList("en-short-1");
 const podsProps = lineCased(podsPropsUnchecked, "pods");
@@ -116,4 +119,31 @@ test("a row's found words: the brow tassels read 'tassels' when on and leave the
   const chapter = { traits: [{ id: "brow-tassels", name: "Brow tassels" }] };
   const row = (look) => foundWords(chapter, () => ({ looks: [{ look, shows: true }] }), foundWord("S01"));
   assert.equal(row("on"), "tassels"); assert.equal(row("off"), "");
+});
+test("her page (ui-watch-minute-1): the foot counts the minute of watching her down; her Portrait row says what to do", () => {
+  const st = home(0); S.seedAdults(st, "S01", 5, 1, settings); const m = st.mibis[0], words = J("habitat.json").strings;
+  const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 };
+  const foot = (ring, extra = {}) => {
+    const view = model(st, { view: "room", page: m.id, lane: 0, ring }, ring);
+    return body({ ...view, sv, ...extra }).line.subject;
+  };
+  const watchFor = (ms) => { for (let at = 0; at < ms; at += 250) S.benchWatch(st, sv, m, 250, settings); };
+  m.page = { looked: [], sights: {} };
+  assert.equal(foot("pic"), "", "before the first frame of the watch");
+  watchFor(15000);
+  assert.equal(foot("pic"), "Watching her · 45 s", "15 s in: 45 s left");
+  assert.equal(foot("rail"), "", "the ring left her picture: the normal line");
+  watchFor(40000);
+  assert.equal(foot("pic"), "Watching her · 5 s", "55 s in");
+  assert.equal(S.watchLeftMs(st, m, settings), 5000);
+  T.devGrantSitting(st, 5000); m.habits = []; m.walked = [];
+  assert.equal(foot("btn.portrait"), "No pose seen yet · watch her for a minute", "no pose seen yet, awake");
+  st.upTrip = S.lastTripNum(st);   // nobody is kept up for the evening
+  const rest = J("vivarium.json").rules.rest, times = Array.from({ length: 144 }, (_, at) => at * 600);
+  const asleepAt = times.find((time) => restingNow(st, sv, settings, time, rest, m));
+  assert.notEqual(asleepAt, undefined, "she sleeps at some time of the day");
+  assert.equal(foot("btn.portrait", { time: asleepAt, restRules: rest }), words.noPoseAsleep);
+  const said = [], host = { st, sv, settings, now: () => 0, time: () => asleepAt, say: (text) => said.push(text), specs: { habitat: J("habitat.json"), sitting: J("sitting.json"), vivarium: J("vivarium.json") } };
+  portrait(host, m);
+  assert.deepEqual(said, [words.noPoseAsleep], "pressing the row while she sleeps says the same as the row");
 });
