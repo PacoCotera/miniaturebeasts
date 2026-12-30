@@ -20,7 +20,9 @@ const frame = JSON.parse(readFileSync(path.join(specs, "frame.json"), "utf8")), 
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 }, T0 = Date.UTC(2026, 11, 1), MIN = 60000;
 const world = () => {
   const st = S.freshSt("w1", 3, T0); S.normalize(st); st.firstMibi = false; st.dock = { docked: true, at: T0 };
-  S.seedAdults(st, "S01", 5, 3, settings); st.touchedAt = T0; return st;
+  S.seedAdults(st, "S01", 5, 3, settings);
+  for (const m of st.mibis) m.page = { looked: [], sights: {}, carried: {} };
+  st.touchedAt = T0; return st;
 };
 const sv0 = () => ({ v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 });
 const crate = { id: "c1", n: 1, turn: 0, at: T0, e: 3, d: 3, s: 4, pods: [], met: [], explored: 0, of: 0, lines: [] };
