@@ -211,7 +211,8 @@ export function beginSitting(st, m, pose, place, settings = DEFAULT_SETTINGS, no
 const reachable = (settings) => settings.caddyReachable !== false && settings.painter !== "off";
 export const crateWaitFraction = (c, settings = DEFAULT_SETTINGS, now = Date.now()) => { const w = crateWaitMs(c, settings); return w === 0 ? 1 : clamp((now - c.start) / w, 0, 1); };
 // The wait still to run of a crate, ms (0 when over): the crate's own timer.
-export const crateLeftMs = (c, settings = DEFAULT_SETTINGS, now = Date.now()) => Math.max(0, c.start + crateWaitMs(c, settings) - now);
+export const crateLeftMs = (crate, settings = DEFAULT_SETTINGS, now = Date.now()) =>
+  Math.max(0, crate.start + crateWaitMs(crate, settings) - now);
 export const portraitLanded = (c, settings = DEFAULT_SETTINGS) => !!c.painted || (!settings.paintPortraits && settings.painter !== "off");
 export function crateState(c, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (c.opened) return "opened";
