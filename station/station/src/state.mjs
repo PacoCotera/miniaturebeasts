@@ -1156,7 +1156,7 @@ export const vivFull = (st, settings = DEFAULT_SETTINGS) => freePlace(st, settin
 export const placeBlock = (st, settings = DEFAULT_SETTINGS) => (!vivFull(st, settings) ? null : "full");
 // The room rules (rooms-rules.json): the ladder, the ceiling, the themes and the finds. `settings.roomRules` overrides a key (a test, the developer's panel); `needFind` is off until the Companion's trips produce finds.
 export const roomRules = (settings = DEFAULT_SETTINGS) => ({ ...ROOM_RULES, ...(settings?.roomRules ?? {}) });
-// The Energy the next room costs on the ladder, for `built` rooms already there: 4, 8, 12, then 4 more each (the first three from the data, then one step more per room)
+// The Energy the next room costs on the ladder, for `built` rooms already there: 0, 4, 8, 12, then 4 more each (the first four from the data, then one step more per room)
 export const ladderPrice = (built, rules = ROOM_RULES) => { const L = rules.ladder, k = Math.max(1, built | 0); return L.first[k - 1] ?? L.first[L.first.length - 1] + L.step * (k - L.first.length); };
 // What a room is: its theme (its place in the bought order is its index), and the name it carries. A save of before this has none stored: the theme of room i is the i-th of the themes. A saved `settleUntil` is ignored.
 export const roomMeta = (st, i) => { const m = st.roomMeta?.[i]; return { theme: m?.theme ?? ROOM_THEMES[i] ?? null }; };
@@ -1172,6 +1172,9 @@ export const canAddRoom = (st, settings = DEFAULT_SETTINGS) => (st.rooms || 1) <
 export const nextTheme = (st, settings = DEFAULT_SETTINGS, want = null) => { const R = roomRules(settings),
   un = unbuiltThemes(st, settings), fs = findsHome(st, settings); if (R.needFind) return want && fs.includes(want) ? want : fs[0] ?? null;
   return want && un.includes(want) ? want : un[0] ?? null; };
+// What the Add a room row and its card show for a price: nothing for the free first room (its words say it), the price otherwise
+export const roomPriceText = (cost) => (cost === 0 ? "" : priceText(cost, 0, 0));
+export const roomAddWord = (cost, words) => (cost === 0 ? words.addFree : words.add);
 export const roomPrice = (st, settings = DEFAULT_SETTINGS) => (canAddRoom(st, settings) ? price(ladderPrice(st.rooms || 1, roomRules(settings)), settings) : null);
 export function addRoomBlock(st, settings = DEFAULT_SETTINGS) {
   const p = roomPrice(st, settings); if (p === null) return { key: "all" };
@@ -1184,7 +1187,7 @@ export function addRoom(st, settings = DEFAULT_SETTINGS, want = null) {
   st.e -= p; st.rooms++;
   st.roomMeta = Array.from({ length: st.rooms }, (_, i) => (i === st.rooms - 1 ? { theme } : { ...roomMeta(st, i) }));
   if (R.needFind) st.finds = (st.finds ?? []).filter((id) => id !== theme);   // the find is spent with the room
-  logEv(st, "Added the " + roomName(st, st.rooms - 1) + " room · " + spendText(p, 0, 0));
+  logEv(st, "Added the " + roomName(st, st.rooms - 1) + " room · " + (p === 0 ? "the first is free" : spendText(p, 0, 0)));
   return { ok: true, room: st.rooms - 1, theme };
 }
 // What stops a move to room i, as a key: null when nothing does.
