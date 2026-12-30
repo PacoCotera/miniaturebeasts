@@ -92,8 +92,8 @@ export function pageLine(model, spec, mibi, rail) {
   return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, ""), need: "" };
 }
 // A finger on the lens in her chapter is its key (✓); on a chapter's ring on her picture it is that chapter's row
-export const lensArea = ({ cx, cy, d }) => {
-  const half = Math.max(Math.round(d / 2), 24);
+export const lensArea = ({ cx, cy, d: diameter }) => {
+  const half = Math.max(Math.round(diameter / 2), 24);
   return { id: "lens", rect: [cx - half, cy - half, 2 * half, 2 * half] };
 };
 export const ringAreas = (spots, chs) => spots.map((spot) => ({
