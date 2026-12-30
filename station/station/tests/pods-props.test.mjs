@@ -156,6 +156,6 @@ test("her page (ui-watch-noted-1): when a watch notes a habit the foot says so, 
   assert.ok(result.habit, "the minute noted a habit");
   const noted = { id: mibi.id, text: words.watchNoted.replace("{habit}", words.watchHabits[result.habit]) };
   const view = model(st, { view: "room", page: mibi.id, lane: 0, ring: "pic" }, "pic");
-  assert.equal(body({ ...view, sv, noted }).line.subject, "Noted on her page · " + words.watchHabits[result.habit]);
+  assert.equal(body({ ...view, sv, noted }).line.subject, "Noted · " + words.watchHabits[result.habit]);
   assert.equal(body({ ...view, sv, noted: null }).line.subject, "", "after the few seconds the foot is as it was");
 });

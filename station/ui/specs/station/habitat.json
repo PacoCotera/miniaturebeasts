@@ -810,7 +810,7 @@
   "noPose": "No pose seen yet · watch her for a minute",
   "noPoseAsleep": "She is asleep · watch her when she wakes",
   "watching": "Watching her · {seconds} s",
-  "watchNoted": "Noted on her page · {habit}",
+  "watchNoted": "Noted · {habit}",
   "noPlace": "no expedition yet",
   "portraitOnWay": "her portrait is on its way",
   "portraitOnWayTimed": "{Name}'s portrait is on its way · {time}",
