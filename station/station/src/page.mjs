@@ -53,7 +53,7 @@ Object.assign(PAGE_SPOTS, {
 // A Loika whose picture faces left (coatFacesLeft) takes the mirror of every mark; the mirror of her Face chip (476) falls past
 // the picture's left edge. So her Face has its own place, in the right-facing equivalent (markSpots mirrors it):
 // the chip inside the picture, the line on her cheek fur.
-// A right-facing Loika's Face chip stands at 450 (not the picture's right edge, where its ring and glow were cut), its line on her cheek fur (PAGE_SPOTS).
+// A right-facing Loika's Face chip stands at 450 (at 476 the picture's edge cut its ring and glow), its line on her cheek (PAGE_SPOTS).
 const FACE_FACING_LEFT = { S01: { at: [450, 224], line: [436, 232, 382, 267] } };
 export const pageSpotsOf = (species, left = false) => Object.entries(PAGE_SPOTS[species] ?? {})
   .map(([chapter, s]) => ({ chapter, ...s, ...(left && chapter === "face" ? FACE_FACING_LEFT[species] : null) }));
