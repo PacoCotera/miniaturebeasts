@@ -12,6 +12,7 @@ import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import { foundWords, foundWord } from "../src/views/rail-words.mjs";
 import * as T from "../src/sitting.mjs";
+import { portrait } from "../src/intents/page-acts.mjs";
 import { restingNow } from "../src/views/habitat-props.mjs";
 import { podsProps as podsPropsUnchecked } from "../src/views/pods-props.mjs";
 S.useNameList("en-short-1");
@@ -142,4 +143,7 @@ test("her page (ui-watch-minute-1): the foot counts the minute of watching her d
   const asleepAt = times.find((time) => restingNow(st, sv, settings, time, rest, m));
   assert.notEqual(asleepAt, undefined, "she sleeps at some time of the day");
   assert.equal(foot("btn.portrait", { time: asleepAt, restRules: rest }), words.noPoseAsleep);
+  const said = [], host = { st, sv, settings, now: () => 0, time: () => asleepAt, say: (text) => said.push(text), specs: { habitat: J("habitat.json"), sitting: J("sitting.json"), vivarium: J("vivarium.json") } };
+  portrait(host, m);
+  assert.deepEqual(said, [words.noPoseAsleep], "pressing the row while she sleeps says the same as the row");
 });
