@@ -211,7 +211,7 @@
   {
    "name": "words/pieces-words",
    "file": "src/data/pieces-words.mjs",
-   "sha256": "85d49b5a1e4099b1a54eb3e788d82dc75f10f775af2b638753a4c76110f5a2ff",
+   "sha256": "8784698f93a901141a144a00e5afc74cdf66e84cb0fdfaab93670dc00bdc9869",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
