@@ -352,12 +352,23 @@ export function dock_out_new() {
   };
 }
 
-// One row of care for each mibi the Station knows: only the id and the bond are the rewrite's; the rest is sent as its start value.
+// One outing for each finished expedition this mibi was aboard for (the trips keep who was carried at the end of each).
+function dock_outings_of(dock, id) {
+  let count = 0;
+  for (let trip = 0; trip < dock.trip_n; trip++) {
+    for (let at = 0; at < dock.trip_carried_n[trip]; at++) {
+      if (dock.trip_carried[trip * CARRY_MAX + at] === id) { count += 1; break; }
+    }
+  }
+  return count;
+}
+
+// One row of care for each mibi the Station knows: the id, the bond and the outings are the rewrite's; the rest is sent as its start value.
 function dock_out_care(out, dock) {
   out.care_n = dock.mibi_n;
   for (let i = 0; i < dock.mibi_n; i++) {
     out.care_id[i] = dock.mibi_id[i];
-    out.care_outings[i] = 0;
+    out.care_outings[i] = dock_outings_of(dock, dock.mibi_id[i]);
     out.care_notches[i] = 0;
     out.care_plays[i] = 0;
     out.care_grown[i] = CARE_NO_GROWN;
