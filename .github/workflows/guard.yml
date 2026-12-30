@@ -23,16 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Self-test (one positive and one negative fixture per rule)
-        run: node .github/public-guard/guard.mjs --self-test
-      - name: Check every tracked file
-        run: node .github/public-guard/guard.mjs --tree
-      - name: Check the lines this change adds and its commit messages
+      - name: Fetch the base (this commit's own history and the base, no other branch or tag)
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
@@ -45,4 +38,15 @@ jobs:
           else
             BASE="HEAD~1"
           fi
-          node .github/public-guard/guard.mjs --base "$BASE"
+          git fetch --no-tags --depth=2147483647 origin "$GITHUB_SHA"
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch --no-tags origin "$BASE" || true
+          echo "BASE=$BASE" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Self-test (one positive and one negative fixture per rule)
+        run: node .github/public-guard/guard.mjs --self-test
+      - name: Check every tracked file
+        run: node .github/public-guard/guard.mjs --tree
+      - name: Check the lines this change adds and its commit messages
+        run: node .github/public-guard/guard.mjs --base "$BASE"
