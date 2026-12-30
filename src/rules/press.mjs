@@ -14,7 +14,7 @@ import { act_mark, act_turn } from './act-turn.mjs';
 import { keep_rest_next, keep_menu_wait, keep_beat } from './keep.mjs';
 import { OFFER_NONE } from '../data/ease.mjs';
 import { follow_front } from './follow.mjs';
-import { status_hold_fruit } from './status.mjs';
+import { status_hold_fruit, status_cold_shows } from './status.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs) and their notice (rules/notice.mjs): whether he stepped, at what gait,
 // from which tile; how far his Call reached (0 when he did not call); the tile a strike landed on (the place's turn writes it); the id of
@@ -55,6 +55,7 @@ export function press_put_down(game, lv, k, world = null) {
 function press_run(game, lv, action, world, run) {
   if (dock_refuses(game, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = game.presses;
+  if (status_cold_shows(game, lv, world) === 1) game.cold_exp = game.exp_n;   // said once for the expedition
   sweep_arrival_spend(game);
   const acts_before = game.acts;   // an action that spent light turns the creatures' world
   act_mark(game, MARK);

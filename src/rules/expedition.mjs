@@ -33,6 +33,7 @@ import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_s
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
+import { stones_charged, stones_warm } from './stones-warm.mjs';
 import { weather_set_out, weather_start_gap, weather_cross } from './weather.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
 import { map_ahead_fill } from './map-ahead.mjs';
@@ -367,6 +368,8 @@ export function expedition_status(out, game, world) {
   const first = realm_first_cell(world.realm, world.slot);
   out.put = PUT_NONE;
   out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, first, game.cursor) : GAP_NONE;
+  out.start_cold = game.phase === PHASE_START && game.exp_n > 1 && stones_charged(game, world, game.cursor) === 0 &&
+    stones_warm(game, world, game.cursor) === 0 ? 1 : 0;   // after the first expedition only: the first has no last_in to explain
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);
     out.put = pods_put_check(game, world.lv[game.slot]);

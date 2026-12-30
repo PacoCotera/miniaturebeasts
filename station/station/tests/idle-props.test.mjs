@@ -78,12 +78,12 @@ test("F2: Idle shows the room of the mibi being met (st.face.room 0, a mibi hous
 });
 test("the line: the first that holds of crates (docked), the bud ready, the bud growing, out with the Companion (away, mibis carried); the rest line when nothing else holds; six words or fewer for the others", () => {
   const L = (st, sv) => { st.bayHeld = sv.bay.slice(); return idleLine({ st, sv, settings, docked: S.docked(st) }, frame.idle); };
-  { const st = world(); assert.equal(L(st, sv0()), "An expedition brings Energy", "nothing timed: the rest line, never empty"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock"); assert.equal(L(st, sv0({ bay: [crate(1), crate(2)] })), "Two crates wait at the dock"); assert.equal(L(st, sv0({ bay: [1, 2, 3, 4].map(crate) })), "Crates wait at the dock", "more than three: the count is dropped"); }
-  { const st = world(); st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; assert.equal(L(st, sv0()), "A pod hatches in 5 min · an expedition brings Energy"); st.bud.start = Date.now() - 1e9; assert.equal(L(st, sv0()), "A mibi is ready to hatch"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock", "the crates come first"); }
+  { const st = world(); assert.equal(L(st, sv0()), "An expedition to another place brings Energy", "nothing timed: the rest line, never empty"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock"); assert.equal(L(st, sv0({ bay: [crate(1), crate(2)] })), "Two crates wait at the dock"); assert.equal(L(st, sv0({ bay: [1, 2, 3, 4].map(crate) })), "Crates wait at the dock", "more than three: the count is dropped"); }
+  { const st = world(); st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; assert.equal(L(st, sv0()), "A pod hatches in 5 min · an expedition to another place brings Energy"); st.bud.start = Date.now() - 1e9; assert.equal(L(st, sv0()), "A mibi is ready to hatch"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock", "the crates come first"); }
   { const st = world(); adults(st, 3); unreadPages(st); st.dock = { docked: false, at: T0 }; const one = L(st, sv0({ carried: [st.mibis[0].id] })); assert.equal(one, `${st.mibis[0].name} is out with the Companion`);
     assert.equal(L(st, sv0({ carried: [st.mibis[0].id, st.mibis[1].id] })), "Two mibis are with the Companion"); assert.equal(L(st, sv0({ carried: st.mibis.map((m) => m.id) })), "Three mibis are with the Companion");
     st.dock = { docked: true, at: T0 };
-    assert.equal(L(st, sv0({ carried: [st.mibis[0].id] })), "An expedition brings Energy", "docked: the rest line"); }
+    assert.equal(L(st, sv0({ carried: [st.mibis[0].id] })), "An expedition to another place brings Energy", "docked: the rest line"); }
   for (const t of [...Object.values(frame.idle.strings.crates), frame.idle.strings.budReady, ...Object.values(frame.idle.strings.out)]) { assert.ok(t.replace("{name}", "Bean").split(" ").length <= 6, t); assert.ok(!/\d/.test(t), t); }
 });
 test("the line's one fact comes from the rule (state.mjs idleKey) and its order is frame.json's: crates, budReady, budGrowing, out", () => {
@@ -120,12 +120,12 @@ test("leftWords: whole minutes rounded up, hours from sixty", () => {
 });
 test("the rest line: timed parts nearest first, then the expedition; the first capital, the rest lower but a name; never empty", () => {
   const W = frame.idle.strings.rest, st = world(), now = Date.now(); adults(st, 1); unreadPages(st);
-  assert.equal(restLine(st, settings, now, W), "An expedition brings Energy");
+  assert.equal(restLine(st, settings, now, W), "An expedition to another place brings Energy");
   st.features = [{ room: 0, spot: 0, kind: "wading_pool", start: now - 18 * 60000, minutes: 30 }];
   st.mibis[0].growAt = now + 100 * 60000; st.mibis[0].grownTurn = null; st.mibis[0].name = "Tita";
   const kind = F.KINDS[0]; st.features[0].kind = kind;
   const name = F.kindOf(kind).name.toLowerCase();
-  assert.equal(restLine(st, settings, now, W), `The ${name} is ready in 12 min · Tita is grown in 1 h 40 · an expedition brings Energy`);
+  assert.equal(restLine(st, settings, now, W), `The ${name} is ready in 12 min · Tita is grown in 1 h 40 · an expedition to another place brings Energy`);
   st.bud = { kind: "founder", species: "S01", start: now, minutes: 5 };
   assert.equal(timedParts(st, settings, now, W).length, 3, "feature, pod, her growing up");
   const line = restLine(st, settings, now, W, (text) => text.length <= 90);
@@ -136,7 +136,7 @@ test("the rest line: 'her page is full' reads her own page, not the species' fie
   const W = frame.idle.strings.rest, st = world(), now = Date.now(); adults(st, 1);
   const m = st.mibis[0], fr = S.frameFor(m);
   m.page = { looked: [], sights: {}, carried: {} };
-  assert.equal(restLine(st, settings, now, W), "An expedition brings Energy", "her page is empty");
+  assert.equal(restLine(st, settings, now, W), "An expedition to another place brings Energy", "her page is empty");
   const open = fr.chapters.filter((ch) => !S.shutSealed(ch, settings));
   for (const ch of open) {
     m.page.looked.push(ch.id);
@@ -151,9 +151,9 @@ test("the rest line: a portrait come is the first part, keeping its capital; the
   const W = frame.idle.strings.rest, st = world(), now = Date.now(); adults(st, 1); unreadPages(st);
   const mibi = st.mibis[0]; mibi.name = "Loika";
   st.sittingCrates.push({ id: "sit1", mibiId: mibi.id, start: now - 4 * 3600000, painted: true, opened: false });
-  assert.equal(restLine(st, settings, now, W), "Loika's portrait has come · an expedition brings Energy");
+  assert.equal(restLine(st, settings, now, W), "Loika's portrait has come · an expedition to another place brings Energy");
   st.bud = { kind: "founder", species: "S01", start: now, minutes: 5 };
-  assert.equal(restLine(st, settings, now, W), "Loika's portrait has come · a pod hatches in 5 min · an expedition brings Energy");
+  assert.equal(restLine(st, settings, now, W), "Loika's portrait has come · a pod hatches in 5 min · an expedition to another place brings Energy");
   assert.equal(restLine(st, settings, now, W, () => false), "Loika's portrait has come", "the first part stays");
   st.sittingCrates[0].opened = true; assert.ok(!restLine(st, settings, now, W).includes("portrait"), "kept: gone");
 });

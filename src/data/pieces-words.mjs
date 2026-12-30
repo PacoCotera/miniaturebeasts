@@ -8,6 +8,8 @@
 export const WORD_TEACH_STONE = 'A charged stone · ✓ takes its Energy';
 // The same line for a stone that is warm and holds no storm charge.
 export const WORD_TEACH_WARM = 'A warm stone · its Energy builds things at home';
+// The teaching line for a place he entered on his last expedition whose stones all lie cold: the editor's words (energy-words-1).
+export const WORD_TEACH_COLD = 'The stones here are cold today · warm ones lie where you did not go last time';
 export const WORD_TEACH_STRIKE = 'Strike mark · Data';
 
 // The check button.
