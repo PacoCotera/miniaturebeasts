@@ -1,2 +1,0 @@
-const T = await import(root + "sitting.mjs"); const st = W.ST, se = G.G.settings, n = Date.now();
-return { off: +localStorage.getItem("__off"), crates: st.sittingCrates.map((c) => [c.id, T.crateState(c, se, n), +T.crateLamp(c, se, n).toFixed(3), Math.round((n - c.start) / 60000 * 10) / 10 + "min"]), portrait: st.mibis.map((m) => m.name + ":" + (m.portrait ? m.portrait.state : "none")), settingWait: se.sittingWait };
