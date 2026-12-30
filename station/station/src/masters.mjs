@@ -89,7 +89,7 @@ export function createMasterLoader({ fetch: fx = (...a) => fetch(...a), decode =
       const names = [...new Set(items.map((it) => it.room).filter(Boolean))], shown = roomName(room);
       const rest = (shown != null && order.includes(shown) ? [...order.slice(order.indexOf(shown) + 1), ...order.slice(0, order.indexOf(shown))] : order).concat(names.filter((n) => !order.includes(n))).filter((n) => n !== shown && names.includes(n));
       byId = new Map(items.map((it) => [it.id, it])); roomMap = new Map(); fam = new Map();
-      poses = new Set(["lay", ...ids.map((id) => /^mibi-(?:adult|juvenile)-[SC]\d\d-([a-z]+)-\d+x\d+$/.exec(id)?.[1]).filter(Boolean)].filter((w) => !["between", "redder", "yellower", "dark", "light"].includes(w)));   // the single-word variants (calm, curl, shake...) are poses; a coat is two words from the hue and the depth
+      poses = new Set(["lay", ...ids.map((id) => /^mibi-(?:adult|juvenile)-[SC]\d\d-([a-z]+)-\d+x\d+$/.exec(id)?.[1]).filter(Boolean)].filter((w) => !["between", "redder", "yellower", "dark", "light", "rare"].includes(w)));   // the single-word variants (calm, curl, shake...) are poses; a coat is two words from the hue and the depth
       for (const it of items) { if (it.room) { if (!roomMap.has(it.room)) roomMap.set(it.room, []); roomMap.get(it.room).push(it); } const k = famKey(it.id); if (!fam.has(k)) fam.set(k, []); fam.get(k).push(it); }
       let boot;
       if (groups) {   // on demand: every master is in the manifest without pixels; the boot groups' and the shown room's are fetched now
