@@ -110,7 +110,7 @@ export function podsBody(p = UI.pods) {
   const model = () => ({
     st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur,
     now: Date.now(), time: timeNow(), restRules: SPECS.vivarium?.rules?.rest, answer: UI.answer, metrics: METRICS, light: lightNow(),
-    diaryWords: { watchHabits: SPECS.habitat.strings.watchHabits, hatch: SPECS.hatchcard.strings }, greet: UI.hab.greet, care: INTENTS.care.propsOf(UI),
+    diaryWords: { watchHabits: SPECS.habitat.strings.watchHabits, hatch: SPECS.hatchcard.strings }, greet: UI.hab.greet, noted: UI.hab.noted, care: INTENTS.care.propsOf(UI),
   });
   let body = podsProps(model(), SPECS.pods, SPECS.frame);
   if (body.mode === "page" && body.cur && F.cur !== body.cur) { F.cur = body.cur; body = podsProps(model(), SPECS.pods, SPECS.frame); }   // her page: the ring is the frame on the chapter in hand, so it follows ui.pods.lane
