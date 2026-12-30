@@ -16,6 +16,7 @@ import { makeSnapshots, idbAdapter, dayOf } from "./snapshots.mjs";
 import { makeMirror, mirrorAdapter } from "./mirror.mjs";
 import { restoredLine, wokeLine, hereLine, dayWords } from "./views/words.mjs";
 import { listCopies, bringBack } from "./copies.mjs";
+import { SLOTS } from "./views/copies-props.mjs";
 import { listSleeping, putToSleep, wake } from "./sleeping.mjs";
 import { makeMove } from "./move.mjs";
 import { bringIn, saveOf, liftStNumbers } from "./bringin.mjs";
@@ -76,11 +77,22 @@ export function mirrorDock() {
 // the screen reads the last list.
 export const Copies = { list: [] };
 let listing = 0;
+function heldCopy(ui) {   // the copy under the ring in the list, or the one whose bring-back page is open
+  return ui.what === "copies" && (ui.mode === "bring" ? ui.pick : ui.mode === "list" ? Copies.list[ui.row0 + +ui.f.slice(4)]?.id : null);
+}
 export async function refreshCopies() {
   const ticket = ++listing, key = saveKey();
   try {
     const list = await listCopies({ snap: Snap, mirror: Mirror, saveVs: S.SAVE_VS }, key, G.sv?.wid ?? null);
-    if (ticket === listing) { Copies.list = list; changed(); }
+    if (ticket === listing) {
+      const o = UI.settings, at = list.findIndex((one) => one.id === heldCopy(o));   // the ring stays on its copy
+      Copies.list = list;
+      if (at >= 0) {
+        if (at < o.row0) o.row0 = at; else if (at >= o.row0 + SLOTS) o.row0 = at - SLOTS + 1;
+        if (o.mode === "list") o.f = "copy" + (at - o.row0);
+      }
+      changed();
+    }
   } catch { /* the list stays as it was */ }
 }
 // One copy brought back by hand: the realm as it stands is written first (the save, then a copy that reads back, copies.mjs),
@@ -342,7 +354,8 @@ export function save() {
     G.sv.st = G.st; S.normalize(G.st); S.trimCarryReqs(G.st, G.sv); G.st.at = Date.now();
     const before = localStorage.getItem(saveKey());
     localStorage.setItem(saveKey(), JSON.stringify(G.sv)); G.saveFailed = false;
-    Snap.noteWrite(saveKey(), before);   // the day's first save keeps the bytes as they stood before it
+    // the day's first save keeps the bytes as they stood before it; the copies Home lists are read again once kept
+    Snap.noteWrite(saveKey(), before).then((kept) => { if (kept) refreshCopies(); });
   } catch { G.saveFailed = true; /* storage full, blocked or private: keep playing in memory; the page says so until a save works again (views/words.mjs NOTICE_WORDS.saveFailed) */ }
   changed();
 }
