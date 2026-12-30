@@ -3,7 +3,7 @@
 // name between them; the name is the Loika's (data/loika-names.mjs), looked up by her id.
 
 // The check button.
-export const WORD_CHECK_OFFER = 'Hold to offer fruit';
+export const WORD_CHECK_OFFER = 'Offer fruit';
 export const WORD_CHECK_TAKE_HER = 'Take her up';
 // A pod in front and no free cradle (editorial 12-24): the button, and the line, reason first. The count sits between the parts.
 export const WORD_CHECK_CASE_FULL = 'Case full';

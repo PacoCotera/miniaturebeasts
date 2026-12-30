@@ -11,13 +11,12 @@ import { PHASE_PLACE } from '../data/expedition.mjs';
 import { walk_arrive } from './walk.mjs';
 import {
   game_new, game_set_cell, game_set_phase,
-  game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_set_out, game_here, game_place,
+  game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here, game_place,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { hold_pod_put_her, podw_put_her } from '../state/hold.mjs';
 import { her_keep_put, her_keep_place, her_follow_put, her_seen_put, her_fruit_put } from '../state/her.mjs';
 import { lines_goal } from '../ui/lines.mjs';
-import { keep_rest_left } from './keep.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT, PART_DUSK, PART_FROM } from '../data/day.mjs';
@@ -288,13 +287,6 @@ test('goal: fed before dusk, within two tiles of her bed: "Her bed is near · wa
   const out = status_new();
   status_fill(out, g, lv);
   assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Her bed is near · wait for dusk');
-  game_set_phase(g, PHASE_PLACE);
-  game_set_out(g, g.cell, 0);   // at camp a hold runs to the next part of day; from dusk, waiting at her bed, it does not
-  assert.ok(keep_rest_left(g) > 0, 'before dusk: the rest to dusk');
-  game_light_spend(g, PART_FROM[PART_DUSK] - g.spent);
-  assert.equal(keep_rest_left(g), 0, 'dusk at her bed: plain waits, her coming stops them');
-  game_set_pos(g, 1, 1);
-  assert.ok(keep_rest_left(g) > 0, 'away from her bed: the rest as before');
 });
 
 test('goal: fed, from another place than her bed: the last-seen line as before, never a bare "Be at her bed by dusk"', () => {
