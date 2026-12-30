@@ -205,6 +205,9 @@ export function beginSitting(st, m, pose, place, settings = DEFAULT_SETTINGS, no
 // late says nothing and the lamp holds just short of full; "waiting for a signal" shows only when the Caddy is unreachable (or the painter is off).
 const reachable = (settings) => settings.caddyReachable !== false && settings.painter !== "off";
 export const crateWaitFraction = (c, settings = DEFAULT_SETTINGS, now = Date.now()) => { const w = sittingWaitMs(settings); return w === 0 ? 1 : clamp((now - c.start) / w, 0, 1); };
+// The wait still to run of a crate, ms (0 when over): the crate's own timer;
+// the first portrait of a world may wait less (first-portrait-wait-1).
+export const crateLeftMs = (c, settings = DEFAULT_SETTINGS, now = Date.now()) => Math.max(0, c.start + sittingWaitMs(settings) - now);
 export const portraitLanded = (c, settings = DEFAULT_SETTINGS) => !!c.painted || (!settings.paintPortraits && settings.painter !== "off");
 export function crateState(c, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (c.opened) return "opened";

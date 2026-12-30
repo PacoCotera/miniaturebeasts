@@ -7,6 +7,7 @@ import { returnToPage } from "./pods.mjs";
 import { offer, beginBlock, beginSitting } from "../sitting.mjs";
 import { poseFor } from "../layered-stand.mjs";
 import { sittingBuild } from "../views/sitting-props.mjs";
+import { leftWords } from "../age-words.mjs";
 
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
 // A fresh visit: no choice made, the ring on the first card (or the room).
@@ -48,7 +49,7 @@ function begin(h, m) {
     if (h.ui.sit !== s) return;
     const r = beginSitting(h.st, m, s.pose, s.place, h.settings, h.now(), h.sv);
     if (!r.ok) { s.step = "confirm"; h.say(r.msg); return; }
-    h.save(); h.ui.sit = null; h.say(fill(r.wait === 0 ? h.specs.habitat.strings.portraitCameLine : h.specs.sitting.strings.beganPlate, { name: m.name })); returnToPage(h, m.id, "btn.portrait");
+    h.save(); h.ui.sit = null; h.say(r.wait === 0 ? fill(h.specs.habitat.strings.portraitCameLine, { name: m.name }) : fill(h.specs.sitting.strings.beganPlate, { time: leftWords(r.wait) })); returnToPage(h, m.id, "btn.portrait");
   };
   if (!moving) { go(); return; }
   h.play({ kind: out.kind, target: out.target, from: out.from, ms: out.ms, hold: e.hold, levels: out.levels });

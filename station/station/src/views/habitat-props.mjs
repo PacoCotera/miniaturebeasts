@@ -5,6 +5,7 @@
 //   m: { st, sv, settings, docked, light, focus (the ring: a target id, or null for the way in), habId (the mibi up close), meetId (the new mibi whose meet is on), offline }
 //   sittingSpec: sitting.json, for the Portrait module's ✓ strings.lookPortrait (the portrait, offered while its picture is held)
 import { landWord } from "../land.mjs";
+import { leftWords } from "../age-words.mjs";
 import * as S from "../state.mjs";
 import * as T from "../sitting.mjs";
 import { habitatShown } from "../trickle.mjs";
@@ -28,6 +29,13 @@ export function restingNow(st, sv, settings, time, rules, mibi) {
   const here = S.homeMibis(st, sv);
   return restHere({ st, sv, settings }, time, rules, here)[String(mibi.id)] === "asleep";
 }
+// Her page's foot while her portrait waits: her name and the time left on her crate's own timer;
+// none left (the painting is late): the words alone.
+function portraitWay(model, shown, Sg) {
+  const crate = model.st.sittingCrates.find((one) => one.id === shown.portrait.crate);
+  const ms = crate ? T.crateLeftMs(crate, model.settings, model.now ?? Date.now()) : 0;
+  return ms > 0 ? fill(Sg.portraitOnWayTimed, { Name: S.cap(shown.name), time: leftWords(ms) }) : Sg.portraitOnWay;
+}
 export function modulesOf(m, shown, Sg, sittingSpec = null) {
   const { st, sv, settings } = m, docked = !!m.docked, where = docked ? "docked" : "away", travel = Sg.travellerContext[where], named = { name: shown.name };
   const out = S.isCarried(st, sv, shown), stage = S.mibiStage(st, shown, settings), plateT = Sg.travellerPlate[where].map((l) => fill(l, named));
@@ -44,7 +52,7 @@ export function modulesOf(m, shown, Sg, sittingSpec = null) {
   const look = pst === "portrayed" && portraitKnown(shown) && doorOpen("sitting") && !out && !!sittingSpec?.strings?.lookPortrait;   // portrayed (its picture is made when asked for): ✓ opens the sitting's state portrait
   const noSit = pst === "none" ? (st.welcomeGiven ? { why: Sg.noSittingResearch, plate: Sg.noSittingResearchPlate } : { why: Sg.noSittingWalk, plate: Sg.noSittingWalkPlate.map((l) => fill(l, named)) }) : null;   // dead ends B5: how a sitting is earned, nearest way first (a walk home before the welcome sitting, research after it)
   const sleeping = m.time != null && !!m.restRules && restingNow(st, sv, settings, m.time, m.restRules, shown);
-  const why = pst === "none" ? noSit.why : pst === "painting" ? Sg.portraitOnWay : pst === "portrayed" ? Sg.portrayed : out ? null : !habitsOf(shown).length ? (sleeping ? Sg.noPoseAsleep : Sg.noPose) : !placesOf(shown).length ? Sg.noPlace : !doorOpen("sitting") ? Sg.shut.portrait : null;
+  const why = pst === "none" ? noSit.why : pst === "painting" ? portraitWay(m, shown, Sg) : pst === "portrayed" ? Sg.portrayed : out ? null : !habitsOf(shown).length ? (sleeping ? Sg.noPoseAsleep : Sg.noPose) : !placesOf(shown).length ? Sg.noPlace : !doorOpen("sitting") ? Sg.shut.portrait : null;
   if (!look && !open) { if (out) rows.portrait = held(fill(Sg.portray, named), travel, plateT); else if (why) rows.portrait = held(fill(Sg.portray, named), why, noSit ? noSit.plate : [capLine(why)]); }   // a carried mibi's card is held by heldRule whatever else holds it
   // Cross: one face a partner, an adult or an elder of its species; a partner out with the Companion while it is away is dimmed
   const partners = S.isAdult(st, shown, settings) ? S.crossPartners(st, sv, shown, settings) : [], pickable = partners.filter((p) => !p.away);   // a carried partner is kept in the list marked away (dimmed, never picked)

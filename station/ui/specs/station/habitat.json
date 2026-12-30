@@ -812,6 +812,7 @@
   "watching": "Watching her · {seconds} s",
   "noPlace": "no expedition yet",
   "portraitOnWay": "her portrait is on its way",
+  "portraitOnWayTimed": "{Name}'s portrait is on its way · {time}",
   "seePortrait": "See the portrait",
   "portraitCameLine": "{name}'s portrait has come",
   "portrayed": "already portrayed",

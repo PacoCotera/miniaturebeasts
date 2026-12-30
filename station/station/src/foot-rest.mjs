@@ -1,12 +1,14 @@
 // The foot's middle at rest (first-hour-1, piece 1): one line of what is next, the nearest first, parts joined by " · ", never empty.
 // Pure: reads the save, the clock the caller passes and the words of frame.json idle.strings.rest; the room's own timers, none new.
-//   a feature being built, a pod growing, a young one growing up (each with its time left), then "an expedition brings Energy";
+//   a portrait come (first, "{Name}'s portrait has come"), a feature being built, a pod growing,
+//   a young one growing up (each with its time left), then "an expedition brings Energy";
 //   parts are dropped from the end until the line fits `fits` (text => bool); the first part stays whatever its width.
 import * as S from "./state.mjs";
 import * as F from "./features.mjs";
 import * as N from "./nursery.mjs";
 import { leftWords } from "./age-words.mjs";
 import { fill } from "./views/words.mjs";
+import { readyPortraitName } from "./sitting.mjs";
 
 // The timed parts, nearest end first: [{ ms, text }].
 export function timedParts(st, settings, now, words) {
@@ -38,8 +40,10 @@ export const pagesFull = (st, settings) => {
 };
 export function restLine(st, settings, now, words, fits = () => true) {
   const timed = timedParts(st, settings, now, words).map((part) => part.text);
-  if (!timed.length && pagesFull(st, settings)) return words.full;
-  const parts = [...timed, words.walk], text = (list) => S.cap(list.join(words.join));
+  const came = readyPortraitName(st, settings, now);   // a portrait waits to be kept: it is the first part, the parts after it lower case
+  if (!came && !timed.length && pagesFull(st, settings)) return words.full;
+  const first = came ? [fill(words.portrait, { Name: S.cap(came) })] : [];
+  const parts = [...first, ...timed, words.walk], text = (list) => S.cap(list.join(words.join));
   while (parts.length > 1 && !fits(text(parts))) parts.pop();
   return text(parts);
 }
