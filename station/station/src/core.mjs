@@ -376,6 +376,10 @@ export function namerKey(verb) {
   const host = CORE.host, open = namerOf(host); clock.now = performance.now(); UI.lastInput = clock.now; stamp(); syncProps();
   namerIntent(host, open.f, verb); syncProps(); pump();
 }
+// The face takes the tap; a picture the screen it opens needs is not in: the tap waits for it, as a key does.
+function faceTap(px, py) {
+  try { CORE.face.tap(px, py); pump(); } catch (err) { if (!holdOn(err)) throw err; waiting.unshift({ x: px, y: py }); }
+}
 // A tap on the glass (touch): the Station's finger. Like a key it wakes the page's idle clock and puts a message plate away;
 // the face finds the target under (x, y) (face px), moves the ring there and says ✓ on it.
 // While an event holds input a tap does nothing (a key there is only a room key).
@@ -389,7 +393,8 @@ export function tap(x, y, replay = false) {
   if (wakesRest(host)) return;
   FX.msg = ""; UI.arrival = null;
   UI.bar = null;   // a finger takes the ring off the cog
-  const said = CORE.said.length; face.tap(x, y); pump();
+  const said = CORE.said.length;
+  faceTap(x, y);
   const hit = CORE.said.slice(said).filter((one) => one.t === "intent").pop();
   syncProps();   // pictures not in: the foot answers at once, in the word of what the finger hit
   if (CORE.held) tapAnswer(hit);
