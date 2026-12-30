@@ -50,6 +50,10 @@ Object.assign(PAGE_SPOTS, {
   S17: spotsAt({ shape: [215, 50], face: [165, 185], coat: [110, 235], "legs-tail": [140, 292] }),
   S20: spotsAt({ shape: [200, 60], face: [205, 175], coat: [120, 175], "legs-tail": [125, 262] }),
 });
+// A Loika whose picture faces left (stands.mjs coatFacesLeft) takes the mirror of every mark; the mirror of her Face chip (476) falls past the
+// picture's left edge, so her Face has its own place, in the right-facing equivalent (markSpots mirrors it): the chip inside the picture, the line
+// ending on her cheek fur beside the muzzle.
+export const FACE_FACING_LEFT = { S01: { at: [458, 224], line: [444, 232, 422, 248] } };
 export const pageSpotsOf = (species) => Object.entries(PAGE_SPOTS[species] ?? {}).map(([chapter, s]) => ({ chapter, ...s }));
 // Her chapter's close up (station-match-5; the accepted walk-4-scale): where the ring stands on her body, as a fraction of her body's picture (x from the left, y from the top). The Coat's is the accepted picture's own (where her
 // dark coat meets her cream); the Face's is her near eye (as the Tepor's, whose page has no leader): the Face traits are mostly the eye; the others are the end of each chapter's leader on her page (PAGE_SPOTS), a kind with none puts it in the middle.
