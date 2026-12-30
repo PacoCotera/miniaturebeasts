@@ -20,7 +20,9 @@ const frame = JSON.parse(readFileSync(path.join(specs, "frame.json"), "utf8")), 
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 }, T0 = Date.UTC(2026, 11, 1), MIN = 60000;
 const world = () => {
   const st = S.freshSt("w1", 3, T0); S.normalize(st); st.firstMibi = false; st.dock = { docked: true, at: T0 };
-  S.seedAdults(st, "S01", 5, 3, settings); st.touchedAt = T0; return st;
+  S.seedAdults(st, "S01", 5, 3, settings);
+  for (const m of st.mibis) m.page = { looked: [], sights: {}, carried: {} };
+  st.touchedAt = T0; return st;
 };
 const sv0 = () => ({ v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 });
 const crate = { id: "c1", n: 1, turn: 0, at: T0, e: 3, d: 3, s: 4, pods: [], met: [], explored: 0, of: 0, lines: [] };
@@ -53,12 +55,13 @@ test("today's lines first, then the news newest first, each for a while, then ro
   assert.equal(idleLine(mk(round - 1), frame.idle), "A crate waits at the dock", "a line stays till its time is up");
   {
     const bare = world(); bare.mibis[0].elder = { at: T0 + MIN };
-    const at = { st: bare, sv: sv0(), settings, docked: true, idleAt: T0, now: T0 + 5 * MIN };
-    assert.equal(idleLine(at, frame.idle), `${S.cap(bare.mibis[0].name)} is an elder now`, "no today's line: the news alone");
+    const at = (now) => ({ st: bare, sv: sv0(), settings, docked: true, idleAt: T0, now });
+    assert.equal(idleLine(at(T0 + 5 * MIN), frame.idle), "An expedition brings Energy", "the rest line is today's line, first");
+    assert.equal(idleLine(at(T0 + 5 * MIN + away.roundMs), frame.idle), `${S.cap(bare.mibis[0].name)} is an elder now`, "then the news");
   }
   {
     const quiet = world(), at = { st: quiet, sv: sv0(), settings, docked: true, idleAt: T0, now: T0 + MIN };
-    assert.equal(idleLine(at, frame.idle), "", "nothing at all: empty, as before");
+    assert.equal(idleLine(at, frame.idle), "An expedition brings Energy", "nothing at all: the rest line, never empty");
   }
 });
 test("at most the eight newest", () => {

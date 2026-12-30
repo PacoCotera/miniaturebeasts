@@ -31,4 +31,10 @@ function yoursLine(m, now) {
   const span = days === 0 ? null : days === 1 ? 'a day' : days < 100 ? days + ' days' : months < 24 ? months + ' months' : Math.floor(months / 12) + ' years';
   return { span, date: a.getFullYear() === b.getFullYear() ? a.getDate() + ' ' + MON[a.getMonth()] : MON[a.getMonth()] + ' ' + a.getFullYear(), floor: !!m.sinceFloor, today: days === 0 };
 }
-export { ageTurns, stageNote, growIn, turnsFor, turnsUntil, yoursLine };
+// The time still to wait on the Station's foot, whole minutes rounded up: "12 min", "1 h 40", "2 h".
+// Station only: the Companion has no such line.
+function leftWords(ms) {
+  const mins = Math.max(1, Math.ceil(ms / 60000)), hours = Math.floor(mins / 60), rest = mins % 60;
+  return hours === 0 ? mins + ' min' : rest === 0 ? hours + ' h' : hours + ' h ' + rest;
+}
+export { ageTurns, stageNote, growIn, leftWords, turnsFor, turnsUntil, yoursLine };
