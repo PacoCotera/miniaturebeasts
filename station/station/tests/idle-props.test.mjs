@@ -74,14 +74,15 @@ test("F2: Idle shows the room of the mibi being met (st.face.room 0, a mibi hous
   const r = at.props.regions, want = ROOMS.order[1]; assert.equal(r.room.id, want); assert.equal(r.room.base, `room-${want}-idle-day-1024x568`); assert.equal(r.vivarium.picture, r.room.base);
   assert.deepEqual(validate(at.props, schema), []); assert.equal(r.residents.length, st.mibis.filter((m) => m.room === 1).length, "room 1's residents");
 });
-test("the line: the first that holds of crates (docked), the bud ready, the bud growing, out with the Companion (away, mibis carried); none, empty; six words or fewer and no digits", () => {
+test("the line: the first that holds of crates (docked), the bud ready, the bud growing, out with the Companion (away, mibis carried); the rest line when nothing else holds; six words or fewer for the others", () => {
   const L = (st, sv) => { st.bayHeld = sv.bay.slice(); return idleLine({ st, sv, settings, docked: S.docked(st) }, frame.idle); };
-  { const st = world(); assert.equal(L(st, sv0()), "", "nothing: empty"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock"); assert.equal(L(st, sv0({ bay: [crate(1), crate(2)] })), "Two crates wait at the dock"); assert.equal(L(st, sv0({ bay: [1, 2, 3, 4].map(crate) })), "Crates wait at the dock", "more than three: the count is dropped"); }
-  { const st = world(); st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; assert.equal(L(st, sv0()), "A pod grows · 5 min"); st.bud.start = Date.now() - 1e9; assert.equal(L(st, sv0()), "A mibi is ready to hatch"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock", "the crates come first"); }
+  { const st = world(); assert.equal(L(st, sv0()), "An expedition brings Energy", "nothing timed: the rest line, never empty"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock"); assert.equal(L(st, sv0({ bay: [crate(1), crate(2)] })), "Two crates wait at the dock"); assert.equal(L(st, sv0({ bay: [1, 2, 3, 4].map(crate) })), "Crates wait at the dock", "more than three: the count is dropped"); }
+  { const st = world(); st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; assert.equal(L(st, sv0()), "A pod hatches in 5 min · an expedition brings Energy"); st.bud.start = Date.now() - 1e9; assert.equal(L(st, sv0()), "A mibi is ready to hatch"); assert.equal(L(st, sv0({ bay: [crate(1)] })), "A crate waits at the dock", "the crates come first"); }
   { const st = world(); adults(st, 3); st.dock = { docked: false, at: T0 }; const one = L(st, sv0({ carried: [st.mibis[0].id] })); assert.equal(one, `${st.mibis[0].name} is out with the Companion`);
     assert.equal(L(st, sv0({ carried: [st.mibis[0].id, st.mibis[1].id] })), "Two mibis are with the Companion"); assert.equal(L(st, sv0({ carried: st.mibis.map((m) => m.id) })), "Three mibis are with the Companion");
-    st.dock = { docked: true, at: T0 }; assert.equal(L(st, sv0({ carried: [st.mibis[0].id] })), "", "docked, nothing about them"); }
-  for (const t of [...Object.values(frame.idle.strings.crates), frame.idle.strings.budReady, frame.idle.strings.budGrowing.replace("{n}", "14"), ...Object.values(frame.idle.strings.out)]) { assert.ok(t.replace("{name}", "Bean").split(" ").length <= 6, t); if (t !== frame.idle.strings.budGrowing.replace("{n}", "14")) assert.ok(!/\d/.test(t), t); }
+    st.dock = { docked: true, at: T0 };
+    assert.equal(L(st, sv0({ carried: [st.mibis[0].id] })), "An expedition brings Energy", "docked: the rest line"); }
+  for (const t of [...Object.values(frame.idle.strings.crates), frame.idle.strings.budReady, ...Object.values(frame.idle.strings.out)]) { assert.ok(t.replace("{name}", "Bean").split(" ").length <= 6, t); assert.ok(!/\d/.test(t), t); }
 });
 test("the line's one fact comes from the rule (state.mjs idleKey) and its order is frame.json's: crates, budReady, budGrowing, out", () => {
   const order = frame.idle.strings.order, st = world(); adults(st, 3); st.dock = { docked: true, at: T0 }; st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e9, minutes: 5 };
@@ -104,4 +105,28 @@ test("fix 7: Idle's residents take the scene's light (suffix, request light, the
   const st = world(); adults(st, 5); const sv = sv0(), reqs = (light) => build(st, sv, light).requests.filter((r) => r.kind === "mibi"), day = reqs("day");
   assert.ok(day.length >= 4 && day.every((r) => !("light" in r)));
   for (const light of ["dawn", "dusk", "night"]) { const got = reqs(light); assert.equal(got.length, day.length); assert.ok(got.every((r) => r.light === light && r.id.endsWith(":" + light)), light); }
+});
+
+// ---- the foot at rest (first-hour-1, piece 1) ----
+import * as F from "../src/features.mjs";
+import { leftWords } from "../src/age-words.mjs";
+import { restLine, timedParts } from "../src/foot-rest.mjs";
+test("leftWords: whole minutes rounded up, hours from sixty", () => {
+  const MIN = 60000;
+  const got = [1, 12 * MIN, 59 * MIN + 1, 60 * MIN, 100 * MIN, 120 * MIN].map(leftWords);
+  assert.deepEqual(got, ["1 min", "12 min", "1 h", "1 h", "1 h 40", "2 h"]);
+});
+test("the rest line: timed parts nearest first, then the expedition; the first capital, the rest lower but a name; never empty", () => {
+  const W = frame.idle.strings.rest, st = world(), now = Date.now(); adults(st, 1);
+  assert.equal(restLine(st, settings, now, W), "An expedition brings Energy");
+  st.features = [{ room: 0, spot: 0, kind: "wading_pool", start: now - 18 * 60000, minutes: 30 }];
+  st.mibis[0].growAt = now + 100 * 60000; st.mibis[0].grownTurn = null; st.mibis[0].name = "Tita";
+  const kind = F.KINDS[0]; st.features[0].kind = kind;
+  const name = F.kindOf(kind).name.toLowerCase();
+  assert.equal(restLine(st, settings, now, W), `The ${name} is ready in 12 min · Tita is grown in 1 h 40 · an expedition brings Energy`);
+  st.bud = { kind: "founder", species: "S01", start: now, minutes: 5 };
+  assert.equal(timedParts(st, settings, now, W).length, 3, "feature, pod, her growing up");
+  const line = restLine(st, settings, now, W, (text) => text.length <= 90);
+  assert.ok(line.endsWith("grown in 1 h 40"), "the expedition is dropped first");
+  assert.equal(restLine(st, settings, now, W, () => false), `A pod hatches in 5 min`, "the first part stays");
 });

@@ -53,12 +53,13 @@ test("today's lines first, then the news newest first, each for a while, then ro
   assert.equal(idleLine(mk(round - 1), frame.idle), "A crate waits at the dock", "a line stays till its time is up");
   {
     const bare = world(); bare.mibis[0].elder = { at: T0 + MIN };
-    const at = { st: bare, sv: sv0(), settings, docked: true, idleAt: T0, now: T0 + 5 * MIN };
-    assert.equal(idleLine(at, frame.idle), `${S.cap(bare.mibis[0].name)} is an elder now`, "no today's line: the news alone");
+    const at = (now) => ({ st: bare, sv: sv0(), settings, docked: true, idleAt: T0, now });
+    assert.equal(idleLine(at(T0 + 5 * MIN), frame.idle), "An expedition brings Energy", "the rest line is today's line, first");
+    assert.equal(idleLine(at(T0 + 5 * MIN + away.roundMs), frame.idle), `${S.cap(bare.mibis[0].name)} is an elder now`, "then the news");
   }
   {
     const quiet = world(), at = { st: quiet, sv: sv0(), settings, docked: true, idleAt: T0, now: T0 + MIN };
-    assert.equal(idleLine(at, frame.idle), "", "nothing at all: empty, as before");
+    assert.equal(idleLine(at, frame.idle), "An expedition brings Energy", "nothing at all: the rest line, never empty");
   }
 });
 test("at most the eight newest", () => {

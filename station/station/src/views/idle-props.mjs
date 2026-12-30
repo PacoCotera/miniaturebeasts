@@ -6,11 +6,11 @@ import * as S from "../state.mjs";
 import { livingOf } from "./home-props.mjs";
 import { fill, spell } from "./words.mjs";
 import { measureRole } from "../../../ui/specs/measure.mjs";
-import * as N from "../nursery.mjs";
 import { awayNews, roundLine } from "../away.mjs";
 import { req as reqOf, ph as phOf } from "./requests.mjs";
 import { footOf } from "../features.mjs";
 import { roomRegion, shownRoom } from "./room-props.mjs";
+import { restLine } from "../foot-rest.mjs";
 
 
 // The line (frame.json idle.strings): the words of the one fact the rule gives (S.idleKey); none, empty. More than three crates read without a count; one mibi out is named, two or three are counted.
@@ -20,21 +20,21 @@ import { roomRegion, shownRoom } from "./room-props.mjs";
 export function idleLine(model, spec) {
   const doing = (model.wading ?? []).map((one) => footOf(S.mibiById(model.st, +one.id), one.kind, one.idx)).find(Boolean);
   if (doing) return doing;
-  const today = todayLine(model, spec), away = spec.strings.away, now = model.now ?? Date.now();
-  // the foot line's rect: a news line wider than it is left out
+  const away = spec.strings.away, now = model.now ?? Date.now();
+  // the foot line's rect: a news line wider than it is left out, a rest part that would not fit is dropped
   const line = model.metrics && model.frameSpec ? model.frameSpec.idle.regions.line : null;
   const measure = line ? measureRole(model.metrics, model.frameSpec, "body") : null;
+  const width = line?.rect[2] ?? 0, today = todayLine(model, spec, fitsIn(measure, width));
   if (!away || !model.idleAt) return today;
-  return roundLine(today, awayNews(model.st, away, now, measure, line?.rect[2] ?? 0), away, model.idleAt, now);
+  return roundLine(today, awayNews(model.st, away, now, measure, width), away, model.idleAt, now);
 }
-function todayLine(m, I) {
-  const T = I.strings, k = S.idleKey(m.st, m.sv, m.settings); if (!k) return T.none;
+// no metrics: nothing is measured, nothing dropped
+const fitsIn = (measure, width) => (measure ? (text) => measure(text) <= width : () => true);
+function todayLine(m, I, fits) {
+  const T = I.strings, k = S.idleKey(m.st, m.sv, m.settings);
+  // at rest (nothing to do at the dock, no pod ready) the line names what is next: the rest parts (foot-rest.mjs), never empty
+  if (!k || k.key === "budGrowing") return restLine(m.st, m.settings, m.now ?? Date.now(), T.rest, fits);
   if (k.key === "crates") return k.n > 3 ? T.crates.many : T.crates[k.n];
-  // the soonest growing capsule's minutes left, the capsule's own words ("N
-  // min"); the same here or away: it is the capsule's own clock (owner #18)
-  if (k.key === "budGrowing") { const n = N.soonest(m.st, m.settings, m.now ?? Date.now());
-    return n !== null ? fill(T.budGrowing, { n: Math.max(1, n) }) : T.budGrowing.replace(/ · \{n\} min/, "");
-  }
   if (k.key === "out") return k.n === 1 ? fill(T.out["1"], { name: k.name }) : T.out[String(Math.min(k.n, 3))];
   return T[k.key];
 }
