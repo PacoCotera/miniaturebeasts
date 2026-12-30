@@ -109,7 +109,7 @@ const PAGE_TRAIT = {
 // A trait whose place is not its chapter's: the Library's page for a kind rings the trait in hand,
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 // The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
-const RUPAR_LEG = stand(228, 262);   // the Rupar's legs: the ring on her near leg, not on the belly between them
+const RUPAR_LEG = stand(148, 281);   // the Rupar's legs: the ring on her near front leg (ochre foot), its foot and the ground in the disc
 const CLOSE_TRAIT = {
   S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(168, 50) },
   S08: { "signature-size": [0.355, 0.295], "leg-length": RUPAR_LEG, "leg-girth": RUPAR_LEG },
