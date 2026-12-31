@@ -9,7 +9,7 @@ import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
-import { cold_due } from './cold.mjs';
+import { cold_due, cold_reach } from './cold.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_knoll_read } from '../state/landmark-gift.mjs';
 import { MSG_SWEEP_SAYS } from '../data/codes.mjs';
@@ -63,7 +63,10 @@ function teach_fill(out, game, lv, world) {
   }
   out.msg_kind = teach_take_due(game, lv);
   // the cold stones' line comes last: a creature's, a block's, the arrival's or the stone's own line is worth more at that moment
-  if (out.msg_kind === MSG_NONE && cold_due(game, world) === 1) out.msg_kind = MSG_TEACH_COLD;
+  if (out.msg_kind === MSG_NONE && cold_due(game, world) === 1) {
+    out.msg_kind = MSG_TEACH_COLD;
+    out.msg_a = cold_reach(game, world) === 1 ? 0 : 1;   // 1: no stone he can walk to gives, the line stops after its first half
+  }
 }
 
 const COLD_OUT = { msg_kind: MSG_NONE, msg_a: 0, msg_b: 0, her: -1 };
