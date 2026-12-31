@@ -5,9 +5,9 @@
 // stones' order) asks the walk of the tier alone, so a route a partner opens is not counted there. A read of the level records, the realm
 // and the game; writes nothing but its own scratch.
 import { DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_CELLS, PHASE_PLACE } from '../data/expedition.mjs';
 import { edge_landing, walk_check, walk_stands } from '../state/edge.mjs';
-import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs';
+import { realm_neighbour, realm_crossable, realm_cheb, realm_in_range } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { soft_ask } from '../state/soft.mjs';
 
@@ -158,4 +158,39 @@ export function joined_back(cell) {
 export function joined_places(world, start, range) {
   joined_run(world, start, range, null);
   return places;
+}
+
+// The tile (place * 65536 + y * 256 + x) a step toward `dir` from the tile `at` (the same form) lands on, going forward as he presses:
+// inside the place, or across a side into a place held and in the Probe's reach; -1 where the step is refused.
+function reach_step(game, at, dir) {
+  const world = game.world;
+  const slot = at >> 16;
+  const x = at & 255;
+  const y = (at >> 8) & 255;
+  const lv = world.lv[slot];
+  const why = walk_check(lv, x, y, dir, soft_ask(game, slot));
+  if (why === WHY_OPEN) return slot * 65536 + (y + DIR_DY[dir]) * 256 + x + DIR_DX[dir];
+  if (why !== WHY_EDGE) return -1;
+  const cell = realm_neighbour(slot, dir);
+  if (cell < 0 || world_slot(world, cell) < 0 || realm_in_range(game, cell) === 0 || !realm_crossable(world.realm, cell)) return -1;
+  const land = edge_landing(lv, world.lv[cell], dir, y * 256 + x, soft_ask(game, slot, cell));
+  return land < 0 ? -1 : cell * 65536 + land;
+}
+
+// 1 when a walk forward from the tile he stands on reaches a tile beside (tx, ty) of his own place (or he stands beside it), else 0: the
+// walk joined_tiles asks backwards, asked forwards from him, with the partner's help. 1 too where he has no world or place:
+// the question is not his to ask. The top line asks it of a Loika before it points at her (rules/follow.mjs).
+export function joined_reaches(game, tx, ty) {
+  if (game.world === null || game.phase !== PHASE_PLACE) return 1;
+  const first = game.slot * 65536 + game.y * 256 + game.x;
+  const seen = new Set([first]);
+  const queue = [first];
+  for (let head = 0; head < queue.length; head++) {
+    if ((queue[head] >> 16) === game.slot && Math.abs((queue[head] & 255) - tx) + Math.abs(((queue[head] >> 8) & 255) - ty) <= 1) return 1;
+    for (let dir = 0; dir < DIR_COUNT; dir++) {
+      const to = reach_step(game, queue[head], dir);
+      if (to >= 0 && !seen.has(to)) { seen.add(to); queue.push(to); }
+    }
+  }
+  return 0;
 }

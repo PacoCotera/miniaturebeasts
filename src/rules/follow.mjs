@@ -16,10 +16,10 @@ import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { camera_shown_has } from './camera.mjs';
 import { ID_MAX, NAP_ASLEEP } from '../data/night.mjs';
-import { far_reaches } from './far.mjs';
+import { joined_reaches } from './joined.mjs';
 
 const faced = front_new();
-const cut = new Uint8Array(ID_MAX);   // 1 for a Loika follow_best has found no walk reaches, while it looks for the next
+const cut = new Set();   // the Loikas follow_best has found no walk reaches, while it looks for the next
 
 // Where the pod of Loika `id` lies on the ground: its place (cell) and its row there, in `out`; 1 when it does, else 0.
 export function follow_pod_of(game, id, out) {
@@ -99,7 +99,7 @@ export function follow_past(game, id) {
 
 // Is Loika `id` named, not gone home and not one no walk reaches (`cut`, while follow_best looks for the next)?
 function follow_open(night, id) {
-  return id >= 0 && cut[id] === 0 && night_is_routine(night, id) === 1 && night.home[id] === 0 ? 1 : 0;
+  return id >= 0 && !cut.has(id) && night_is_routine(night, id) === 1 && night.home[id] === 0 ? 1 : 0;
 }
 
 // Is Loika `id`, the one he follows, still the line's: named and not gone home, and fed with her pod not taken, or unfed and on the screen;
@@ -117,7 +117,7 @@ function follow_kept(game, id, lv) {
 // tell's range when it was said) and a square of her record of it still to learn? Fed or noted before does not matter.
 function told_is(game, pl, i) {
   const id = pl.cr_id[i];
-  if (!game.told.has(id) || cut[id] === 1) return 0;
+  if (!game.told.has(id) || cut.has(id)) return 0;
   if (pl.cr_hab[i] === HAB_NONE || pl.cr_hide[i] !== 0 || night_is_routine(game.night, id) === 0) return 0;
   if (game.night.home[id] !== 0 || (SQUARES & ~night_rec(game.night, id, pl.cr_hab[i])) === 0) return 0;
   return cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= TELL_RANGE ? 1 : 0;
@@ -183,8 +183,8 @@ const BESIDE_TILES = 3;
 // is never the one (follow_cut_off): the pick is made again without her, so the line goes to the next Loika or to none.
 export function follow_best(game, lv = null) {
   let id = follow_pick(game, lv);
-  for (; id >= 0 && follow_cut_off(game, lv, id); id = follow_pick(game, lv)) cut[id] = 1;
-  cut.fill(0);
+  for (; id >= 0 && follow_cut_off(game, lv, id); id = follow_pick(game, lv)) cut.add(id);
+  cut.clear();
   return id;
 }
 
@@ -207,7 +207,7 @@ function follow_goal_tile(game, lv, id) {
 function follow_cut_off(game, lv, id) {
   if (game.phase !== PHASE_PLACE || follow_fed(game, id)) return false;
   const tile = follow_goal_tile(game, lv, id);
-  return tile >= 0 && far_reaches(game, tile & 255, tile >> 8) === 0;
+  return tile >= 0 && joined_reaches(game, tile & 255, tile >> 8) === 0;
 }
 
 // The pick of follow_best, leaving out the Loikas in `cut`.
@@ -259,7 +259,7 @@ function follow_old(game) {
 // Is the named Loika `id` on the screen now, in his sight and not yet fed today?
 function follow_on_screen(game, id) {
   const night = game.night;
-  return game.phase === PHASE_PLACE && cut[id] === 0 && night.fed[id] === 0 && night.home[id] === 0 && feed_sees(game, id) === 1 ? 1 : 0;
+  return game.phase === PHASE_PLACE && !cut.has(id) && night.fed[id] === 0 && night.home[id] === 0 && feed_sees(game, id) === 1 ? 1 : 0;
 }
 
 // The id of the creature of this place that stands nearest to him among those `wanted(game, pl, i)` says 1 for; -1 when none.
