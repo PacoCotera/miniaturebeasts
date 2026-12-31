@@ -459,23 +459,40 @@ function line_stand(game, lv, here) {
   return best;
 }
 
-// The sides the stone line gave on the last presses, newest first, with the light spent and the place of the newest: where creatures
-// hold a passage the side flips as they shift. A side that changed on the last press and would change back on this one is not shown
-// (he is never sent back and forth): `line_turned_back` is 1 for that press. One press is one light spent; a new place or a lower
-// light (a new game) starts the memory again.
+// Where creatures hold a passage the side of the stone line flips as they shift. When he is back on the tile he stood on two presses
+// ago and the line gives the side it gave there, after a different one between (it has sent him back and forth), the line is off for the
+// rest of that day in that place and her bed's line stands. `line_turned_back` is 1 from that press on. It reads the tile and the side of
+// the last presses (one press is one light spent), newest first; a new place, a new day or a lower light (a new game) starts it again.
 let line_cell = -1;
+let line_day = -1;
 let line_spent = -1;
 let line_now = -1;
+let line_now_tile = -1;
 let line_last = -1;
+let line_last_tile = -1;
 let line_older = -1;
+let line_older_tile = -1;
+let line_off = 0;
 
-function line_turned_back(game, side) {
-  if (game.cell !== line_cell || game.spent < line_spent) { line_last = -1; line_older = -1; }
-  else if (game.spent > line_spent) { line_older = line_last; line_last = line_now; }
+function line_turned_back(game, side, width) {
+  const tile = game.y * width + game.x;
+  if (game.cell !== line_cell || game.days !== line_day || game.spent < line_spent) {
+    line_last = -1;
+    line_older = -1;
+    line_off = 0;
+  } else if (game.spent > line_spent) {
+    line_older = line_last;
+    line_older_tile = line_last_tile;
+    line_last = line_now;
+    line_last_tile = line_now_tile;
+  }
   line_cell = game.cell;
+  line_day = game.days;
   line_spent = game.spent;
   line_now = side;
-  return line_older >= 0 && line_last !== line_older && side === line_older ? 1 : 0;
+  line_now_tile = tile;
+  if (line_older >= 0 && line_last !== line_older && side === line_older && tile === line_older_tile) line_off = 1;
+  return line_off;
 }
 
 // The fed line (the caller has checked she is fed, it is day, the line is her bed's and the hold has room for Energy): the kind of the
@@ -502,7 +519,7 @@ export function left_stone_line(out, game, lv, id) {
   const aim_y = beside ? lv.feat_y[slot] : y;
   const way = finds_way_of(aim_x - game.x, aim_y - game.y);
   const side = beside ? way : left_way_round(game, lv, x, y, way);
-  if (line_turned_back(game, side) === 1) return 0;   // the line has turned and would turn back: her bed's line holds this press
+  if (line_turned_back(game, side, width) === 1) return 0;   // the line has turned back: her bed's line stands
   out.goal_way = side;
   return stones_left(game, lv, slot);
 }
