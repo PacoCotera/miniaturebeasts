@@ -150,7 +150,7 @@ test('the land beyond in the foot: "toward the Cliffs" on the start map, "the Cl
   place.near = 0;
   const forms = lines_middle(place, 'meadow');
   assert.ok(forms[0].endsWith(' · the Cliffs north'), 'with something to take: it follows the fruit');
-  assert.ok(forms.indexOf('the Cliffs north') > forms.indexOf('2 to take'), 'alone, after what is to take');
+  assert.ok(forms.indexOf('the Cliffs north') < forms.indexOf('2 to take'), 'alone, ahead of the bare count');
   place.left = 0;
   place.sweep = 1;
   place.sweep_way = 1;
@@ -159,8 +159,8 @@ test('the land beyond in the foot: "toward the Cliffs" on the start map, "the Cl
   assert.equal(lines_sweep_need(place), 'the Cliffs north', 'its room is kept, as the stone\'s is');
   place.left = 2;
   const both = lines_middle(place, 'meadow');
-  assert.ok(both.indexOf('2 to take') < both.indexOf('the Cliffs north') && both.indexOf('the Cliffs north') < both.indexOf('stone north'),
-    'a fruit, then the land, then the stone: the order when one must go');
+  assert.ok(both[0].includes('the Cliffs north') && both.indexOf('the Cliffs north') < both.indexOf('stone north'),
+    'the long forms carry both; when one must go, the land stands before the stone\'s short form');
   place.far_kind = -1;
   assert.equal(lines_sweep_need(place), 'stone north');
   assert.ok(lines_middle(place, 'meadow').every((form) => !form.includes('Cliffs')), 'no border place: no word');
