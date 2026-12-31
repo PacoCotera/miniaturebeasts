@@ -119,12 +119,12 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   @media (pointer: coarse) and (orientation: portrait) { #devices:has(#station-view:not([hidden])) #turn-line { display: block; } }
   /* a short landscape window (a phone held sideways; frame-fit.mjs reads the same query): the tabs, Options, the note, Dock and Out share the bar, the panel takes the height below it */
   @media (orientation: landscape) and (max-height: 500px) {
-    #bar { justify-content: flex-start; padding-left: 12px; }
+    #bar { justify-content: flex-start; padding-left: 12px; height: 46px; }
     #bar-in { width: 330px; }
     #devices { justify-content: flex-start; }
-    #companion-view { position: relative; padding-bottom: 12px; }
+    #companion-view { position: relative; padding: 6px 0; }
     #pad { position: absolute; left: 0; top: 0; }
-    #dockrow { position: fixed; top: 4px; margin: 0; height: 44px; z-index: 1; }
+    #dockrow { position: fixed; top: 1px; margin: 0; height: 44px; z-index: 1; }
     #dockrow { right: 12px; width: 264px; }
   }
   [hidden] { display: none !important; }

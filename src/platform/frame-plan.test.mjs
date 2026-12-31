@@ -62,6 +62,25 @@ test('the Station\'s wide tray keeps the D-pad and rooms in the left column and 
   for (const id of ['call', 'back', 'confirm']) assert.ok(tray.keys[id][0] >= width - cols.right);
 });
 
+test('a phone held sideways takes narrower columns whose keys are all at least 44 px, apart and inside', () => {
+  const cols = side_cols(44, true);
+  assert.ok(cols.left + cols.right < side_cols(44).left + side_cols(44).right);
+  const height = side_h(44, true) + 12;
+  const width = cols.left + 500 + cols.right;
+  const tray = side_keys(44, width, height, true);
+  const boxes = Object.values(tray.keys);
+  assert.equal(boxes.length, 11);
+  for (const box of boxes) {
+    assert.ok(inside(box, width, height));
+    assert.ok(box[2] >= 44 && box[3] >= 44);
+  }
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) assert.ok(apart(boxes[i], boxes[j]));
+  for (const id of ['up', 'left', 'right', 'down', 'home', 'research', 'vivarium', 'library']) {
+    assert.ok(tray.keys[id][0] + tray.keys[id][2] <= cols.left);
+  }
+  for (const id of ['call', 'back', 'confirm']) assert.ok(tray.keys[id][0] >= width - cols.right);
+});
+
 test('the hub sits on the pad\'s middle', () => {
   const tray = tray_keys(48, 402);
   assert.deepEqual(tray.hub, [tray.keys.left[0] + 48, tray.keys.left[1], 48, 48]);

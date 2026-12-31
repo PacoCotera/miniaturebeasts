@@ -5,16 +5,18 @@
 // it at the left, the actions at the right.
 const STEPS = [44, 48, 56];
 export const EDGE = 12;
+// a phone held sideways has no width to spare: the key columns' edge is half, and the keys beside the face are the smallest touch size (44)
+export const EDGE_TIGHT = 6;
 export const ROOMS = ['home', 'research', 'vivarium', 'library'];
 
 function r4(x) {
   return Math.round(x / 4) * 4;
 }
 
-export function sizes(step) {
-  const mid = r4(1.2 * step);
-  const big = r4(1.7 * step);
-  const gap = Math.max(8, r4(step / 4));
+export function sizes(step, tight = false) {
+  const mid = tight ? step : r4(1.2 * step);
+  const big = tight ? r4(1.4 * step) : r4(1.7 * step);
+  const gap = tight ? 8 : Math.max(8, r4(step / 4));
   return {
     a: step, cross: 3 * step, mid, big, gap, group: r4(step / 2), rowGap: r4(step / 3),
     clusterW: mid + gap + big, clusterH: Math.max(2 * mid + gap, big),
@@ -74,29 +76,31 @@ export function tray_keys(step, width, station = false) {
 }
 
 // The two key columns beside the Station's face: the D-pad's (with the rooms) and the actions'.
-export function side_cols(step) {
-  const sized = sizes(step);
-  return { left: 2 * EDGE + Math.max(sized.cross, sized.roomsGrid), right: 2 * EDGE + sized.clusterW };
+export function side_cols(step, tight = false) {
+  const sized = sizes(step, tight);
+  const edge = tight ? EDGE_TIGHT : EDGE;
+  return { left: 2 * edge + Math.max(sized.cross, sized.roomsGrid), right: 2 * edge + sized.clusterW };
 }
 
 // The left column's content: the D-pad, a group's gap, the rooms 2 x 2.
-export function side_h(step) {
-  const sized = sizes(step);
+export function side_h(step, tight = false) {
+  const sized = sizes(step, tight);
   return sized.cross + sized.group + sized.roomsGrid;
 }
 
 // Every key's box in a panel `width` x `height` with a key column each side of the face: the D-pad and the rooms 2 x 2 under it at the
 // left, the actions at the right, all centred on the panel's height.
-export function side_keys(step, width, height) {
-  const sized = sizes(step);
-  const cols = side_cols(step);
-  const top = Math.round((height - side_h(step)) / 2);
-  const padX = EDGE + Math.round((cols.left - 2 * EDGE - sized.cross) / 2);
-  const roomsX = EDGE + Math.round((cols.left - 2 * EDGE - sized.roomsGrid) / 2);
+export function side_keys(step, width, height, tight = false) {
+  const sized = sizes(step, tight);
+  const cols = side_cols(step, tight);
+  const edge = tight ? EDGE_TIGHT : EDGE;
+  const top = Math.round((height - side_h(step, tight)) / 2);
+  const padX = edge + Math.round((cols.left - 2 * edge - sized.cross) / 2);
+  const roomsX = edge + Math.round((cols.left - 2 * edge - sized.roomsGrid) / 2);
   const roomsY = top + sized.cross + sized.group;
   const keys = {
     ...pad_keys(step, padX, top),
-    ...cluster_keys(sized, width - cols.right + EDGE, top + Math.round((sized.cross - sized.clusterH) / 2))
+    ...cluster_keys(sized, width - cols.right + edge, top + Math.round((sized.cross - sized.clusterH) / 2))
   };
   ROOMS.forEach((id, i) => {
     keys[id] = [roomsX + (i % 2) * (sized.mid + sized.gap), roomsY + Math.floor(i / 2) * (sized.mid + sized.gap), sized.mid, sized.mid];
