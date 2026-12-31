@@ -255,33 +255,72 @@ function step_down_way(game, lv, fallback) {
 const WAY_DX = [0, 0, 1, 1, 1, 0, -1, -1, -1];
 const WAY_DY = [0, -1, -1, 0, 1, 1, 1, 0, -1];
 
-// Whether a step by (dx, dy) from where he stands walks nearer to the tile the field in SITE_FIELD leads to: the tile can be walked to and
-// its walking distance is shorter than his own, with no rim line across the step (a tile beyond a rim line can lie nearer by another way).
-function step_nears(game, lv, dx, dy) {
+// Whether a step by (dx, dy) from where he stands can be walked now: the tile is in the place, is reached by the field in SITE_FIELD (not
+// water, wall or a tile a creature stands on) and has no rim line across the step.
+function step_open(game, lv, dx, dy) {
   const width = lv.grid.width;
   const nx = game.x + dx;
   const ny = game.y + dy;
   if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height) return 0;
-  const there = SITE_FIELD[ny * width + nx];
-  return there >= 0 && there < SITE_FIELD[game.y * width + game.x] && sites_rim_refuses(lv, game.x, game.y, nx, ny) === 0 ? 1 : 0;
+  return SITE_FIELD[ny * width + nx] >= 0 && sites_rim_refuses(lv, game.x, game.y, nx, ny) === 0 ? 1 : 0;
+}
+
+// Whether a step by (dx, dy) from where he stands walks nearer to the tile the field in SITE_FIELD leads to: the step can be walked and its
+// walking distance is shorter than his own, with no rim line across the step (a tile beyond a rim line can lie nearer by another way).
+function step_nears(game, lv, dx, dy) {
+  const here = SITE_FIELD[game.y * lv.grid.width + game.x];
+  return step_open(game, lv, dx, dy) === 1 && SITE_FIELD[(game.y + dy) * lv.grid.width + game.x + dx] < here ? 1 : 0;
+}
+
+// The plain side of a step along one axis: N, S, W or E.
+function leg_side(dx, dy) {
+  return dx === 0 ? (dy > 0 ? WAY_S : WAY_N) : (dx > 0 ? WAY_E : WAY_W);
+}
+
+// Whether a step by (dx, dy) can be taken now: open (step_open) and no creature of his place stands on the tile (a hiding one lets him on).
+function step_free(game, lv, dx, dy) {
+  const here = game_here(game);
+  for (let i = 0; i < here.cr_n; i++) if (here.cr_hide[i] === 0 && here.cr_x[i] === game.x + dx && here.cr_y[i] === game.y + dy) return 0;
+  return step_open(game, lv, dx, dy);
+}
+
+// The side for `way` (one leg of it brings him nearer): a corner with one of its two legs he cannot take now (water, wall, a creature's
+// tile) gives the other leg's plain side when that leg brings him nearer; both legs free (or a plain side), the way as it is.
+function open_leg_way(game, lv, dx, dy, way) {
+  if (dx === 0 || dy === 0) return way;
+  const free_x = step_free(game, lv, dx, 0);
+  if (free_x === step_free(game, lv, 0, dy)) return way;
+  const leg_dx = free_x === 1 ? dx : 0;
+  const leg_dy = free_x === 1 ? 0 : dy;
+  return step_nears(game, lv, leg_dx, leg_dy) === 1 ? leg_side(leg_dx, leg_dy) : way;
+}
+
+// REACHED marks the tiles the creatures of his place stand on now, but not a hiding one's: he may step onto it (a scratch every other walk
+// fills again before it reads it).
+function creatures_close(game, lv) {
+  const here = game_here(game);
+  REACHED.fill(0);
+  for (let i = 0; i < here.cr_n; i++) {
+    if (here.cr_hide[i] === 0) REACHED[here.cr_y[i] * lv.grid.width + here.cr_x[i]] = 1;
+  }
 }
 
 // The side a line gives toward the FIXED tile (col, row) in his own place, from the compass side `way`: the compass while a step that way
-// (either leg of a corner) can be walked and brings him nearer by the walking field, else the side of the first step of the walking way
-// round water, wall or edge. Every step of the walking way brings him nearer, so the line never turns back while he walks round. The
-// compass when no walking way exists, and WAY_CLOSE stays. The tiles the creatures of his place stand on now are closed, so the first step
-// is never one a press would refuse ("A Loika is there"); when no way is left with them closed, the way is asked with them open.
+// (either leg of a corner) can be walked and brings him nearer by the walking field, a corner with one leg he cannot take giving the other
+// leg's plain side; else the side of the first step of the walking way round water, wall or edge. Every step of the walking way brings him
+// nearer, so the line never turns back while he walks round. The compass when no walking way exists, and WAY_CLOSE stays. The tiles the
+// creatures of his place stand on now (not one hiding in a hole) are closed, so the first step is never one a press would refuse
+// ("A Loika is there"); when no way is left with them closed, the way is asked with them open.
 export function left_way_round(game, lv, col, row, way) {
   if (way === WAY_CLOSE) return way;
-  const here = game_here(game);
-  REACHED.fill(0);   // a scratch every other walk fills again before it reads it
-  for (let i = 0; i < here.cr_n; i++) REACHED[here.cr_y[i] * lv.grid.width + here.cr_x[i]] = 1;
+  creatures_close(game, lv);
   sites_field(lv, col, row, REACHED, SITE_FIELD);
   if (SITE_FIELD[game.y * lv.grid.width + game.x] < 0) sites_field(lv, col, row, null, SITE_FIELD);
   if (SITE_FIELD[game.y * lv.grid.width + game.x] < 0) return way;
   const dx = WAY_DX[way];
   const dy = WAY_DY[way];
-  if ((dx !== 0 && step_nears(game, lv, dx, 0) === 1) || (dy !== 0 && step_nears(game, lv, 0, dy) === 1)) return way;
+  const nears = (dx !== 0 && step_nears(game, lv, dx, 0) === 1) || (dy !== 0 && step_nears(game, lv, 0, dy) === 1);
+  if (nears) return open_leg_way(game, lv, dx, dy, way);
   return step_down_way(game, lv, way);
 }
 
