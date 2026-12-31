@@ -60,6 +60,22 @@ test("the foot names the young one that grows up nearest, never one already grow
   assert.equal(foot(), "Nina grows up in 45 minutes", "the same minute: the one hatched first");
 });
 
+test("the foot with one young one of each of two kinds, the Companion out, names the nearer one when nobody is grown", () => {
+  const st = S.freshSt("w1", 3, 1_000_000); S.normalize(st); st.e = 99; st.d = 99; st.s = 99; st.firstMibi = false;
+  const [a] = S.seedAdults(st, "S01", 5, 1, settings).mibis, [b] = S.seedAdults(st, "S02", 6, 1, settings).mibis;
+  a.name = "Tita"; b.name = "Nina";
+  const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 };
+  const foot = (docked) => goalWords(S.goalKey(st, sv, settings), docked, frameSpec).text;
+  for (const m of [a, b]) { m.born = st.turn; delete m.grownTurn; }
+  a.growAt = Date.now() + 60 * MIN; b.growAt = Date.now() + 20 * MIN;
+  assert.equal(foot(false), "Nina grows up in 20 minutes", "two kinds, one young one each: the nearer, as her card says");
+  assert.equal(foot(true), "Go out with the Companion", "docked: unchanged");
+  a.growAt = Date.now() + 10 * MIN;
+  assert.equal(foot(false), "Tita grows up in 10 minutes", "the other way round: the nearer");
+  a.growAt = Date.now() - MIN;
+  assert.equal(S.goalKey(st, sv, settings).name, "Tita", "one grown: the first in the list, as before");
+});
+
 test("owner #165: the Companion header, out, findPod with no species reads 'Find a pod', not 'Go out with the Companion'", () => {
   const goal = { key: "pair", step: { key: "findPod" } };
   assert.equal(companionWords(goal, frameSpec).text, "Find a pod");
