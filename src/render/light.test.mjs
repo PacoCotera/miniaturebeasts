@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lamp_hit, lamp_for, light_new, light_set, light_hero } from './light.mjs';
+import { lamp_hit, lamp_for, light_new, light_set, light_hero, night_cross_of } from './light.mjs';
 import { walkart_load } from '../store/walkart.mjs';
 import { light_load } from '../store/light.mjs';
 import { PACK_OK } from '../store/pack.mjs';
@@ -155,4 +155,13 @@ test('a sprite laid through the lamp goes dark past it as the ground does, and i
     }
   }
   assert.ok(dark > 0 && lit > 0, 'dark ' + dark + ' lit ' + lit);
+});
+
+test('the night is most of a change in the second half of the way into the night and the first half of the way out of it', () => {
+  const at = (spent) => night_cross_of(spent);
+  assert.deepEqual([1500, 1600, 1619].map(at), [0, 0, 0], 'the dusk picture is most of the frame');
+  assert.deepEqual([1620, 1649].map(at), [1, 1]);
+  assert.deepEqual([1650, 1700, 1739].map(at), [0, 0, 0], 'night: no change on');
+  assert.deepEqual([1740, 1769].map(at), [1, 1]);
+  assert.deepEqual([1770, 1799, 0, 100].map(at), [0, 0, 0, 0], 'the dawn picture is most of the frame');
 });
