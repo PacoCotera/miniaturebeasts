@@ -201,5 +201,6 @@ test('the check button reads "Keep still · until <part>" at camp', () => {
   assert.equal(lines_check(st), 'Keep still · until afternoon');
   assert.equal(lines_check({ ...st, goal: GOAL_POD, part: 2 }), 'Keep still · until afternoon');   // a pod lying by day: as today
   assert.equal(lines_check({ ...st, goal: GOAL_POD, part: 5 }), 'Leave her until dawn');   // at night the press leaves her
+  assert.equal(lines_check({ ...st, goal: GOAL_POD, part: 0 }), 'Leave her until morning');   // at dawn her pod still lies
   assert.equal(lines_check({ ...st, part: 5 }), 'Keep still · until dawn');
 });

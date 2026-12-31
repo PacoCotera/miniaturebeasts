@@ -35,7 +35,7 @@ import { bed_kept, bed_near, bed_side } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
-import { fed_keeps, follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
+import { fed_keeps, follow_fed, follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -180,7 +180,7 @@ export function goal_fill(out, game, lv = null) {
   out.goal_id = id;
   // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's
   // place); from anywhere else it falls through to the last-seen line, as it was, and never reads a bare "Tonight she sleeps"
-  if (game.night.fed[id]) { goal_fed_line(out, game, lv, id); return; }
+  if (follow_fed(game, id)) { goal_fed_line(out, game, lv, id); return; }
   if (last_seen_fill(out, game, lv, id) === 1) return;
   out.goal = GOAL_FEED;
 }

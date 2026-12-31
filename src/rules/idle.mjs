@@ -31,6 +31,8 @@ import { marks_near } from './marks.mjs';
 import { partner_dig_check, partner_dig_press } from './partner-dig.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
 import { landmark_rest } from './keep.mjs';
+import { hold_pod_room } from './hold.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 const TARGET_NONE = 0;
 const TARGET_POD = 1;
@@ -44,13 +46,14 @@ const TARGET_BEAT = 6;
 // and the way for the words).
 const target = { kind: TARGET_NONE, x: 0, y: 0, way: 0 };
 
-// The nearest pod in view (Manhattan distance; the first of the nearest in the place's list wins a tie).
-function target_pod(game, lv) {
+// The nearest pod in view (Manhattan distance; the first of the nearest in the place's list wins a tie); `hers`: only a Loika's pod.
+function target_pod(game, lv, hers) {
   const pl = game_here(game);
   let best = -1;
   let best_d = 0;
   for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] !== 0 || !seen_is_seen(game, lv, pl.pod.x[i], pl.pod.y[i])) continue;
+    if (hers === 1 && pl.pod.loika[i] === NO_LOIKA) continue;
     const distance = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
     if (distance === 0) continue;   // none under his own feet (a hidden pod does not stop the step): there is no way to face it
     if (best < 0 || distance < best_d) { best = i; best_d = distance; }
@@ -99,12 +102,14 @@ function target_stone_mark(game, lv) {
   return 1;
 }
 
-// The next thing to face, in the reference's order of nextThing: a pod in view while the Case holds none, then a strike mark or a stone,
-// then the lead, then the start.
+// The next thing to face, in the reference's order of nextThing: a pod in view while the Case holds none (with a pod in the Case and a
+// cradle free, only a Loika's pod: hers is takeable whatever the Case holds), then a strike mark or a stone, then the lead, then the
+// start, which is where the walk began.
 function target_next(game, world, lv) {
   target.kind = TARGET_NONE;
   target.way = 0;
-  if (game.hold.pod_n === 0 && (target_pod(game, lv) || target_beat(game, world))) return;
+  const held = game.hold.pod_n > 0;
+  if (held ? hold_pod_room(game) === 1 && target_pod(game, lv, 1) : target_pod(game, lv, 0) || target_beat(game, world)) return;
   if (target_stone_mark(game, lv)) return;
   const lead = idle_lead(game, world, lv);
   if (lead !== 0) {
