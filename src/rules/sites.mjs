@@ -25,7 +25,7 @@ const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site 
 // and left behind within one call.
 const PLACE_N = PLACE_MAX_W * PLACE_MAX_H;
 const QUEUE = new Int16Array(PLACE_N);   // the walks' queue of tiles
-const REACHED = new Uint8Array(PLACE_N);   // sites_walkable: ground walked from the ways in
+export const REACHED = new Uint8Array(PLACE_N);   // sites_walkable: ground walked from the ways in (also left_way_round's creature tiles)
 export const SITE_FIELD = new Int16Array(PLACE_N);   // sites_walkable: the walking distance from one site (also left_feed_fruit's scratch)
 const SITES_ALL = sites_new();   // sites_walkable: the sites of the place, then the ones kept
 const SITES_KEEP = sites_new();
