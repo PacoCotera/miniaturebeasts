@@ -73,6 +73,8 @@ export const DIG_DAY_BIT = 2;
 export const TELL_FIRST_STOP = 32;
 // The tell's note says what is still to learn in its first three bits and who told above them (her id + 1), for the words' first name.
 export const TELL_WHO_SHIFT = 3;
+// A beat's row carries this when his next press takes her up from where he stands (her nap's fourth beat, rules/nap.mjs nap_takes_her).
+export const BEAT_TAKES_HER = 64;
 // An Azkon's standing firm is once a day: its bit of her day's record (night.sleep) is set when it begins; her lumbering has the next.
 export const PLANT_DAY_BIT = 1;
 export const LUMBER_DAY_BIT = 2;

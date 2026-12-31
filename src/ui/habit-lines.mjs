@@ -5,12 +5,12 @@ import {
   WORD_TELL, WORD_TELL_NAMED, WORD_TELL_LEAD, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
   WORD_TELL_KEEP, WORD_TELL_NEAR, WORD_KEPT_WILD, WORD_TELL_FIRST, WORD_TELL_FIRST_NAMED, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
-  WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
+  WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM, WORD_BEAT_TAKES_HER,
 } from '../data/habit-words.mjs';
 import {
   HAB_SLEEP, HAB_N, HAB_NONE, TELL_FIRST_STOP, habit_row, item_noun, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
   NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
-  NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
+  NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, BEAT_TAKES_HER,
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
@@ -61,7 +61,8 @@ export function habit_tell_line(st) {
 
 // msg_a: the beat (the low three bits) and who it is about (her id + 1, above them), as the tell's.
 export function habit_beat_line(st) {
-  return WORD_BEAT[st.msg_b][st.msg_a & 7];
+  const line = WORD_BEAT[st.msg_b & ~BEAT_TAKES_HER][st.msg_a & 7];
+  return (st.msg_b & BEAT_TAKES_HER) !== 0 ? line + WORD_BEAT_TAKES_HER : line;
 }
 
 export function habit_lost_line() {

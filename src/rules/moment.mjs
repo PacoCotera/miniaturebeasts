@@ -17,7 +17,7 @@ import {
   SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_UNTUVA, SP_AZKON, SP_WICKLE, MOMENT_CALM, MOMENT_WARM, sp_naps,
 } from '../data/species.mjs';
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
-import { HAB_NAP } from '../data/habit.mjs';
+import { HAB_NAP, ROW_NAP, BEATS, BEAT_TAKES_HER } from '../data/habit.mjs';
 import { NAP_CURL_BEAT } from '../data/nap.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
@@ -35,7 +35,7 @@ import { dice_draw_isii } from './dice.mjs';
 import { free_around } from './stand.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { hold_mat_add } from './hold.mjs';
-import { nap_down, nap_tick } from './nap.mjs';
+import { nap_down, nap_tick, nap_takes_her } from './nap.mjs';
 import { bed_told } from './bed.mjs';
 import { round_mark, round_places_eats } from './round.mjs';
 
@@ -194,6 +194,11 @@ export function moment_nap_start(game, level, i, round) {
 export function moment_nap_slept(game, level, i, round) {
   nap_full(game, i, round);
   nap_pod(game, level, i);
+}
+
+// What her nap's fourth beat adds to its note's row (the beat `beats` of habit row `row`): BEAT_TAKES_HER when his next press takes her up.
+export function moment_beat_takes(game, i, row, beats) {
+  return row === ROW_NAP && beats === BEATS - 1 && nap_takes_her(game, i) ? BEAT_TAKES_HER : 0;
 }
 
 // Her nap is recorded as her round's (`round` 1: ROUND_NAPPING) or not.
