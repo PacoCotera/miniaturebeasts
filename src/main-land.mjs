@@ -6,6 +6,8 @@
 import { land_need, land_missing } from './store/land.mjs';
 import { land_fetch } from './main-load.mjs';
 import { LOAD_OK } from './data/load.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM } from './data/codes.mjs';
+import { PHASE_MAP } from './data/expedition.mjs';
 import { fit_added } from './rules/fit.mjs';
 import { far_hold_cells } from './rules/far-hold.mjs';
 import { boot_land_wait, boot_land_done, boot_failed } from './main-boot.mjs';
@@ -84,10 +86,19 @@ export function land_ahead() {
   pull(held.set);
 }
 
-// A key is about to be pressed: 1 when it is an arrow (arrow = 1) and the place it may step into is not in yet (the key is held back and
-// pressed again when it is), else 0. Any key pressed while the wait is up is spent on it.
-export function land_key_held(key, arrow) {
-  if (held.set === null || waiting === 1 || arrow === 0 || (gap(1).length === 0 && far_gap().length === 0)) return waiting;
+// The places a key needs in: 1 for an arrow (the place it may step into), 2 for Go in on the reach view (every place in the
+// Probe's reach: the tile it lands on has a walk back), else 0.
+function key_needs(action) {
+  if (action >= ACT_UP && action <= ACT_RIGHT) return 1;
+  return action === ACT_CONFIRM && held.play.game.phase === PHASE_MAP ? 2 : 0;
+}
+
+// A key is about to be pressed: 1 when the place it needs is not in yet (the key is held back and pressed again when it is), else 0.
+// Any key pressed while the wait is up is spent on it.
+export function land_key_held(key, action) {
+  const needs = key_needs(action);
+  if (held.set === null || waiting === 1 || needs === 0) return waiting;
+  if (gap(needs === 1 ? 1 : 0).length === 0 && far_gap().length === 0) return waiting;
   waiting = 1;
   held_key = key;
   boot_land_wait();

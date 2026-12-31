@@ -76,6 +76,21 @@ test('in a place a game wants its cell and the cells round it that the reach cov
   assert.deepEqual(land_need(g, realm, has), has[196] === 1 ? [196] : []);
 });
 
+test('on the reach view a game wants every place in reach; an arrow only the cell and its sides', () => {
+  const realm = empty_set().world.realm;
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  g.cell = 196;
+  g.start_cell = 196;
+  g.range = 2;
+  const reach = [];
+  for (let c = 0; c < has.length; c++) {
+    if (has[c] === 1 && Math.abs((c % 16) - (196 % 16)) <= 2 && Math.abs(((c / 16) | 0) - ((196 / 16) | 0)) <= 2) reach.push(c);
+  }
+  assert.deepEqual(land_need(g, realm, has).sort((a, b) => a - b), reach);
+  assert.ok(land_need(g, realm, has, 1).length < reach.length);
+});
+
 test('what is missing is what the world does not hold yet', () => {
   const set = empty_set();
   assert.deepEqual(land_missing(set.world, [195, 196, 197]), [195, 196, 197]);
