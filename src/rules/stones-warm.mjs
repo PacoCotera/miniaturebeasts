@@ -96,7 +96,7 @@ function cell_in_reach(realm, cell) {
 }
 
 const CHARGED_FIT = { from: 0, to: 0 };
-const CHARGED_STAND = { ch: 0, drawn: 0, turn: 0 };   // what a stone stands as in the turn `turn`
+const CHARGED_STAND = { ch: 0, drawn: 0, turn: 0 };   // what a stone stands as (the turn is read only by the callers that ask warmth)
 
 // Does a stone of the place of `cell` hold a storm charge (the reference's cellSigns, :1434): the place's stones of the fit in force, a
 // held place's by what it kept, any other by the far-place record or what the stone was made with. A cell with no place has none. The
@@ -104,7 +104,6 @@ const CHARGED_STAND = { ch: 0, drawn: 0, turn: 0 };   // what a stone stands as 
 export function stones_charged(game, world, cell, start = game.start_cell, range = game.range) {
   if (cell_in_reach(world.realm, cell) === 0 || world.stones.has[cell] === 0) return 0;
   stones_fit_range(world, cell, start, range, CHARGED_FIT);
-  CHARGED_STAND.turn = game.trip.turn;
   for (let i = CHARGED_FIT.from; i < CHARGED_FIT.to; i++) {
     stone_stand(game, world, cell, i, CHARGED_STAND);
     if (CHARGED_STAND.ch > 0) return 1;
@@ -118,11 +117,11 @@ export function stones_warm(game, world, cell) {
   if (cell_in_reach(world.realm, cell) === 0 || world.stones.has[cell] === 0) return 0;
   stones_fit_range(world, cell, game.start_cell, game.range, CHARGED_FIT);
   let warm = 0;
-  CHARGED_STAND.turn = game.trip.turn;
+  const stand = { ch: 0, drawn: 0, turn: game.trip.turn };
   for (let i = CHARGED_FIT.from; i < CHARGED_FIT.to; i++) {
-    stone_stand(game, world, cell, i, CHARGED_STAND);
-    if (CHARGED_STAND.ch > 0) return 0;
-    warm |= stone_gives(game, world, cell, i, CHARGED_STAND);
+    stone_stand(game, world, cell, i, stand);
+    if (stand.ch > 0) return 0;
+    warm |= stone_gives(game, world, cell, i, stand);
   }
   return warm;
 }
