@@ -238,8 +238,7 @@ function set_out(game, world) {
 function go_in(game, world) {
   const slot = world_slot(world, game.cell);
   if (slot < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
-  // on the flag's land and away from the flag's place: the tiles with a walk back to it; a place with none is not gone into (water has
-  // its own line)
+  // on the flag's land, away from the flag's place: the tiles with a walk back to it; a place with none is refused (water: its own line)
   const away = world === game.world && game.cell !== game.start_cell;
   const back = away ? joined_tiles(game, world)[slot] : null;
   if (away && joined_back(game.cell) === 0) {
