@@ -10,6 +10,8 @@ import { HER_STATE_NONE, HER_STATE_FED, HER_STATE_CASE, HER_STATE_HOME, HER_POD_
 import { MAP_W, MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
+import { dock_known_add } from '../state/dock.mjs';
+import { WORD_HER_HOW } from '../data/her.mjs';
 import { night_rec_set } from '../state/night.mjs';
 import { hold_sample_put } from '../state/hold.mjs';
 import { HER_HABIT_HELD } from '../data/her.mjs';
@@ -164,4 +166,23 @@ test("her page's habits: her record of each habit with a range noted, and whethe
 test('the screen names no one when no one is in sight', () => {
   const g = game_new();
   assert.equal(her_screen(g), -1);
+});
+
+test('her record names her kind for the line under where she keeps only once the Station knows the kind', () => {
+  const g = game_new();
+  g.start_cell = START;
+  g.cell = START;
+  g.exp_n = 1;
+  const UNTUVA = 2;
+  night_met_add(g.night, 9, (UNTUVA << 8) | 1);
+  her_met(g, realm, 9);
+  const out = her_record_new();
+  her_fill(out, g, realm, 9);
+  assert.equal(out.how, -1);
+  dock_known_add(g.dock, UNTUVA);
+  her_fill(out, g, realm, 9);
+  assert.equal(out.how, UNTUVA);
+  assert.ok(WORD_HER_HOW.has(out.how));
+  assert.equal(WORD_HER_HOW.has(0), false);   // the Loika's and the Rupar's say nothing yet (their drafts were not true to the code)
+  assert.equal(WORD_HER_HOW.has(7), false);
 });

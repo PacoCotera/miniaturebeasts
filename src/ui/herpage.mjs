@@ -16,7 +16,7 @@ import {
   HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY,
   HER_POD_MIN_Y, HER_POD_GAP, HER_KEEP_X, HER_KEEP_ROW_X, HER_KEEP_ROW_ROOM, HER_KEEP_PAW_X, HER_KEEP_LINE_H, HER_KEEP_END_Y,
   HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X, YOUNG_HEAD_GAP, YOUNG_H, YOUNG_X, YOUNG_BAR_RIGHT, YOUNG_BAR_Y, YOUNG_BAR_STEP,
-  HER_FOCUS_FIND, HER_FOCUS_TINT, HER_FOCUS_EYES, SHARPEN_PRICE, SHARP_DONE, SHARP_SHORT,
+  HER_KEEP_HOW_ROOM, WORD_HER_HOW, HER_FOCUS_FIND, HER_FOCUS_TINT, HER_FOCUS_EYES, SHARPEN_PRICE, SHARP_DONE, SHARP_SHORT,
   HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
@@ -53,7 +53,7 @@ const BRACKET_H = 44;      // a bar with its end words
 const state = { open: 0, id: -1, focus: HER_FOCUS_FIND, young_on: 0, said: [] };   // said: the message's lines, [] for none
 const keep_at = { first: -1 };   // the first part of the haunt row keep_words last made
 const ui = {
-  root: 0, top: null, day: null, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, keep_row: [],
+  root: 0, top: null, day: null, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, how: 0, keep_row: [],
   keep_pic: [], keep_paw: [], brackets: [],
   line: 0, row: null, art: null, text: [],
 };
@@ -105,6 +105,7 @@ function keeps_build(root, art) {
   ui.pod = type_label_make(root, COL_SOIL, TYPE_NORMAL);
   ui.keeps = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.keep_rule = rect_make(root, { x: 16, y: SCREEN_H, w: 418, h: 1 }, COL_SAND);
+  ui.how = type_label_make(root, COL_BARK, TYPE_NORMAL);
   for (let i = 0; i < DAY_PART_N; i++) {
     ui.keep_row.push(type_label_make(root, COL_SOIL, TYPE_NORMAL));
     ui.keep_pic.push(image_make(root, art.margin[0], HER_KEEP_X, SCREEN_H));
@@ -312,13 +313,28 @@ function keep_row_show(rec, i, y) {
   return shown ? 1 : 0;
 }
 
-// Where she keeps, below the pod: the header and its rule, then a row for each haunt; a row that names parts of day ends in the paw sign.
-// Returns where the page ends below it.
+// The line of how her kind comes to him, under the header at y (below the screen when the header is left out), once the Station knows the
+// kind (none for a kind with no words yet). Returns the room it takes.
+function how_show(rec, y) {
+  const how = WORD_HER_HOW.get(rec.how) ?? '';
+  const said = how !== '' && y < SCREEN_H;
+  put(ui.how, said ? type_clip(type_clean(how), HER_KEEP_HOW_ROOM, 0) : '', HER_KEEP_X, said ? y : SCREEN_H);
+  return said ? HER_KEEP_LINE_H : 0;
+}
+
+// Is there anything to say under the header at y, with room for a first row above the foot.
+function keeps_any(rec, y) {
+  return (rec.keep_n > 0 || WORD_HER_HOW.has(rec.how)) && y + 28 <= HER_KEEP_END_Y ? 1 : 0;
+}
+
+// Where she keeps, below the pod: the header and its rule, the line of how her kind comes, then a row for each haunt; a row that names
+// parts of day ends in the paw sign. Returns where the page ends below it.
 function keeps_show(rec, y) {
-  const any = rec.keep_n > 0 && y + 28 <= HER_KEEP_END_Y;   // left out, header and rows, when not even the first row fits above the foot
+  const any = keeps_any(rec, y);   // left out, header and rows, when not even the first row fits above the foot
   put(ui.keeps, any ? WORD_HER_KEEPS : '', HER_KEEP_X, any ? y : SCREEN_H);
   lv.obj_set_pos(ui.keep_rule, 16, any ? y + 22 : SCREEN_H);
   y += 28;
+  y += how_show(rec, any ? y : SCREEN_H);
   for (let i = 0; i < DAY_PART_N; i++) y += keep_row_show(rec, i, any ? y : SCREEN_H) * HER_KEEP_LINE_H;
   return any ? y : y - 28;
 }

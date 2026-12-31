@@ -1,6 +1,6 @@
 // Her page: where each piece stands (the reference's drawHer and faceFrame, commit f901589, on its 450 x 600 screen) and the codes of
 // what she says. Plain numbers only.
-import { SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from './species.mjs';
+import { SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from './species.mjs';
 
 // The state line (the reference's herState): none, fed today, asleep in her pod, her pod in the Case.
 export const HER_STATE_NONE = 0;
@@ -73,6 +73,19 @@ export const HER_BLOCK_GAP = 18;
 export const HER_KEEP_X = 22;
 export const HER_KEEP_ROW_X = 58;
 export const HER_KEEP_ROW_ROOM = 330;
+// One line under the header once her kind is known at the Station: how her kind comes to him (the editor's words, bus 5eae483e6d). A kind
+// with no word has no line. The Loika's draft said she sleeps where she fed, but she sleeps at her bed, a haunt of her own (rules/bed.mjs);
+// the Rupar's said she naps by her den, but her meal and her nap are at her fruit bush (rules/round.mjs round_places_eats). Neither is
+// shown until the editor words it true. The Tuliko's is the editor's shorter form: the longer one did not fit the page whole.
+export const WORD_HER_HOW = new Map([
+  [SP_UNTUVA, 'Naps after her own meal · a short nap'],
+  [SP_TUIKIS, 'Shy · settles at dusk when you keep well back'],
+  [SP_AZKON, 'Eats fruit left beside her · then naps'],
+  [SP_PEPLOS, 'Settles in fog when you keep still'],
+  [SP_WICKLE, 'Gazes long at dusk · settles if watched'],
+  [SP_TULIKO, 'Airs after rain · settles if watched'],
+]);
+export const HER_KEEP_HOW_ROOM = 418;   // the line of how her kind comes: x 22 to x 440, 4 short of the paper's edge
 export const HER_KEEP_PAW_X = 408;
 export const HER_KEEP_LINE_H = 24;
 export const HER_KEEP_END_Y = 542;
