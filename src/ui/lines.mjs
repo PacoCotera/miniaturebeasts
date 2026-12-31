@@ -153,7 +153,8 @@ function far_words(st) {
 }
 
 // The forms with the border place's words (the land across) in them: each of the first `count` forms with those words after it where
-// there is room, `also` (forms that carry them with something short), those words alone, then the rest.
+// there is room, `also` (forms that carry them with something short), those words alone, then the rest: with nothing to take, the place
+// and a stone read out of sight give way to the land across, whole or short.
 function with_far(forms, far, count, also = []) {
   if (far === '') return forms;
   const near = forms.slice(0, count).flatMap((form) => [form + MID + far, form]);
@@ -163,7 +164,8 @@ function with_far(forms, far, count, also = []) {
 // The place's forms, longest first. A border place's words (the land across, far_words) come after the long forms (the place, the way to
 // the fruit, a stone read out of sight) and before the bare count "N to take" and the stone's short form: they win over those two when
 // the line must choose. With no border place, a stone or beat out of sight with things to take keeps its words (they never drop,
-// "N to take" and the place give way first); otherwise the sweep's short form comes last before nothing.
+// "N to take" and the place give way first); otherwise the sweep's short form comes last before nothing. With nothing to take the land
+// across stands before the stone's long form too.
 function place_forms(st, land) {
   const take = place_line(st, 1);
   const far = far_words(st);
@@ -176,7 +178,7 @@ function place_forms(st, land) {
   }
   const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
   // the sweep's read, short, before nothing; a warm stone's last form keeps "warm"
-  return with_far([...forms, ...(st.sweep !== 0 ? sweep_forms(st) : [])], far, st.left > 0 ? 1 : 4, st.left > 0 ? [take + MID + far] : []);
+  return with_far([...forms, ...(st.sweep !== 0 ? sweep_forms(st) : [])], far, st.left > 0 ? 1 : 0, st.left > 0 ? [take + MID + far] : [forms[0] + MID + far]);
 }
 
 function middle_forms(st, land) {
