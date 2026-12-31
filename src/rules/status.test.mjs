@@ -14,7 +14,7 @@ import {
   game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here, game_place,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_fed_clear, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
-import { hold_pod_put_her, podw_put_her } from '../state/hold.mjs';
+import { hold_pod_put_her, podw_put_her, podw_set_night } from '../state/hold.mjs';
 import { her_keep_put, her_keep_place, her_follow_put, her_seen_put, her_fruit_put } from '../state/her.mjs';
 import { lines_goal } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -25,7 +25,7 @@ import { GOAL_POD, GOAL_FRUIT, LAST_NO_WAY, MSG_TAKE_ASK } from '../data/codes.m
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
-import { NO_LOIKA } from '../data/night.mjs';
+import { NO_LOIKA, NAP_ASLEEP } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW, WAY_E, WAY_W } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';
@@ -341,6 +341,17 @@ test('goal: at dawn, the fed list emptied by the night, her pod still lies and i
   assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_POD, 8, WAY_S]);
   assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Take her up · south');
   game_light_spend(g, PART_FROM[PART_MORNING]);   // her pod opens at morning
+  status_fill(out, g, lv);
+  assert.notEqual(out.goal, GOAL_POD);
+});
+
+test('goal: at dawn a nap pod of one he never fed is not "Take her up"', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  podw_put_her(game_here(g).pod, 4, 6, { ground: 0, how: 0, loika: 8, bx: 4, by: 6 });
+  podw_set_night(game_here(g).pod, 0, NAP_ASLEEP + 5);
+  const out = status_new();
   status_fill(out, g, lv);
   assert.notEqual(out.goal, GOAL_POD);
 });

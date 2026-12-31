@@ -15,7 +15,7 @@ import { HAB_NONE, GOT_COAT, GOT_FACE, GOT_PLACE, TELL_RANGE } from '../data/hab
 import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { camera_shown_has } from './camera.mjs';
-import { ID_MAX } from '../data/night.mjs';
+import { ID_MAX, NAP_ASLEEP } from '../data/night.mjs';
 
 const faced = front_new();
 
@@ -39,9 +39,11 @@ const SQUARES = GOT_COAT | GOT_FACE | GOT_PLACE;   // the three squares of a hab
 const lying = { cell: 0, row: 0 };
 
 // Was Loika `id` fed today, or is it dawn and her pod from the night that turned still lies? (The fed list is emptied when the night
-// turns; her pod opens at morning, rules/night.mjs night_wake.) Her pod is hers to take until then.
+// turns; her pod opens at morning, rules/night.mjs night_wake.) Her pod is hers to take until then. A nap pod is not the night's: one
+// he never fed does not keep the line.
 export function follow_fed(game, id) {
-  return game.night.fed[id] !== 0 || (at_dawn(game) && follow_pod_of(game, id, lying) === 1);
+  if (game.night.fed[id] !== 0) return true;
+  return at_dawn(game) && follow_pod_of(game, id, lying) === 1 && game.place[lying.cell].pod.night[lying.row] <= NAP_ASLEEP;
 }
 
 // The Loika fed today whose pod lies on the ground and is not yet taken up: from nightfall until he takes her up or first light she comes

@@ -32,6 +32,7 @@ import { partner_dig_check, partner_dig_press } from './partner-dig.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
 import { landmark_rest } from './keep.mjs';
 import { hold_pod_room } from './hold.mjs';
+import { at_night, at_dawn } from '../state/night.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
 const TARGET_NONE = 0;
@@ -102,14 +103,19 @@ function target_stone_mark(game, lv) {
   return 1;
 }
 
+// With a pod in the Case: at night or dawn, with a cradle free, her pod in view is a target.
+function target_pod_held(game, lv) {
+  return (at_night(game) || at_dawn(game)) && hold_pod_room(game) === 1 && target_pod(game, lv, 1);
+}
+
 // The next thing to face, in the reference's order of nextThing: a pod in view while the Case holds none (with a pod in the Case and a
-// cradle free, only a Loika's pod: hers is takeable whatever the Case holds), then a strike mark or a stone, then the lead, then the
-// start, which is where the walk began.
+// cradle free, at night or dawn only a Loika's pod: hers is takeable whatever the Case holds), then a strike mark or a stone, then the
+// lead, then the start, which is where the walk began.
 function target_next(game, world, lv) {
   target.kind = TARGET_NONE;
   target.way = 0;
   const held = game.hold.pod_n > 0;
-  if (held ? hold_pod_room(game) === 1 && target_pod(game, lv, 1) : target_pod(game, lv, 0) || target_beat(game, world)) return;
+  if (held ? target_pod_held(game, lv) : target_pod(game, lv, 0) || target_beat(game, world)) return;
   if (target_stone_mark(game, lv)) return;
   const lead = idle_lead(game, world, lv);
   if (lead !== 0) {

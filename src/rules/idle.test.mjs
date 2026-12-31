@@ -6,7 +6,7 @@ import { idle_way_of, idle_face_of } from './idle-way.mjs';
 import { idle_way } from './idle.mjs';
 import { finds_action } from './finds.mjs';
 import { press_action } from './press.mjs';
-import { game_new, game_set_pos, game_set_cell, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_set_facing, game_set_carry, game_here, game_light_spend } from '../state/game.mjs';
 import { podw_put, podw_put_her, hold_pod_put_her } from '../state/hold.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { game_cr_move, game_cr_hide, game_cr_state } from '../state/creature-turn.mjs';
@@ -18,7 +18,7 @@ import { level_make } from '../store/level.mjs';
 import { HOW_SLAB, HOLD_PODS } from '../data/hold.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
-import { COST_WAIT } from '../data/day.mjs';
+import { COST_WAIT, PART_FROM, PART_NIGHT } from '../data/day.mjs';
 import { CHECK_FACE_MARK } from '../data/codes.mjs';
 import { ACT_CONFIRM, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_PRESS_TREE, MSG_PRESS_BUMP, CHECK_NEEDS_TULIKO, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import {
@@ -104,6 +104,20 @@ test('a pod in the Case: her pod in view is still faced while a cradle is free; 
   while (g.hold.pod_n < HOLD_PODS) hold_pod_put_her(g.hold, g.hold.pod_n, held);
   game_set_facing(g, DIR_UP);
   assert.equal(finds_action(g, lv), CHECK_STILL);   // no cradle free: as before
+});
+
+test('a pod in the Case: by day her pod in view is not faced (as without the change); at night it is', () => {
+  const lv = field(9, 9);
+  const g = game_new();
+  game_set_pos(g, 4, 4);
+  game_set_facing(g, DIR_UP);
+  lv.veilable.fill(0);
+  hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  podw_put_her(game_here(g).pod, 4, 7, { ground: 0, how: 0, loika: 8, bx: 4, by: 7 });
+  game_light_spend(g, PART_FROM[2]);
+  assert.equal(finds_action(g, lv), CHECK_STILL);   // midday: Keep still, one press
+  game_light_spend(g, PART_FROM[PART_NIGHT] - PART_FROM[2]);
+  assert.equal(finds_action(g, lv), CHECK_FACE_POD);
 });
 
 test('a pod on his own tile is not a thing to face: the button keeps still and never turns him to -1', () => {
