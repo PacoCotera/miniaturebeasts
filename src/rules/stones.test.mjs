@@ -155,4 +155,10 @@ test('walking into a stone that gives Energy says the stone\'s own line, not "in
   piece_warm_add(game_here(g).piece, 1);
   walk_press(g, lv, DIR_RIGHT);   // warm now
   assert.equal(g.msg_kind, MSG_TEACH_WARM);
+  hold_set_mat(g.hold, MAT_E, 2);   // Energy already in the hold: the stone still gives, the bump still names it
+  walk_press(g, lv, DIR_RIGHT);
+  assert.equal(g.msg_kind, MSG_TEACH_WARM);
+  g.x = 2;
+  walk_press(g, lv, DIR_RIGHT);
+  assert.equal(g.msg_kind, MSG_TEACH_STONE);
 });
