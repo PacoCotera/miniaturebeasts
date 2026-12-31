@@ -101,11 +101,11 @@ function leave_sleeper(game, world) {
 }
 
 // The sleeper's pod goes home in the crate: the realm never makes her again (the reference's sendSleepersHome).
-function sleeper_home(game) {
+function sleeper_home(game, expedition_count) {
   const at = end_sleeper(game.hold);
   if (at < 0) return;
   // a pod of another land marks hers when that land is brought in (state/restore-bay.mjs)
-  if (game.hold.pod_atlas[at] === game.trip.atlas) night_home_set(game.night, game.hold.pod_loika[at], game.exp_n);
+  if (game.hold.pod_atlas[at] === game.trip.atlas) night_home_set(game.night, game.hold.pod_loika[at], expedition_count);
   her_seen_clear(game.her, game.hold.pod_loika[at]);   // the reference forgets where she was last seen when her pod goes home (:1828)
 }
 
@@ -148,7 +148,7 @@ function end_seal(game, world, branch, expedition_count, trip) {
     return REP_KEPT;
   }
   reach_counts(game, world, SEAL);
-  sleeper_home(game);
+  sleeper_home(game, expedition_count);
   SEAL.cass_n = cassette_seal(game.cassette, SEAL.cass);   // the satchel's cassettes go in the crate
   SEAL.sealed = bay_seal(game.bay, game.hold, game.trip, { num: expedition_count, day_end: trip, explored: SEAL.found, of: SEAL.total,
     cass_n: SEAL.cass_n, cass: SEAL.cass });

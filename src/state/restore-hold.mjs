@@ -93,6 +93,7 @@ export function load_night(rec, game) {
   night.read_id.set(rec.night_read_id);
   night.read_x.set(rec.night_read_x);
   night.read_y.set(rec.night_read_y);
+  night.home.set(rec.night_home);
   night.confirm = rec.night_confirm;
 }
 
@@ -116,5 +117,6 @@ export function write_night(rec, game) {
   rec.night_read_id.set(night.read_id);
   rec.night_read_x.set(night.read_x);
   rec.night_read_y.set(night.read_y);
+  rec.night_home.set(night.home);
   rec.night_confirm = night.confirm;
 }
