@@ -1,13 +1,15 @@
 // Which tiles of the places in the Probe's reach join the flag's place: a tile has a walk back to it when steps on foot (walk_check, the
-// grids' edge_landing across a side, the place across held and in reach) lead from it into the flag's place. No partner's help is asked
-// (a Tuliko over mud or scree): the walk of the tier alone, so a route a partner opens is not counted (it only adds routes: a tile joined
-// without her is joined with her). A pure read of the level records and the realm; writes nothing but its own scratch. The way in from
-// the map uses it, which must not put him where no walk leads back (rules/landing.mjs).
+// grids' edge_landing across a side, the place across held and in reach) lead from it into the flag's place. joined_tiles (the way in from
+// the map, which must not put him where no walk leads back: rules/landing.mjs, rules/expedition.mjs) asks the walk with the partner's help
+// (a Tuliko over mud or scree, and the tiles he has trodden), as the walk itself will be asked once he is in. joined_places (the warm
+// stones' order) asks the walk of the tier alone, so a route a partner opens is not counted there. A read of the level records, the realm
+// and the game; writes nothing but its own scratch.
 import { DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { edge_landing, walk_check, walk_stands } from '../state/edge.mjs';
 import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
+import { soft_ask } from '../state/soft.mjs';
 
 const TILES = PLACE_MAX_W * PLACE_MAX_H;
 const CLOSED = -2;   // a place the search leaves out: not in reach, or not held
@@ -20,6 +22,12 @@ const dirty = new Array(MAP_CELLS).fill(0);   // the places that hold a waiting 
 const stack = new Array(TILES).fill(0);   // the tiles of the place being looked back from, y * 256 + x
 const height = [0];   // how many the stack holds
 const places = new Array(MAP_CELLS).fill(CLOSED);   // by place: how many places a walk back to the flag's crosses (0 for the flag's)
+const helped = { game: null };   // the game whose partner's help the walk is asked with; null: the walk of the tier alone
+
+// The walk's question for the place `slot` (and `across`, the place a step across a side lands in): null while the search asks no help.
+function asks(slot, across = -1) {
+  return helped.game === null ? null : soft_ask(helped.game, slot, across);
+}
 
 // A cell he can stand in: in reach and held. The map's arrows take him into a cell of water too, and a step across a side asks the cell
 // it steps into to be land.
@@ -40,7 +48,8 @@ function look_inside(world, here, dir) {
   const from_x = (here & 255) - DIR_DX[dir];
   const from_y = ((here >> 8) & 255) - DIR_DY[dir];
   const tile = from_y * lv.grid.width + from_x;
-  if (joined[slot][tile] !== 0 || !walk_stands(lv, from_x, from_y) || walk_check(lv, from_x, from_y, dir) !== WHY_OPEN) return;
+  if (joined[slot][tile] !== 0 || !walk_stands(lv, from_x, from_y, asks(slot))) return;
+  if (walk_check(lv, from_x, from_y, dir, asks(slot)) !== WHY_OPEN) return;
   joined[slot][tile] = LOOKED;
   stack[height[0]] = from_y * 256 + from_x;
   height[0] += 1;
@@ -63,8 +72,8 @@ function look_across(world, here, dir) {
   const from_x = wrap((here & 255) - DIR_DX[dir], lv.grid.width, across.grid.width);
   const from_y = wrap(((here >> 8) & 255) - DIR_DY[dir], lv.grid.height, across.grid.height);
   if (from_x >= across.grid.width || from_y >= across.grid.height || joined[from][from_y * across.grid.width + from_x] !== 0) return;
-  if (!walk_stands(across, from_x, from_y) || walk_check(across, from_x, from_y, dir) !== WHY_EDGE) return;
-  if (edge_landing(across, lv, dir, from_y * 256 + from_x) !== (here & 65535)) return;
+  if (!walk_stands(across, from_x, from_y, asks(from)) || walk_check(across, from_x, from_y, dir, asks(from)) !== WHY_EDGE) return;
+  if (edge_landing(across, lv, dir, from_y * 256 + from_x, asks(from, slot)) !== (here & 65535)) return;
   joined[from][from_y * across.grid.width + from_x] = WAITING;
   place_waits(from, slot);
 }
@@ -108,7 +117,7 @@ function joined_start(world, start, range) {
   if (flag === null) return;
   const lv = world.lv[start];
   for (let y = 0; y < lv.grid.height; y++) {
-    for (let x = 0; x < lv.grid.width; x++) if (walk_stands(lv, x, y)) flag[y * lv.grid.width + x] = WAITING;
+    for (let x = 0; x < lv.grid.width; x++) if (walk_stands(lv, x, y, asks(start))) flag[y * lv.grid.width + x] = WAITING;
   }
   dirty[start] = 2;
   places[start] = 0;
@@ -134,7 +143,9 @@ function joined_run(world, start, range) {
 // in reach; a place out of reach or not held has null. Every tile he can stand on in the flag's own place joins. The arrays are scratch:
 // they hold until the next call.
 export function joined_tiles(game, world) {
+  helped.game = game;
   joined_run(world, game.start_cell, game.range);
+  helped.game = null;
   return joined;
 }
 

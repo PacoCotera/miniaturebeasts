@@ -2,11 +2,14 @@
 // Run: node --test src/rules/joined.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { joined_tiles } from './joined.mjs';
+import { joined_tiles, joined_places } from './joined.mjs';
 import { game_new, game_set_out } from '../state/game.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
+import { game_set_partner } from '../state/partner.mjs';
+import { T_WADE } from '../data/walk.mjs';
+import { SP_TULIKO } from '../data/species.mjs';
 
 const blocked = Uint8Array.from({ length: 32 }, (_, k) => (k === 1 ? 1 : 0));
 const SIDE = 6;
@@ -59,4 +62,19 @@ test('joined_tiles: a place whose west edge is shut has no tile that joins, and 
   const set = joined_tiles(game_at(2), world_of(second, field(-1)));
   assert.ok(set[1].subarray(0, SIDE * SIDE).every((v) => v === 0));
   assert.ok(set[2].subarray(0, SIDE * SIDE).every((v) => v === 0));
+});
+
+test('joined_tiles: mud down the middle of a place joins with a grown Tuliko along and not without her; joined_places never asks her', () => {
+  const shut = Uint8Array.from({ length: 32 }, (_, k) => (k === T_WADE ? 1 : 0));   // mud walks on no one's own
+  const p = place_hand(SIDE, SIDE);
+  for (let y = 0; y < SIDE; y++) p.tiles[y * SIDE + 3] = T_WADE;
+  const world = world_of(level_make(p, shut), field(-1));
+  assert.equal(joined_tiles(game_at(2), world)[1][4], 0);   // east of the mud: no walk back alone
+  const along = game_at(2);
+  along.dock.mibi_sp[0] = SP_TULIKO;
+  game_set_partner(along, 0);
+  assert.notEqual(joined_tiles(along, world)[1][4], 0);   // she walks him over it
+  assert.notEqual(joined_tiles(along, world)[2], null);
+  assert.equal(joined_places(world, 0, 2)[2], -1);   // the warm stones' walk stays the tier's alone, after her call as before it
+  assert.equal(joined_places(world, 0, 2)[1], 1);
 });
