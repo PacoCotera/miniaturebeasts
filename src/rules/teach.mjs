@@ -9,23 +9,38 @@ import { EASE_GONE } from '../data/ease.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { once_has } from '../state/once.mjs';
 import { first_walk } from './first-walk.mjs';
-import { MSG_NONE, MSG_TEACH_STONE, MSG_TEACH_WARM, MSG_TEACH_STRIKE } from '../data/codes.mjs';
-import { marks_near } from './marks.mjs';
-import { stones_near_on_screen } from './stones.mjs';
-import { front_new, front_find, FRONT_STONE } from './front.mjs';
+import { MSG_NONE, MSG_TEACH_STONE, MSG_TEACH_WARM, MSG_TEACH_STRIKE, CHECK_TAKE_CHARGE } from '../data/codes.mjs';
+import { marks_near, marks_check_a } from './marks.mjs';
+import { stones_near_on_screen, stones_check, stones_check_a } from './stones.mjs';
+import { front_new, front_find, FRONT_STONE, FRONT_MARK } from './front.mjs';
+import { MAT_E } from '../data/hold.mjs';
 
 const near = { x: 0, y: 0, distance: 0, charged: 0 };   // what the module asked fills (tile, distance, charge)
 const faced = front_new();
+
+// The own line of the thing he faces: an unread mark, or a stone that gives something (not with Energy in the hold, as below); else none.
+function front_line(game, lv) {
+  front_find(game, lv, faced);
+  if (faced.kind === FRONT_MARK) return marks_check_a(game, lv, faced.slot) > 0 ? MSG_TEACH_STRIKE : MSG_NONE;
+  if (faced.kind !== FRONT_STONE || game.hold.mat[MAT_E] > 0 || stones_check(game, lv, faced.slot) !== CHECK_TAKE_CHARGE) return MSG_NONE;
+  return stones_check_a(lv, game, faced.slot) === 0 ? MSG_TEACH_STONE : MSG_TEACH_WARM;
+}
 
 // The line for what is on the screen on the first walk (the reference's teachStep, its strike mark and stone lines): the nearer of an
 // unread strike mark and a stone with something to take, the mark winning a tie; a stone with a storm charge says so
 // (MSG_TEACH_STONE), one only warm says warm (MSG_TEACH_WARM); a stone only while the hold has no Energy and not while
 // the check button is the fruit's (fruit in the hand and a tile in front that is no stone). MSG_NONE when neither is on the screen.
+// First the thing he faces, if it is an unread mark or a stone that gives something: its own line, whatever is nearer.
 export function teach_take_due(game, lv) {
   if (first_walk(game) === 0) return MSG_NONE;
+  const in_front = front_line(game, lv);
+  return in_front !== MSG_NONE ? in_front : nearest_line(game, lv);
+}
+
+// The line of the nearest unread mark or stone on the screen (the rest of teach_take_due).
+function nearest_line(game, lv) {
   const mark_d = marks_near(game, lv, near) === 1 ? near.distance : -1;
   const stone = stones_near_on_screen(game, lv, near);
-  front_find(game, lv, faced);
   const fruit_is_check = game.carry !== 0 && faced.kind !== FRONT_STONE;
   if (mark_d >= 0 && (stone === 0 || mark_d <= near.distance)) return MSG_TEACH_STRIKE;
   if (stone === 0 || fruit_is_check) return MSG_NONE;

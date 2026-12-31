@@ -95,22 +95,28 @@ export function marks_on_screen(game, lv, x, y) {
 
 // The nearest mark to face for "Face the strike mark" (nearStrike): the unread, unfaded mark he has seen, on the screen, with a gain above
 // 0; 1 and out.x, out.y, out.distance (Manhattan distance from him) filled, or 0 for none. The first of the nearest in the list wins a tie.
+// The mark on his own tile is none: there is no way to face it (it is read by stepping off and facing it); "N to take" still counts it.
 export function marks_near(game, lv, out) {
   let best = -1;
   let best_d = 0;
   for (let feature = 0; feature < lv.feat_n; feature++) {
-    if (lv.feat_kind[feature] !== FEAT_MARK || !marks_live(game, lv, feature) || marks_gain(game, lv, feature) === 0) continue;
-    const x = lv.feat_x[feature];
-    const y = lv.feat_y[feature];
-    if (!seen_is_seen(game, lv, x, y) || marks_on_screen(game, lv, x, y) === 0) continue;
-    const distance = Math.abs(x - game.x) + Math.abs(y - game.y);
-    if (best < 0 || distance < best_d) { best = feature; best_d = distance; }
+    const distance = mark_to_face(game, lv, feature);
+    if (distance > 0 && (best < 0 || distance < best_d)) { best = feature; best_d = distance; }
   }
   if (best < 0) return 0;
   out.x = lv.feat_x[best];
   out.y = lv.feat_y[best];
   out.distance = best_d;
   return 1;
+}
+
+// The distance to the mark at `feature` when it is one to face (live, with a gain, seen, on screen); 0 for none and for his own tile.
+function mark_to_face(game, lv, feature) {
+  if (lv.feat_kind[feature] !== FEAT_MARK || !marks_live(game, lv, feature) || marks_gain(game, lv, feature) === 0) return 0;
+  const x = lv.feat_x[feature];
+  const y = lv.feat_y[feature];
+  if (!seen_is_seen(game, lv, x, y) || marks_on_screen(game, lv, x, y) === 0) return 0;
+  return Math.abs(x - game.x) + Math.abs(y - game.y);
 }
 
 // The world turn needs no call here: a mark fades by the turn it is read at (mark_faded). The storm's fresh marks draw from the turn's own
