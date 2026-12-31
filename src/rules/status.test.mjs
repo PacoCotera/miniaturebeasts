@@ -321,6 +321,29 @@ test('goal: her bed or pod round a creature: the first step named is never the t
   assert.equal(out.goal_way, WAY_W, 'her pod at night: the same');
 });
 
+test('goal: her pod to a corner side: a leg he cannot take (wall, creature) is never named; both legs open, the corner as before', () => {
+  const p = place_hand(11, 9);
+  p.tiles[3 * 11 + 7] = 1;   // a wall south of him, at (7, 3)
+  const walled = level_make(p, blocked);
+  walled.veilable.fill(0);
+  const way = (lv, crowd) => {
+    const g = at(lv, 7, 2, DIR_UP);
+    game_set_cell(g, 30, 30);
+    for (const [x, y] of crowd) game_cr_add(g, cr_spec({ id: 40, x, y }));
+    night_met_add(g.night, 8, 2);
+    night_fed_add(g.night, 8);
+    podw_put_her(game_here(g).pod, 2, 7, { ground: 0, how: 0, loika: 8, bx: 2, by: 7 });   // her pod lies five tiles south-west
+    const out = status_new();
+    status_fill(out, g, lv);
+    assert.equal(out.goal, GOAL_POD);
+    return out.goal_way;
+  };
+  assert.equal(way(field(11, 9), []), WAY_SW, 'both legs open: the corner');
+  assert.equal(way(walled, []), WAY_W, 'the leg south is a wall: the west leg alone');
+  assert.equal(way(field(11, 9), [[7, 3]]), WAY_W, 'a creature on the leg south: the west leg alone');
+  assert.equal(way(field(11, 9), [[6, 2]]), WAY_S, 'a creature on the leg west: the south leg alone');
+});
+
 test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her bed "Her bed is near", no side', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
