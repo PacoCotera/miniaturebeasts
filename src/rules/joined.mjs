@@ -6,6 +6,7 @@
 // and the game; writes nothing but its own scratch.
 import { DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { MAP_CELLS, PHASE_PLACE } from '../data/expedition.mjs';
+import { MSG_NONE, MSG_NOT_ABOARD, MSG_NO_WAY_BACK, MSG_SHORE } from '../data/codes.mjs';
 import { edge_landing, walk_check, walk_stands } from '../state/edge.mjs';
 import { realm_neighbour, realm_crossable, realm_cheb, realm_in_range } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -150,6 +151,16 @@ export function joined_tiles(game, world) {
 // After the last call of joined_tiles or joined_places: 1 when a walk on foot leads from some tile of the place back to the flag's place.
 export function joined_back(cell) {
   return places[cell] >= 0 ? 1 : 0;
+}
+
+// Why the check button on the reach view would not let him into the place of the cell he stands in, as the line's code, or MSG_NONE when it
+// would: on the flag's land, away from the flag's place, one with no walk back to the flag is refused (water: its own line).
+export function joined_refusal(game, world) {
+  if (world_slot(world, game.cell) < 0) return MSG_NOT_ABOARD;
+  if (world !== game.world || game.cell === game.start_cell) return MSG_NONE;
+  joined_tiles(game, world);
+  if (joined_back(game.cell) === 1) return MSG_NONE;
+  return realm_crossable(world.realm, game.cell) ? MSG_NO_WAY_BACK : MSG_SHORE;
 }
 
 // How many places a walk crosses to come from each place of the reach of `start` (within `range`) to the flag's place: the fewest, by the

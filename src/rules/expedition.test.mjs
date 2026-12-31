@@ -267,6 +267,29 @@ test('Go in on a place with no walk back to the flag is refused with its line, h
   assert.deepEqual([s.phase, s.cell, s.msg_kind], [PHASE_MAP, 7, MSG_SHORE]);
 });
 
+test('the first-walk box says to go in only on a place Go in would let him into: none on a refused place, water too', () => {
+  for (const water of [0, 1]) {
+    const w = cut_off_world(water);
+    const g = game_new();
+    g.world = w;   // the land the flag stands on (the page sets it)
+    expedition_start(g, w);
+    expedition_press(g, w, ACT_CONFIRM);
+    expedition_press(g, w, ACT_RIGHT);
+    const out = status_new();
+    expedition_status(out, g, w);
+    assert.equal(out.msg_kind, MSG_TEACH_GO);   // cell 6 lets him in
+    expedition_press(g, w, ACT_RIGHT);
+    expedition_status(out, g, w);
+    assert.equal(out.msg_kind, MSG_NONE);   // cell 7 refuses: no box
+    expedition_press(g, w, ACT_CONFIRM);
+    expedition_status(out, g, w);
+    assert.equal(out.msg_kind, water === 1 ? MSG_SHORE : MSG_NO_WAY_BACK);   // the press brings the refusal line, as before
+    expedition_press(g, w, ACT_LEFT);
+    expedition_status(out, g, w);
+    assert.equal(out.msg_kind, MSG_TEACH_GO);
+  }
+});
+
 test('a step on the reach view past the Probe\'s range is refused with the range line and costs nothing', () => {
   const places = [];
   for (let c = 5; c <= 8; c++) places.push([c, place(12, 10)]);
