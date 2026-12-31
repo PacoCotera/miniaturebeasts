@@ -18,7 +18,7 @@ import { dock_known_add, dock_mibi_add } from '../state/dock.mjs';
 import { once_spend } from '../state/once.mjs';
 import { ONCE_TEACH_EATS, ONCE_FRUIT } from '../data/once.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { DIR_RIGHT } from '../data/walk.mjs';
+import { DIR_RIGHT, DIR_LEFT, DIR_DOWN } from '../data/walk.mjs';
 import { game_cr_token } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
@@ -108,6 +108,28 @@ test('the first walk teaches the charged stone on the screen, and the nearer str
   assert.equal(teach_take_due(g, lv), MSG_TEACH_STONE);
   g.x = 5;
   assert.equal(teach_take_due(g, lv), MSG_TEACH_STRIKE);
+});
+
+test('the box names the thing he faces: the stone in front, though a mark underfoot is nearer', () => {
+  const { g, lv } = take_field(false);
+  lv.feat_x[1] = 4;   // the mark on his own tile
+  g.x = 4;
+  game_set_facing(g, DIR_LEFT);   // the stone at (3, 3) in front
+  assert.equal(teach_take_due(g, lv), MSG_TEACH_STONE);
+  game_set_facing(g, DIR_RIGHT);   // nothing in front: the nearest on the screen, as before (the stone; his own tile's mark is none)
+  assert.equal(teach_take_due(g, lv), MSG_TEACH_STONE);
+});
+
+test('the box names the mark he faces, though a stone is as near', () => {
+  const { g, lv } = take_field(false);
+  lv.feat_x[0] = 5;
+  lv.feat_y[0] = 4;   // the stone at (5, 4)
+  g.x = 5;
+  g.y = 3;
+  game_set_facing(g, DIR_RIGHT);   // the mark at (6, 3) in front
+  assert.equal(teach_take_due(g, lv), MSG_TEACH_STRIKE);
+  game_set_facing(g, DIR_DOWN);   // down: the stone in front
+  assert.equal(teach_take_due(g, lv), MSG_TEACH_STONE);
 });
 
 test('a stone that is only warm says so: the same line with "A warm stone"', () => {

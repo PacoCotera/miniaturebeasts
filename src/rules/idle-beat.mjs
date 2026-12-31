@@ -16,6 +16,7 @@ export function beat_here(game, out) {
   for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] === 0) continue;
     const distance = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
+    if (distance === 0) continue;   // none under his own feet: there is no way to face it
     if (best < 0 || distance < best_d) { best = i; best_d = distance; }
   }
   if (best < 0) return 0;
