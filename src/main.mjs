@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { CARD_W, CARD_H } from './data/cards.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
+import { ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
@@ -209,7 +209,7 @@ function key_taken(key, action) {
   if (!play.ready || play.peeking) return 1;
   if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return 1; }
   if (dock_frozen(play.game) === 1 || card_is_up() === 1) { card_key(); return 1; }
-  return land_key_held(key, action >= ACT_UP && action <= ACT_RIGHT ? 1 : 0);
+  return land_key_held(key, action);
 }
 
 // One press: the key is an action, the rule answers, what it made goes to the view. The Case opens and shuts without spending anything;

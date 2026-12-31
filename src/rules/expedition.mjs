@@ -55,6 +55,7 @@ import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
+import { joined_tiles } from './joined.mjs';
 import { map_cross_finish, map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
@@ -234,7 +235,9 @@ function go_in(game, world) {
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);   // the place is laid for the sides shut now before the entry point is chosen on it
   lines_apply(game, world, slot);
-  const at = landing_entry(game, world.lv[slot], game.last_dir);
+  // on the flag's land and away from the flag's place: only a tile with a walk back to it
+  const back = world === game.world && game.cell !== game.start_cell ? joined_tiles(game, world)[slot] : null;
+  const at = landing_entry(game, world.lv[slot], game.last_dir, back);
   arrive(game, world, at, game.last_dir >= 0 ? game.last_dir : DIR_UP, -1);
   if (game.cross.landed === 1) meets_arrive(game, world, slot);
   game.cross.landed = 0;

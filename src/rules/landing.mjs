@@ -21,26 +21,28 @@ function landing_taken(game, lv, x, y) {
   return (stand_on(game, lv, x, y, -1) & TAKEN) !== 0 || level_feat_at(lv, x, y) >= 0;
 }
 
-// Whether a way in may land on tile (x, y): ground he can reach, on the ground `want` (0: any), with nothing standing on it
-// (the reference asks that when the place is live, not as a guess).
+// Whether a way in may land on tile (x, y): ground he can reach, on the ground `want` (0: any; -1: any, reached or not: only among the
+// tiles of a walk back), with nothing standing on it (the reference asks that when the place is live, not as a guess).
 function landing_fits(game, lv, x, y, want) {
   const grid = lv.grid;
   const i = y * grid.width + x;
-  return grid.reach[i] && (want === 0 || grid.comp[i] === want) && !landing_taken(game, lv, x, y);
+  if (AIM.joined !== null && AIM.joined[i] === 0) return false;
+  return (want < 0 || grid.reach[i]) && (want <= 0 || grid.comp[i] === want) && !landing_taken(game, lv, x, y);
 }
 
-// What a search aims at: the tile in doubled coordinates (so the middle of a side counts), the ground wanted (0: any) and whether it keeps
-// to the target's row or column.
+// What a search aims at: the tile in doubled coordinates (so the middle of a side counts), the ground wanted (0: any), whether it keeps
+// to the target's row or column, and the tiles it keeps to (null: any).
 const KEEP_ANY = 0;
 const KEEP_ROW = 1;
 const KEEP_COLUMN = 2;
-const AIM = { x2: 0, y2: 0, want: 0, keep: KEEP_ANY };
+const AIM = { x2: 0, y2: 0, want: 0, keep: KEEP_ANY, joined: null };
 
-function aim_set(x2, y2, want, keep) {
+function aim_set(x2, y2, want, keep, joined = null) {
   AIM.x2 = x2;
   AIM.y2 = y2;
   AIM.want = want;
   AIM.keep = keep;
+  AIM.joined = joined;
 }
 
 // How far tile (x, y) is from the aim (squared, in doubled coordinates; a tile with a crown over it is UNCLEAR more), or -1 when it does
@@ -88,11 +90,29 @@ export function landing_of(game, lv, dir, land, along) {
 // of the place when there was none). The reference's ensureLive asks entryPoint for it with the place live and nothing guessed, so a tile
 // something stands on is refused, as for a crossing (a guess, asked before the place is live, would not refuse: no caller here guesses).
 // Returns y * 256 + x.
-export function landing_entry(game, lv, dir) {
+// With `joined` (the place's array of rules/joined.mjs, or null when none is asked) he keeps to the tiles from which a walk leads back to
+// the flag's place: the middle of the side among them, else the joined tile nearest it on any ground; where no tile joins, as without.
+export function landing_entry(game, lv, dir, joined = null) {
+  const want = dir >= 0 ? lv.grid.comp_side[COMP_SIDE_OF_DIR[dir]] : 0;
+  let at = entry_joined(game, lv, dir, want, joined);
+  if (at < 0) at = entry_search(game, lv, dir, want, null);
+  return at >= 0 ? at : lv.grid.spawn_y * 256 + lv.grid.spawn_x;
+}
+
+// The tile nearest the middle of the side on the ground `want` that fits, among the tiles of `joined` when it is given; -1 for none.
+function entry_search(game, lv, dir, want, joined) {
   const grid = lv.grid;
   const x2 = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? 2 * (grid.width - 1) : grid.width;
   const y2 = dir === DIR_DOWN ? 0 : dir === DIR_UP ? 2 * (grid.height - 1) : dir >= 0 ? grid.height : 2 * (grid.height - 3);
-  aim_set(x2, y2, dir >= 0 ? grid.comp_side[COMP_SIDE_OF_DIR[dir]] : 0, KEEP_ANY);
-  const at = search(game, lv);
-  return at >= 0 ? at : grid.spawn_y * 256 + grid.spawn_x;
+  aim_set(x2, y2, want, KEEP_ANY, joined);
+  return search(game, lv);
+}
+
+// The joined tile nearest the middle of the side: on the side's ground first, then on any reached ground, then on any ground at all (a
+// pocket cut off from the rest of the place that a walk leaves by); -1 when none joins or none is asked.
+function entry_joined(game, lv, dir, want, joined) {
+  if (joined === null) return -1;
+  let at = entry_search(game, lv, dir, want, joined);
+  if (at < 0 && want !== 0) at = entry_search(game, lv, dir, 0, joined);
+  return at < 0 ? entry_search(game, lv, dir, -1, joined) : at;
 }

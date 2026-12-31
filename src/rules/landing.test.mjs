@@ -51,3 +51,24 @@ test('landing_entry: the way in from the map is the middle of the side (half a t
   game_set_pos(g, -1, -1);
   assert.equal(landing_entry(g, field(), -1), 5 * 256 + 4);   // no side: the foot of the place, 3 up from the bottom
 });
+
+test('landing_entry: asked for the tiles that join the flag, the middle of the side among them; else the joined tile nearest it; else as before', () => {
+  const g = game_new();
+  game_set_pos(g, -1, -1);
+  const lv = field();
+  const joined = new Uint8Array(64);
+  joined[7 * 8 + 6] = 1;
+  joined[2 * 8 + 2] = 1;
+  assert.equal(landing_entry(g, lv, DIR_UP, joined), 7 * 256 + 6);   // the joined tile nearest the middle of the south side, not (4,7)
+  joined[7 * 8 + 6] = 0;
+  assert.equal(landing_entry(g, lv, DIR_UP, joined), 2 * 256 + 2);   // none on the side's ground: the joined tile nearest where he would land
+  lv.grid.comp_side[1] = 1;
+  lv.grid.comp[7 * 8 + 4] = 1;   // the south side's ground is one tile, and it does not join
+  assert.equal(landing_entry(g, lv, DIR_UP, joined), 2 * 256 + 2);
+  const pocket = new Uint8Array(64);
+  pocket[8 + 1] = 1;
+  lv.grid.reach[8 + 1] = 0;   // the one joined tile is a pocket the rest of the place does not reach: he still lands on it
+  assert.equal(landing_entry(g, lv, DIR_UP, pocket), 1 * 256 + 1);
+  assert.equal(landing_entry(g, lv, DIR_UP, new Uint8Array(64)), 7 * 256 + 4);   // no tile joins: the middle of the side, as before
+  assert.equal(landing_entry(g, lv, DIR_UP, null), 7 * 256 + 4);
+});
