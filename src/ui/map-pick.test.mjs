@@ -16,6 +16,8 @@ import {
   map_open, map_key, map_ask, map_picking, map_pick_shape, map_pick_open, map_pick_done, map_card_show, map_is_open,
 } from './map.mjs';
 
+const STATUS = { start_signs: null };   // the status record's marks of the start map: none
+
 const HERE = 9 * MAPFILE_CELLS_W + 8;
 
 // A game standing in a place at (8, 9) of the land, the map open on it.
@@ -34,7 +36,7 @@ test('the row opens on his own place with no target, and ◀ ▶ go round the fo
   assert.equal(map_pick_open(game), 1);
   assert.equal(map_picking(), 1);
   assert.equal(map_pick_shape(), MARK_DISC);
-  assert.equal(map_ask(game, 0).pick, MARK_DISC);
+  assert.equal(map_ask(game, 0, STATUS).pick, MARK_DISC);
   map_key(game, ACT_LEFT);
   assert.equal(map_pick_shape(), MARK_CROSS, 'left of the first is the last');
   map_key(game, ACT_RIGHT);
@@ -46,7 +48,7 @@ test('the row opens on his own place with no target, and ◀ ▶ go round the fo
   map_key(game, ACT_BACK);
   assert.equal(map_picking(), 0);
   assert.equal(map_is_open(), 1, 'back put the row away and left the map up');
-  assert.equal(map_ask(game, 0).pick, -1);
+  assert.equal(map_ask(game, 0, STATUS).pick, -1);
 });
 
 test('with a target set the row does not open; once it is cleared it does', () => {

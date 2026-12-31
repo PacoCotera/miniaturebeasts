@@ -26,6 +26,7 @@ import { map_layers, map_layers_forms } from './map-layers.mjs';
 const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1, who: -1, back_her: -1, pick: -1, note: '' };
 const ask = {
   size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: 0, way: new Int16Array(MAP_CELLS), way_n: 0, line: way_line_new(), pick: -1,
+  start_signs: null,
 };
 const card = [];   // the lines of the card under the cursor
 const PAD = [];   // the places across and down one press of the pad moves the cursor, by action
@@ -50,12 +51,14 @@ export function map_cursor() {
 
 // What the screen asks of the map's draw (render/map.mjs map_draw), one record filled for each draw: the layers are the same on the three
 // screens that draw the map (ui/map-layers.mjs). bump: the pixels the pawn's jitter has moved him across, from the effects (main-fx.mjs).
-export function map_ask(game, bump) {
+// status: the status record, which holds the start map's marks of the set-out from the cursor's place (rules/stones.mjs).
+export function map_ask(game, bump, status) {
   ask.size = map_size();
   ask.cursor = map_cursor();
   ask.layers = map_layers();
   ask.bump = bump;
   ask.pick = st.open === 1 ? st.pick : -1;
+  ask.start_signs = game.phase === PHASE_START ? status.start_signs : null;
   const target = target_place(game);
   ask.way_n = target >= 0 && game.phase !== PHASE_START ? way_drawn_places(game, game.cell, target, ask.way, ask.line) : 0;
   return ask;

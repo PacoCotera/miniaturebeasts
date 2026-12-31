@@ -9,6 +9,8 @@ import { game_new, game_set_out, game_set_cell } from '../state/game.mjs';
 import { map_layers, map_hold, map_layers_forms, map_layers_join } from './map-layers.mjs';
 import { map_open, map_key, map_ask } from './map.mjs';
 
+const STATUS = { start_signs: null };   // the status record's marks of the start map: none
+
 test('the state starts at All marks and the hold walks the four states and returns to the first', () => {
   assert.equal(map_layers(), MAP_SHOW[0]);
   for (let i = 1; i < MAP_SHOW.length; i++) {
@@ -30,10 +32,10 @@ test('opening the map keeps the state he left; the draw is asked the same bits',
   map_hold();
   map_open(game);
   assert.equal(map_layers(), MAP_SHOW[1]);
-  assert.equal(map_ask(game, 0).layers, MAP_SHOW[1]);
+  assert.equal(map_ask(game, 0, STATUS).layers, MAP_SHOW[1]);
   map_key(game, ACT_BACK);
   map_open(game);
-  assert.equal(map_ask(game, 0).layers, MAP_SHOW[1], 'closed and opened again');
+  assert.equal(map_ask(game, 0, STATUS).layers, MAP_SHOW[1], 'closed and opened again');
   map_key(game, ACT_BACK);
 });
 

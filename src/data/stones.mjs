@@ -7,6 +7,9 @@
 export const WARM_MIN = 6;
 export const WARM_MAX = 8;
 export const WARM_NEAR_SHIFT = 30;
+// Of those, this many lie in the nearest fresh place a walk from the flag reaches (the owner's second hour: following the Probe's hint
+// brings Energy a trip); the rest fall by the draw as before.
+export const WARM_NEAREST = 3;
 
 // The record of the stones of one seed's land (the largest Meadows holds 1202 stones over all fits of its places, the largest Cliffs 1515;
 // 16 sets of shut sides is the most a place has fits for). STONES_MAX is a ceiling the reader holds a file to, not the file's format:

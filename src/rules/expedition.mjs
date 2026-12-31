@@ -40,7 +40,7 @@ import { map_ahead_fill } from './map-ahead.mjs';
 import { first_walk } from './first-walk.mjs';
 import { dug_set_out, dug_sync } from '../state/dug.mjs';
 import { strike_set_out, strike_tick_map, strike_roll, strike_cross } from './strike.mjs';
-import { stones_set_out, stones_cross_in } from './stones.mjs';
+import { stones_set_out, stones_cross_in, stones_start_signs } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
 import { moment_clear } from '../state/moment.mjs';
@@ -362,6 +362,12 @@ export function expedition_cross_finish(game, world, ask, made) {
   if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), 0);
 }
 
+// The start map's marks of the set-out from the cursor's place, and whether its foot says no warm stone comes there: one answer for both.
+function start_fill(out, game, world) {
+  if (game.phase === PHASE_START) stones_start_signs(game, world, game.cursor, out.start_signs);
+  out.start_cold = cold_start(game, out.start_signs, game.cursor);
+}
+
 // What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the
 // one check label and the message.
 export function expedition_status(out, game, world) {
@@ -371,7 +377,7 @@ export function expedition_status(out, game, world) {
   const first = realm_first_cell(world.realm, world.slot);
   out.put = PUT_NONE;
   out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, first, game.cursor) : GAP_NONE;
-  out.start_cold = cold_start(game, world, game.cursor);
+  start_fill(out, game, world);
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);
     out.put = pods_put_check(game, world.lv[game.slot]);
