@@ -24,6 +24,7 @@ import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_GOAL_HOME_AT } fro
 import { WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import {
   WORD_CHECK_TAKE_HER, WORD_BED_BY_DUSK, WORD_BED_NOW, WORD_BED_HERE, WORD_BED_WAIT, WORD_BED_KEEP,
+  WORD_STONE_LINE, WORD_STONE_THEN,
 } from '../data/night-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_HERE } from '../data/diet-words.mjs';
@@ -37,6 +38,7 @@ import { pieces_mark_ctx } from './pieces-lines.mjs';
 // A Loika fed today: when she curls up at her bed and which side it lies, the side only when it is known. From dusk's start (goal_dusk;
 // once she sleeps the line is GOAL_POD) it says "At her bed now". Within two tiles of her bed (WAY_CLOSE) no side.
 function goal_fed(st) {
+  if (st.goal_stone > 0) return WORD_STONE_LINE[st.goal_stone] + WORD_WAY[st.goal_way] + MID + WORD_STONE_THEN;
   const dusk = st.goal_dusk === 1;
   const name = loika_name(st.names, st.goal_id) + MID;
   if (st.goal_way === WAY_CLOSE) return name + WORD_BED_HERE + MID + (dusk ? WORD_BED_KEEP : WORD_BED_WAIT);

@@ -43,7 +43,7 @@ import { PARTNER_HEEL } from '../data/partner.mjs';
 import { marks_check_a } from './marks.mjs';
 import { stones_check_a } from './stones.mjs';
 import { day_level } from './day.mjs';
-import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, way_to } from './left.mjs';
+import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, left_stone_line, way_to } from './left.mjs';
 import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_POD, SWEEP_WARMTH } from '../state/sweep-find.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
@@ -163,6 +163,7 @@ export function goal_fill(out, game, lv = null) {
   out.goal_seen = 1;
   out.goal_heard = 0;
   out.goal_prints = 0;
+  out.goal_stone = 0;
   const target = target_place(game);
   if (target >= 0 && game.cell >= 0) {
     // the target he chose on the map (a place, or the place a Loika was last seen in) comes before any other goal: its way from the place
@@ -193,6 +194,7 @@ export function goal_fill(out, game, lv = null) {
 function goal_fed_line(out, game, lv, id) {
   if (follow_told_tile(game, id) >= 0 && last_seen_fill(out, game, lv, id) === 1) return;
   if (goal_fed_fill(out, game, lv, id) === 0) last_seen_fill(out, game, lv, id);
+  else if (out.goal === GOAL_FED && out.goal_dusk === 0 && lv) out.goal_stone = left_stone_line(out, game, lv, id);   // by day a stone first
 }
 
 // She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);
@@ -243,6 +245,7 @@ export function status_new() {
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
     goal_heard: 0,                             // 1: the line reads "heard to the <side>" (she is within hearing)
     goal_prints: 0,                            // 1: the line reads "her prints lead <side>" (the lead moved on from an empty spot)
+    goal_stone: 0,                             // GOAL_FED: 0, or LEFT_CHARGE / LEFT_WARM when the line names that stone first (goal_way its side)
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     knoll: 0,                                  // 1 on a knoll top in the Hills: the bottom line says what Call does there
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
