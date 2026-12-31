@@ -37,6 +37,11 @@ export function teach_take_due(game, lv) {
   return in_front !== MSG_NONE ? in_front : nearest_line(game, lv);
 }
 
+// The own line of the stone he faces, when the first walk says it (what teach_take_due says first): a bump into that stone sets it.
+export function teach_stone_line(game, lv) {
+  return first_walk(game) === 0 ? MSG_NONE : front_line(game, lv);
+}
+
 // The line of the nearest unread mark or stone on the screen (the rest of teach_take_due).
 function nearest_line(game, lv) {
   const mark_d = marks_near(game, lv, near) === 1 ? near.distance : -1;

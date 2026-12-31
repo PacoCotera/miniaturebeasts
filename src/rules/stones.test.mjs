@@ -16,7 +16,7 @@ import { level_make } from '../store/level.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { walk_press } from './walk.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
-import { MSG_NONE, MSG_BLOCK_STONE } from '../data/codes.mjs';
+import { MSG_TEACH_STONE, MSG_TEACH_WARM, MSG_BLOCK_STONE } from '../data/codes.mjs';
 
 // A place of 9 x 9 with a stone made with charge 2 (slot 0, at 3,3), a plain one (slot 1, at 5,3) and a tall tree-masked tile at 7,7; he stands in cell 5.
 function field(stones) {
@@ -143,16 +143,16 @@ test('the ring of a warm stone within 3 tiles, seen, is seen at the end of an ac
 });
 
 
-test('walking into a stone that gives Energy says nothing of "in the way"; a cold stone says it', () => {
+test('walking into a stone that gives Energy says the stone\'s own line, not "in the way"; a cold stone says it', () => {
   const { g, lv } = field();
   for (const [x, y] of [[3, 3], [5, 3]]) game_seen_lift(g, x, y);
   g.x = 2;
   walk_press(g, lv, DIR_RIGHT);   // the charged stone at 3,3
-  assert.equal(g.msg_kind, MSG_NONE);
+  assert.equal(g.msg_kind, MSG_TEACH_STONE);
   g.x = 4;
   walk_press(g, lv, DIR_RIGHT);   // the plain stone at 5,3: cold
   assert.equal(g.msg_kind, MSG_BLOCK_STONE);
   piece_warm_add(game_here(g).piece, 1);
   walk_press(g, lv, DIR_RIGHT);   // warm now
-  assert.equal(g.msg_kind, MSG_NONE);
+  assert.equal(g.msg_kind, MSG_TEACH_WARM);
 });
