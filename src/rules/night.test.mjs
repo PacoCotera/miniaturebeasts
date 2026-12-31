@@ -47,7 +47,7 @@ import {
   MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
-import { PART_FROM, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT } from '../data/day.mjs';
+import { PART_FROM, PART_MIDDAY, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT } from '../data/day.mjs';
 import { game_cr_ease_set } from '../state/creature-routine.mjs';
 
 const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };   // the realm the names come from
@@ -162,6 +162,26 @@ test('taking her up: the first press opens the confirm and spends nothing, the s
   assert.equal(game_here(g).pod.count, 1);
   assert.deepEqual([g.hold.pod_how[0], g.hold.pod_loika[0], g.hold.pod_bx[0], g.hold.pod_by[0]], [HOW_NIGHT, 8, 6, 5]);
   assert.equal(night_asleep(g, 8), 1);
+});
+
+test('at night or dawn her pod before a wild one on its tile: the foot reads Take her up and the press takes her up; by day the creature keeps the press', () => {
+  const { g, lv } = world();
+  const id = game_here(g).cr_id[0];
+  const x = game_here(g).cr_x[0];
+  const y = game_here(g).cr_y[0];
+  podw_put_her(game_here(g).pod, x, y, { ground: 0, how: HOW_NIGHT, loika: 8, bx: x, by: y });   // her pod on the tile a wild one stands on
+  game_set_pos(g, x - 1, y);
+  game_set_facing(g, DIR_RIGHT);
+  game_seen_lift(g, x, y);
+  night_met_add(g.night, id, 1);
+  game_light_spend(g, PART_FROM[PART_MIDDAY]);
+  assert.notEqual(finds_action(g, lv), CHECK_TAKE_HER);   // by day the creature in front keeps the press
+  game_light_spend(g, PART_FROM[PART_NIGHT] - g.spent);
+  assert.equal(finds_action(g, lv), CHECK_TAKE_HER);
+  finds_confirm(g, lv);
+  assert.equal(g.night.confirm, 0);
+  assert.equal(finds_confirm(g, lv), undefined);
+  assert.equal(g.hold.pod_loika[0], 8);                   // the second press took her up, not the wild one
 });
 
 // A sleeper's pod takes a cradle like any pod (owner 2026-12-04, internal issue 214): two sleepers ride in the case, a third pod is refused.
