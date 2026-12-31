@@ -40,7 +40,7 @@ import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
-import { brackets_draw } from './brackets.mjs';
+import { brackets_draw, check_brackets_draw } from './brackets.mjs';
 import { walk_frame_of } from './wild-motion.mjs';
 import { wild_beats } from './wild-beat.mjs';
 import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
@@ -439,7 +439,7 @@ function over_draw(port, art, sc) {
   takes_draw(port, art, sc);
   if (sc.st.front >= 0) brackets_draw(port, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
   // a slab, a pod or a slab's leftovers the check button acts on
-  if (sc.st.mark_x >= 0) brackets_draw(port, sc.st.mark_x, sc.st.mark_y);
+  check_brackets_draw(port, sc);
 }
 
 // A place next door in the edge peek, its picture lying at (next.tx, next.ty) tiles from the explorer's place's picture and

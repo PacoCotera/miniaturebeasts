@@ -13,7 +13,7 @@ import {
 import { game_here } from '../state/game.mjs';
 import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
 import { wild_pose } from './fx.mjs';
-import { bubble_shown } from './wild-marks.mjs';
+import { bubble_shown, past_night_sight } from './wild-marks.mjs';
 import { rect } from './blit.mjs';
 import { creature_seen, find_seen, put_seen } from './veil.mjs';
 
@@ -46,7 +46,8 @@ export function tag_new() {
 // (filled by tag_spot). render/ may not read ui/, so the ui side that owns the box fills msg.
 export function tag_in_new() {
   const her = { x: 0, y: 0, w: CREATURE_SIZE, h: CREATURE_SIZE, mid_y: 0, pawn_x: 0 };
-  return { sc: null, art: null, cam: null, self: 0, faced: 0, clear_only: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 }, her };
+  const msg = { x: 0, y: 0, w: 0, h: 0 };
+  return { sc: null, art: null, cam: null, self: 0, faced: 0, clear_only: 0, night_cross: 0, name_w: 0, now: 0, motion: 0, msg, her };
 }
 
 // A rectangle to keep clear as it is, with no margin.
@@ -368,6 +369,7 @@ function kept_holds(out, inp, cx, cy, lift) {
 // into it or her bubble comes or goes. The lift above her head is her bubble's (the "!", the "...", the sleep "z"): the label clears it.
 export function tag_spot(out, inp) {
   const pl = game_here(inp.sc.game);
+  if (past_night_sight(inp.sc, pl, inp.self, inp.night_cross)) { out.kept = 0; return 0; }   // the night hides her: her name goes with her
   const lift = bubble_shown(inp.sc.game, pl, inp.self) ? ALERT_H : 0;
   if (inp.faced !== 1) { out.kept = 0; return tag_pick(out, inp, lift); }
   if (kept_holds(out, inp, pl.cr_x[inp.self], pl.cr_y[inp.self], lift) === 1) return 1;

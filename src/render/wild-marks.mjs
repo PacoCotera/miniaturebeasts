@@ -209,17 +209,27 @@ function glow_glint(port, sc, i, x, y) {
 }
 
 // While the day changes over to or from the night, the clear or dusk picture still shows her; she is hidden at night past the night's sight
-// (the sight the night picture of the change keeps), and so is her sign: no bubble, pips or glint hangs over a creature the night hides.
-function past_night_sight(sc, pl, i) {
-  if (sc.light.night_cross !== 1) return false;
+// (the sight the night picture of the change keeps), and so is her sign: no bubble, pips, glint, corner marks or name tag hangs over a
+// creature the night hides. `cross`: light.night_cross of the frame (light.mjs night_cross_of).
+export function past_night_sight(sc, pl, i, cross) {
+  if (cross !== 1) return false;
   const dx = pl.cr_x[i] - sc.game.x, dy = pl.cr_y[i] - sc.game.y;
   return dx * dx + dy * dy > sc.wl.night_d2;
+}
+
+// Does a creature stand on tile (x, y) of the place and the night hide her? Her corner marks (world.mjs over_draw) are hidden with her.
+export function sign_tile_hidden(sc, x, y) {
+  const pl = game_here(sc.game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_x[i] === x && pl.cr_y[i] === y && past_night_sight(sc, pl, i, sc.light.night_cross)) return true;
+  }
+  return false;
 }
 
 // (x, y): her drawn picture's place; sc.sunk: how far it is drawn down into grass (the settling pips hang from her tile's foot, not sunk).
 export function wild_marks_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
-  if (past_night_sight(sc, pl, i)) return;
+  if (past_night_sight(sc, pl, i, sc.light.night_cross)) return;
   if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);
   glow_glint(port, sc, i, x, y);
   if (pl.cr_st[i] !== ST_FLEE || sc.rest === 1) return;

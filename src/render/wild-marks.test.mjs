@@ -2,7 +2,7 @@
 // that glows, and her bubble, pips and drop. Run: node --test src/render/wild-marks.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wild_marks_draw } from './wild-marks.mjs';
+import { wild_marks_draw, past_night_sight, sign_tile_hidden } from './wild-marks.mjs';
 import { port_of } from './blit.mjs';
 import { game_new, game_here, game_set_carry, game_set_phase, game_set_pos, game_set_cell } from '../state/game.mjs';
 import { game_set_partner } from '../state/partner.mjs';
@@ -160,4 +160,19 @@ test('in a herd the four squares stand under the one whose name shows, else the 
   assert.deepEqual([pips_of(-1, near), pips_of(-1, far)], [0, 4]);
   pl.cr_hab[far] = 1;   // the named one plays a habit: nobody wears them
   assert.deepEqual([pips_of(2, near), pips_of(2, far)], [0, 0]);
+});
+
+test('while the night is most of a change, one past the night\'s sight has no corner marks or name tag; one inside it keeps both', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  game_set_pos(g, 3, 3);
+  const near = game_cr_add(g, cr_spec({ id: 1, x: 4, y: 3, sp: SP_LOIKA }));
+  const far = game_cr_add(g, cr_spec({ id: 2, x: 12, y: 3, sp: SP_LOIKA }));
+  const pl = game_here(g);
+  const sc = (cross) => ({ game: g, light: { night_cross: cross }, wl: { night_d2: 12 } });
+  const hidden = (cross) => [sign_tile_hidden(sc(cross), 4, 3), sign_tile_hidden(sc(cross), 12, 3)];
+  assert.deepEqual(hidden(0), [false, false], 'the night is not most of the frame: her corner marks stand');
+  assert.deepEqual(hidden(1), [false, true], 'the night is most of the frame: the far one loses hers, the near one keeps hers');
+  const tagged = (cross) => [near, far].map((k) => past_night_sight(sc(cross), pl, k, cross));   // render/tag.mjs asks the same
+  assert.deepEqual([tagged(0), tagged(1)], [[false, false], [false, true]]);
 });
