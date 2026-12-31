@@ -253,7 +253,7 @@ export function cross_find(spent) {
   return -1;
 }
 
-// 1 while the night's picture is the most of the frame of a change (the second half of the way into the night, the first half of the way
+// 1 while the night's picture is all but the whole frame of a change (the last 2 of 16 levels of the way into the night, the first half of the way
 // out of it): what the clock's part said when the window lay half either side of the part's start. No sign (wild-marks.mjs
 // past_night_sight) hangs over a creature past the night's sight then: the bubble, pips, glint, corner marks and name tag all ask this.
 export function night_cross_of(spent) {
@@ -262,7 +262,7 @@ export function night_cross_of(spent) {
   const level = at % CROSS_LEVELS;
   const to = Math.floor(at / CROSS_LEVELS);
   const from = (to + DAY_PART_N - 1) % DAY_PART_N;
-  return (to === PART_NIGHT && level >= CROSS_LEVELS / 2) || (from === PART_NIGHT && level < CROSS_LEVELS / 2) ? 1 : 0;
+  return (to === PART_NIGHT && level >= CROSS_LEVELS - 2) || (from === PART_NIGHT && level < CROSS_LEVELS / 2) ? 1 : 0;
 }
 
 // Draws the world with `draw(pixels)`: at once when no change is on, else through both parts and merged. The light record ends set to
