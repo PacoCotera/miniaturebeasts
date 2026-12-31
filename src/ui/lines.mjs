@@ -126,9 +126,12 @@ export function lines_middle(st, land) {
   return dark;
 }
 
-// The words that must stay in the bottom line: the sweep's short form while it is out of sight, with nothing to take too ('' otherwise).
+// The words that must stay in the bottom line: the land across a border place's open side, else the sweep's short form while it is out
+// of sight, with nothing to take too ('' otherwise).
 export function lines_sweep_need(st) {
   if (knoll_says(st)) return WORD_KNOLL_CALL_SHORT;
+  const far = far_words(st);
+  if (far !== '') return far;
   return st.sweep !== 0 ? sweep_short(st) : '';
 }
 
@@ -156,17 +159,19 @@ function with_far(forms, far, count) {
   return [...near, far, ...forms.slice(count)];
 }
 
-// The place's forms, longest first. A stone or beat out of sight with things to take: its words never drop, "N to take" and the place
-// give way first; the border place's words come after all of them. Otherwise the sweep's short form comes last before nothing; the border
-// place's words (the land across) give way to what is to take and come before the stone's short form.
+// The place's forms, longest first. A border place's words (the land across, far_words) come after what is to take and before the
+// stone's short form: with a stone or beat out of sight and things to take, the long forms carry both; then what is to take, then the
+// land, then the stone short. With no border place, a stone or beat out of sight with things to take keeps its words (they never drop,
+// "N to take" and the place give way first); otherwise the sweep's short form comes last before nothing.
 function place_forms(st, land) {
   const take = place_line(st, 1);
   const far = far_words(st);
   if (st.sweep !== 0 && st.left > 0) {
     const long = nothing_seen(st);
     const forms = [land + MID + place_line(st, 0) + MID + long, land + MID + take + MID + long, take + MID + long, long,
-      take + MID + sweep_short(st), ...sweep_forms(st), take];
-    return far === '' ? forms : forms.flatMap((form) => [form + MID + far, form]);
+      take + MID + sweep_short(st)];
+    const rest = far === '' ? [...sweep_forms(st), take] : [take, far, ...sweep_forms(st)];
+    return [...(far === '' ? forms : forms.flatMap((form) => [form + MID + far, form])), ...rest];
   }
   const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
   // the sweep's read, short, before nothing; a warm stone's last form keeps "warm"
