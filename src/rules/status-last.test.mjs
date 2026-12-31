@@ -55,7 +55,7 @@ test('a Loika met but never seen leaves the goal as it was: feed her', () => {
   const g = met_two();
   const out = status_new();
   goal_fill(out, g);
-  assert.equal(out.goal_id, 40, 'her side of the wall: the line is hers again');
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FEED, 40]);
 });
 
 test('a Loika seen in another place is said by the way to that place, cream today and mist on an earlier day', () => {

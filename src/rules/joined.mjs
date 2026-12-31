@@ -10,7 +10,7 @@ import { MSG_NONE, MSG_NOT_ABOARD, MSG_NO_WAY_BACK, MSG_SHORE } from '../data/co
 import { edge_landing, walk_check, walk_stands } from '../state/edge.mjs';
 import { realm_neighbour, realm_crossable, realm_cheb, realm_in_range } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
-import { soft_ask } from '../state/soft.mjs';
+import { soft_ask, partner_crosses } from '../state/soft.mjs';
 
 const TILES = PLACE_MAX_W * PLACE_MAX_H;
 const CLOSED = -2;   // a place the search leaves out: not in reach, or not held
@@ -188,20 +188,38 @@ function reach_step(game, at, dir) {
   return land < 0 ? -1 : cell * 65536 + land;
 }
 
+// The walk forward from the tile he stands on (`first`): [world, key, tiles it reaches], asked once per game and kept until
+// he stands elsewhere, in another place, or the partner's help changes (the top line asks many times a press, also while he stands still).
+const reached = new WeakMap();
+
+function reach_fill(game, first, key) {
+  const tiles = new Set([first]);
+  const queue = [first];
+  for (let head = 0; head < queue.length; head++) {
+    for (let dir = 0; dir < DIR_COUNT; dir++) {
+      const to = reach_step(game, queue[head], dir);
+      if (to >= 0 && !tiles.has(to)) { tiles.add(to); queue.push(to); }
+    }
+  }
+  reached.set(game, [game.world, key, tiles]);
+  return tiles;
+}
+
+// Does the kept walk `tiles` reach the tile (x, y) of his own place?
+function reach_has(game, tiles, x, y) {
+  return x >= 0 && x < 256 && y >= 0 && y < 256 && tiles.has(game.slot * 65536 + y * 256 + x);
+}
+
 // 1 when a walk forward from the tile he stands on reaches a tile beside (tx, ty) of his own place (or he stands beside it), else 0: the
 // walk joined_tiles asks backwards, asked forwards from him, with the partner's help. 1 too where he has no world or place:
 // the question is not his to ask. The top line asks it of a Loika before it points at her (rules/follow.mjs).
 export function joined_reaches(game, tx, ty) {
   if (game.world === null || game.phase !== PHASE_PLACE) return 1;
   const first = game.slot * 65536 + game.y * 256 + game.x;
-  const seen = new Set([first]);
-  const queue = [first];
-  for (let head = 0; head < queue.length; head++) {
-    if ((queue[head] >> 16) === game.slot && Math.abs((queue[head] & 255) - tx) + Math.abs(((queue[head] >> 8) & 255) - ty) <= 1) return 1;
-    for (let dir = 0; dir < DIR_COUNT; dir++) {
-      const to = reach_step(game, queue[head], dir);
-      if (to >= 0 && !seen.has(to)) { seen.add(to); queue.push(to); }
-    }
-  }
-  return 0;
+  const key = first * 2 + partner_crosses(game);
+  const [kept_world, kept_key, kept_tiles] = reached.get(game) ?? [null, -1, null];
+  const tiles = kept_world === game.world && kept_key === key ? kept_tiles : reach_fill(game, first, key);
+  let beside = reach_has(game, tiles, tx, ty);
+  for (let dir = 0; dir < DIR_COUNT; dir++) beside = beside || reach_has(game, tiles, tx + DIR_DX[dir], ty + DIR_DY[dir]);
+  return beside ? 1 : 0;
 }
