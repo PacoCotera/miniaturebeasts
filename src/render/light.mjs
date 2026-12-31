@@ -215,10 +215,11 @@ export function light_lamp(port, light, cx, cy, game) {
 // (the start of a part) the world is drawn through BOTH parts' tables: each pixel of the view takes the outgoing or the incoming
 // picture by the page's own 4 x 4 matrix (BAYER4) at a level 0 to 16 that rises with the light spent. The matrix is read at the
 // view's own pixel, so the pattern stays on the screen when he walks. No colour is made: only the two signed tables are used.
-// The window is CROSS_SHARE hundredths of the shorter of the two parts, half before the crossing and half after (144 light on a 150 part,
-// 9 light a level); the night's lamp closes in (dusk to night) or opens (night to dawn) over the same span.
+// The window is CROSS_SHARE hundredths of the shorter of the two parts, wholly before the crossing (60 light on a 150 part, 3.75 light a
+// level): the change is done when the part starts, so a part's start and a Wait that lands on it are a clear picture. The night's lamp
+// closes in (dusk to night) or opens (night to dawn) over the same span.
 
-export const CROSS_SHARE = 96;   // of a hundred
+export const CROSS_SHARE = 40;   // of a hundred
 export const CROSS_LEVELS = 16;
 const HERO_STEP = 5;   // the levels he keeps the outgoing light's table; as many at the end for the incoming's, the rest half-way
 
@@ -244,7 +245,7 @@ export function cross_find(spent) {
   for (let to = 0; to < DAY_PART_N; to++) {
     const from = (to + DAY_PART_N - 1) % DAY_PART_N;
     const wide = Math.floor((Math.min(PART_LEN[from], PART_LEN[to]) * CROSS_SHARE) / 100);
-    const start = PART_FROM[to] - (wide >> 1);
+    const start = PART_FROM[to] - wide;
     const off = (((spent - start) % DAY_LIGHT) + DAY_LIGHT) % DAY_LIGHT;
     if (off >= wide) continue;
     return to * CROSS_LEVELS + Math.floor((off * CROSS_LEVELS) / wide);
@@ -265,7 +266,9 @@ export function light_cross_draw(light, status, pixels, draw) {
   other.set(pixels);
   light_set(light, level_of(from), from, level);
   light.hero_by = hero;
-  light.night_cross = status.part === PART_NIGHT ? 1 : 0;   // wild_marks_draw: no sign past the night's sight, at night only
+  // wild_marks_draw: no sign past the night's sight while the night's picture is the most of the frame (the second half of the way into
+  // the night, the first half of the way out of it): what the clock's part said when the window lay half either side of the part's start
+  light.night_cross = (to === PART_NIGHT && level >= CROSS_LEVELS / 2) || (from === PART_NIGHT && level < CROSS_LEVELS / 2) ? 1 : 0;
   draw(other);
   light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
   light.hero_by = hero;
