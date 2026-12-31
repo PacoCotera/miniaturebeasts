@@ -113,7 +113,7 @@ test("restOf (R1): an elder settles in the 18:00 window and wakes last in the 06
 
 test("goalWords: a name too wide falls back to the nameless sibling of the four keys that have one; the other keys have none", () => {
   const face = (goal, docked = true) => goalWords(goal, docked, frameSpec);
-  assert.deepEqual(face({ key: "growUp", names: ["Dot", "Moss"], walks: 2, step: { key: "goOut" } }), { text: "The pair grows up in 2 hours", icons: "", plain: "" });
+  assert.deepEqual(face({ key: "growUp", names: ["Dot", "Moss"], walks: 2, step: { key: "goOut" } }), { text: "Dot grows up in 2 hours", icons: "", plain: "" });
   assert.deepEqual(face({ key: "guide", species: "S01", step: { key: "put", species: "S01", pod: "p", chapter: frameOf("S01").chapters[0].id, cost: 1 } }), { text: "Put Data in the Loika pod", icons: "", plain: "" }, "the guide's step puts Data in a pod and has no name, so no nameless sibling");
   assert.equal(face({ key: "guide", species: "S01", step: { key: "findPod", species: "S01" } }, false).text, "Find a Loika pod", "away, a findPod step reads its own words, not the aim");
   assert.deepEqual(face({ key: "readChild", name: "Dot", step: { key: "read", name: "Dot" } }), { text: "Read Dot's chapters", icons: "", plain: "Read the new mibi's chapters" });
