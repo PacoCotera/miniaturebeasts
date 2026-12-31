@@ -332,7 +332,10 @@ export function intent(h, target, verb, first = false) {
 // The Add the room card's act (panel.json addRoom): the rule spends ⚡ and adds the room, the room view shows the new room empty with the ring on its chip, and the plate says it is ready.
 export function addRoomNow(h) {
   const r = S.addRoom(h.st, h.settings); if (!r.ok) return r;
-  else { const v = viv(h); v.view = "room"; v.f = "room." + r.room; h.showRoom(r.room); }
+  const v = viv(h);
+  // in the Move to list with all picked fitting, the new room is the pick; else (a move left open, too many picked) it is added empty
+  if (v.move && build(h).nav.moving && (v.move.ids?.length ?? 1) <= S.ROOM) { moveConfirm(h, String(r.room), build(h)); return r; }
+  v.view = "room"; v.f = "room." + r.room; h.showRoom(r.room);
   h.say(fill(h.specs.panel.strings.addRoom.done, { Room: S.roomName(h.st, r.room) }));
   h.save(); return r;
 }
