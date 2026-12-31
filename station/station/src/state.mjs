@@ -1025,11 +1025,15 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   else if ((pairStep = pairingTime(st, sv, settings))) g = { key: "pairTime", step: pairStep };   // pairing time comes first
   else {
     const spOrder = [...new Set(living.map(speciesIn))], count = (sp) => members(sp).length + (bud && speciesOf(bud) === sp ? 1 : 0);
+    const left = (each) => (each.growAt > 0 ? Math.max(0, each.growAt - Date.now()) : GROW_UP_MS);
+    const nearest = living.filter((mibi) => !isAdult(st, mibi, settings)).sort((first, second) => Math.ceil(left(first) / 60000) - Math.ceil(left(second) / 60000) || (first.born || 0) - (second.born || 0))[0];   // the young one whose grow-up is nearest (the clock her own card reads); the same minute: hatched first, then the list order
     // one mibi and no partner: while she is young no pair can be made, so the step points at a pod that grows or hatches, else a walk;
     // the pod of her own kind to pair with is asked for once she is grown
     if (!spOrder.some((sp) => count(sp) >= 2)) {
-      const m = living[0], sp = speciesIn(m), grown = isAdult(st, m, settings), one = grown ? chain(sp) : bud ? budStep() : chain(null);
-      const leftMs = m.growAt > 0 ? Math.max(0, m.growAt - Date.now()) : GROW_UP_MS;   // young: the growUp words' time
+      // nobody grown: the young one nearest, as the growUp rung names her
+      const m = living.some((y) => isAdult(st, y, settings)) ? living[0] : nearest;
+      const sp = speciesIn(m), grown = isAdult(st, m, settings), one = grown ? chain(sp) : bud ? budStep() : chain(null);
+      const leftMs = left(m);   // young: the growUp words' time
       const step = one.key === "findPod" && !grown ? { key: "goOut" } : one;
       g = { key: "pair", name: m.name, species: grown ? sp : null, step, ...(grown ? {} : { young: true, leftMs }) };
     }
@@ -1039,8 +1043,6 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
       const two = members(sp).slice(0, 2), budIsSecond = two.length < 2 && !!bud && speciesOf(bud) === sp;
       const walkOf = (m) => Math.max(0, (m.born || 0) + aT - st.turn);
       const walks = Math.max(...two.map(walkOf), budIsSecond ? aT : 0);
-      const left = (each) => (each.growAt > 0 ? Math.max(0, each.growAt - Date.now()) : GROW_UP_MS);
-      const nearest = living.filter((mibi) => !isAdult(st, mibi, settings)).sort((first, second) => Math.ceil(left(first) / 60000) - Math.ceil(left(second) / 60000) || (first.born || 0) - (second.born || 0))[0];   // the young one whose grow-up is nearest (the clock her own card reads); the same minute: hatched first, then the list order
       const who = nearest ?? two[0], leftMs = nearest ? left(nearest) : budIsSecond ? GROW_UP_MS : left(who);   // the banner's words count down to that one
       g = { key: "growUp", names: [who.name, budIsSecond ? null : two.find((other) => other !== who)?.name ?? null], walks, leftMs, step: budIsSecond ? budStep() : { key: "goOut" } }; break;
     }
