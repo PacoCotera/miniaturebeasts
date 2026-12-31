@@ -3,12 +3,13 @@
 // in (state/realm.mjs realm_land_at, as a step across the edge does), and the side that leads back says the Meadows. Reads the game and
 // the land in play; writes only the record (status.start_toward, status.far_kind, status.far_way).
 import { first_walk } from './first-walk.mjs';
-import { PHASE_START, PHASE_PLACE, MAP_W, MAP_H } from '../data/expedition.mjs';
+import { PHASE_START, PHASE_PLACE, MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
 import { LAND_BAKED } from '../data/map.mjs';
 import { WAY_N, WAY_S, WAY_W, WAY_E } from '../data/walk.mjs';
 import { realm_land_at, realm_land_kind, realm_neighbour, realm_cell_across } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { edge_side_open } from '../state/edge.mjs';
+import { is_offered } from './map.mjs';
 
 const SIDE_WAY = [WAY_N, WAY_S, WAY_W, WAY_E];
 const NONE = -1;
@@ -20,8 +21,19 @@ function edge_gap(cell, side) {
   return [row, MAP_H - 1 - row, col, MAP_W - 1 - col][side];
 }
 
-// The LANDK_ kind of the baked land the cursor's place lies nearer to than his last flag does, the nearest of them, else -1. A place no
-// nearer to any edge with a baked land beyond it names none.
+// Is the cursor's place the one the map offers nearest to the edge on `side` (the first of them by cell when two are as near)?
+function nearest_offered(game, realm, side) {
+  const gap = edge_gap(game.cursor, side);
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    const there = edge_gap(cell, side);
+    if (cell !== game.cursor && (there < gap || (there === gap && cell < game.cursor)) && is_offered(game, realm, cell)) return false;
+  }
+  return true;
+}
+
+// The LANDK_ kind of the baked land the cursor's place says "toward", else -1. A land beside the one he is in is said by one place only:
+// the place the map offers nearest to that land's edge, and only if it lies nearer to that edge than his last flag does. A place says
+// at most one land, the nearest of those it is the place for.
 function toward_kind(game, world) {
   let kind = NONE;
   let least = MAP_H;
@@ -29,6 +41,7 @@ function toward_kind(game, world) {
     const beside = realm_land_at(world.realm, world.slot, side);
     const gap = edge_gap(game.cursor, side);
     if (beside < LAND_BAKED || gap >= edge_gap(game.last_start, side) || gap >= least) continue;
+    if (!nearest_offered(game, world.realm, side)) continue;
     least = gap;
     kind = realm_land_kind(world.realm, beside - LAND_BAKED);
   }

@@ -126,13 +126,18 @@ export function lines_middle(st, land) {
   return dark;
 }
 
-// The words that must stay in the bottom line: the land across a border place's open side, else the sweep's short form while it is out
-// of sight, with nothing to take too ('' otherwise).
+// The words that must stay in the bottom line: the sweep's short form while it is out of sight, with nothing to take too ('' otherwise).
 export function lines_sweep_need(st) {
   if (knoll_says(st)) return WORD_KNOLL_CALL_SHORT;
-  const far = far_words(st);
-  if (far !== '') return far;
   return st.sweep !== 0 ? sweep_short(st) : '';
+}
+
+// The middle's forms, and a border place's word (the land across) with the forms that carry it: the bottom line shows the word whole beside
+// the whole check label, or not at all (ui/line.mjs far_placed), so the middle's own forms are those without it.
+export function lines_middles(st, land) {
+  const far = st.phase === PHASE_PLACE && !st.edge ? lines_far(st) : '';
+  if (far === '') return { middle: lines_middle(st, land), far, far_forms: [] };
+  return { middle: lines_middle({ ...st, far_kind: -1 }, land), far, far_forms: lines_middle(st, land) };
 }
 
 // On a knoll top in the Hills the Call reads all round, and the line says so: unless the Probe is dark, a stone or beat out of sight
@@ -147,8 +152,9 @@ function knoll_lead(st, forms) {
   return forms;
 }
 
-// The land across the side of a border place that opens into it, with the way ("the Cliffs north"); empty when there is none.
-function far_words(st) {
+// The land across the side of a border place that opens into it, with the way ("the Cliffs north"); empty when there is none. The bottom
+// line shows it only whole beside the whole check label (ui/line.mjs): it may take the room of the way out, never the label's.
+export function lines_far(st) {
   return st.far_kind < 0 ? '' : WORD_FAR_LAND[st.far_kind] + ' ' + WORD_WAY[st.far_way];
 }
 
@@ -161,14 +167,14 @@ function with_far(forms, far, count, also = []) {
   return [...near, ...also, far, ...forms.slice(count)];
 }
 
-// The place's forms, longest first. A border place's words (the land across, far_words) come after the long forms (the place, the way to
+// The place's forms, longest first. A border place's words (the land across, lines_far) come after the long forms (the place, the way to
 // the fruit, a stone read out of sight) and before the bare count "N to take" and the stone's short form: they win over those two when
 // the line must choose. With no border place, a stone or beat out of sight with things to take keeps its words (they never drop,
 // "N to take" and the place give way first); otherwise the sweep's short form comes last before nothing. With nothing to take the land
 // across stands before the stone's long form too.
 function place_forms(st, land) {
   const take = place_line(st, 1);
-  const far = far_words(st);
+  const far = lines_far(st);
   if (st.sweep !== 0 && st.left > 0) {
     const long = nothing_seen(st);
     const forms = [land + MID + place_line(st, 0) + MID + long, land + MID + take + MID + long, take + MID + long, long,

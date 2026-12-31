@@ -9,9 +9,10 @@ import { LANDK_MEADOWS, LAND_BAKED } from '../data/map.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
 import { realm_land_at, realm_land_kind } from '../state/realm.mjs';
 
-const world = (at, slot = LAND_MEADOWS) => ({ realm: { seed: SET_SEEDS[at], start_n: 1, start_cell: [7] }, slot });
-const named = () => ({ start_toward: 9, far_kind: 9, far_way: 9 });
 const cell = (row, col) => row * 16 + col;
+const offered = [cell(2, 8), cell(4, 1), cell(4, 9), cell(10, 8), cell(10, 14), cell(15, 8)];   // the places the map offers
+const world = (at, slot = LAND_MEADOWS) => ({ realm: { seed: SET_SEEDS[at], start_n: offered.length, start_cell: offered }, slot });
+const named = () => ({ start_toward: 9, far_kind: 9, far_way: 9 });
 
 test('a start place nearer than his last flag to an edge with a baked land says "toward" it: the nearest land only', () => {
   const game = game_new();
@@ -28,10 +29,13 @@ test('a start place nearer than his last flag to an edge with a baked land says 
   game_set_cursor(game, cell(2, 8));
   beyond_words_fill(out, game, world(5));
   assert.equal(out.start_toward, north, 'two places from the north edge, where the flag is ten: the land north');
-  game_set_cursor(game, cell(2, 1));
+  game_set_cursor(game, cell(4, 1));
   beyond_words_fill(out, game, world(5));
   const west = realm_land_at(world(5).realm, LAND_MEADOWS, 2) - LAND_BAKED;
   assert.equal(out.start_toward, realm_land_kind(world(5).realm, west), 'nearer the west: the land west');
+  game_set_cursor(game, cell(4, 9));
+  beyond_words_fill(out, game, world(5));
+  assert.equal(out.start_toward, -1, 'the land north has a place nearer to its edge: only that one says it');
   game_set_cursor(game, cell(10, 14));
   beyond_words_fill(out, game, world(4));   // its east side is not baked yet
   assert.equal(out.start_toward, -1, 'no baked land beyond the edge it is nearer to');

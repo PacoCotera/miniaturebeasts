@@ -118,6 +118,30 @@ function line_left_placed(rec, words, sep_b) {
   return line_left_cut(rec, words, sep_b - (PAD + 1 + PAD) - type_w(need, 1), true);
 }
 
+// The border place's word (the land across: words.far, in the forms words.far_forms) beside the check label whole, else not at all: the way
+// out gives way to it, the label never (a cut or a shortened label is never the price). Returns the left part's x_end when the middle that
+// fits carries the word, taking the room of the way out only where the way out kept would leave a form that comes after it; else -1.
+function far_placed(rec, words, sep_b) {
+  const { far, far_forms, ok, back, dim = false } = words;
+  const whole = line_ok_cut(ok);
+  const room = (x_end) => sep_b - PAD - (x_end + PAD + 1 + PAD);
+  const x_back = line_left(rec, whole, back, dim);
+  const with_back = middle_for(far_forms, room(x_back));
+  if (with_back.includes(far)) return x_back;
+  if (back.length === 0) return -1;
+  const x_bare = line_left(rec, whole, '', dim);
+  const bare = middle_for(far_forms, room(x_bare));
+  const rank = (form) => (far_forms.includes(form) ? far_forms.indexOf(form) : far_forms.length);   // a cut form comes last
+  return bare.includes(far) && rank(bare) < rank(with_back) ? x_bare : -1;
+}
+
+// The left part and the forms to pick the middle from: those with the border word in them (words.far_forms) only where it stands whole.
+function line_placed(rec, words, sep_b) {
+  const x_far = (words.far ?? '') === '' ? -1 : far_placed(rec, words, sep_b);
+  if (x_far >= 0) return { x_end: x_far, forms: words.far_forms };
+  return { x_end: line_left_placed(rec, words, sep_b), forms: words.forms };
+}
+
 // The middle's two halves: the first mist and the second fog, or the colours the screen names (cols: [first, second]).
 function middle_colours(rec, cols) {
   label_colour(rec.mid_a, cols === null ? COL_MIST : cols[0]);
@@ -132,11 +156,11 @@ function middle_colours(rec, cols) {
 // reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0. cols: [first, second] colours of the
 // split middle, for a half that has nothing left (the watch's "nearer · farther" at its ends).
 export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind: SCREEN_W }) {
-  const { forms, head = '', need = '', cols = null } = words;
+  const { head = '', cols = null } = words;
   middle_colours(rec, cols);
   const sep_a = seps.with_wind;
   const sep_b = seps.without_wind;
-  const x_end = line_left_placed(rec, words, sep_b);
+  const { x_end, forms } = line_placed(rec, words, sep_b);
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);
   const r_a = middle_for(forms, sep_a - PAD - mx);

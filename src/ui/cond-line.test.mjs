@@ -138,3 +138,18 @@ test('at the place’s edge, a diagonal way back in light weather: the line is n
   assert.equal(final_text(from, rec.ok), 'Way back');
   assert.notEqual(final_text(from, rec.mid_a), '');
 });
+
+test('a border place’s word takes the room of the way out but never cuts the check words: where it does not stand whole, it is not shown', () => {
+  const rec = line_make(0);
+  const ok = 'Keep still · until morning';
+  const forms = ['2 to take'];
+  const far_forms = ['2 to take · the Cliffs north', 'the Cliffs north', '2 to take'];
+  const put = (sep) => {
+    const from = log.length;
+    line_show(rec, { ok, back: 'menu', forms, far: 'the Cliffs north', far_forms }, { with_wind: sep, without_wind: sep });
+    return [final_text(from, rec.ok), final_text(from, rec.back), final_text(from, rec.mid_a)];
+  };
+  assert.deepEqual(put(900), [ok, 'menu', '2 to take · the Cliffs north'], 'room for all: shown beside the way out');
+  assert.deepEqual(put(400), [ok, '', 'the Cliffs north'], 'it takes the way out\'s room, the check words stay whole');
+  assert.deepEqual(put(330), [ok, 'menu', ''], 'no room for it beside the whole check words: not shown, they are not cut');
+});

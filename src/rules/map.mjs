@@ -40,7 +40,7 @@ export function map_sweep(game, cell) {
 }
 
 // A place the start map offers: one a first start lists, or a revealed place a walk can start in.
-function is_offered(game, realm, cell) {
+export function is_offered(game, realm, cell) {
   return realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
 }
 

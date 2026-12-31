@@ -9,7 +9,7 @@ import {
 } from '../data/map.mjs';
 import { status_new } from '../rules/status.mjs';
 import { lines_map_storm, lines_map_land_named } from './lines-map.mjs';
-import { lines_middle, lines_sweep_need } from './lines.mjs';
+import { lines_middle, lines_sweep_need, lines_far } from './lines.mjs';
 
 test('the storm words are the reference START_TEXT', () => {
   assert.equal(lines_map_storm(GAP_NONE), '');
@@ -160,7 +160,8 @@ test('the land beyond in the foot: "toward the Cliffs" on the start map, "the Cl
   const stone = lines_middle(place, 'meadow');
   const before = stone.indexOf('the Cliffs north') < stone.indexOf('stone north');
   assert.ok(before, 'with only a stone out of sight, the land comes before its short form');
-  assert.equal(lines_sweep_need(place), 'the Cliffs north', 'its room is kept, as the stone\'s is');
+  assert.equal(lines_far(place), 'the Cliffs north');
+  assert.equal(lines_sweep_need(place), 'stone north', 'the stone keeps its own room');
   place.left = 2;
   const both = lines_middle(place, 'meadow');
   assert.ok(both[0].includes('the Cliffs north') && both.indexOf('the Cliffs north') < both.indexOf('stone north'),
