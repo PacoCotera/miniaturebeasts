@@ -5,6 +5,7 @@ import { game_here } from '../state/game.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { MSG_HAB_BEAT } from '../data/codes.mjs';
 import { BEAT_TAKES_HER } from '../data/nap.mjs';
+import { HAB_NAP } from '../data/habit.mjs';
 import { nap_has_place } from './nap.mjs';
 
 // Will his next press (the check button) make creature `i` a pod on the tile he faces, with a cradle free, so that the button after it
@@ -12,7 +13,7 @@ import { nap_has_place } from './nap.mjs';
 // ends on the action her pod forms in his sight (keep.mjs line_shown), so the press after it is his with her pod lying there.
 export function nap_takes_her(game, i) {
   const pl = game_here(game);
-  return nap_has_place(game, i) && hold_pod_room(game) === 1 &&
+  return pl.cr_hab[i] === HAB_NAP && nap_has_place(game, i) && hold_pod_room(game) === 1 &&
     game.x + DIR_DX[game.facing] === pl.cr_x[i] && game.y + DIR_DY[game.facing] === pl.cr_y[i];
 }
 

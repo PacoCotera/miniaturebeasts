@@ -204,10 +204,9 @@ function tell_ended(game, place) {
 }
 
 // A line of its own stands in the wait: an Untuva began her stop at a buried pod in his sight (the buried line), or a kind's own habit
-// played a beat there (habit_kind; not at a bed line); or a creature's nap pod formed in his sight (the hold ends there, the pod lying
-// and the press his again: an Untuva's pod lasts seven actions, a hold up to ten).
+// played a beat there (habit_kind; not at a bed line).
 function line_shown(game) {
-  return game.stops_made !== before.stops || game.naps_made !== before.naps || (before.bed < 0 && game.beats_made !== before.beats);
+  return game.stops_made !== before.stops || (before.bed < 0 && game.beats_made !== before.beats);
 }
 
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
@@ -268,6 +267,8 @@ function keep_waits(game, lv, places, i, offered) {
   for (let count = 0; count < max; count++) {
     const why = keep_wait_once(game, lv, places, i, offered);
     if (why >= 0) return why;
+    // Keep still and the camp's rest end on a nap pod formed in his sight; an offer and a partner's help go on
+    if (offered === OFFER_NONE && game.naps_made !== before.naps) return KEEP_SHOWN;
   }
   return KEEP_TEN;
 }
