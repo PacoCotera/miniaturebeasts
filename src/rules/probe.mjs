@@ -115,7 +115,7 @@ function sign_listed(out, tile) {
   return 0;
 }
 
-// The guide lists each kind once, the kinds of the mibis that live at the Station first, then the kinds the Station knows (the dock's lists).
+// The guide lists each kind once: the kinds of the Station's mibis, then the kinds it knows.
 function guide_add(out, kind) {
   if (out.known_n >= GUIDE_SHOWN) return;
   for (let k = 0; k < out.known_n; k++) if (out.known[k] === kind) return;
