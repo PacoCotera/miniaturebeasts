@@ -62,7 +62,7 @@ export function walk_turn_fruit(st) {
   return st.msg_a === 1 ? WORD_TURN_FRUIT[0] : WORD_TURN_FRUIT[1] + (WORD_NUM[st.msg_a] || String(st.msg_a)) + WORD_TURN_FRUIT[2];
 }
 
-// A step into a creature that is not a Loika: "An Untuva is there"; once the kind is known (b is its diet code), "An Untuva · eats fruit".
+// A step into a wild creature (a Loika too: MSG_BLOCK_LOIKA): "An Untuva is there"; once the kind is known (b is its diet code), "An Untuva · eats fruit".
 export function walk_block_creature(st) {
   const kind = text_cap(a_kind(WORD_SPECIES[st.msg_a]));
   return st.msg_b === DIET_UNKNOWN ? kind + WORD_BLOCK_IS_THERE : kind + WORD_DIET[st.msg_b];

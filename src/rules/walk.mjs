@@ -116,12 +116,14 @@ function thing_stops(game, lv, tx, ty) {
 function msg_names(game, msg, tx, ty) {
   if (msg === MSG_POD_SHUT) return pod_shut_id(game);
   if (msg === MSG_CASE_FULL) return game_here(game).pod.loika[front.slot];
-  return msg === MSG_BLOCK_CREATURE ? stand_out_kind(game, tx, ty) : 0;
+  return msg === MSG_BLOCK_CREATURE || msg === MSG_BLOCK_LOIKA ? stand_out_kind(game, tx, ty) : 0;
 }
 
-// The refusal's words with what they name; a creature's kind carries its diet code in b (none while the kind is not known).
+// The refusal's words with what they name; a creature's kind (a Loika's too: her kind is 0) carries its diet code in b (none while the
+// kind is not known).
 function refused_say(game, msg, named) {
-  game_set_msg(game, msg, named, msg === MSG_BLOCK_CREATURE ? diet_code(dock_known_has(game.dock, named), named, 0) : 0);
+  const creature = msg === MSG_BLOCK_CREATURE || msg === MSG_BLOCK_LOIKA;
+  game_set_msg(game, msg, named, creature ? diet_code(dock_known_has(game.dock, named), named, 0) : 0);
 }
 
 // A step that is refused: the event, and the words for what stopped it (a rim line says rock).
