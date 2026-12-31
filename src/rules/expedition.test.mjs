@@ -242,7 +242,7 @@ function cut_off_world(water) {
   return w;
 }
 
-test('Go in on a place no walk leads back from to the flag\'s place is refused with its line and he stays on the reach view; water keeps its own line; a place with a joined tile is entered', () => {
+test('Go in on a place with no walk back to the flag is refused with its line, he stays on the reach view; water has its own; a joined one is entered', () => {
   const w = cut_off_world(0);
   const g = game_new();
   g.world = w;   // the land the flag stands on (the page sets it)
