@@ -17,7 +17,7 @@ import {
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
-import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
+import { game_emit, game_note_add, game_notes_reset, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import {
   night_woke_set, night_set_confirm, night_kind_settles, night_kind_airs, day_part, night_has_page, night_sleep_of, night_sleep_set,
@@ -76,6 +76,7 @@ export function night_her_confirm(game, at) {
   }
   const id = pl.pod.loika[at];
   game_press_start(game);
+  game_notes_reset(game);   // lines of earlier steps still waiting (a wild one is there, her pod is shut) give way: the take says its own
   pods_to_case(game, at);
   night_set_confirm(game.night, -1);
   game_emit(game, EV_TOOK_HER, id, 0);
