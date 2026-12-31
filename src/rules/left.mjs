@@ -9,10 +9,13 @@ import {
 import { game_here, game_place } from '../state/game.mjs';
 import {
   FEAT_SLAB, LEFT_POD, LEFT_DEW, LEFT_STRIKE, LEFT_TUFT, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, LEFT_BAR_KINDS, LEFT_WAY_BASE,
-  LEFT_COUNT_BASE
+  LEFT_COUNT_BASE, LEFT_CHARGE, LEFT_WARM,
 } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
-import { stones_left } from './stones.mjs';
+import { SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
+import { stones_left, line_turned_back } from './stones.mjs';
+import { bed_kept } from './bed.mjs';
+import { day_level } from './day.mjs';
 import { cups_left, tufts_left } from './cups.mjs';
 import { marks_left } from './marks.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -417,4 +420,72 @@ export function left_feed_fruit(out, game, lv) {
   const fallback = SIDE_WAY[side ^ 1];   // only reached on the stand: the bush lies on the side opposite the stand's
   out.way = ahead_way(game, lv, bx + SIDE_DX[side], by + SIDE_DY[side], fallback);
   return 1;
+}
+
+// ---- The stone the fed line names before her bed: a stone that gives today (charged or warm) he knows of, that a walk reaches, with room
+// in the hold for its Energy, and light before dusk for the walk to it, the walk from it to her bed and a quarter more.
+
+// Whether the stone at `slot` gives today and he knows of it: its tile is seen, or the Probe's sweep read the place and named this kind.
+function line_offered(game, lv, here, slot) {
+  const kind = stones_left(game, lv, slot);
+  if (kind === 0) return 0;
+  if (seen_is_seen(game, lv, lv.feat_x[slot], lv.feat_y[slot])) return kind;
+  if ((here.signs & SWEEP_BOLT) !== 0) return kind === LEFT_CHARGE ? kind : 0;
+  return (here.signs & SWEEP_WARM) !== 0 && kind === LEFT_WARM ? kind : 0;
+}
+
+// The tile (x, y) is in the place and no creature of it stands there now (a hiding one lets him on): a step onto it is never refused.
+function line_free(here, lv, x, y) {
+  if (x < 0 || y < 0 || x >= lv.grid.width || y >= lv.grid.height) return false;
+  for (let i = 0; i < here.cr_n; i++) if (here.cr_hide[i] === 0 && here.cr_x[i] === x && here.cr_y[i] === y) return false;
+  return true;
+}
+
+// With SITE_FIELD his walking field: the free tile beside a stone that gives which he walks to soonest (stand_dist: as the fruit line reads
+// a bush's), as stone * 4 + side; -1 when none can be walked to.
+function line_stand(game, lv, here) {
+  let best = -1;
+  let best_dist = -1;
+  for (let slot = 0; slot < lv.feat_n; slot++) {
+    if (lv.feat_kind[slot] !== FEAT_STONE || line_offered(game, lv, here, slot) === 0) continue;
+    for (let side = 0; side < 4; side++) {
+      const dist = stand_dist(lv, SITE_FIELD, slot, side);
+      if (dist < 0 || (best_dist >= 0 && dist >= best_dist)) continue;
+      if (!line_free(here, lv, lv.feat_x[slot] + SIDE_DX[side], lv.feat_y[slot] + SIDE_DY[side])) continue;
+      best = slot * 4 + side;
+      best_dist = dist;
+    }
+  }
+  return best;
+}
+
+// The side the stone line gives toward the tile (x, y) beside the stone `slot`: standing there it is the stone's own side, to face it by.
+function line_side(game, lv, slot, x, y) {
+  if (x === game.x && y === game.y) return finds_way_of(lv.feat_x[slot] - game.x, lv.feat_y[slot] - game.y);
+  return left_way_round(game, lv, x, y, finds_way_of(x - game.x, y - game.y));
+}
+
+// The fed line (the caller has checked she is fed, it is day, the line is her bed's and the hold has room for Energy): the kind of the
+// stone it names first (LEFT_CHARGE or LEFT_WARM) with out.goal_way its side, the side of his first step round water or a wall as her
+// bed's is, else 0 and out as it was.
+export function left_stone_line(out, game, lv, id) {
+  const bed = bed_kept(game, id);
+  if (bed < 0 || game.her.keep_cell[id] !== game.cell) return 0;
+  const width = lv.grid.width;
+  sites_field(lv, game.x, game.y, null, SITE_FIELD);
+  const stand = line_stand(game, lv, game_here(game));
+  if (stand < 0) return 0;
+  const slot = stand >> 2;
+  const x = lv.feat_x[slot] + SIDE_DX[stand & 3];
+  const y = lv.feat_y[slot] + SIDE_DY[stand & 3];
+  sites_field(lv, x, y, null, SITE_FIELD);   // the walk from him to the tile beside the stone (a ledge may forbid it)
+  const to = SITE_FIELD[game.y * width + game.x];
+  sites_field(lv, bed & 255, bed >> 8, null, SITE_FIELD);   // and from there to her bed
+  const from = SITE_FIELD[y * width + x];
+  // still the clear day (0: the light before dusk) when he has walked both and a quarter more
+  if (Math.min(to, from) < 0 || day_level(game.spent + Math.ceil((to + from) * 1.25)) !== 0) return 0;
+  const side = line_side(game, lv, slot, x, y);
+  if (line_turned_back(game, side, width) === 1) return 0;   // the line has turned back: her bed's line stands
+  out.goal_way = side;
+  return stones_left(game, lv, slot);
 }

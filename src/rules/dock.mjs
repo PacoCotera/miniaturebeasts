@@ -19,6 +19,8 @@ import {
 } from '../data/dock.mjs';
 import { game_emit, game_events_clear, game_msg_clear, game_set_msg } from '../state/game.mjs';
 import { bay_take, report_set_sealed } from '../state/bay.mjs';
+import { once_spend } from '../state/once.mjs';
+import { ONCE_BEYOND } from '../data/once.mjs';
 import {
   dock_set_seated, dock_set_said, dock_set_dock_seen, dock_set_carry_seen, dock_set_probe, dock_set_out, dock_set_exp_shield, dock_set_lead,
   dock_known_add, dock_mibi_add, dock_mibi_set,
@@ -139,7 +141,7 @@ export function dock_trip_note(game, world, num, days, walked) {
 
 // ---------------------------------------------------------------- what the Station says back
 // The crates the Station took leave the Bay, whatever its dock count (a crate already gone is skipped). One line says
-// how many and how many pods.
+// how many and how many pods. The first pod to reach the Station is kept as a once-flag (the start map's land beyond reads it).
 function take_crates(game, inn) {
   let crates = 0;
   let pods = 0;
@@ -153,6 +155,7 @@ function take_crates(game, inn) {
     else if (game.report.sealed > at) report_set_sealed(game.report, game.report.sealed - 1);
     bay_take(game.bay, at);
   }
+  if (pods > 0) once_spend(game.once, ONCE_BEYOND);
   if (crates > 0) game_emit(game, EV_CRATES_TAKEN, crates, pods);
 }
 

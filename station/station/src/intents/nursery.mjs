@@ -221,7 +221,11 @@ export function cassetteIntent(host, target, verb) {
   if (verb === "back" || at < 0) { ui.view = "nursery"; ui.ring = at >= 0 ? onShelf(rows.length + at) : undefined; return; }
   if (verb !== "confirm") return;
   const cassette = cassOf(host)[at], first = rows.findIndex((each) => !rowRefusal(host.st, each, cassette.row)), Sc = strings(host).cassette;
-  if (first < 0) { host.say(Sc.hand.noPod); return; }
+  if (first < 0) {
+    const Kind = cassette.kind_name;
+    host.say(fill(Sc.hand.noPod, { Kind, art: /^[AEIOU]/.test(Kind) ? "an" : "a" }));
+    return;
+  }
   ui.view = "nursery"; ui.hand = cassette.id; ui.ring = onShelf(first); ui.first = firstFor(dimsOf(host, rows), ui.ring, 0);
 }
 // ← with a cassette in hand: it is put down, back on its shelf row; nothing is spent.

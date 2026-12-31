@@ -16,6 +16,8 @@ import { formCell } from "../../../ui/specs/derive.mjs";
 import { createMeasure, measureRole, clipTo, wrapCount } from "../../../ui/specs/measure.mjs";
 import { lineageOf, targetsOf, resolveOf, fitsClose, farGeometry, camAt, camFromOffset, panSteps, slotsOf, overviewBox, nameBelow, compareLooks, pathBetween, canCompare } from "../lineage.mjs";
 import { bodyColour } from "../lineage-pictures.mjs";
+import { HOME_KINDS, OPEN_KINDS, CLIFF_KINDS } from "../../../../src/data/home-kinds.mjs";
+import { CASSETTE_BLOCK_SP, CASSETTE_BLOCK_CODE } from "../../../../src/data/cassette-kinds.mjs";
 
 // The subject of Level 1 (strings.subjects): n looks new this visit, across every species. One is "a new look"; two to six spell n; seven or more drop the count; none is empty; no species met is its own line.
 export function subjectOf(strings, n, anyMet) {
@@ -26,6 +28,12 @@ export function subjectOf(strings, n, anyMet) {
 }
 // The cell picture's id: library-cell-{SNN}-{digest}, the digest of what it draws (the status, the found looks in the order found and the sealed chapters still shut).
 const cellPicture = (id, status, found, shut) => `library-cell-${id}-${keyToken(JSON.stringify([status, status === "found" ? Object.keys(found).sort().map((t) => [t, found[t]]) : [], status === "found" ? shut : []]))}`;
+
+const BEYOND_FROM = 3;   // species lit (met or found) before Level 1 says other kinds live beyond the Meadows
+// The species that live in the game's lands (the home region's, the Hills', the Tallwood's and the Cliffs'), counted from the lands' own
+// kind lists, not from the catalogue's tiles: 8 today. A kind is the Companion's number; its Station code is the cassettes' table's.
+const LAND_KINDS = [...HOME_KINDS, ...OPEN_KINDS, ...CLIFF_KINDS].filter((kind) => kind >= 0);
+export const LAND_KIND_IDS = new Set(LAND_KINDS.map((kind) => CASSETTE_BLOCK_CODE[CASSETTE_BLOCK_SP.indexOf(kind)]));
 
 export function libraryBuild(m, spec, frame) {
   const { st, settings, ui } = m, L = spec.l1, requests = [], later = [], req = collector(requests, true), slot = slotOf(req, "its master (library.json l1)"), made = m.ready ?? (() => true);
@@ -46,10 +54,17 @@ export function libraryBuild(m, spec, frame) {
     const face = fm ? req(faceReq(st, settings, fm, id, C.face.size)) : "";
     return { id, status, name: fr.species.name, picture: made(pic) ? pic : "", mark, face, wish: Object.keys(Lib.wishOf(st, id)).length > 0, glint: n > 0 };
   });
-  const targets = cells.filter((c) => c.status !== "unmet").map((c) => ({ id: "cell." + c.id, group: "cell", enabled: true }));
-  const want = ui?.l1 ? "cell." + ui.l1 : null, cur = targets.some((t) => t.id === want) ? want : targets[0]?.id ?? "";
-  const on = cur ? cells.find((c) => "cell." + c.id === cur) : null, Sg = L.strings;
-  const line = { ok: on ? fill(Sg.open, { species: on.name }) : null, subject: subjectOf(Sg, fresh, targets.length > 0), back: Sg.back, need: null };
+  // Level 1's ring rests on the lit cells; once three are lit and a kind of the lands is still dark it rests on the dark ones too
+  // (✓ does nothing there), and there the line of the lands beyond is its subject
+  const lit = cells.filter((cell) => cell.status !== "unmet");
+  const landDark = [...LAND_KIND_IDS].some((id) => cells.find((cell) => cell.id === id)?.status === "unmet");
+  const beyond = lit.length >= BEYOND_FROM && landDark;
+  const targets = (beyond ? cells : lit).map((cell) => ({ id: "cell." + cell.id, group: "cell", enabled: cell.status !== "unmet" }));
+  const want = ui?.l1 ? "cell." + ui.l1 : null;
+  const cur = targets.some((target) => target.id === want) ? want : lit.length ? "cell." + lit[0].id : "";
+  const on = cur ? cells.find((cell) => "cell." + cell.id === cur) : null, Sg = L.strings, dark = on?.status === "unmet";
+  const subject = dark ? Sg.subjects.beyond : subjectOf(Sg, fresh, lit.length > 0);
+  const line = { ok: on && !dark ? fill(Sg.open, { species: on.name }) : null, subject, back: Sg.back, need: null };
   return { props: { state: L.initial, regions: { stage: { picture: [ground] }, cells }, focus: { cur, targets } }, line, top: { readout: { text: Sg.readout, mark: null } }, requests, later };
 }
 // A Library face request (library.json faces): the mibi's face at a size, faded when released; the stage is the one its portrait was made at, else its stage now (the art director, F4: the id names the mibi and the size).

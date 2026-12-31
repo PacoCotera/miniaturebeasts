@@ -214,9 +214,11 @@ function nap_full(game, i, round) {
   game_cr_state(game, i, ST_FULL, NAP_T);
 }
 
+// A pod that forms in his sight is counted: a hold of his (rules/keep.mjs) ends on it, so the press is his again with her pod lying there.
 function nap_pod(game, level, i) {
   const place = game_here(game);
-  nap_down(game, level, i, place.cr_y[i] * TILE_KEY + place.cr_x[i], NAP_T + 1);
+  const seen = in_sight_on_screen(game, i);   // before: her pod replaces her in the place's creatures
+  if (nap_down(game, level, i, place.cr_y[i] * TILE_KEY + place.cr_x[i], NAP_T + 1) === 1 && seen === 1) game.naps_made += 1;
 }
 
 // Is the creature on the walk view's screen and in his sight.

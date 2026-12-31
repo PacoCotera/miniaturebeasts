@@ -1,6 +1,6 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui
 // never calls a rule; it reads this. Writes nothing in the game; the record is the caller's own (made once, filled again each time).
-import { HOLD_PODS, LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
+import { HOLD_PODS, LEFT_FRUIT, LEFT_KINDS, CAP, MAT_E } from '../data/hold.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { cassette_new } from '../state/cassette.mjs';
@@ -8,6 +8,7 @@ import { cassettes_under } from './cassette.mjs';
 import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
+import { nap_beat_flag } from './nap-offer.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { cold_due, cold_reach } from './cold.mjs';
 import { game_here } from '../state/game.mjs';
@@ -43,7 +44,7 @@ import { PARTNER_HEEL } from '../data/partner.mjs';
 import { marks_check_a } from './marks.mjs';
 import { stones_check_a } from './stones.mjs';
 import { day_level } from './day.mjs';
-import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, way_to } from './left.mjs';
+import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, left_stone_line, way_to } from './left.mjs';
 import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_POD, SWEEP_WARMTH } from '../state/sweep-find.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
@@ -163,6 +164,7 @@ export function goal_fill(out, game, lv = null) {
   out.goal_seen = 1;
   out.goal_heard = 0;
   out.goal_prints = 0;
+  out.goal_stone = 0;
   const target = target_place(game);
   if (target >= 0 && game.cell >= 0) {
     // the target he chose on the map (a place, or the place a Loika was last seen in) comes before any other goal: its way from the place
@@ -193,6 +195,9 @@ export function goal_fill(out, game, lv = null) {
 function goal_fed_line(out, game, lv, id) {
   if (follow_told_tile(game, id) >= 0 && last_seen_fill(out, game, lv, id) === 1) return;
   if (goal_fed_fill(out, game, lv, id) === 0) last_seen_fill(out, game, lv, id);
+  else if (out.goal === GOAL_FED && out.goal_dusk === 0 && lv && game.hold.mat[MAT_E] < CAP) {
+    out.goal_stone = left_stone_line(out, game, lv, id);   // by day a stone first
+  }
 }
 
 // She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);
@@ -243,6 +248,7 @@ export function status_new() {
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
     goal_heard: 0,                             // 1: the line reads "heard to the <side>" (she is within hearing)
     goal_prints: 0,                            // 1: the line reads "her prints lead <side>" (the lead moved on from an empty spot)
+    goal_stone: 0,                             // GOAL_FED: LEFT_CHARGE / LEFT_WARM: the line names that stone first
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     knoll: 0,                                  // 1 on a knoll top in the Hills: the bottom line says what Call does there
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
@@ -266,6 +272,7 @@ export function status_new() {
     // 1 on the start map after the first expedition when the ring is on a place with no bolt (no charged, no warm stone): its foot says so
     start_cold: 0,
     start_signs: new Array(MAP_CELLS).fill(0),   // the start map's marks of the set-out from the cursor's place, by realm cell (SIGN_*)
+    start_beyond: [0, 0, 0, 0], start_clear: [],   // the land beyond N, S, W, E (a LANDK_ kind, 0 none) and the cells its chips keep clear
     // the reach view's bottom line: what lies in the cell he faces (map-ahead.mjs, ahead an AHEAD_ code) and whether the side to it is shut
     // (ahead_cliff is a SIDE_ code; the signs are SIGN_ bits of his own cell and the faced one; the names are the landmarks'
     // of the two cells when he has been in them, main-scene.mjs goal_fill_name)
@@ -477,7 +484,7 @@ export function status_fill(out, game, lv, world = null) {
   const card = game.cassette.card >= 0;   // a cassette's card has the box too, with what it carries
   out.msg_kind = asking ? MSG_TAKE_ASK : card ? MSG_CASSETTE_CARD : game.msg_kind;
   out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : card ? game.cassette.card : game.msg_a;
-  out.msg_b = asking || card ? 0 : game.msg_b;
+  out.msg_b = asking || card ? 0 : game.msg_b | nap_beat_flag(game, out.msg_kind);   // her nap's last beat
   out.tell_away = follow_tell_away(game, out.msg_kind);
   status_clock(out, game);
   goal_fill(out, game, lv);

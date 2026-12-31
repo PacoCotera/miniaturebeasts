@@ -23,7 +23,7 @@
    "properties": {
     "id": { "type": "string", "pattern": "^cell\\.S[0-9]{2}$" },
     "group": { "const": "cell" },
-    "enabled": { "const": true }
+    "enabled": { "type": "boolean" }
    }
   }
  },

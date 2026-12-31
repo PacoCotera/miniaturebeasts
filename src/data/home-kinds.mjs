@@ -33,6 +33,9 @@ export const HOME_KINDS_MAX = 6;
 // (the Hills with them came to 1,085; the game's limit in one land is CR_MAX 1024, data/save-limits.mjs).
 export const OPEN_KIND_BIOMES = Uint8Array.of(4, 6);
 export const OPEN_KINDS = Int8Array.of(2, 0, -1, -1, 19, 0, -1, -1);
+// The Cliffs (the biome fells): the kinds of its row, -1 for none; the Station counts the kinds of the game's lands from this and the two
+// above (its test keeps this row the one land/life-k.mjs LIFE_BIOME_KINDS_V3 has for the fells).
+export const CLIFF_KINDS = Int8Array.of(1, 6, 0, -1);
 // The ring round each place a walker comes down on from the home region into the Hills or the Tallwood: the land's own kind (the first
 // of its row) lives in every place of the ring that it can live in, so a first visit meets it (land/life.mjs arrival_ring).
 export const OPEN_KIND_ARRIVE = 2;

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { ONCE_N, ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_KEY, ONCE_TILE } from './once.mjs';
+import { ONCE_N, ONCE_BEYOND, ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_KEY, ONCE_TILE } from './once.mjs';
 import { once_met } from './once-met.mjs';
 import { ONCE_GLOW_FOG, ONCE_GLOW_DARK, ONCE_CALM, ONCE_RING_MORE, ONCE_HIDE, ONCE_NOSE } from './partner.mjs';
 import { TILE_COUNT, TILE_ID, TILE_FRUIT, TILE_PRESS, TILE_FOGBANK, TILE_GATE, TILE_HOLLOW, TILE_FLAG } from './probe-tiles.mjs';
@@ -23,7 +23,8 @@ test('the codes are 1 up, each key has one, and they fit the record\'s list', ()
 test('the named codes are their keys; a `met:` code is the base plus the tile\'s number', () => {
   assert.equal(ONCE_KEY[ONCE_FRUIT], 'fruithelp');
   assert.equal(ONCE_KEY[ONCE_TEACH_EATS], 'teach:eats');
-  assert.equal(once_met(TILE_COUNT - 1), ONCE_N);
+  assert.equal(once_met(TILE_COUNT - 1), ONCE_BEYOND - 1);
+  assert.equal(ONCE_KEY[ONCE_BEYOND], 'rw:beyond');
   for (let t = 0; t < TILE_COUNT; t++) assert.equal(ONCE_KEY[once_met(t)], 'met:' + TILE_ID[t]);
 });
 
