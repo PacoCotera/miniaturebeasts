@@ -52,7 +52,6 @@ import { GAP_NONE } from '../data/weather.mjs';
 import { day_part, day_is_light } from '../state/night.mjs';
 
 const scan = left_new();
-
 // The teaching line takes the message box only when no other line holds it (it needs out.her, so it is filled after her).
 function teach_fill(out, game, lv, world) {
   sweep_arrival_fill(out, game, lv);   // before the teaching line: that one comes back at the next press
