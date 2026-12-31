@@ -188,9 +188,14 @@ function arrive(game, world, entry, dir, along) {
   if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
 }
 
-// A set-out in the night's light after an end of the day (a camp): the night passes first and the expedition starts at dawn.
+// Does a set-out now pass the night first: in the night's light after an end of the day (a camp).
+function night_passes(game) {
+  return game.trip.camps !== 0 && day_part(game.spent) === PART_NIGHT;
+}
+
+// The night passes first and the expedition starts at dawn.
 function night_before_set_out(game) {
-  if (game.trip.camps === 0 || day_part(game.spent) !== PART_NIGHT) return;
+  if (!night_passes(game)) return;
   turn_world_pass(game);
   camp_find_dawn(game);   // the night left prints round the camp, where a wild one's way passed
   game_set_msg(game, MSG_SET_OUT_DAWN, 0, 0);
@@ -364,7 +369,8 @@ export function expedition_cross_finish(game, world, ask, made) {
 
 // The start map's marks of the set-out from the cursor's place, and whether its foot says no warm stone comes there: one answer for both.
 function start_fill(out, game, world) {
-  if (game.phase === PHASE_START) stones_start_signs(game, world, game.cursor, out.start_signs);
+  const turn = game.trip.turn + (night_passes(game) ? 1 : 0);   // the world turn the set-out is made in
+  if (game.phase === PHASE_START) stones_start_signs(game, world, game.cursor, turn, out.start_signs);
   out.start_cold = cold_start(game, out.start_signs, game.cursor);
 }
 

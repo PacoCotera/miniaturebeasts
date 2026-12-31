@@ -63,11 +63,11 @@ function held_land() {
 test('the start map says it where its marks hold none: a place the set-out lights nothing in, after the first expedition', () => {
   const { game, world } = held_land();
   const signs = new Uint8Array(MAP_CELLS);
-  stones_start_signs(game, world, 196, signs);
+  stones_start_signs(game, world, 196, game.trip.turn, signs);
   assert.equal(signs[196], SIGN_WARM);   // the nearest place that was not entered last time: the three stones of the choice are all it has
   assert.equal(cold_start(game, signs, 196), 0);
   game_place(game, 196).last_in = 1;   // entered last time: the set-out from it lights the next place, not this
-  stones_start_signs(game, world, 196, signs);
+  stones_start_signs(game, world, 196, game.trip.turn, signs);
   assert.equal(cold_start(game, signs, 196), 1);
   assert.ok(signs[195] === SIGN_WARM || signs[197] === SIGN_WARM);
   assert.equal(cold_start(game, signs, 198), 1);   // a cell the game does not hold: nothing

@@ -2,13 +2,16 @@
 // Run: node --test src/rules/stones-warm.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stones_set_out } from './stones.mjs';
+import { stones_set_out, stones_start_signs } from './stones.mjs';
 import { warm_draw, warm_new, warm_choose, warm_ensure } from './stones-warm.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { game_new, game_named_add } from '../state/game.mjs';
+import { game_new, game_named_add, game_set_out } from '../state/game.mjs';
+import { fit_sides_of } from '../state/realm.mjs';
+import { ring_range } from '../state/ring.mjs';
+import { SIGN_WARM } from '../data/map.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { piece_set_wt, piece_set_ws } from '../state/pieces.mjs';
-import { world_new } from '../state/world.mjs';
+import { world_new, world_add } from '../state/world.mjs';
 import { stones_load, STONES_OK } from '../store/stones.mjs';
 import { stones_bytes } from '../store/seed-hand.test.mjs';
 import { dice_draw_isi } from './dice.mjs';
@@ -180,4 +183,57 @@ test('the sun warms the stone nearest a way in when every stone of the reach was
   stones_set_out(g, w);
   assert.equal(g.place[0].piece.ws[0], 0);   // k4 stands by the start's door at 13, 27: the sun's stone; its turn is 0
   assert.equal(g.place[0].piece.warm_n, 0);
+});
+
+// The cells the set-out lit: those with a warm stone in their list.
+function lit_cells(g) {
+  const cells = [];
+  for (let c = 0; c < MAP_CELLS; c++) if (g.place[c].piece.warm_n > 0) cells.push(c);
+  return cells;
+}
+
+function marked_cells(signs) {
+  return [...signs.keys()].filter((c) => signs[c] === SIGN_WARM);
+}
+
+// The place the game holds at `cell`, with no stone of its own: the start the map offers.
+function held_start(w, cell) {
+  world_add(w, cell, level_make(place_hand(26, 30), Uint8Array.from([0])));
+}
+
+test('the start map marks the places the set-out lights, in the turn the set-out is made in: the next one when a night passes first', () => {
+  const { g, w } = reach_of(10, 2);
+  for (const c of [0, 1, 2]) {   // the stones of the three nearest places were taken this turn (2): the night frees them
+    world_add(w, c, level_make(stone_place([{ kind: FEAT_STONE, id: 0, x: 4, y: 4 }, { kind: FEAT_STONE, id: 1, x: 9, y: 9 }]), Uint8Array.from([0, 1])));
+    piece_set_wt(g.place[c].piece, 0, 2);
+    piece_set_wt(g.place[c].piece, 1, 2);
+  }
+  const signs = new Uint8Array(MAP_CELLS);
+  stones_start_signs(g, w, 0, 3, signs);
+  g.trip.turn = 3;   // the night passed
+  stones_set_out(g, w);
+  assert.deepEqual(marked_cells(signs), lit_cells(g));
+  const now = new Uint8Array(MAP_CELLS);
+  stones_start_signs(g, w, 0, 2, now);
+  assert.notDeepEqual(marked_cells(now), lit_cells(g));   // the marks of this turn are not those of the next
+});
+
+test('the start map lays each place out for the set-out it shows, not for the last expedition\'s start', () => {
+  const { g, w } = reach_of(0, 0);
+  const place = 18, last_start = 0, start = 19, range = ring_range(g, g.dock.tier);   // the range the map and the set-out both take
+  const sides = fit_sides_of(place, null, start, range);
+  assert.notEqual(sides, fit_sides_of(place, null, last_start, range));
+  const by = new Array(16).fill(0);
+  by[sides] = 1;   // the place holds a stone only in the fit the shut sides of this start call for
+  stones_put(w, [{ cell: place, w: 26, h: 30, sides: [0, 0, 0, 0], by, fits: [[], [[1, 9, 9, 0]]] }]);
+  held_start(w, start);
+  g.start_cell = last_start;   // the last expedition's
+  g.range = range;
+  const signs = new Uint8Array(MAP_CELLS);
+  stones_start_signs(g, w, start, g.trip.turn, signs);
+  game_set_out(g, start, range);
+  for (const c of [place, start]) game_named_add(g, c);
+  stones_set_out(g, w);
+  assert.deepEqual(lit_cells(g), [place]);
+  assert.deepEqual(marked_cells(signs), [place]);
 });

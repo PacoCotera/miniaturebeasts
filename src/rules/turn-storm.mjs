@@ -52,7 +52,7 @@ function storm_stones(game, world, cell, st) {
   const stones = world.stones;
   if (stones.has[cell] === 0) return 0;
   let hit = 0;
-  stones_fit_range(game, world, cell, RANGE);
+  stones_fit_range(world, cell, game.start_cell, game.range, RANGE);
   const lv = world.lv[cell];
   for (let i = RANGE.from; i < RANGE.to; i++) {
     if (dice_stream_chance(st, TURN_STONE_CHARGES) === 0) continue;

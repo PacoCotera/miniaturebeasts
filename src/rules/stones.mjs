@@ -193,13 +193,15 @@ const START_REACH = warm_reach_new();
 // What the set-out from `cell` will light, ahead of it, for the start map: the SIGN_* bits by realm cell into `out` (a Uint8Array of
 // MAP_CELLS), SIGN_BOLT in a place of the reach with a charged stone, else SIGN_WARM in one with a warm stone of the choice (or the sun's).
 // The same choice as stones_set_out makes from the same state (warm_pick and warm_sun, the reach and range the set-out takes), written to
-// no place: the set-out takes the stones it shows. Only the world turn a camp's night passes before the set-out can move it.
-export function stones_start_signs(game, world, cell, out) {
+// no place: the set-out takes the stones it shows. `turn` is the world turn the set-out will be made in (the next one when a night passes
+// first); the night's own storm charges are not known and not shown.
+export function stones_start_signs(game, world, cell, turn, out) {
   out.fill(0);
   if (cell < 0 || world_slot(world, cell) < 0) return;
   const range = ring_range(game, game.dock.tier);
   START_REACH.start = cell;
   START_REACH.range = range;
+  START_REACH.turn = turn;
   START_REACH.cells = REACH_CELLS;
   START_REACH.count = reach_of(world.realm, cell, range);
   const warm = START_WARM;
@@ -209,7 +211,7 @@ export function stones_start_signs(game, world, cell, out) {
   for (let i = 0; i < warm.count; i++) out[warm.cell[i]] = SIGN_WARM;
   if (warm.sun_cell >= 0) out[warm.sun_cell] = SIGN_WARM;
   for (let k = 0; k < START_REACH.count; k++) {
-    if (stones_charged(game, world, START_REACH.cells[k]) === 1) out[START_REACH.cells[k]] = SIGN_BOLT;
+    if (stones_charged(game, world, START_REACH.cells[k], cell, range) === 1) out[START_REACH.cells[k]] = SIGN_BOLT;
   }
 }
 

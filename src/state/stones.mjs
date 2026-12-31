@@ -46,11 +46,11 @@ export function stones_end(stones, cell, fit) {
 const KIND = new Uint8Array(4);       // the kinds of the four sides of the cell asked about
 
 // Where the stones of the place of `cell` lie in the record's lists, as out.from and out.to (exclusive): those of the fit in force
-// at a set-out from game.start_cell with the Probe's range.
-export function stones_fit_range(game, world, cell, out) {
+// at a set-out from `start` with the Probe's `range` (the expedition's, game.start_cell and game.range, or the one the start map asks of).
+export function stones_fit_range(world, cell, start, range, out) {
   const stones = world.stones;
   for (let k = 0; k < 4; k++) KIND[k] = stones.sides[cell * 4 + k];
-  const fit = stones_fit_of(stones, cell, fit_sides_of(cell, KIND, game.start_cell, game.range));
+  const fit = stones_fit_of(stones, cell, fit_sides_of(cell, KIND, start, range));
   out.from = stones_first(stones, cell, fit);
   out.to = stones_end(stones, cell, fit);
 }
