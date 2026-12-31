@@ -39,6 +39,13 @@ test('a start place nearer than his last flag to an edge with a baked land says 
   game_set_cursor(game, cell(10, 14));
   beyond_words_fill(out, game, world(4));   // its east side is not baked yet
   assert.equal(out.start_toward, -1, 'no baked land beyond the edge it is nearer to');
+  game.rev[cell(1, 8)] = 1;   // a place lit by lightning, shown with no bracket, nearer to the north edge
+  game_set_cursor(game, cell(2, 8));
+  beyond_words_fill(out, game, world(5));
+  assert.equal(out.start_toward, north, 'a place with no bracket does not take the word from the bracketed one');
+  game_set_cursor(game, cell(1, 8));
+  beyond_words_fill(out, game, world(5));
+  assert.equal(out.start_toward, -1, 'and says nothing itself');
   game_set_phase(game, PHASE_MAP);
   game_set_cursor(game, cell(2, 8));
   beyond_words_fill(out, game, world(5));

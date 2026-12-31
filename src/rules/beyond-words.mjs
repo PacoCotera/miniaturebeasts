@@ -6,10 +6,9 @@ import { first_walk } from './first-walk.mjs';
 import { PHASE_START, PHASE_PLACE, MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
 import { LAND_BAKED } from '../data/map.mjs';
 import { WAY_N, WAY_S, WAY_W, WAY_E } from '../data/walk.mjs';
-import { realm_land_at, realm_land_kind, realm_neighbour, realm_cell_across } from '../state/realm.mjs';
+import { realm_land_at, realm_land_kind, realm_neighbour, realm_cell_across, realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { edge_side_open } from '../state/edge.mjs';
-import { is_offered } from './map.mjs';
 
 const SIDE_WAY = [WAY_N, WAY_S, WAY_W, WAY_E];
 const NONE = -1;
@@ -21,20 +20,22 @@ function edge_gap(cell, side) {
   return [row, MAP_H - 1 - row, col, MAP_W - 1 - col][side];
 }
 
-// Is the cursor's place the one the map offers nearest to the edge on `side` (the first of them by cell when two are as near)?
+// Is the cursor's place the one the map brackets nearest to the edge on `side` (the first of them by cell when two are as near)? Only the
+// bracketed places, the starts the list offers, compete: a place the map shows with no bracket (lit by lightning) neither says it nor takes it.
 function nearest_offered(game, realm, side) {
   const gap = edge_gap(game.cursor, side);
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     const there = edge_gap(cell, side);
-    if (cell !== game.cursor && (there < gap || (there === gap && cell < game.cursor)) && is_offered(game, realm, cell)) return false;
+    if (cell !== game.cursor && (there < gap || (there === gap && cell < game.cursor)) && realm_start_index(realm, cell) >= 0) return false;
   }
   return true;
 }
 
 // The LANDK_ kind of the baked land the cursor's place says "toward", else -1. A land beside the one he is in is said by one place only:
-// the place the map offers nearest to that land's edge, and only if it lies nearer to that edge than his last flag does. A place says
+// the bracketed place the map offers nearest to that land's edge, and only if it lies nearer to that edge than his last flag does. A place says
 // at most one land, the nearest of those it is the place for.
 function toward_kind(game, world) {
+  if (realm_start_index(world.realm, game.cursor) < 0) return NONE;
   let kind = NONE;
   let least = MAP_H;
   for (let side = 0; side < 4; side++) {

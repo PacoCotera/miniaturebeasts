@@ -35,12 +35,16 @@ export function lines_map_storm(gap) {
 }
 
 // The start map's middle: the place and the storm's words (the reference's first-placement forms), the storm alone, then the place.
-// A place that brings him nearer a land beyond (status.start_toward) says so after its name; the form without it follows each.
+// A place that brings him nearer a land beyond (status.start_toward) says so after its name; the form without it follows each. Where the
+// name is too long for it, "toward <land>" stands alone just before the bare name.
 export function lines_map_start(st, land) {
   const plain = start_forms(st, land);
   if (st.start_toward < 0) return plain;
-  const toward = start_forms(st, land + MID + WORD_TOWARD + WORD_FAR_LAND[st.start_toward]);
-  return plain.flatMap((form, i) => [toward[i], form]).filter((form, i, all) => all.indexOf(form) === i);
+  const way = WORD_TOWARD + WORD_FAR_LAND[st.start_toward];
+  const toward = start_forms(st, land + MID + way);
+  const forms = plain.flatMap((form, i) => [toward[i], form]).filter((form, i, all) => all.indexOf(form) === i);
+  forms.splice(forms.length - 1, 0, way);
+  return forms;
 }
 
 function start_forms(st, land) {
