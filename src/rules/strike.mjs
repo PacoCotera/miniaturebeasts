@@ -167,7 +167,7 @@ function stone_at(lv, x, y) {
 }
 
 // A place's warned strike that is due lands (:3367-3375): the pass is warned; a stone on its tile not struck before on this expedition
-// takes the charge max(what it holds, 3 at the peak else 2) and, if its tile
+// takes the charge max(what it holds, 4 at the peak else 3) and, if its tile
 // was veiled, the 3 x 3 round it lifts (:1458); the place's cell is marked. Returns the tile it landed on (y * TILE_KEY + x), -1 when none
 // was due: the creatures near it are startled.
 export function strike_land_place(game, lv) {

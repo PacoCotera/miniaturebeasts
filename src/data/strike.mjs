@@ -18,8 +18,8 @@ export const PLACE_TRIES = 10;               // otherwise up to this many tries 
 export const PLACE_TRY_SPAN = 11;            // a try draws x and y within 5 of him: a draw below 11, less 5
 export const PLACE_TRY_FROM = 5;
 export const PLACE_TRY_MIN = 2;              // two or more from him
-export const STONE_CHARGE_PEAK = 3;          // a stone struck takes this charge at the peak, else the next
-export const STONE_CHARGE_RAIN = 2;
+export const STONE_CHARGE_PEAK = 4;          // a stone struck takes this charge at the peak, else the next
+export const STONE_CHARGE_RAIN = 3;
 export const STONE_LIFT_R = 1;               // the flash lifts a 3 x 3 round the stone
 
 // Where a strike is aimed: the stray's scope.
