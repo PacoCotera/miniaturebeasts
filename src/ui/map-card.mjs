@@ -304,7 +304,7 @@ function landmark_lines(loaded, game, cell, put) {
 function place_lines(loaded, game, cell, put, skip) {
   const signs = [];
   put(sign_line(game, cell, signs), signs);
-  put(way_line(game, cell));
+  put(way_line(game, cell), undefined, PUT_PRICE);
   landmark_lines(loaded, game, cell, put);
   if (cell === game.start_cell && known_has_landmark(loaded.map, cell) === 0) put(WORD_CARD_REST);   // the camp: the flag's place rests too
   who_gather(game, cell);
@@ -315,23 +315,32 @@ function place_lines(loaded, game, cell, put, skip) {
   put(kinds_line(game, cell));
   if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
-  if (game.cell !== game.start_cell) put(WORD_WAY_BACK, undefined, 1);
+  if (game.cell !== game.start_cell) put(WORD_WAY_BACK, undefined, PUT_LAST);
 }
 
 // The map's pieces that stand before each line of the last card made: for each line an array of MAPPIECE_* codes, [] for none.
 export const card_pieces = [];
 
-// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces. A `last` line (1)
-// is never lost to a full card: it takes the place of the card's last line, but never of the first (the place's own).
+// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces. A PUT_LAST line is
+// never lost to a full card: it takes the place of the card's last line, but never of the first (the place's own) nor of the PUT_PRICE
+// line (what the way to the target costs, which the card keeps).
+const PUT_LAST = 1;
+const PUT_PRICE = 2;
 function card_put(lines, most) {
   card_pieces.length = 0;
-  return (line, pieces, last) => {
+  let price = -1;
+  return (line, pieces, kind) => {
     if (line === '') return;
     if (lines.length >= most) {
-      if (last !== 1 || most < 2) return;
-      lines.pop();
-      card_pieces.pop();
+      if (kind !== PUT_LAST) return;
+      let give = lines.length - 1;
+      if (give === price) give--;
+      if (give < 1) return;
+      lines.splice(give, 1);
+      card_pieces.splice(give, 1);
+      if (give < price) price--;
     }
+    if (kind === PUT_PRICE) price = lines.length;
     lines.push(line);
     card_pieces.push(pieces === undefined ? [] : pieces.slice());
   };
