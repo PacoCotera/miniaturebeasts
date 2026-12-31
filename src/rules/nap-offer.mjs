@@ -5,15 +5,16 @@ import { game_here } from '../state/game.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { MSG_HAB_BEAT } from '../data/codes.mjs';
 import { BEAT_TAKES_HER } from '../data/nap.mjs';
-import { HAB_NAP } from '../data/habit.mjs';
 import { nap_has_place } from './nap.mjs';
+import { moment_nap_curled } from './moment.mjs';
 
 // Will his next press (the check button) make creature `i` a pod on the tile he faces, with a cradle free, so that the button after it
 // reads "Take her up" (finds.mjs finds_pod). Her habit still plays at her fourth beat; whatever the press is (a note, a beat, a hold) it
-// ends on the action her pod forms in his sight (keep.mjs line_shown), so the press after it is his with her pod lying there.
+// ends on the action her pod forms in his sight (keep.mjs keep_waits), so the press after it is his with her pod lying there. She is the
+// one lying down in her nap's beats (moment_nap_curled), not any creature he faces.
 export function nap_takes_her(game, i) {
   const pl = game_here(game);
-  return pl.cr_hab[i] === HAB_NAP && nap_has_place(game, i) && hold_pod_room(game) === 1 &&
+  return moment_nap_curled(game, i) === 1 && nap_has_place(game, i) && hold_pod_room(game) === 1 &&
     game.x + DIR_DX[game.facing] === pl.cr_x[i] && game.y + DIR_DY[game.facing] === pl.cr_y[i];
 }
 
