@@ -119,8 +119,7 @@ function msg_names(game, msg, tx, ty) {
   return msg === MSG_BLOCK_CREATURE || msg === MSG_BLOCK_LOIKA ? stand_out_kind(game, tx, ty) : 0;
 }
 
-// The refusal's words with what they name; a creature's kind (a Loika's too: her kind is 0) carries its diet code in b (none while the
-// kind is not known).
+// The refusal's words with what they name; a creature's kind (a Loika's too) carries its diet code in b (none while the kind is not known).
 function refused_say(game, msg, named) {
   const creature = msg === MSG_BLOCK_CREATURE || msg === MSG_BLOCK_LOIKA;
   game_set_msg(game, msg, named, creature ? diet_code(dock_known_has(game.dock, named), named, 0) : 0);
