@@ -26,6 +26,9 @@ import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
 import { sight_call_reach } from './state/night.mjs';
 import { partner_lee } from './rules/lee.mjs';
+import { partner_drawn } from './render/partner.mjs';
+import { wild_beats } from './render/wild-beat.mjs';
+import { PARTNER_HEEL } from './data/partner.mjs';
 import { wild_saddled } from './rules/wild-coat.mjs';
 import { SP_LOIKA } from './data/species.mjs';
 import { BEAT_TICK_MS } from './data/beat.mjs';
@@ -276,11 +279,18 @@ export function fx_keys_wait(game, now) {
   return now < fxs.lock_until || game.rest.on === 1 ? 1 : 0;
 }
 
-// A key for what turns on a beat in the place, never every frame: the wild ones' idle bobs and the aimed tile's blink
-// (0 to 2, the low digit), and above them the carry ring's dash while a ring is up (its frame, from 1).
+// A key for what turns on a beat in the place, never every frame: her partner's idle beat (the lowest digit), the wild ones' idle bobs and
+// the aimed tile's blink (0 to 2), and above them the carry ring's dash while a ring is up (its frame, from 1).
 function beat_key(game, now, motion) {
   const ring = fxs.ring_on * (1 + ring_beat(now, motion));
-  return ring * RING_KEY_STEP + wild_beat(fxs.fx, game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
+  const wild = wild_beat(fxs.fx, game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
+  return ring * RING_KEY_STEP + wild * 4 + partner_beat(game, now, motion);
+}
+
+// Her idle beat (0 to 3) while she is at his heel, as a wild one's, so a place with no wild one draws her beats too; else 0.
+function partner_beat(game, now, motion) {
+  if (motion === 0 || partner_drawn(game) === 0 || game_here(game).pt_stay !== PARTNER_HEEL) return 0;
+  return wild_beats(game.partner, now) & 3;
 }
 
 // What the effects give each draw of the map. Returns the pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs

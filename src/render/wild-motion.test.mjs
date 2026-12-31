@@ -2,7 +2,7 @@
 // Run: node --test src/render/wild-motion.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wild_motion, wild_steps, wickle_drop, drinking_of, MOTION_STILL, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
+import { wild_motion, wild_steps, wickle_drop, drinking_of, walk_frame_of, MOTION_STILL, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { fx_new, wild_sync, wild_pose, wild_beat } from './fx.mjs';
 import { game_new, game_here, game_set_cell } from '../state/game.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
@@ -271,4 +271,12 @@ test('a Tuliko whose tile goes down a face is drawn the whole way on her drop pi
   game_cr_move(step.g, 0, 4, 5, 0);
   wild_sync(fx_step, step.g, 1000, 1);
   assert.equal(wild_pose(fx_step, step.g, 0, 1100, 1).hop, -1);
+});
+
+test('her partner at his heel plays the wild one\'s own walk frames', () => {
+  assert.equal(walk_frame_of(0, 85 * 7, -1), 4 + (7 % 6));   // a Loika steps on her six walk frames, one each 85 ms
+  assert.equal(walk_frame_of(16, 0, -1), 4);                 // the Wickle: her lean pair, idle between, one each 55 ms
+  assert.equal(walk_frame_of(16, 55, -1), 0);
+  assert.equal(walk_frame_of(16, 110, -1), 5);
+  assert.equal(walk_frame_of(19, 75 * 2, -1), 6);            // the Tuliko: her pictures 4 to 9, one each 75 ms
 });
