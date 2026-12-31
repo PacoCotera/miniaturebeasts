@@ -11,7 +11,7 @@ import { roomData, withLight } from "./room-props.mjs";
 import { req as reqOf, slot as slotOf } from "./requests.mjs";
 import { fill } from "./words.mjs";
 import { podPlateWords } from "./goal-words.mjs";
-import { platesOf, stateWords, restWords, youngWhen, looksLine } from "./vivarium-props.mjs";
+import { platesOf, stateWords, restWords, youngWhen, looksLine, warmFoot } from "./vivarium-props.mjs";
 
 const living = (st) => st.mibis.filter((m) => !m.released);
 export const SORTS = ["room", "kind", "age"];
@@ -213,6 +213,8 @@ export function wallBuild(m, spec, frame, home, pods) {
   if (!cur && swapInfo) cur = "swap." + (swapInfo.ids.find((id) => !swapInfo.held[id]) ?? swapInfo.ids[0]);
   if (!cur && moving) cur = (targets.find((t) => { const row = regions.move.rows.find((x) => "move." + x.id === t.id); return row && row.state === "free"; }) ?? targets[0])?.id ?? null;
   if (!cur) cur = cardFor(lastId) ?? (ordered.length ? "cell." + ordered[0].id : !all.length ? "plate.0" : "rail." + lit);
+  // her card lost its last plate (she grew up by herself): the ring goes to the last one, Return again
+  if (/^plate\.\d+$/.test(cur) && !has(cur) && card.plates.length) cur = card.plates.at(-1).id;
   if (swapInfo) { const w = swapInfo.held[/^swap\.(\d+)$/.exec(cur ?? "")?.[1]]; regions.move.swap.why = w ? regions.move.swap.cells.find((c) => "swap." + c.id === cur).why : ""; }
   const p0 = plates.find((x) => x.id === cur); card.why = p0 ? p0.why ?? "" : "";
   if (pairing && cmb && pairWhy(st, sv, cmb, settings, Sg, pairA)?.key === "family") card.why = Sg.why.partnerFamily;   // a family card always says why, wherever the ring is (the plate's own refusal line is the same text)
@@ -226,10 +228,13 @@ export function wallBuild(m, spec, frame, home, pods) {
   const onCell = idOfCell(cur), oc = onCell != null ? S.mibiById(st, onCell) : null;
   if (oc) line.ok = pick ? fill(picked.has(String(oc.id)) ? F.unpick : F.pick, { name: oc.name }) : fill(F.open, { name: oc.name });
   else if (p0 && p0.act === "nursery") line.ok = F.plate.nursery;
-  else if (p0 && !p0.held) { const kk = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p0.act]; line.ok = landWord(st, fill(F.plate[kk] ?? p0.verb, { name })); }
+  else if (p0 && !p0.held) { const kk = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", warm: "warm", return: "return" }[p0.act]; line.ok = landWord(st, fill(F.plate[kk] ?? p0.verb, { name })); }
   else if (cur === "rail.add" && rows.find((r) => r.id === "add")?.live) line.ok = Sg.newRoom.action;
   else if (cur === "rail.all") line.ok = F.seeAll;   // ✓ goes into the wall of every room's mibis
   else if (/^rail\./.test(cur) || /^sort\./.test(cur) || cur === "pill") line.ok = cur === "pill" ? (pick ? F.pillOff : F.pillOn) : null;
+  // the ring is on Warm her nest: the foot says what it does, did or needs; the press that made her grown: the Station's usual line
+  if (p0?.act === "warm") line.subject = warmFoot({ metrics: m.metrics, frame, warmed: m.warmed }, cmb, Sg, p0);
+  else if (cmb && m.warmed === cmb.id && S.grewIn(st, cmb.room, settings) === cmb) line.subject = fill(Sg.grewUp, { name });
   if (pairing) { line.back = Sg.backCancel; const pp = plates[0]; line.ok = pp && !pp.held ? fill(Sg.foot.plate.seePair, { a: pairA.name, b: name }) : null; }   // See {A} and {B} on a partner the plate is live for; held, no act: ✓ plays the plate's message
   if (swapInfo) { line.back = Sg.backCancel; const sc = /^swap\.(\d+)$/.exec(cur ?? ""), c = sc ? regions.move.swap.cells.find((x) => x.id === sc[1]) : null, MS = Sg.move;
     line.subject = c ? fill(MS.swapThen, { name: c.name, Room: regions.move.swap.room, a: S.ROOM }) : ""; line.ok = null;

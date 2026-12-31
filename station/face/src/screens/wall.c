@@ -171,8 +171,11 @@ static void wall_words(const char *cur) {
 static int card_shift(void) { return !strcmp(v_pstr("regions.card.state"), "mibi") && v_pbool("regions.card.wide", 0) ? v_si(V, "wall.card.wideShift", 22) : 0; }
 static int plate_box(int k, int r[4]) { v_srect(V, strcmp(v_pstr("regions.card.state"), "pair") == 0 ? "wall.pair.plate" : "wall.card.plates.first", r); r[1] += k * v_si(V, "wall.card.plates.pitch", 40); r[1] += card_shift(); return 1; }
 static void move_words(const char *cur);
-static void why_lines(const char *why) {   /* the why line: up to 3 lines of the face's 14 px under the plates */
-  if (!*why) return; int wr[4]; v_srect(V, "wall.card.why", wr); char b[600]; int n = v_role_wrap(why, wr[2], "small.why", b, sizeof b, 3); const char *q = b;
+/* the why line: up to 3 lines of the face's 14 px under the plates (past six plates: one pitch lower for each more) */
+static void why_lines(const char *why) {
+  if (!*why) return; int wr[4]; v_srect(V, "wall.card.why", wr); int np = v_plen("regions.card.plates");
+  if (np > 6) wr[1] += (np - 6) * v_si(V, "wall.card.plates.pitch", 40);
+  char b[600]; int n = v_role_wrap(why, wr[2], "small.why", b, sizeof b, 3); const char *q = b;
   for (int i = 0; i < n; i++) { v_region("card.why", LAYER_TYPE); v_say(v_fmt("card.why.%d", i), q, wr[0], wr[1] + i * v_si(V, "wall.card.whyPitch", 20), V_ANCHOR_LINE, "small.why", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; }
 }
 /* the card's state: the mark inline at x, the first part from x + 20 and wrapped to the column (a young one's "young \xc2\xb7 grows up in 2 hours" is one line of words), each further part from x (the breather's two); draws, or only counts the lines when draw is 0 */
