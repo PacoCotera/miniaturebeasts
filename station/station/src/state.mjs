@@ -694,6 +694,15 @@ export function readWorldEv(c) {
   return ev.filter((e) => Array.isArray(e) && e.length === 4 && WORLD_EV_KINDS.includes(e[0]) && (e[1] === null || typeof e[1] === "string") && (e[2] === null || Number.isInteger(e[2])) && Number.isInteger(e[3]))
     .map(([kind, place, who, n]) => ({ kind, place, who, n }));
 }
+// A crate with a watch note of a kind makes it known when it is opened: -> the kinds it made known, new to the player.
+function knowKinds(st, crate) {
+  const fresh = [];
+  for (const note of crate.samples || []) {
+    const id = typeof note.sp === "string" ? note.sp : speciesId(note.sp);
+    if (id && frameOf(id) && !st.knownIds.includes(id)) { st.knownIds.push(id); fresh.push(id); }
+  }
+  return fresh;
+}
 // Opening the bay: one arrival per crate, in order, each accepted exactly once (the ids are kept).
 export function openBay(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) { return openCrates(st, sv, settings, now, bayCrates(st)); }
 // The same for the crates named (a run opens them one at a time, T-20261016-216: the crates not yet opened stay sealed in the bay when the player leaves).
@@ -714,17 +723,12 @@ export function openCrates(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()
       ids.push(pod.id);
     }
     for (const q of c.samples || []) { if (!Array.isArray(st.samples)) st.samples = []; st.samples.push({ id: c.id + ":" + q.id, lo: q.lo ?? null, name: q.name ?? null, sp: q.sp ?? null, habit: q.habit, item: q.item, chapter: q.chapter, n: c.n, turn: c.turn | 0 }); }   // W4: the samples a crate brings wait for the bench (a later stage); one per habit of a wild one, tagged with its chapter
-    const fresh = [];   // the kinds this crate made known: a crate with a watch note of a kind makes it known
-    for (const note of c.samples || []) {
-      const id = typeof note.sp === "string" ? note.sp : speciesId(note.sp);
-      if (id && frameOf(id) && !st.knownIds.includes(id)) { st.knownIds.push(id); fresh.push(id); }
-    }
     for (const sp of c.met || []) { const id = typeof sp === "string" ? sp : speciesId(sp); if (id && !st.metIds.includes(id)) st.metIds.push(id); }
     const before = st.turn; st.turn = Math.max(st.turn, c.turn | 0);
     const paid = st.mendFull && st.probe ? payMend(st, settings) : 0;
     const gained = { e: (c.e | 0) + top.e, d: (c.d | 0) + top.d, s: (c.s | 0) + top.s };   // what the crate brought, the top-up with it; the plates it paid for cost `spent` Energy
     const cass = (Array.isArray(c.cassettes) ? c.cassettes : []).map((key) => cassetteHeld(st, key)).filter(Boolean);   // sealed with it
-    plays.push({ c, ids, cass, skipped, fresh, events: readWorldEv(c), paid, spent: paid * price(PRICE.mend, settings), gained, turnFrom: before, turnTo: st.turn, top });
+    plays.push({ c, ids, cass, skipped, fresh: knowKinds(st, c), events: readWorldEv(c), paid, spent: paid * price(PRICE.mend, settings), gained, turnFrom: before, turnTo: st.turn, top });
     logEv(st, "Crate " + c.n + " opened · " + plural(ids.length, "pod") + " · +" + gained.e + " Energy +" + gained.d + " Data +" + gained.s + " Essence" + (cass.length ? " · " + plural(cass.length, "cassette") : "") + (skipped.length ? " · not opened, no species: " + skipped.join(", ") : ""));
   }
   st.devBay = st.devBay.filter((c) => !st.accepted.includes(c.id));
