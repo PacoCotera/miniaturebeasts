@@ -629,7 +629,11 @@
      40
     ],
     "pitch": 44,
-    "n": 6,
+    "compact": {
+     "h": 34,
+     "pitch": 38
+    },
+    "n": 7,
     "verb": 12,
     "role": "plate",
     "held": "plate.held",
@@ -645,6 +649,7 @@
      "companion",
      "tuck",
      "breed",
+     "warm",
      "return"
     ],
     "rule": "fixed places; live: a 1 px hairline, bone; held: no hairline, fog, no glyph (G2); Return has no price"
@@ -1363,6 +1368,14 @@
  "strings": {
   "title": "Vivarium",
   "grewUp": "{name} grew up \u00b7 no pair yet",
+  "warm": {
+   "price": "10 Energy",
+   "sooner": "{name} grows up 10 minutes sooner",
+   "now": "{name} grows up now",
+   "warmed": "Nest warmed \u00b7 {name} grows up {when}",
+   "warmedCut": "{name} grows up {when}",
+   "short": "Needs 10 Energy \u00b7 warm stones give it"
+  },
   "stillUp": "{Name} is still up",
   "lookingRound": "{Name} is looking round",
   "rooms": [
@@ -1403,6 +1416,7 @@
     "tuck": "Move {name} to your land",
     "out": "Bring {name} back",
     "breed": "Pair {name} with…",
+    "warm": "Warm her nest",
     "return": "Return {name}",
     "nursery": "Go to the Nursery",
     "moveTo": "Move {name} to",
@@ -1425,6 +1439,7 @@
    "tuck": "Move to your land",
    "out": "Bring back",
    "breed": "Pair",
+   "warm": "Warm her nest",
    "return": "Return",
    "nursery": "The nursery waits for your first pod",
    "moveTo": "Move to",
@@ -2001,7 +2016,7 @@
      34
     ],
     "pitch": 40,
-    "n": 6,
+    "n": 7,
     "verb": 13,
     "price": {
      "right": 266

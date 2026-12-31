@@ -21,7 +21,7 @@ import { mibiPictureOf, mibiReq } from "./views/home-props.mjs";
 import { dropLight } from "./light-grade.mjs";
 import { readyPortraitName } from "./sitting.mjs";
 import { STEP_ID } from "./room-steps.mjs";
-import { vivariumBuild } from "./views/vivarium-props.mjs";
+import { vivariumBuild, ringByName } from "./views/vivarium-props.mjs";
 import { wallBuild } from "./views/wall-props.mjs";
 import { roomPictureIds, roomIds } from "./views/room-props.mjs";
 import { shownRoomNow } from "./room-wanted.mjs";
@@ -138,12 +138,12 @@ export function vivariumBody(light = lightNow()) {
 // The Return card is a held ✓ (the hold ring): while the ring is on it the frame carries the hold and a short ✓ lets nothing go.
 const panelHold = (pb) => { const c = pb.cards?.find((x) => "card." + x.id === pb.overlay.focus.cur); holdNow = c && c.act === "return" && !c.dim ? { ms: 0 } : null; };
 // The Vivarium's props from the host's state (the collection v2 design): the view, the cold page, the carry and the pick of two are UI.viv's; the intents build the same (h.vivBuild)
-export const vivariumModel = (light = lightNow()) => { const V = UI.viv;
-  if (V.view === "wall") return wallBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, last: V.last ?? UI.hab.id, sort: V.sort, filter: V.filter, pick: V.pick, row0: V.row0, first: V.first, nudge: V.nudge, move: V.move, moveFirst: V.moveFirst, pair: V.pair, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods);
-  const call = { call: V.call, who: V.who, cant: V.cant };
+export const vivariumModel = (light = lightNow()) => ringByName(UI.viv, () => { const V = UI.viv;
+  if (V.view === "wall") return wallBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, last: V.last ?? UI.hab.id, sort: V.sort, filter: V.filter, pick: V.pick, row0: V.row0, first: V.first, nudge: V.nudge, move: V.move, moveFirst: V.moveFirst, pair: V.pair, warmed: V.warmed, metrics: METRICS, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods);
+  const call = { call: V.call, who: V.who, cant: V.cant, warmed: V.warmed, metrics: METRICS };
   const base = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, seen: UI.hab.id, pin: V.pin, last: V.last };
   return vivariumBuild({ ...base, view: "room", page: 0, prev: V.prev, feat: V.feat, wading: V.wading, care: V.care, ...call, ...living() },
-    SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods); };
+    SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods); });
 // The room the whole shows changes (the ring on a room's chip, a room added): st.face.room is the rules' one home for it, set here, by seeing a mibi (state.seeRoom, from game.mjs goScreen and the hatch), by a move and by ?dev Room shown; the window and the places pane cross-dither from the room that was shown (vivarium.json events.swap:
 // habitat's swap event, the same dither), the old pictures kept on the face until the event ends; a cut with reduced motion. The chips, the crumb and the line are cuts on the frame of the key.
 export function showRoom(h, i) {

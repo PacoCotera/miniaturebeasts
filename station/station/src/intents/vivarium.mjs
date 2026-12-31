@@ -21,7 +21,7 @@ import { upInEvening, upDone } from "../views/home-props.mjs";
 
 export const newViv = () => ({ care: null, f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all",
   pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false, moveFrom: false, feat: null,
-  call: null, who: null, cant: null, callSeq: 0, wading: [] });
+  call: null, who: null, cant: null, callSeq: 0, wading: [], warmed: null });
 const viv = (h) => { const v = h.ui.viv; for (const [k, d] of Object.entries(newViv())) if (!(k in v)) v[k] = d; return v; };
 const Sg = (h) => h.specs.vivarium.strings;
 // the land's name stands where a line says your land
@@ -29,7 +29,7 @@ const say = (h, lines, vals = {}) => h.say(landWord(h.st, (Array.isArray(lines) 
 // the field as the props builder sees it now
 export const build = (h) => { const v = viv(h); if (h.vivBuild) return h.vivBuild();
   const m = { st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), light: h.light ? h.light() : "day", focus: v.f,
-    feat: v.feat, wading: v.wading, call: v.call, who: v.who, cant: v.cant, now: h.now ? h.now() : Date.now() };
+    feat: v.feat, wading: v.wading, call: v.call, who: v.who, cant: v.cant, warmed: v.warmed, now: h.now ? h.now() : Date.now() };
   return v.view === "wall" ? wallBuild({ ...m, last: v.last ?? h.ui.hab.id, sort: v.sort, filter: v.filter, pick: v.pick, row0: v.row0, first: v.first, nudge: v.nudge, move: v.move, moveFirst: v.moveFirst, pair: v.pair }, h.specs.vivarium, h.specs.frame, h.specs.home, h.specs.pods)
     : vivariumBuild({ ...m, seen: h.ui.hab.id, last: v.last, view: "room", page: v.page }, h.specs.vivarium, h.specs.frame, h.specs.home, h.specs.pods); };
 const motion = (h) => (h.motion ? h.motion() : true);
@@ -38,7 +38,9 @@ function toRoom(h, i) { const v = viv(h); if ((h.st.face?.room ?? 0) !== i) { v.
 
 // ---- the ring lands (the face's `focus`) ----
 export function focus(h, target) {
-  const v = viv(h); v.f = target; v.cant = null;
+  const v = viv(h);
+  if (v.f !== target) v.warmed = null;   // the ring leaves Warm her nest: its "Nest warmed" words go
+  v.f = target; v.cant = null;
   const id = idOf(target); if (id != null) v.last = id;
   const sp = v.feat ? /^spot\.(\d)$/.exec(target) : null; if (sp) v.feat.spot = +sp[1];   // the ring on a spot: its panel says which
   // a finger on a rail row: the ring there shows its list, as the keys' ▲▼ do (wallStep)
@@ -47,6 +49,7 @@ export function focus(h, target) {
 }
 
 function heldSay(h, p, m) {
+  if (p.act === "warm") { viv(h).warmed = null; say(h, Sg(h).warm.short); return; }   // short of Energy: the foot's words
   const H = Sg(h).msg.held, lines = H[p.plate];
   if (!lines) { if (p.why) h.say(p.why); return; }
   const when = m && p.plate === "young" ? youngWhen(h.st, m, h.settings) ?? "" : "";   // a young mibi's plate counts its turns to grow up (the card's own count)
@@ -80,13 +83,18 @@ function plateDo(h, target, act = null, first = false) {
     case "breed": {   // the partner pick: the Wall in a mode, A's species only, the ring on the first partner in rank order
       if (v.view !== "wall") { openPair(h, m); return; }
       v.pair = { a: m.id }; v.pick = null; const nb = build(h), first = nb.nav.order[0]; v.f = first != null ? "cell." + first : null; if (first != null) v.last = +first; return; }
+    case "warm": {   // Warm her nest: 10 Energy at once, no panel; the foot says the new time
+      const done = S.warmNest(st, m, h.settings, h.now()); if (!done.ok) return;
+      v.warmed = m.id; h.save();
+      if (done.grown) { v.last = m.id; v.f = (v.view === "wall" ? "cell." : "resident.") + m.id; }   // no plate now: the ring goes to her
+      return; }
     case "return": h.ui.hab.id = m.id; openPanel(h, "vivarium", "wildMibi"); return;
   }
 }
 
 // ---- the Wall (the inventory page's design §4): the key walk is wall-walk.mjs's, the host moves the ring, refilters, scrolls and nudges ----
 const wallCtx = (h) => { const b = build(h), n = b.nav; return { b, n, ctx: { row0: n.row0, railAt: n.railAt, order: n.order.map(Number), cols: n.cols, rail: n.rail, lit: n.lit, sort: n.sort, last: n.card, plates: n.plates, picking: !!viv(h).pick, band: n.hasBand, pair: n.pair != null } }; };
-const landOn = (v, to) => { v.f = to; const id = idOf(to) ?? (/^cell\.(\d+)$/.exec(to ?? "") ? +/^cell\.(\d+)$/.exec(to)[1] : null); if (id != null) v.last = id; };
+const landOn = (v, to) => { if (v.f !== to) v.warmed = null; v.f = to; const id = idOf(to) ?? (/^cell\.(\d+)$/.exec(to ?? "") ? +/^cell\.(\d+)$/.exec(to)[1] : null); if (id != null) v.last = id; };
 function wallStep(h, dir) {
   const v = viv(h), { b, ctx, n } = wallCtx(h); v.nudge = null;
   if (n.swap) {   // the swap grid: the residents of the full room, walked as a grid; nothing beyond is a nudge
