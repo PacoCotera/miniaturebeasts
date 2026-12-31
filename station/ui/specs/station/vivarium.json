@@ -1362,6 +1362,8 @@
  },
  "strings": {
   "title": "Vivarium",
+  "grewUp": "{name} grew up \u00b7 she can pair when another {kind} is grown",
+  "grewUpShort": "{name} grew up \u00b7 no other {kind} is grown yet",
   "stillUp": "{Name} is still up",
   "lookingRound": "{Name} is looking round",
   "rooms": [

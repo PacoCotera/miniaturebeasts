@@ -293,3 +293,27 @@ test("S5 step 4: the card says what her kind likes under her picture, the ground
     assert.equal(likes(T + 4 * 60000), "Likes reeds ✓ · water ✓ · shore · grass");
   });
 });
+
+test("the room says that a young one grew up, until her page has been opened (ui-grew-up-line-1)", () => {
+  const w = roomsWorld(1), [she] = inRoom(w, 0, 1), sv = sv0(), said = (over) => build(w, sv, over).line.subject;
+  assert.equal(said(), "", "no flag: an older or grown one says nothing");
+  she.grewSeen = false;
+  assert.equal(said(), she.name + " grew up \u00b7 she can pair when another " + S.spName(she) + " is grown");
+  const short = she.name + " grew up \u00b7 no other " + S.spName(she) + " is grown yet";
+  assert.equal(said({ fits: () => false }), short, "the short form when the slot would cut the long one");
+  she.growAt = Date.now() + 3600000; she.grownTurn = null; she.born = w.st.turn;
+  assert.equal(said(), "", "still young: nothing yet");
+  she.growAt = 0; she.born = w.st.turn - 9;
+  const [other] = inRoom(w, 0, 1);
+  assert.equal(said(), "", "another of her kind is grown: the line is not needed");
+  other.species = S.speciesOf(she) === "S01" ? "S02" : "S01"; other.sp = undefined;
+  assert.notEqual(said(), "", "another kind does not count");
+  she.grewSeen = true;
+  assert.equal(said(), "", "her page has been opened: the line is gone");
+});
+test("a young one's flag: false on a load that finds her young, true for one grown (ui-grew-up-line-1)", () => {
+  const w = world(1), [old] = mibis(w, 1); delete old.grewSeen; S.normalize(w.st, T0);
+  assert.equal(old.grewSeen, true, "grown before this change: nothing to say");
+  old.grewSeen = undefined; old.growAt = T0 + 3600000; old.grownTurn = null; S.normalize(w.st, T0);
+  assert.equal(old.grewSeen, false, "young on this load: her line waits for her");
+});

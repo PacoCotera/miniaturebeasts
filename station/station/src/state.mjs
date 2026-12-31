@@ -291,6 +291,8 @@ export function normalize(st, now = Date.now()) {
   for (const m of st.mibis) { m.species = speciesOf(m); const fr = frameFor(m); m.spName = fr ? fr.species.name : null; if (fr && !m.genome) Object.assign(m, mibiFromGenome(fr, podGenome(fr, m.gs >>> 0))); if (fr) m.genome = quantizeGenome(fr, m.genome);   /* blends on the step (2026-10-09): idempotent; m.sha (the painting key) and m.code stay */ if (!m.from) m.from = { n: 0, g: "", how: "" }; if (!Array.isArray(m.habits)) m.habits = []; if (!Array.isArray(m.walked)) m.walked = []; if (m.portrait === undefined) m.portrait = null;
     if (!Number.isInteger(m.since) || m.since <= 0) { delete m.since; delete m.sinceFloor; if (now >= GOOD_CLOCK) { m.since = now; m.sinceFloor = true; } }   /* an older save holds no clock for the mibi: it has been yours for at least this long, written once and never again (additive, no schema bump); an unset clock writes nothing and the first good one does */
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
+    /* grew-up line: false while she is young, true for one grown already (additive, no schema bump) */
+    if (m.grewSeen === undefined) m.grewSeen = !(m.growAt > now && m.grownTurn == null);
     m.plays = m.plays > 0 ? m.plays | 0 : m.tends > 0 ? m.tends | 0 : 0; if (m.grownTurn === undefined) m.grownTurn = null;   /* plays: the Companion's Play together count; an older save back-fills it once from its tends, which stay unread (additive, no schema bump) */ }
   keepOldElders(st); for (const m of st.mibis) { pageOf(m); m.vigour = Math.round(100 * vigourOf(m)); }   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
   normalizePairTime(st); normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
@@ -1343,7 +1345,7 @@ const placeIn = (st, room, settings) => { if (!(room >= 0 && room < roomCount(st
 export const lastTripNum = (st) => Math.max(0, ...(Array.isArray(st.tripRecs) ? st.tripRecs : []).map((rec) => rec?.num | 0));
 function leaveCapsule(st, id, now) {
   const at = youngCapsule(st, id), young = st.caps[at].mibi; st.caps[at] = null;
-  young.born = st.turn; if (now >= GOOD_CLOCK) { young.roomSince = now; young.growAt = now + GROW_UP_MS; }
+  young.born = st.turn; if (now >= GOOD_CLOCK) { young.roomSince = now; young.growAt = now + GROW_UP_MS; young.grewSeen = false; }
   // st.newcomers: who may stay awake the night she hatched (restHere reads it). Entries older than a day or from before the last ended expedition are dropped here, so it never grows with the household; an absent value means none.
   if (now >= GOOD_CLOCK) st.newcomers = [...(st.newcomers || []).filter((row) => now - row.at < 86400000 && row.trip === lastTripNum(st)), { id: young.id, at: now, trip: lastTripNum(st) }];
   st.mibis.push(young); return young;
@@ -1422,6 +1424,14 @@ export function genomeLookup(st) {
   for (const m of st.mibis) for (const p of m.parents || []) if (p && p.id != null && !byId.has(p.id)) byId.set(p.id, p);
   for (const m of st.mibis) if (m.id != null) byId.set(m.id, m);
   return (id) => byId.get(id) ?? null;
+}
+// A young one who has grown up, her page not opened since: grewSeen is false from her hatch, true once her page opens.
+export const grewUnseen = (st, mibi, settings) => mibi.grewSeen === false && !mibi.released && isAdult(st, mibi, settings);
+// The one in room `room` whose room says that she grew up: none when another of her kind is grown (she can pair already).
+export function grewIn(st, room, settings) {
+  const grown = st.mibis.filter((mibi) => !mibi.released && isAdult(st, mibi, settings));
+  return st.mibis.find((mibi) => mibi.room === room && grewUnseen(st, mibi, settings)
+    && !grown.some((other) => other !== mibi && speciesOf(other) === speciesOf(mibi))) ?? null;
 }
 // An elder crosses as an adult does (a juvenile does not): for the cross and for the partner list.
 export const isAdult = (st, m, settings) => { const s = mibiStage(st, m, settings); return s === "adult" || s === "elder"; };

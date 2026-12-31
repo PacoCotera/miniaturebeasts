@@ -140,7 +140,7 @@ const panelHold = (pb) => { const c = pb.cards?.find((x) => "card." + x.id === p
 // The Vivarium's props from the host's state (the collection v2 design): the view, the cold page, the carry and the pick of two are UI.viv's; the intents build the same (h.vivBuild)
 export const vivariumModel = (light = lightNow()) => { const V = UI.viv;
   if (V.view === "wall") return wallBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, last: V.last ?? UI.hab.id, sort: V.sort, filter: V.filter, pick: V.pick, row0: V.row0, first: V.first, nudge: V.nudge, move: V.move, moveFirst: V.moveFirst, pair: V.pair, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods);
-  const call = { call: V.call, who: V.who, cant: V.cant };
+  const call = { call: V.call, who: V.who, cant: V.cant, fits: footFits };
   const base = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, seen: UI.hab.id, pin: V.pin, last: V.last };
   return vivariumBuild({ ...base, view: "room", page: 0, prev: V.prev, feat: V.feat, wading: V.wading, care: V.care, ...call, ...living() },
     SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods); };
