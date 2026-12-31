@@ -158,7 +158,8 @@ test('the land beyond in the foot: "toward the Cliffs" on the start map, "the Cl
   place.sweep = 1;
   place.sweep_way = 1;
   const stone = lines_middle(place, 'meadow');
-  assert.ok(stone.indexOf('the Cliffs north') < stone.indexOf('stone north'), 'with only a stone out of sight, the land comes before its short form');
+  const before = stone.indexOf('the Cliffs north') < stone.indexOf('stone north');
+  assert.ok(before, 'with only a stone out of sight, the land comes before its short form');
   assert.equal(lines_sweep_need(place), 'the Cliffs north', 'its room is kept, as the stone\'s is');
   place.left = 2;
   const both = lines_middle(place, 'meadow');

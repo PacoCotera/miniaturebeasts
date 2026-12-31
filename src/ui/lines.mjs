@@ -178,7 +178,8 @@ function place_forms(st, land) {
   }
   const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
   // the sweep's read, short, before nothing; a warm stone's last form keeps "warm"
-  return with_far([...forms, ...(st.sweep !== 0 ? sweep_forms(st) : [])], far, st.left > 0 ? 1 : 0, st.left > 0 ? [take + MID + far] : [forms[0] + MID + far]);
+  const all = [...forms, ...(st.sweep !== 0 ? sweep_forms(st) : [])];
+  return with_far(all, far, st.left > 0 ? 1 : 0, st.left > 0 ? [take + MID + far] : [forms[0] + MID + far]);
 }
 
 function middle_forms(st, land) {

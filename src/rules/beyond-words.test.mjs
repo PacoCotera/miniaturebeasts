@@ -30,7 +30,8 @@ test('a start place nearer than his last flag to an edge with a baked land says 
   assert.equal(out.start_toward, north, 'two places from the north edge, where the flag is ten: the land north');
   game_set_cursor(game, cell(2, 1));
   beyond_words_fill(out, game, world(5));
-  assert.equal(out.start_toward, realm_land_kind(world(5).realm, realm_land_at(world(5).realm, LAND_MEADOWS, 2) - LAND_BAKED), 'nearer the west: the land west');
+  const west = realm_land_at(world(5).realm, LAND_MEADOWS, 2) - LAND_BAKED;
+  assert.equal(out.start_toward, realm_land_kind(world(5).realm, west), 'nearer the west: the land west');
   game_set_cursor(game, cell(10, 14));
   beyond_words_fill(out, game, world(4));   // its east side is not baked yet
   assert.equal(out.start_toward, -1, 'no baked land beyond the edge it is nearer to');
