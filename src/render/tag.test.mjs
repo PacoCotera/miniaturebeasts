@@ -67,6 +67,17 @@ const HER_Y = BAR_H + (HER.y + APRON) * TILE;
 const FIRST_Y = HER_Y + Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN + 1 + TAG_PTR;
 const FIRST_X = HER_X + (TILE >> 1) - ((NAME_W + 10) >> 1);
 
+test('while the night is most of a change, the tag of one past the night\'s sight is off, as her picture is; inside it, it stays', () => {
+  const inp = scene();
+  inp.sc.wl.night_d2 = 12;                       // she stands 6 tiles from him by the larger difference: 72 past it
+  inp.night_cross = 0;
+  assert.equal(ask(inp).found, 1, 'the night is not most of the frame');
+  inp.night_cross = 1;
+  assert.equal(ask(inp).found, 0, 'the night is most of the frame and she is past its sight');
+  game_set_pos(inp.sc.game, HER.x + 1, HER.y);   // he stands next to her: inside the night's sight
+  assert.equal(ask(inp).found, 1);
+});
+
 test('in the open the tag stands under her feet, centred on her, its pointer on her middle', () => {
   const { found, out } = ask(scene());
   assert.equal(found, 1);

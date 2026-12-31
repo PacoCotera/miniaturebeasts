@@ -47,6 +47,7 @@ import { floats_build, floats_show } from './ui/fx-floats.mjs';
 import { nametag_show } from './ui/nametag.mjs';
 import { tag_is_faced, tag_is_playing } from './rules/her-screen.mjs';
 import { tag_in_new } from './render/tag.mjs';
+import { night_cross_of } from './render/light.mjs';
 import { game_here } from './state/game.mjs';
 import { screen_root, message_rect } from './ui/screen.mjs';
 import { screen_up, SCREEN_MAP, SCREEN_FIELD } from './main-screen.mjs';
@@ -237,8 +238,9 @@ export function fx_over(view, cam, art, now) {
 
 // Fills what the name tag of creature `id` is asked from (render/tag.mjs tag_in_new): placed firmly for the one he faces and for one who
 // plays or sleeps; only the faced one's may cover a neighbour, when nothing else is left.
-function tag_ask(game, look, world, id) {
+function tag_ask(game, look, world, id, spent) {
   tag_in.sc = look.scene;
+  tag_in.night_cross = night_cross_of(spent);   // the world's own flag is put back to 0 once it is drawn
   tag_in.art = look.art;
   tag_in.cam = look.cam;
   tag_in.self = world !== 0 ? creature_of(game, id) : -1;
@@ -258,7 +260,7 @@ export function fx_screen(game, look, world, status) {
   const plates = { have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at, pods: game.hold.pod_n };
   plates_show(plates, look.now, look.motion);
   floats_show(fxs.fx, look.cam, look.now, look.motion, world === 1 ? 1 : 0);
-  tag_ask(game, look, world, status.tag);
+  tag_ask(game, look, world, status.tag, status.spent);
   nametag_show(tag_in, status.names, status.tag, world !== 0 ? 1 : 0);
 }
 

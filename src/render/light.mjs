@@ -253,6 +253,18 @@ export function cross_find(spent) {
   return -1;
 }
 
+// 1 while the night's picture is all but the whole frame of a change (the last 2 of 16 levels of the way into the night, the first half of the way
+// out of it): what the clock's part said when the window lay half either side of the part's start. No sign (wild-marks.mjs
+// past_night_sight) hangs over a creature past the night's sight then: the bubble, pips, glint, corner marks and name tag all ask this.
+export function night_cross_of(spent) {
+  const at = cross_find(spent);
+  if (at < 0) return 0;
+  const level = at % CROSS_LEVELS;
+  const to = Math.floor(at / CROSS_LEVELS);
+  const from = (to + DAY_PART_N - 1) % DAY_PART_N;
+  return (to === PART_NIGHT && level >= CROSS_LEVELS - 2) || (from === PART_NIGHT && level < CROSS_LEVELS / 2) ? 1 : 0;
+}
+
 // Draws the world with `draw(pixels)`: at once when no change is on, else through both parts and merged. The light record ends set to
 // the part the clock is in, as light_set of the caller left it. The first draw waits in the look-around's sprite picture (render/
 // scratch.mjs, view sized and already counted): the look-around never draws while the walk or the edge peek does.
@@ -266,9 +278,7 @@ export function light_cross_draw(light, status, pixels, draw) {
   other.set(pixels);
   light_set(light, level_of(from), from, level);
   light.hero_by = hero;
-  // wild_marks_draw: no sign past the night's sight while the night's picture is the most of the frame (the second half of the way into
-  // the night, the first half of the way out of it): what the clock's part said when the window lay half either side of the part's start
-  light.night_cross = (to === PART_NIGHT && level >= CROSS_LEVELS / 2) || (from === PART_NIGHT && level < CROSS_LEVELS / 2) ? 1 : 0;
+  light.night_cross = night_cross_of(status.spent);
   draw(other);
   light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
   light.hero_by = hero;
