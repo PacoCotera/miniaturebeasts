@@ -68,6 +68,7 @@ export const WORD_RANGE = 'The Probe’s reach ends here · the Probe upgrade go
 export const WORD_NOT_ABOARD = 'This land is not on the Companion yet';
 export const WORD_CROSS_STEEP = 'Cliff · too steep · no stairs this way';
 export const WORD_SHORE = 'Wide water · no way across';
+export const WORD_NO_WAY_BACK = 'No way back to the flag · can’t go in here';   // the editor's line (bus 20814e5652), Go in on a place no walk leads back from
 export const WORD_NEXT_DOOR = ['The Call lifted the land next door · ', 'no finds', ' find', ' finds'];
 export const WORD_GOAL_FIND = 'Find a Loika · feed her';
 export const WORD_GOAL_FEED = ' · feed her';

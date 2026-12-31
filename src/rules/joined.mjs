@@ -138,6 +138,11 @@ export function joined_tiles(game, world) {
   return joined;
 }
 
+// After the last call of joined_tiles or joined_places: 1 when a walk on foot leads from some tile of the place back to the flag's place.
+export function joined_back(cell) {
+  return places[cell] >= 0 ? 1 : 0;
+}
+
 // How many places a walk crosses to come from each place of the reach of `start` (within `range`) to the flag's place: the fewest, by the
 // same walk as joined_tiles (the flag's own place 0), -1 for a place no walk leads back from, one not held or out of the reach. By place
 // (realm cell); the array is scratch and holds until the next call of this or joined_tiles.
