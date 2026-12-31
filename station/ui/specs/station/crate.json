@@ -259,6 +259,8 @@
    "habits": "Habits you noted",
    "landmarks": "Landmarks you found",
    "habit": "{kind} \u00b7 {habit}",
+   "fresh": "New kind \u00b7 {kind}",
+   "freshHead": "What you noted",
    "note": "[copy] sheet 248 step 5 words, drafts: the editor was asked by bus (homecoming-3c-learned); a habit is the game's own name of it (WORD_NAME, data/habit-words.mjs), a landmark its own name from the map"
   },
   "room": "Vivarium",

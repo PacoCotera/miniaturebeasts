@@ -133,7 +133,7 @@ test("the migration: pods keep their seeds and get genomes, studies start again,
   assert.equal(st.mibis.length, 1); const m = st.mibis[0];
   for (const k of ["id", "name", "sp", "born", "from", "bonded"]) assert.deepEqual(m[k], raw.st.mibis[0][k]);
   assert.equal(m.species, "S01"); assert.ok(m.genome && m.sha && m.code); assert.deepEqual(m.read, frameOf("S01").chapters.map((c) => c.id)); assert.equal(m.parents, null); assert.equal(m.bay, 0); assert.equal(m.released, false);
-  assert.deepEqual(st.known, [0, 1]); assert.deepEqual(st.knownIds, ["S01", "S03"]);
+  assert.deepEqual(st.known, [0, 1, 2]); assert.deepEqual(st.knownIds, ["S01", "S03", "S02"]);
   assert.equal(st.readEver, true, "a study was paid once, so the free first read is spent");
   assert.ok(Object.keys(st.guide.S01).length >= 1, "the guide holds the founder's looks");
   assert.equal(st.rooms, 1); assert.equal(st.bays, 8); assert.deepEqual([m.room, m.slot], [0, 0]); assert.deepEqual(st.sheds, []); assert.equal(st.bud, null); assert.deepEqual(st.outbox, []);

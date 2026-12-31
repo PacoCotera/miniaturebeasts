@@ -296,7 +296,7 @@ export function normalize(st, now = Date.now()) {
   normalizePairTime(st); normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
-  syncKnown(st);
+  knowKinds(st, st); syncKnown(st);   /* a save from before: the kinds its Station still holds (keepsakes, met list) are known */
   claimExisting(st); renameDigits(st);
   return st;
 }
@@ -706,6 +706,16 @@ export function readWorldEv(c) {
   return ev.filter((e) => Array.isArray(e) && e.length === 4 && WORLD_EV_KINDS.includes(e[0]) && (e[1] === null || typeof e[1] === "string") && (e[2] === null || Number.isInteger(e[2])) && Number.isInteger(e[3]))
     .map(([kind, place, who, n]) => ({ kind, place, who, n }));
 }
+// A crate whose met list holds a kind makes it known when it is opened (a note of any range met it too): -> the kinds new to the player.
+// At load the Station itself is the crate: what it still holds (st.met, st.samples) names kinds the same way.
+function knowKinds(st, crate) {
+  const fresh = [];
+  for (const sp of [...(crate.met || []), ...(crate.samples || []).map((note) => note.sp)]) {
+    const id = typeof sp === "string" ? sp : speciesId(sp);
+    if (id && frameOf(id) && !st.knownIds.includes(id)) { st.knownIds.push(id); fresh.push(id); }
+  }
+  return fresh;
+}
 // Opening the bay: one arrival per crate, in order, each accepted exactly once (the ids are kept).
 export function openBay(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) { return openCrates(st, sv, settings, now, bayCrates(st)); }
 // The same for the crates named (a run opens them one at a time, T-20261016-216: the crates not yet opened stay sealed in the bay when the player leaves).
@@ -731,7 +741,7 @@ export function openCrates(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()
     const paid = st.mendFull && st.probe ? payMend(st, settings) : 0;
     const gained = { e: (c.e | 0) + top.e, d: (c.d | 0) + top.d, s: (c.s | 0) + top.s };   // what the crate brought, the top-up with it; the plates it paid for cost `spent` Energy
     const cass = (Array.isArray(c.cassettes) ? c.cassettes : []).map((key) => cassetteHeld(st, key)).filter(Boolean);   // sealed with it
-    plays.push({ c, ids, cass, skipped, events: readWorldEv(c), paid, spent: paid * price(PRICE.mend, settings), gained, turnFrom: before, turnTo: st.turn, top });
+    plays.push({ c, ids, cass, skipped, fresh: knowKinds(st, c), events: readWorldEv(c), paid, spent: paid * price(PRICE.mend, settings), gained, turnFrom: before, turnTo: st.turn, top });
     logEv(st, "Crate " + c.n + " opened · " + plural(ids.length, "pod") + " · +" + gained.e + " Energy +" + gained.d + " Data +" + gained.s + " Essence" + (cass.length ? " · " + plural(cass.length, "cassette") : "") + (skipped.length ? " · not opened, no species: " + skipped.join(", ") : ""));
   }
   st.devBay = st.devBay.filter((c) => !st.accepted.includes(c.id));
