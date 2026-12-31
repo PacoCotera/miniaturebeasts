@@ -9,14 +9,20 @@ import { podw_at, podw_remove, podw_set_night } from '../state/hold.mjs';
 import { hold_pod_set_loika } from '../state/hold-her.mjs';
 import { pod_made, pod_opens, creature_of, creature_gone } from './night.mjs';
 
+// Would creature `i` lie down as a pod: she is named, the place holds room for a pod and none lies on her tile.
+export function nap_has_place(game, i) {
+  const pl = game_here(game);
+  const id = pl.cr_id[i];
+  const full = pl.pod.count >= WORLD_POD_MAX || podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0;
+  return id < ID_MAX && game.night.name_no[id] !== 0 && !full;
+}
+
 // A named one of a kind that naps after her meal (her nap begins) curls up where she stopped and is her pod, as the Loika is at night
 // (owner 2026-11-19: a pod is a mibi asleep in its shell, and nothing lays pods). Its row keeps NAP_ASLEEP and the actions left. Returns 1
 // when she is the pod; 0 (she naps standing) when she has no name, the place holds no room for a pod or one lies on her tile.
 export function nap_down(game, lv, i, tile, left) {
+  if (!nap_has_place(game, i)) return 0;
   const pl = game_here(game);
-  const id = pl.cr_id[i];
-  const full = pl.pod.count >= WORLD_POD_MAX || podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0;
-  if (id >= ID_MAX || game.night.name_no[id] === 0 || full) return 0;
   pod_made(game, game.slot, lv.ground, i, tile);
   podw_set_night(pl.pod, pl.pod.count - 1, NAP_ASLEEP + left);
   return 1;

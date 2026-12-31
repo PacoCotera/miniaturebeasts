@@ -2,9 +2,10 @@
 // Run: node --test src/ui/habit-lines-log.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { habit_log_line, near_log_line, find_log_line, ease_say_line } from './habit-lines.mjs';
+import { habit_log_line, near_log_line, find_log_line, ease_say_line, habit_beat_line } from './habit-lines.mjs';
 import { book_note_detail } from '../rules/book.mjs';
-import { HAB_NONE, HAB_SLEEP, RANGE_FAR, RANGE_MID } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SLEEP, RANGE_FAR, RANGE_MID, ROW_NAP, ROW_SUN } from '../data/habit.mjs';
+import { BEAT_TAKES_HER } from '../data/nap.mjs';
 import { EASE_SAY_CALMED, EASE_SAY_CALMED_FIRST } from '../data/ease.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { ITEM_WHISKER, ITEM_CLAW } from '../data/hold.mjs';
@@ -33,4 +34,12 @@ test('under the partner\'s calm: the wild one only lifts her ears; the first tim
   assert.equal(ease_say_line(st(8, EASE_SAY_CALMED)), wild + ' only lifts her ears.');
   assert.equal(ease_say_line(st(8, EASE_SAY_CALMED_FIRST)), wild + ' only lifts her ears. Tita keeps her calm.');
   assert.equal(ease_say_line(st(3, EASE_SAY_CALMED)), 'The Loika only lifts her ears.');
+});
+
+test('her nap\'s fourth beat says his press takes her up only when the note says so; no other beat or habit does', () => {
+  const beat = (n, row) => habit_beat_line({ msg_a: n | (5 << 3), msg_b: row | BEAT_TAKES_HER });
+  assert.equal(beat(3, ROW_NAP), 'she is asleep \u00b7 \u2713 takes her up before she wakes');
+  assert.equal(habit_beat_line({ msg_a: 3 | (5 << 3), msg_b: ROW_NAP }), 'she is asleep');
+  assert.equal(beat(2, ROW_NAP), 'her nose goes under her fleece');
+  assert.equal(beat(3, ROW_SUN), habit_beat_line({ msg_a: 3 | (5 << 3), msg_b: ROW_SUN }));
 });

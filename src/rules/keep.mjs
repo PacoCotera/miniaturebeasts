@@ -46,7 +46,7 @@ let tell_count = 0;
 // it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays;
 // `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): no new tell at its end.
 const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, stops: 0, bed: -1, bed_ease: 0, bed_told: 0,
-  told: 0 };
+  naps: 0, told: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
 function tell_counts(game, place, i) {
@@ -250,6 +250,7 @@ function keep_wait_once(game, lv, places, i, offered) {
   before.tells = game.tells_made;
   before.beats = game.beats_made;
   before.stops = game.stops_made;
+  before.naps = game.naps_made;
   before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
   tells_take(game);
   wait_light(game, lv, places, offered);
@@ -266,6 +267,8 @@ function keep_waits(game, lv, places, i, offered) {
   for (let count = 0; count < max; count++) {
     const why = keep_wait_once(game, lv, places, i, offered);
     if (why >= 0) return why;
+    // Keep still and the camp's rest end on a nap pod formed in his sight; an offer and a partner's help go on
+    if (offered === OFFER_NONE && game.naps_made !== before.naps) return KEEP_SHOWN;
   }
   return KEEP_TEN;
 }
