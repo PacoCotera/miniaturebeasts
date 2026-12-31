@@ -30,7 +30,7 @@ import { stones_near, stones_press_check } from './stones.mjs';
 import { marks_near } from './marks.mjs';
 import { partner_dig_check, partner_dig_press } from './partner-dig.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
-import { landmark_rest, pods_lie_hour } from './keep.mjs';
+import { landmark_rest, night_or_dawn } from './keep.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
@@ -104,7 +104,7 @@ function target_stone_mark(game, lv) {
 
 // With a pod in the Case: at night or dawn, with a cradle free, her pod in view is a target.
 function target_pod_held(game, lv) {
-  return pods_lie_hour(game) && hold_pod_room(game) === 1 && target_pod(game, lv, 1);
+  return night_or_dawn(game) && hold_pod_room(game) === 1 && target_pod(game, lv, 1);
 }
 
 // The next thing to face, in the reference's order of nextThing: a pod in view while the Case holds none (with a pod in the Case and a

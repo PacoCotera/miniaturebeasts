@@ -285,7 +285,7 @@ export function keep_help(game, lv, places, count) {
 export const landmark_rest = (game) => (day_part(game.spent) === PART_NIGHT && landmark_camp(game) === 1 ? 1 : 0);
 
 // Is it the dark of the day, night or dawn before morning? (A night's pods lie only then, rules/night.mjs.)
-export function pods_lie_hour(game) {
+export function night_or_dawn(game) {
   return at_night(game) || at_dawn(game);
 }
 
