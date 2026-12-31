@@ -73,13 +73,13 @@ function reach_of(n, turn) {
   return { g, w };
 }
 
-test('the warm choice is the first 6 to 8 of the reference\'s order, and lists them by place', () => {
+test('the warm choice is the first 4 to 6 of the reference\'s order, and lists them by place', () => {
   for (const turn of [0, 1, 2, 5]) {
     const { g, w } = reach_of(10, turn);
     const rows = [];
     for (let c = 0; c < 10; c++) for (const id of [0, 1]) rows.push({ c, id, r: warm_draw(1, turn, c, id) / 4294967296 + 0.25 * (Math.abs((c % 16) - 0) + Math.abs(((c / 16) | 0))) });
     rows.sort((a, b) => a.r - b.r);
-    const n = 6 + (dice_draw_isi(1, 'warmN', turn) % 3);
+    const n = 4 + (dice_draw_isi(1, 'warmN', turn) % 3);
     assert.equal(warm_choose(g, w, warm_new()), n);
     const want = new Set(rows.slice(0, n).map((o) => o.c + ':' + o.id));
     const got = new Set();
@@ -164,7 +164,7 @@ test('the set-out chooses, and the sun warms one stone when nothing in reach giv
   stones_set_out(g, w);
   let n = 0;
   for (let c = 0; c < MAP_CELLS; c++) n += g.place[c].piece.warm_n;
-  assert.ok(n >= 6 && n <= 8);
+  assert.ok(n >= 4 && n <= 6);
   const none = reach_of(0, 0);
   stones_set_out(none.g, none.w);
   assert.equal(none.g.place[0].piece.warm_n, 0);

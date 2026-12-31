@@ -88,14 +88,14 @@ function charged_of_cell_5() {
   return [dice_stream_chance(replay, TURN_STONE_CHARGES) === 1, dice_stream_chance(replay, TURN_STONE_CHARGES) === 1];
 }
 
-test('a place not held keeps the charge by the stone\'s number in the far-place record, at least 2, and its cups for later', () => {
+test('a place not held keeps the charge by the stone\'s number in the far-place record, at least 3, and its cups for later', () => {
   const g = game_make();
   weather_mark(g.weather, 5);
   turn_storm(g, dice_stream_new(11), news_new());
   const hit = charged_of_cell_5();
   assert.deepEqual(hit, [true, true], 'the fixed seed 11 charges both stones; change the seed if the draws change');
-  assert.equal(far_ch(g.far, 5, 0), 2);
-  assert.equal(far_ch(g.far, 5, 1), 2);
+  assert.equal(far_ch(g.far, 5, 0), 3);
+  assert.equal(far_ch(g.far, 5, 1), 3);
   assert.equal(far_cup(g.far, 5), 1);
   assert.equal(far_cup(g.far, 9), 0);
 });
@@ -119,7 +119,7 @@ test('a held place keeps the charge on its stone and fills its cups, wherever he
   weather_mark(g.weather, 5);
   turn_storm(g, dice_stream_new(11), news_new());
   const piece = game_place(g, 5).piece;
-  assert.equal(piece.ch[0], 2);
+  assert.equal(piece.ch[0], 3);
   assert.equal(piece.full[1], 1);
   assert.equal(far_ch(g.far, 5, 0), -1);
   assert.equal(far_cup(g.far, 5), 0);
@@ -135,10 +135,10 @@ test('a place that is first held takes what the record kept and then forgets it'
   const lv = level_make(p, Uint8Array.from([0, 1]));
   far_hold(g.far, 5, lv, game_place(g, 5).piece);
   const piece = game_place(g, 5).piece;
-  assert.equal(piece.ch[0], 2);
+  assert.equal(piece.ch[0], 3);
   assert.equal(piece.full[1], 1);
   assert.equal(far_ch(g.far, 5, 1), -1);
-  assert.equal(far_ch(g.far, 5, 0), 2, 'the stone this fit does not hold stays kept');
+  assert.equal(far_ch(g.far, 5, 0), 3, 'the stone this fit does not hold stays kept');
   assert.equal(far_cup(g.far, 5), 0);
 });
 
@@ -255,7 +255,7 @@ test('a found Split Stone charges its own stone, the one nearest its tile, for a
   assert.equal(far_ch(g.far, 5, 1), -1);
   game_cell_lift(g, 5, 4, 4);
   assert.equal(gift_split(g, g.world, 5), 1);
-  assert.equal(far_ch(g.far, 5, 1), 2, 'the stone on its tile');
+  assert.equal(far_ch(g.far, 5, 1), 3, 'the stone on its tile');
   assert.equal(far_ch(g.far, 5, 0), -1, 'the other stone is the storm\'s to draw');
   assert.equal(gift_split(g, g.world, 9), 0, 'a place with no landmark');
 });

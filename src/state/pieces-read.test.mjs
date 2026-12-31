@@ -28,11 +28,11 @@ test('a stone is warm when the sun warmed it this turn or it is listed, unless i
   assert.equal(stone_warm(lv, p, { slot: 0, id: 7, cave: 0 }, 11), 0);   // a stone with a charge is not warm
 });
 
-test('a stone is pulled for its charge, else for 1 when warm', () => {
+test('a stone is pulled for its charge, else for 2 when warm', () => {
   const p = piece_new();
   assert.equal(stone_pull(lv, p, { slot: 0, id: 3, cave: 0 }, 10), 2);
   piece_set_ws(p, 1, 10);
-  assert.equal(stone_pull(lv, p, { slot: 1, id: 3, cave: 0 }, 10), 1);
+  assert.equal(stone_pull(lv, p, { slot: 1, id: 3, cave: 0 }, 10), 2);
   assert.equal(stone_pull(lv, p, { slot: 1, id: 3, cave: 0 }, 11), 0);
 });
 

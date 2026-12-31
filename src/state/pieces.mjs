@@ -6,6 +6,7 @@
 // charge or a cup that is not kept, TURN_NONE for a turn).
 import { FEAT_MAX } from '../data/walk.mjs';
 import { PIECE_FRESH_MAX, PIECE_TUFT_MAX, WARM_PLACE_MAX, TURN_NONE, STRIKE_FADE } from '../data/pieces.mjs';
+import { WARM_PULL } from '../data/stones.mjs';
 import { fruit_set_next } from './fruit.mjs';
 
 export function piece_new() {
@@ -194,10 +195,11 @@ export function stone_warm(lv, pieces, stone, turn) {
   return pieces.ws[stone.slot] === turn || stone_warm_listed(pieces, stone.id) ? 1 : 0;
 }
 
-// What a stone gives when drawn (the reference's stoneCharge): its storm charge, else 1 when it is warm, else 0. `stone` as in stone_warm.
+// What a stone gives when drawn (the reference's stoneCharge): its storm charge, else WARM_PULL when it is warm, else 0.
+// `stone` as in stone_warm.
 export function stone_pull(lv, pieces, stone, turn) {
   const ch = stone_charge(lv, pieces, stone.slot);
-  return ch > 0 ? ch : stone_warm(lv, pieces, stone, turn);
+  return ch > 0 ? ch : stone_warm(lv, pieces, stone, turn) * WARM_PULL;
 }
 
 // The tuft on tile (x, y) as its place in the place's list, or -1.

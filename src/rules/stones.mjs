@@ -25,7 +25,7 @@ import { ring_range } from '../state/ring.mjs';
 import { world_slot } from '../state/world.mjs';
 import { SIGN_BOLT, SIGN_WARM } from '../data/map.mjs';
 
-// What the stone at place `slot` gives now: its storm charge, else 1 when it is warm, else 0 (the reference's stoneCharge).
+// What the stone at place `slot` gives now: its storm charge, else WARM_PULL when it is warm, else 0 (the reference's stoneCharge).
 function stones_pull(game, lv, slot) {
   return stone_pull(lv, game_here(game).piece, { slot, id: lv.feat_id[slot], cave: lv.ground === GROUND_CAVE ? 1 : 0 }, game.trip.turn);
 }
