@@ -37,6 +37,14 @@ export function teach_take_due(game, lv) {
   return in_front !== MSG_NONE ? in_front : nearest_line(game, lv);
 }
 
+// The own line of the stone he faces, when the first walk says it: a bump into a stone that gives sets it, Energy in the hold or not
+// (front_line says none with Energy in the hold, as the fruit's line is then due; the bump names the stone all the same).
+export function teach_stone_line(game, lv) {
+  if (first_walk(game) === 0) return MSG_NONE;
+  front_find(game, lv, faced);
+  return stones_check_a(lv, game, faced.slot) === 0 ? MSG_TEACH_STONE : MSG_TEACH_WARM;
+}
+
 // The line of the nearest unread mark or stone on the screen (the rest of teach_take_due).
 function nearest_line(game, lv) {
   const mark_d = marks_near(game, lv, near) === 1 ? near.distance : -1;

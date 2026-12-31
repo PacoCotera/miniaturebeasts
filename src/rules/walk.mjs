@@ -24,6 +24,7 @@ import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { day_spend } from './day.mjs';
 import { hold_pods_full } from '../state/hold.mjs';
+import { teach_stone_line } from './teach.mjs';
 import { stand_loika_out, stand_out_kind } from './stand.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
@@ -127,7 +128,7 @@ function walk_refused(game, lv, why, dir) {
     if (msg === MSG_BLOCK_ROCK && partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
     // a stone that gives Energy now (warm or charged: the foot's own test) is not "in the way": the box says what it says facing it
     const gives = msg === MSG_BLOCK_STONE && front.kind === FRONT_STONE && stones_check(game, lv, front.slot) === CHECK_TAKE_CHARGE;
-    if (gives) { game_msg_clear(game); return; }
+    if (gives) { game_set_msg(game, teach_stone_line(game, lv), 0, 0); return; }
     game_set_msg(game, msg, msg_names(game, msg, game.x + DIR_DX[dir], game.y + DIR_DY[dir]), 0);
   } else if (why === WHY_RIM) {
     if (partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
