@@ -78,6 +78,7 @@ for (const key of partner_keys) add(key);
 const own_base = keys.length + 1;
 for (const id of TILE_ID) { if (!tile_ids.includes(id)) tile_ids.push(id); }
 for (const id of tile_ids.slice(ref_tile_n)) { add('met:' + id); name_tile('met:' + id, id); }
+add('rw:beyond');   // the rewrite's own, after the tiles': the first pod reached the Station (rules/dock.mjs, rules/beyond.mjs)
 const code_of = (k) => keys.indexOf(k) + 1;
 // the tile each code opens in the Probe's list, -1 for a code that opens none (a hint, a teaching line, an approach line)
 const tile_of_code = [-1].concat(keys.map((k) => (tile_of_key[k] === undefined ? -1 : tile_ids.indexOf(tile_of_key[k]))));
@@ -94,6 +95,7 @@ lines.push('export const ONCE_FRUIT = ' + code_of('fruithelp') + ';            /
 lines.push('export const ONCE_TEACH_EATS = ' + code_of('teach:eats') + ';      // key teach:eats: the teaching line for a Loika eating from his hand');
 lines.push('export const ONCE_MET = ' + met_base + ';              // met:tracks; the ' + ref_tile_n + ' `met:` codes follow in the order of the tiles');
 lines.push('export const ONCE_MET_OWN = ' + own_base + ';          // met:landmark; the rewrite\'s own tiles\' ' + (tile_ids.length - ref_tile_n) + ' `met:` codes follow');
+lines.push('export const ONCE_BEYOND = ' + code_of('rw:beyond') + ';         // the first pod reached the Station, no tile (the land beyond on the start map)');
 lines.push('// The reference\'s spelling of each code, read only by the converter and the migration.');
 lines.push('export const ONCE_KEY = [');
 lines.push('  \'\',');

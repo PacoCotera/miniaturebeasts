@@ -41,7 +41,7 @@
    "never": ["progress seeds", "a gilt corner", "a seal", "a clan rule", "a roundel"]
   },
   "focus": {
-   "targets": { "cell": { "group": "cell", "shape": { "rect": 6 }, "lift": 0, "box": "the cell rect", "enabled": "met and found cells only: an unmet cell is not a target, so the pad skips it" } },
+   "targets": { "cell": { "group": "cell", "shape": { "rect": 6 }, "lift": 0, "box": "the cell rect", "enabled": "met and found cells; an unmet cell is a target (disabled, ✓ does nothing) only once three are lit and a kind of the game's lands is still dark" } },
    "initial": "Home's species (from Home's Library bezel), the guide's species (from \"Open the guide\") or ui.lib.l1 (the Library room key); a species that is not a target gives the first target in species order; with none met there is no ring and ✓ does nothing",
    "memory": "ui.lib.l1 = the species of the ring (host UI state)",
    "graph": { "fallback": "none",
@@ -62,7 +62,7 @@
    "readout": "All species",
    "open": "Open {species}",
    "subjects": { "one": "a new look", "few": "{n} new looks", "many": "new looks", "none": "no species seen yet", "beyond": "Other kinds live beyond the Meadows" },
-   "subjectsNote": "n is the looks new this visit across every species: one is \"a new look\"; two to six spell n (words.mjs); seven or more drop the count; none is empty; with no species met the subject is strings.subjects.none; with no new look and at least three species lit but not all, it is strings.subjects.beyond (the lead 2026-12-31: other kinds live in other lands)",
+   "subjectsNote": "n is the looks new this visit across every species: one is \"a new look\"; two to six spell n (words.mjs); seven or more drop the count; none is empty; with no species met the subject is strings.subjects.none; with the ring on an unmet cell (it rests there once three species are lit and a kind that lives in the game's lands is still dark) the subject is strings.subjects.beyond, and the goal keeps the middle slot on every other cell (the lead 2026-12-31: other kinds live in other lands)",
    "back": "Vivarium"
   }
  },

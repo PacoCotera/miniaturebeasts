@@ -266,9 +266,7 @@ export function status_new() {
     // 1 on the start map after the first expedition when the ring is on a place with no bolt (no charged, no warm stone): its foot says so
     start_cold: 0,
     start_signs: new Array(MAP_CELLS).fill(0),   // the start map's marks of the set-out from the cursor's place, by realm cell (SIGN_*)
-    // the start map's land beyond each side N, S, W, E, once a pod is home: its LANDK_ kind, 0 for none (rules/beyond.mjs)
-    start_beyond: [0, 0, 0, 0],
-    start_clear: [],   // the realm cells its chips keep clear of (rules/beyond.mjs)
+    start_beyond: [0, 0, 0, 0], start_clear: [],   // the land beyond N, S, W, E (a LANDK_ kind, 0 none) and the cells its chips keep clear
     // the reach view's bottom line: what lies in the cell he faces (map-ahead.mjs, ahead an AHEAD_ code) and whether the side to it is shut
     // (ahead_cliff is a SIDE_ code; the signs are SIGN_ bits of his own cell and the faced one; the names are the landmarks'
     // of the two cells when he has been in them, main-scene.mjs goal_fill_name)

@@ -4,7 +4,7 @@
 // to it up close; ← from far to Level 2, from close to far when the tree exceeds CLOSE's view, else to Level 2,
 // from compare to close; in close and compare a ring move that would leave the comfort zone pans the camera.
 // The pads are the face's (l1.focus.graph, l2.focus.<state>): the host keeps the species of Level 1's ring in
-// ui.lib.l1 and Level 2's ring in ui.lib.cur, its memory in ui.lib.l2[species]. An unmet cell is not a target.
+// ui.lib.l1 and Level 2's ring in ui.lib.cur, its memory in ui.lib.l2[species]. An unmet cell is a target only in the case views/library-props.mjs says.
 import { openPage } from "./pods.mjs";
 import { enterBar } from "./bar.mjs";
 import * as Lib from "../library.mjs";

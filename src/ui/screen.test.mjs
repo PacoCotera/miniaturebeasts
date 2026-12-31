@@ -159,3 +159,12 @@ test('a chip keeps off the cursor’s place and the start places, sliding along 
   const place = { x: map_whole_left() + 8 * MAPFILE_TILES_W, y: top, w: MAPFILE_TILES_W, h: MAPFILE_TILES_H };
   assert.ok(chips[0].x + width <= place.x || chips[0].x >= place.x + place.w, 'it does not stand over the cursor’s place');
 });
+
+test('a chip slides along the whole edge, and where the whole edge is taken it is the arrow alone', () => {
+  const top_row = Array.from({ length: 16 }, (_, column) => column);
+  assert.deepEqual(chips_shown([LANDK_CLIFFS, 0, 0, 0], 100, top_row).map((chip) => chip.words), ['▲']);
+  const gap = top_row.filter((column) => column < 3 || column > 5);   // a gap of three places: the name needs more room, the arrow less
+  assert.ok(chips_shown([LANDK_CLIFFS, 0, 0, 0], 100, gap).every((chip) => chip.words.length > 0));
+  const half = top_row.slice(8);   // the east half taken: the whole name stands in the west half
+  assert.deepEqual(chips_shown([LANDK_CLIFFS, 0, 0, 0], 100, half).map((chip) => chip.words), ['▲ the Cliffs']);
+});
