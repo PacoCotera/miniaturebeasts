@@ -11,6 +11,7 @@ import { creatures_tick } from './creatures.mjs';
 import { creatures_rt_part } from './night.mjs';
 import { spawn_enter, spawn_arrive } from './spawn.mjs';
 import { walk_press } from './walk.mjs';
+import { dock_known_add } from '../state/dock.mjs';
 import { walk_block_creature } from '../ui/walk-lines.mjs';
 import { press_action } from './press.mjs';
 import { wait_light } from './wait.mjs';
@@ -171,7 +172,10 @@ test('a herd Untuva stops the step too, and the box names her kind, not a Loika'
   game_here(g).cr_sp[at] = SP_UNTUVA;
   walk_press(g, lv, DIR_UP);
   assert.equal(g.msg_kind, MSG_BLOCK_CREATURE);
-  assert.equal(walk_block_creature({ msg_a: g.msg_a }), 'An Untuva is there');
+  assert.equal(walk_block_creature({ msg_a: g.msg_a, msg_b: g.msg_b }), 'An Untuva is there');
+  dock_known_add(g.dock, SP_UNTUVA);   // once the Station knows the kind, the box says what it eats
+  walk_press(g, lv, DIR_UP);
+  assert.equal(walk_block_creature({ msg_a: g.msg_a, msg_b: g.msg_b }), 'An Untuva · eats fruit');
 });
 
 test('each place keeps its own Loikas: leaving keeps them in the place, coming back finds them where they were', () => {
