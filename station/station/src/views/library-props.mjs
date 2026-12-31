@@ -16,7 +16,7 @@ import { formCell } from "../../../ui/specs/derive.mjs";
 import { createMeasure, measureRole, clipTo, wrapCount } from "../../../ui/specs/measure.mjs";
 import { lineageOf, targetsOf, resolveOf, fitsClose, farGeometry, camAt, camFromOffset, panSteps, slotsOf, overviewBox, nameBelow, compareLooks, pathBetween, canCompare } from "../lineage.mjs";
 import { bodyColour } from "../lineage-pictures.mjs";
-import { HOME_KINDS, OPEN_KINDS, CLIFF_KINDS } from "../../../../src/data/home-kinds.mjs";
+import { OPEN_KINDS, CLIFF_KINDS } from "../../../../src/data/home-kinds.mjs";
 import { CASSETTE_BLOCK_SP, CASSETTE_BLOCK_CODE } from "../../../../src/data/cassette-kinds.mjs";
 
 // The subject of Level 1 (strings.subjects): n looks new this visit, across every species. One is "a new look"; two to six spell n; seven or more drop the count; none is empty; no species met is its own line.
@@ -30,9 +30,10 @@ export function subjectOf(strings, n, anyMet) {
 const cellPicture = (id, status, found, shut) => `library-cell-${id}-${keyToken(JSON.stringify([status, status === "found" ? Object.keys(found).sort().map((t) => [t, found[t]]) : [], status === "found" ? shut : []]))}`;
 
 const BEYOND_FROM = 3;   // species lit (met or found) before Level 1 says other kinds live beyond the Meadows
-// The species that live in the game's lands (the home region's, the Hills', the Tallwood's and the Cliffs'), counted from the lands' own
-// kind lists, not from the catalogue's tiles: 8 today. A kind is the Companion's number; its Station code is the cassettes' table's.
-const LAND_KINDS = [...HOME_KINDS, ...OPEN_KINDS, ...CLIFF_KINDS].filter((kind) => kind >= 0);
+// The species that live in the lands beyond the Meadows (the Hills', the Tallwood's and the Cliffs'), counted from the lands' own
+// kind lists, not from the catalogue's tiles. A kind that lives only in the Meadows is not one of them. A kind is the Companion's
+// number; its Station code is the cassettes' table's.
+const LAND_KINDS = [...OPEN_KINDS, ...CLIFF_KINDS].filter((kind) => kind >= 0);
 export const LAND_KIND_IDS = new Set(LAND_KINDS.map((kind) => CASSETTE_BLOCK_CODE[CASSETTE_BLOCK_SP.indexOf(kind)]));
 
 export function libraryBuild(m, spec, frame) {
