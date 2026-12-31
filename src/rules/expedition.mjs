@@ -379,7 +379,7 @@ function start_fill(out, game, world) {
   const turn = game.trip.turn + (night_passes(game) ? 1 : 0);   // the world turn the set-out is made in
   if (game.phase === PHASE_START) stones_start_signs(game, world, game.cursor, turn, out.start_signs);
   out.start_cold = cold_start(game, out.start_signs, game.cursor);
-  beyond_fill(out, game, world.realm);
+  beyond_fill(out, game, world.realm, world.slot);
   beyond_far_fill(out, game, world);
 }
 

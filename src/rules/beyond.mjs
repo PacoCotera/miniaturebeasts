@@ -7,7 +7,8 @@ import { ONCE_BEYOND } from '../data/once.mjs';
 import { PHASE_START, PHASE_PLACE, MAP_W, MAP_H } from '../data/expedition.mjs';
 import { LAND_BAKED, SIGN_BOLT, SIGN_WARM } from '../data/map.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
-import { realm_land_beside, realm_land_kind, realm_first_cell, realm_neighbour, realm_cell_across } from '../state/realm.mjs';
+import { realm_land_at, realm_land_kind, realm_first_cell, realm_neighbour, realm_cell_across } from '../state/realm.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
 import { world_slot } from '../state/world.mjs';
 import { edge_side_open } from '../state/edge.mjs';
 import { WAY_N, WAY_S, WAY_W, WAY_E } from '../data/walk.mjs';
@@ -50,11 +51,11 @@ function edge_gap(cell, side) {
 
 // The kind of the baked land the cursor's place lies nearer to than his last flag does, the nearest of them, else 0 (the start map's foot
 // says "toward the Cliffs"). A place no nearer to any edge with a baked land beyond it says nothing.
-function toward_kind(game, realm) {
+function toward_kind(game, realm, slot) {
   let kind = 0;
   let least = MAP_H;
   for (let side = 0; side < 4; side++) {
-    const beside = realm_land_beside(realm, side);
+    const beside = realm_land_at(realm, slot, side);
     const gap = edge_gap(game.cursor, side);
     if (beside < LAND_BAKED || gap >= edge_gap(game.last_start, side) || gap >= least) continue;
     least = gap;
@@ -65,14 +66,15 @@ function toward_kind(game, realm) {
 
 // Fills status.start_beyond[side] for the four sides N, S, W, E with the LANDK_ kind of the baked land beyond that side, else 0,
 // status.start_toward with the land the cursor's place brings him nearer (0 for none) and status.start_clear with the cells to keep clear.
-// All 0 before the first pod is home and on every screen but the start map.
-export function beyond_fill(status, game, realm) {
+// All 0 before the first pod is home and on every screen but the start map. `slot`: the land in play's place in the atlas (a land beside
+// the Meadows has the Meadows beyond one side, which is no land to tell of: kind 0).
+export function beyond_fill(status, game, realm, slot = LAND_MEADOWS) {
   const shown = game.phase === PHASE_START && beyond_told(game);
   for (let side = 0; side < 4; side++) {
-    const beside = realm_land_beside(realm, side);
+    const beside = realm_land_at(realm, slot, side);
     status.start_beyond[side] = shown && beside >= LAND_BAKED ? realm_land_kind(realm, beside - LAND_BAKED) : 0;
   }
-  status.start_toward = shown && game.last_start >= 0 ? toward_kind(game, realm) : 0;
+  status.start_toward = shown && game.last_start >= 0 ? toward_kind(game, realm, slot) : 0;
   if (shown) clear_fill(status.start_clear, game, realm, status.start_signs);
 }
 
