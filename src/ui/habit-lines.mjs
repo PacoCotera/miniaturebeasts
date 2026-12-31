@@ -10,8 +10,9 @@ import {
 import {
   HAB_SLEEP, HAB_N, HAB_NONE, TELL_FIRST_STOP, habit_row, item_noun, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
   NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
-  NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, BEAT_TAKES_HER,
+  NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, ROW_NAP, BEATS,
 } from '../data/habit.mjs';
+import { BEAT_TAKES_HER } from '../data/nap.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT, KEEP_SAY_FIRST } from '../data/ease.mjs';
@@ -61,8 +62,9 @@ export function habit_tell_line(st) {
 
 // msg_a: the beat (the low three bits) and who it is about (her id + 1, above them), as the tell's.
 export function habit_beat_line(st) {
-  const line = WORD_BEAT[st.msg_b & ~BEAT_TAKES_HER][st.msg_a & 7];
-  return (st.msg_b & BEAT_TAKES_HER) !== 0 ? line + WORD_BEAT_TAKES_HER : line;
+  const row = st.msg_b & ~BEAT_TAKES_HER;
+  const line = WORD_BEAT[row][st.msg_a & 7];
+  return (st.msg_b & BEAT_TAKES_HER) !== 0 && row === ROW_NAP && (st.msg_a & 7) === BEATS - 1 ? line + WORD_BEAT_TAKES_HER : line;
 }
 
 export function habit_lost_line() {

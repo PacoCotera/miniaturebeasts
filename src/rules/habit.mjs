@@ -36,7 +36,7 @@ import { moment_acts_of } from '../state/moment.mjs';
 import { weather_off, weather_rain, weather_rain_ends_in, weather_in_bank } from '../state/weather.mjs';
 import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { cheb } from './cheb.mjs';
-import { moment_award, moment_beat_takes } from './moment.mjs';
+import { moment_award } from './moment.mjs';
 import { settle_stays } from './settle.mjs';
 import { gaze_to_come } from './night.mjs';
 import { ease_in_fog } from './ease.mjs';
@@ -269,7 +269,7 @@ export function habit_play(game, lv, i) {
     if (habit_kind(pl.cr_sp[i]) === 1) game.beats_made += 1;
     game_note_drop(game, MSG_HAB_BEAT);   // one press can play two beats: the newer line is the one the box shows
     const first = Math.min(BEATS - 1, beats) | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT);   // the beat and who it is about, as the tell's
-    game_note_add(game, { kind: MSG_HAB_BEAT, first, second: row | moment_beat_takes(game, i, row, beats), pri: PRI_BEAT, age: 0 });
+    game_note_add(game, { kind: MSG_HAB_BEAT, first, second: row, pri: PRI_BEAT, age: 0 });
   }
   return 1;
 }

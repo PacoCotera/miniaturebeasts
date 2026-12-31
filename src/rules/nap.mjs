@@ -4,16 +4,13 @@
 import { NO_LOIKA, NAP_ASLEEP, ID_MAX } from '../data/night.mjs';
 import { IDK_MEAL, WORLD_POD_MAX } from '../data/hold.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
-import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { hold_pod_room } from './hold.mjs';
-import { habit_to_watch } from './keep.mjs';
 import { podw_at, podw_remove, podw_set_night } from '../state/hold.mjs';
 import { hold_pod_set_loika } from '../state/hold-her.mjs';
 import { pod_made, pod_opens, creature_of, creature_gone } from './night.mjs';
 
 // Would creature `i` lie down as a pod: she is named, the place holds room for a pod and none lies on her tile.
-function nap_may_lie(game, i) {
+export function nap_has_place(game, i) {
   const pl = game_here(game);
   const id = pl.cr_id[i];
   const full = pl.pod.count >= WORLD_POD_MAX || podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0;
@@ -24,21 +21,11 @@ function nap_may_lie(game, i) {
 // (owner 2026-11-19: a pod is a mibi asleep in its shell, and nothing lays pods). Its row keeps NAP_ASLEEP and the actions left. Returns 1
 // when she is the pod; 0 (she naps standing) when she has no name, the place holds no room for a pod or one lies on her tile.
 export function nap_down(game, lv, i, tile, left) {
-  if (!nap_may_lie(game, i)) return 0;
+  if (!nap_has_place(game, i)) return 0;
   const pl = game_here(game);
   pod_made(game, game.slot, lv.ground, i, tile);
   podw_set_night(pl.pod, pl.pod.count - 1, NAP_ASLEEP + left);
   return 1;
-}
-
-// Will his next press (the check button) make creature `i` a pod on the tile he faces, with a cradle free, so that the button after it
-// reads "Take her up" (finds.mjs finds_pod): the words of her fourth beat say so. Her habit still plays at that beat, and keeping still
-// is one action of it only while a note of her at his range is to make (keep.mjs habit_to_watch): else the press is a hold that runs on
-// past her pod's seven actions (keep_still, keep_run) and she wakes in it.
-export function nap_takes_her(game, i) {
-  const pl = game_here(game);
-  return nap_may_lie(game, i) && hold_pod_room(game) === 1 && habit_to_watch(game, i) === 1 &&
-    game.x + DIR_DX[game.facing] === pl.cr_x[i] && game.y + DIR_DY[game.facing] === pl.cr_y[i];
 }
 
 // One action of the naps of this place: each nap pod has an action less to sleep; the one whose time is up opens and she stands on her
