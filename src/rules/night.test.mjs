@@ -19,7 +19,7 @@ import { press_action, press_put_down } from './press.mjs';
 import { day_spend, day_night_close } from './day.mjs';
 import {
   game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here, game_place, game_set_target,
-  game_set_phase,
+  game_set_phase, game_held_set,
 } from '../state/game.mjs';
 import { podw_put_her, hold_pod_put_her } from '../state/hold.mjs';
 import { status_new, status_fill } from './status.mjs';
@@ -44,10 +44,10 @@ import {
   ACT_LEFT, ACT_RIGHT, ACT_DOWN, ACT_CONFIRM, MSG_POD_SHUT, MSG_CASE_FULL, MSG_BLOCK_POD, CHECK_NONE, CHECK_CASE_FULL,
   CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
   CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
-  MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS,
+  MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS, MSG_BLOCK_LOIKA, MSG_TOOK_HER,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
-import { PART_FROM, PART_MIDDAY, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT } from '../data/day.mjs';
+import { PART_FROM, PART_MIDDAY, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT, NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { game_cr_ease_set } from '../state/creature-routine.mjs';
 
 const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };   // the realm the names come from
@@ -182,6 +182,22 @@ test('at night or dawn her pod before a wild one on its tile: the foot reads Tak
   assert.equal(g.night.confirm, 0);
   assert.equal(finds_confirm(g, lv), undefined);
   assert.equal(g.hold.pod_loika[0], 8);                   // the second press took her up, not the wild one
+});
+
+test('the take of her pod says its own line, whoever stands on the tile and whatever line of the step before still waits', () => {
+  const { g, lv } = world();
+  const x = game_here(g).cr_x[1];
+  const y = game_here(g).cr_y[1];
+  podw_put_her(game_here(g).pod, x, y, { ground: 0, how: HOW_NIGHT, loika: 8, bx: x, by: y });   // her pod on the tile a wild one stands on
+  game_set_pos(g, x - 1, y);
+  game_set_facing(g, DIR_RIGHT);
+  game_seen_lift(g, x, y);
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  game_held_set(g, { kind: MSG_BLOCK_LOIKA, first: 0, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });   // the step at the pod left a line
+  press_action(g, lv, ACT_CONFIRM);
+  press_action(g, lv, ACT_CONFIRM);
+  assert.equal(g.hold.pod_loika[0], 8);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_TOOK_HER, 8]);
 });
 
 // A sleeper's pod takes a cradle like any pod (owner 2026-12-04, internal issue 214): two sleepers ride in the case, a third pod is refused.
