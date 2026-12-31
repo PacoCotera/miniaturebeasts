@@ -14,6 +14,7 @@ import {
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
 import { stones_left } from './stones.mjs';
+import { line_turned_back } from './line-turn.mjs';
 import { bed_kept } from './bed.mjs';
 import { day_level } from './day.mjs';
 import { cups_left, tufts_left } from './cups.mjs';
@@ -459,40 +460,10 @@ function line_stand(game, lv, here) {
   return best;
 }
 
-// Where creatures hold a passage the side of the stone line flips as they shift. When he is back on the tile he stood on two presses
-// ago and the line gives the side it gave there, after a different one between (it has sent him back and forth), the line is off for the
-// rest of that day in that place and her bed's line stands. `line_turned_back` is 1 from that press on. It reads the tile and the side of
-// the last presses (one press is one light spent), newest first; a new place, a new day or a lower light (a new game) starts it again.
-let line_cell = -1;
-let line_day = -1;
-let line_spent = -1;
-let line_now = -1;
-let line_now_tile = -1;
-let line_last = -1;
-let line_last_tile = -1;
-let line_older = -1;
-let line_older_tile = -1;
-let line_off = 0;
-
-function line_turned_back(game, side, width) {
-  const tile = game.y * width + game.x;
-  if (game.cell !== line_cell || game.days !== line_day || game.spent < line_spent) {
-    line_last = -1;
-    line_older = -1;
-    line_off = 0;
-  } else if (game.spent > line_spent) {
-    line_older = line_last;
-    line_older_tile = line_last_tile;
-    line_last = line_now;
-    line_last_tile = line_now_tile;
-  }
-  line_cell = game.cell;
-  line_day = game.days;
-  line_spent = game.spent;
-  line_now = side;
-  line_now_tile = tile;
-  if (line_older >= 0 && line_last !== line_older && side === line_older && tile === line_older_tile) line_off = 1;
-  return line_off;
+// The side the stone line gives toward the tile (x, y) beside the stone `slot`: standing there it is the stone's own side, to face it by.
+function line_side(game, lv, slot, x, y) {
+  if (x === game.x && y === game.y) return finds_way_of(lv.feat_x[slot] - game.x, lv.feat_y[slot] - game.y);
+  return left_way_round(game, lv, x, y, finds_way_of(x - game.x, y - game.y));
 }
 
 // The fed line (the caller has checked she is fed, it is day, the line is her bed's and the hold has room for Energy): the kind of the
@@ -514,11 +485,7 @@ export function left_stone_line(out, game, lv, id) {
   const from = SITE_FIELD[y * width + x];
   // still the clear day (0: the light before dusk) when he has walked both and a quarter more
   if (Math.min(to, from) < 0 || day_level(game.spent + Math.ceil((to + from) * 1.25)) !== 0) return 0;
-  const beside = x === game.x && y === game.y;   // he stands where he takes it from: the line gives the stone's own side to face it by
-  const aim_x = beside ? lv.feat_x[slot] : x;
-  const aim_y = beside ? lv.feat_y[slot] : y;
-  const way = finds_way_of(aim_x - game.x, aim_y - game.y);
-  const side = beside ? way : left_way_round(game, lv, x, y, way);
+  const side = line_side(game, lv, slot, x, y);
   if (line_turned_back(game, side, width) === 1) return 0;   // the line has turned back: her bed's line stands
   out.goal_way = side;
   return stones_left(game, lv, slot);
