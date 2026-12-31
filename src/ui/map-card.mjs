@@ -321,26 +321,29 @@ function place_lines(loaded, game, cell, put, skip) {
 // The map's pieces that stand before each line of the last card made: for each line an array of MAPPIECE_* codes, [] for none.
 export const card_pieces = [];
 
-// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces. A PUT_LAST line is
-// never lost to a full card: it takes the place of the card's last line, but never of the first (the place's own) nor of the PUT_PRICE
-// line (what the way to the target costs, which the card keeps).
 const PUT_LAST = 1;
 const PUT_PRICE = 2;
+
+// Makes room in a full card for a PUT_LAST line: it takes the place of the card's last line, or of the one before when the last is the
+// PUT_PRICE line (`keep.at`, what the way to the target costs); never of the first (the place's own). 0 when there is no line to give.
+function room_make(lines, kind, keep) {
+  const last = lines.length - 1;
+  const at = last === keep.at ? last - 1 : last;
+  if (kind !== PUT_LAST || at < 1) return 0;
+  lines.splice(at, 1);
+  card_pieces.splice(at, 1);
+  if (at < keep.at) keep.at--;
+  return 1;
+}
+
+// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces. A PUT_LAST line is
+// never lost to a full card (room_make); a PUT_PRICE line is never given up for it.
 function card_put(lines, most) {
   card_pieces.length = 0;
-  let price = -1;
+  const keep = { at: -1 };
   return (line, pieces, kind) => {
-    if (line === '') return;
-    if (lines.length >= most) {
-      if (kind !== PUT_LAST) return;
-      let give = lines.length - 1;
-      if (give === price) give--;
-      if (give < 1) return;
-      lines.splice(give, 1);
-      card_pieces.splice(give, 1);
-      if (give < price) price--;
-    }
-    if (kind === PUT_PRICE) price = lines.length;
+    if (line === '' || (lines.length >= most && room_make(lines, kind, keep) === 0)) return;
+    if (kind === PUT_PRICE) keep.at = lines.length;
     lines.push(line);
     card_pieces.push(pieces === undefined ? [] : pieces.slice());
   };
