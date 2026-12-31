@@ -267,6 +267,27 @@ test('goal: her pod across a wall: the line names the first step of the walk rou
   assert.equal(side(field(7, 5), 2), WAY_E, 'no wall: the compass, as before');
 });
 
+test('goal: her bed across a wall, by day: the line names the first step of the walk round; a straight way keeps the compass', () => {
+  const p = place_hand(9, 5);
+  for (let y = 1; y < 5; y++) p.tiles[y * 9 + 4] = 1;   // a wall across column 4, open at the top row only
+  const walled = level_make(p, blocked);
+  walled.veilable.fill(0);
+  const line = (lv, x) => {
+    const g = at(lv, x, 4, DIR_UP);
+    night_met_add(g.night, 8, 2);
+    night_fed_add(g.night, 8);
+    her_keep_put(g.her, 8, PART_NIGHT, 4 * 256 + 7, HINT_BED);   // her bed lies to the east, over two tiles off
+    her_keep_place(g.her, 8, g.cell);
+    const out = status_new();
+    status_fill(out, g, lv);
+    assert.equal(out.goal, GOAL_FED);
+    return lines_goal(out).split(' · ').pop();
+  };
+  assert.equal(line(walled, 3), 'north', 'east is the wall: the walk round starts north');
+  assert.equal(line(walled, 1), 'east', 'east can still be walked: the compass');
+  assert.equal(line(field(9, 5), 3), 'east', 'no wall: the compass, as before');
+});
+
 test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her bed "Her bed is near", no side', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);

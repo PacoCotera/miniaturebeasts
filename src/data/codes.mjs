@@ -138,11 +138,10 @@ export const CHECK_COUNT = 47;
 export const GOAL_NONE = 0;
 export const GOAL_FIND = 1;       // no Loika met yet: "Find a Loika · feed her"
 export const GOAL_FEED = 2;       // a = her id: "Mallow · feed her" (named, not fed today)
-export const GOAL_FED = 3;        // a = her id, goal_way = her bed's side or LAST_NO_WAY: "Mallow · Be at her bed by dusk · north"
+export const GOAL_FED = 3;        // a = her id, goal_way = the way to her bed or LAST_NO_WAY: "Mallow · Be at her bed by dusk · north"
 export const GOAL_HOME = 4;       // a pod is in the Case: "Bring it home · north-east"; at the start "Home · ← menu, End expedition"
 export const GOAL_TARGET = 5;      // a = the way to the target (WAY_*): "Pond · south-west"; it comes first
 export const GOAL_LAST = 6;        // a = her id, goal_way = the way to where she was last seen: "Mallow · last seen west, in the meadow"
-export const BED_HERE = 4;         // goal_way of GOAL_FED within two tiles of her bed: no side (WORD_BED_SIDE has four)
 export const LAST_NO_WAY = -1;    // goal_way of GOAL_LAST when the tile she was seen on is not known: the line names the place only
 export const GOAL_POD = 7;         // a = her id, goal_way = the way to her pod in this place (WAY_*): "Mallow · Take her up · north"
 export const GOAL_FRUIT = 8;      // a = her id, goal_way = the way to the bush he is led to (WAY_*): "Fruit north · Mallow eats..."

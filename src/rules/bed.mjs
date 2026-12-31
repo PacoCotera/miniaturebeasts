@@ -5,6 +5,7 @@
 import { SLOT_BED, SLOT_N, NO_SITE } from '../data/creatures.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
+import { WAY_N, WAY_S, WAY_W, WAY_E } from '../data/walk.mjs';
 import { cheb } from './cheb.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 
@@ -55,6 +56,12 @@ export function bed_side(tile, from_x, from_y) {
   const dy = (tile >> 8) - from_y;
   if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? BED_WEST : BED_EAST;
   return dy < 0 ? BED_NORTH : BED_SOUTH;
+}
+
+// The same side as a WAY_* code (data/walk.mjs), for the top line, which says its way with the eight sides.
+const BED_WAY = [WAY_N, WAY_S, WAY_W, WAY_E];
+export function bed_way(tile, from_x, from_y) {
+  return BED_WAY[bed_side(tile, from_x, from_y)];
 }
 
 // She is fed: her bed goes on her page, and the number the fed line says it with is returned (0 when she keeps no bed).

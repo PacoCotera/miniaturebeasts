@@ -20,7 +20,7 @@ import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
   CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST,
-  GOAL_FRUIT, LAST_NO_WAY, BED_HERE,
+  GOAL_FRUIT, LAST_NO_WAY,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
   MSG_TEACH_STRIKE, MSG_TEACH_WARM, MSG_TEACH_COLD } from '../data/codes.mjs';
@@ -31,7 +31,7 @@ import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
 import { takemarks_new, takemarks_fill } from './takemarks.mjs';
 import { finds_action, finds_front, finds_way_of } from './finds.mjs';
-import { bed_kept, bed_near, bed_side } from './bed.mjs';
+import { bed_kept, bed_near, bed_way } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
@@ -195,7 +195,7 @@ function goal_fed_line(out, game, lv, id) {
 // She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);
 // once her pod lies on the ground it points at the pod: by its tile in his own place, else by the first step the map's way-finder knows
 // toward its place, else by the compass to that place; in his own place the side is the first step of the walking way when water or a
-// wall lies between (the bed's side before night stays the compass: BED_* has four sides). Returns 1 when the line can say where, else 0
+// wall lies between, and so for the bed's side before night. Returns 1 when the line can say where, else 0
 // (the bare line, GOAL_FED with no way).
 function goal_fed_fill(out, game, lv, id) {
   out.goal = GOAL_FED;
@@ -216,8 +216,11 @@ function goal_fed_fill(out, game, lv, id) {
   }
   const bed = bed_kept(game, id);
   if (bed < 0 || game.her.keep_cell[id] !== game.cell) return 0;
-  // within two tiles (as left.mjs way_to) the side flips as he steps: no side
-  out.goal_way = bed_near(game, id) === 1 ? BED_HERE : bed_side(bed, game.x, game.y);
+  // within two tiles (as left.mjs way_to) the side flips as he steps: no side (WAY_CLOSE); else the compass side of the bed, or the first
+  // step of the walking way when water or a wall lies between (the fed line in the box keeps the compass: bed_told)
+  if (bed_near(game, id) === 1) { out.goal_way = WAY_CLOSE; return 1; }
+  const way = bed_way(bed, game.x, game.y);
+  out.goal_way = !lv ? way : left_way_round(game, lv, bed & 255, bed >> 8, way);
   return 1;
 }
 const pod_at = { cell: 0, row: 0 };
