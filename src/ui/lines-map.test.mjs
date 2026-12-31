@@ -139,13 +139,14 @@ test('the land beyond in the foot: "toward the Cliffs" on the start map, "the Cl
   const st = status_new();
   st.phase = PHASE_START;
   st.start_toward = LANDK_CLIFFS;
-  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · toward the Cliffs', 'toward the Cliffs', 'meadow'], 'a long name gives way: the land stands alone');
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · toward the Cliffs', 'toward the Cliffs', 'meadow'], 'a long name gives way');
   st.start_toward = LANDK_MEADOWS;
-  assert.deepEqual(lines_middle(st, 'heath'), ['heath · toward the Meadows', 'toward the Meadows', 'heath'], 'the way back says the Meadows');
+  assert.deepEqual(lines_middle(st, 'heath'), ['heath · toward the Meadows', 'toward the Meadows', 'heath'], 'the way back: the Meadows');
   st.start_toward = LANDK_CLIFFS;
   st.storm = GAP_IN;
   assert.deepEqual(lines_middle(st, 'meadow'), [
-    'meadow · toward the Cliffs · in the storm', 'meadow · in the storm', 'in the storm', 'meadow · toward the Cliffs', 'toward the Cliffs', 'meadow']);
+    'meadow · toward the Cliffs · in the storm', 'meadow · in the storm', 'in the storm',
+    'meadow · toward the Cliffs', 'toward the Cliffs', 'meadow']);
   const place = status_new();
   place.far_kind = LANDK_CLIFFS;
   place.far_way = 1;

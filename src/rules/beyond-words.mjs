@@ -21,7 +21,8 @@ function edge_gap(cell, side) {
 }
 
 // Is the cursor's place the one the map brackets nearest to the edge on `side` (the first of them by cell when two are as near)? Only the
-// bracketed places, the starts the list offers, compete: a place the map shows with no bracket (lit by lightning) neither says it nor takes it.
+// bracketed places, the starts the list offers, compete; a place the map shows with no bracket (lit by lightning) says nothing and takes
+// the word from none of them.
 function nearest_offered(game, realm, side) {
   const gap = edge_gap(game.cursor, side);
   for (let cell = 0; cell < MAP_CELLS; cell++) {
@@ -32,8 +33,8 @@ function nearest_offered(game, realm, side) {
 }
 
 // The LANDK_ kind of the baked land the cursor's place says "toward", else -1. A land beside the one he is in is said by one place only:
-// the bracketed place the map offers nearest to that land's edge, and only if it lies nearer to that edge than his last flag does. A place says
-// at most one land, the nearest of those it is the place for.
+// the bracketed place the map offers nearest to that land's edge, and only if it lies nearer to that edge than his last flag does. A
+// place says at most one land, the nearest of those it is the place for.
 function toward_kind(game, world) {
   if (realm_start_index(world.realm, game.cursor) < 0) return NONE;
   let kind = NONE;
