@@ -56,7 +56,7 @@ import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
-import { joined_tiles, joined_back } from './joined.mjs';
+import { joined_tiles, joined_refusal } from './joined.mjs';
 import { map_cross_finish, map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
@@ -236,16 +236,15 @@ function set_out(game, world) {
 
 // The check button on the reach view: go into the place of the cell he stands in.
 function go_in(game, world) {
-  const slot = world_slot(world, game.cell);
-  if (slot < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
-  // on the flag's land, away from the flag's place: the tiles with a walk back to it; a place with none is refused (water: its own line)
-  const away = world === game.world && game.cell !== game.start_cell;
-  const back = away ? joined_tiles(game, world)[slot] : null;
-  if (away && joined_back(game.cell) === 0) {
-    game_set_msg(game, realm_crossable(world.realm, game.cell) ? MSG_NO_WAY_BACK : MSG_SHORE, 0, 0);
-    game_emit(game, EV_REFUSED, WHY_LINE, game.facing);
+  const why = joined_refusal(game, world);
+  if (why !== MSG_NONE) {
+    game_set_msg(game, why, 0, 0);
+    if (why !== MSG_NOT_ABOARD) game_emit(game, EV_REFUSED, WHY_LINE, game.facing);
     return;
   }
+  const slot = world_slot(world, game.cell);
+  const away = world === game.world && game.cell !== game.start_cell;
+  const back = away ? joined_tiles(game, world)[slot] : null;
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);   // the place is laid for the sides shut now before the entry point is chosen on it
   lines_apply(game, world, slot);
@@ -406,7 +405,7 @@ export function expedition_status(out, game, world) {
   out.edge = 0;
   out.front = -1;
   if (game.phase === PHASE_MAP) map_ahead_fill(out, game, world);
-  const teach = map_teach(game);
+  const teach = map_teach(game, world);
   out.msg_kind = teach !== MSG_NONE ? teach : game.msg_kind;
   out.msg_a = game.msg_a;
   out.msg_b = game.msg_b;
@@ -415,11 +414,12 @@ export function expedition_status(out, game, world) {
 // The teaching line due on the start map or the reach view when nothing else holds the message box (the reference's teachStep): a crate
 // waits, so the start map points at the Dock key; on the first walk the reach view says how to go in, or, with a pod in the Case and
 // him on the cell he set out from, to end the expedition (the reference's "End here" form).
-function map_teach(game) {
+function map_teach(game, world) {
   if (game.msg_kind !== MSG_NONE || game.dock.seated !== 0) return MSG_NONE;
   if (game.phase === PHASE_START) return game.bay.count > 0 ? MSG_DOCK_TEACH : MSG_NONE;
   if (game.phase !== PHASE_MAP || first_walk(game) === 0) return MSG_NONE;
-  return game.hold.pod_n > 0 && game.cell === game.start_cell ? MSG_TEACH_END : MSG_TEACH_GO;
+  if (game.hold.pod_n > 0 && game.cell === game.start_cell) return MSG_TEACH_END;
+  return joined_refusal(game, world) === MSG_NONE ? MSG_TEACH_GO : MSG_NONE;   // the box asks go_in's own question
 }
 
 // One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell
