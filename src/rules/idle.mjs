@@ -44,7 +44,10 @@ const TARGET_BEAT = 6;
 
 // What the last check made of the tile in front, as the press that follows reads it: what he would turn toward (a tile,
 // and the way for the words).
-const target = { kind: TARGET_NONE, x: 0, y: 0, way: 0 };
+const target = { kind: TARGET_NONE, x: 0, y: 0, way: 0, hers: 0 };
+
+// Is the pod the last check offered to face a Loika's? (rules/check-her.mjs: her pod comes before a creature in view.)
+export const idle_pod_hers = () => target.hers;
 
 // The nearest pod in view (Manhattan distance; the first of the nearest in the place's list wins a tie); `hers`: only a Loika's pod.
 function target_pod(game, lv, hers) {
@@ -60,6 +63,7 @@ function target_pod(game, lv, hers) {
   }
   if (best < 0) return 0;
   target.kind = TARGET_POD;
+  target.hers = +(pl.pod.loika[best] !== NO_LOIKA);
   target.x = pl.pod.x[best];
   target.y = pl.pod.y[best];
   return 1;

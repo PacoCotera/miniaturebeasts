@@ -19,7 +19,7 @@ import { HOW_SLAB, HOLD_PODS } from '../data/hold.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { COST_WAIT, PART_FROM, PART_NIGHT } from '../data/day.mjs';
-import { CHECK_FACE_MARK } from '../data/codes.mjs';
+import { CHECK_FACE_MARK, CHECK_KEEP } from '../data/codes.mjs';
 import { ACT_CONFIRM, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_PRESS_TREE, MSG_PRESS_BUMP, CHECK_NEEDS_TULIKO, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, T_DEEP, T_SCREE,
@@ -216,4 +216,33 @@ test('fruit in the hand with a creature on the faced tile: "Put down the fruit",
   const s = creature_scene(AZKON);
   game_set_carry(s.g, 1);
   assert.equal(finds_action(s.g, s.lv), CHECK_PUT_DOWN);
+});
+
+test('a creature that plays in view does not take the press from her pod: at night the foot offers to face her, Case holding a pod or empty; by day it keeps it', () => {
+  const lv = field(9, 9);
+  for (const held of [1, 0]) {
+    const g = game_new();
+    game_set_pos(g, 4, 4);
+    game_set_facing(g, DIR_UP);
+    lv.veilable.fill(0);
+    if (held) hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+    podw_put_her(game_here(g).pod, 4, 7, { ground: 0, how: 0, loika: 8, bx: 4, by: 7 });
+    game_here(g).cr_hab[game_cr_add(g, cr_spec({ id: 3, x: 6, y: 3, sp: 0, st: ST_IDLE }))] = 1;
+    game_light_spend(g, PART_FROM[2]);
+    assert.equal(finds_action(g, lv), CHECK_KEEP);   // midday: as main, the creature that plays has the press
+    game_light_spend(g, PART_FROM[PART_NIGHT] - PART_FROM[2]);
+    assert.equal(finds_action(g, lv), CHECK_FACE_POD);
+  }
+});
+
+test('at night a pod of the ground that is no Loika\'s (the Case empty) does not take the press from a creature that plays', () => {
+  const lv = field(9, 9);
+  const g = game_new();
+  game_set_pos(g, 4, 4);
+  game_set_facing(g, DIR_UP);
+  lv.veilable.fill(0);
+  podw_put(game_here(g).pod, 4, 7, 0, HOW_SLAB);
+  game_here(g).cr_hab[game_cr_add(g, cr_spec({ id: 3, x: 6, y: 3, sp: 0, st: ST_IDLE }))] = 1;
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  assert.equal(finds_action(g, lv), CHECK_KEEP);
 });

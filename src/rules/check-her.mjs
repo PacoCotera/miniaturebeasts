@@ -13,7 +13,7 @@
 // Fruit in hand facing one who is not at ease is CHECK_OFFER_HOLD.
 import {
   CHECK_NONE, CHECK_STILL, CHECK_READ_PRINTS, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_HER_NAME, CHECK_UNKNOWN,
-  CHECK_BRING_FRUIT,
+  CHECK_BRING_FRUIT, CHECK_FACE_POD,
 } from '../data/codes.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_EATS } from '../data/species.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
@@ -23,7 +23,8 @@ import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { night_is_routine, night_fed_of } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
-import { keep_runs_to_part } from './keep.mjs';
+import { keep_runs_to_part, night_or_dawn } from './keep.mjs';
+import { idle_pod_hers } from './idle.mjs';
 import { follow_bed_here } from './follow.mjs';
 import { feed_takes } from './feed.mjs';
 import { habit_asleep } from './habit.mjs';
@@ -197,6 +198,13 @@ function her_at_bed(game, lv, other) {
 export function check_label(game, lv, front, other) {
   slot = -1;
   if (front.kind === FRONT_LOIKA) return her_in_front(game, lv, front.slot);
+  // at night or dawn her pod to face comes before any creature in view that plays a habit or sleeps
+  if (other === CHECK_FACE_POD && night_or_dawn(game) && idle_pod_hers() === 1) return other;
+  return label_beside(game, lv, front, other);
+}
+
+// No creature in front: a print read at her bed, one playing or asleep in view, one near, else the button's other answer.
+function label_beside(game, lv, front, other) {
   const bed = her_at_bed(game, lv, other);
   if (bed >= 0) return keep(game, bed);
   const playing = front.kind === FRONT_NONE ? her_playing(game, lv) : -1;
