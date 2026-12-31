@@ -152,11 +152,12 @@ function far_words(st) {
   return st.far_kind < 0 ? '' : WORD_FAR_LAND[st.far_kind] + ' ' + WORD_WAY[st.far_way];
 }
 
-// Each of the first `count` forms with the border place's words after it where there is room, those words alone after them, then the rest.
-function with_far(forms, far, count) {
+// The forms with the border place's words (the land across) in them: each of the first `count` forms with those words after it where
+// there is room, `also` (forms that carry them with something short), those words alone, then the rest.
+function with_far(forms, far, count, also = []) {
   if (far === '') return forms;
   const near = forms.slice(0, count).flatMap((form) => [form + MID + far, form]);
-  return [...near, far, ...forms.slice(count)];
+  return [...near, ...also, far, ...forms.slice(count)];
 }
 
 // The place's forms, longest first. A border place's words (the land across, far_words) come after the long forms (the place, the way to
@@ -175,7 +176,7 @@ function place_forms(st, land) {
   }
   const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
   // the sweep's read, short, before nothing; a warm stone's last form keeps "warm"
-  return with_far([...forms, ...(st.sweep !== 0 ? sweep_forms(st) : [])], far, st.left > 0 ? 2 : 4);
+  return with_far([...forms, ...(st.sweep !== 0 ? sweep_forms(st) : [])], far, st.left > 0 ? 1 : 4, st.left > 0 ? [take + MID + far] : []);
 }
 
 function middle_forms(st, land) {
