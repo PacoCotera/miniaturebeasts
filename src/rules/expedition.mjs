@@ -42,7 +42,7 @@ import { first_walk } from './first-walk.mjs';
 import { dug_set_out, dug_sync } from '../state/dug.mjs';
 import { strike_set_out, strike_tick_map, strike_roll, strike_cross } from './strike.mjs';
 import { stones_set_out, stones_cross_in, stones_start_signs } from './stones.mjs';
-import { beyond_fill } from './beyond.mjs';
+import { beyond_fill, beyond_far_fill } from './beyond.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
 import { moment_clear } from '../state/moment.mjs';
@@ -380,6 +380,7 @@ function start_fill(out, game, world) {
   if (game.phase === PHASE_START) stones_start_signs(game, world, game.cursor, turn, out.start_signs);
   out.start_cold = cold_start(game, out.start_signs, game.cursor);
   beyond_fill(out, game, world.realm);
+  beyond_far_fill(out, game, world);
 }
 
 // What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the

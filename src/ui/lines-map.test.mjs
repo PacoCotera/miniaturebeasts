@@ -134,3 +134,28 @@ test('the start map foot says a start has no warm stone today, after the first e
     'meadow · in the storm · no warm stone here today', 'meadow · no warm stone here today', 'no warm stone here today',
     'meadow · in the storm', 'in the storm', 'meadow']);
 });
+
+test('the land beyond in the foot: "toward the Cliffs" on the start map, "the Cliffs north" in a border place', () => {
+  const st = status_new();
+  st.phase = PHASE_START;
+  st.start_toward = LANDK_CLIFFS;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · toward the Cliffs', 'meadow']);
+  st.storm = GAP_IN;
+  assert.deepEqual(lines_middle(st, 'meadow'), [
+    'meadow · toward the Cliffs · in the storm', 'meadow · in the storm', 'in the storm', 'meadow · toward the Cliffs', 'meadow']);
+  const place = status_new();
+  place.far_kind = LANDK_CLIFFS;
+  place.far_way = 1;
+  place.left = 2;
+  place.near = 0;
+  const forms = lines_middle(place, 'meadow');
+  assert.ok(forms[0].endsWith(' · the Cliffs north'), 'with something to take: it follows the fruit');
+  assert.ok(forms.indexOf('the Cliffs north') > forms.indexOf('2 to take'), 'alone, after what is to take');
+  place.left = 0;
+  place.sweep = 1;
+  place.sweep_way = 1;
+  const stone = lines_middle(place, 'meadow');
+  assert.ok(stone.indexOf('the Cliffs north') < stone.indexOf('stone north'), 'with only a stone out of sight, the land comes before its short form');
+  place.far_kind = -1;
+  assert.ok(lines_middle(place, 'meadow').every((form) => !form.includes('Cliffs')), 'no border place: no word');
+});

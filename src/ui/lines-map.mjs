@@ -6,7 +6,7 @@ import { WORD_EDGE_COST, WORD_NEXT_DOOR, WORD_LAND_NAME, WORD_EXPLORED } from '.
 import {
   WORD_STORM_IN, WORD_STORM_BEHIND, WORD_STORM_LIGHT, WORD_MAP_AHEAD, WORD_MAP_CLIFF, WORD_MAP_FOG, WORD_MAP_RANGE_EDGE,
   WORD_MAP_SCREE, WORD_MAP_BANK, WORD_MAP_MORE_LAND, WORD_MAP_HIGH_CLIFFS, WORD_MAP_SHORE, WORD_SIGN_POD, WORD_SIGN_TRACKS,
-  WORD_SIGN_BEAT, WORD_SIGN_BOLT, WORD_SIGN_WARM, WORD_FAR_LAND, WORD_LAND_NEW_A, WORD_LAND_NEW_B, WORD_START_COLD,
+  WORD_SIGN_BEAT, WORD_SIGN_BOLT, WORD_SIGN_WARM, WORD_FAR_LAND, WORD_LAND_NEW_A, WORD_LAND_NEW_B, WORD_START_COLD, WORD_TOWARD,
 } from '../data/map-words.mjs';
 import {
   AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, AHEAD_FAR_LAND,
@@ -35,7 +35,15 @@ export function lines_map_storm(gap) {
 }
 
 // The start map's middle: the place and the storm's words (the reference's first-placement forms), the storm alone, then the place.
+// A place that brings him nearer a land beyond (status.start_toward) says so after its name; the form without it follows each.
 export function lines_map_start(st, land) {
+  const plain = start_forms(st, land);
+  if (st.start_toward === 0) return plain;
+  const toward = start_forms(st, land + MID + WORD_TOWARD + WORD_FAR_LAND[st.start_toward]);
+  return plain.flatMap((form, i) => [toward[i], form]).filter((form, i, all) => all.indexOf(form) === i);
+}
+
+function start_forms(st, land) {
   const storm = lines_map_storm(st.storm);
   if (st.start_cold !== 1) return storm === '' ? [land] : [land + MID + storm, storm, land];
   // a start with no bolt, after the first expedition: its words are kept before the storm's; the place's name goes when they are long

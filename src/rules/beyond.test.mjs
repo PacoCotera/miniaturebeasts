@@ -12,7 +12,7 @@ import { PHASE_MAP, MAP_CELLS } from '../data/expedition.mjs';
 import { LANDK_CLIFFS, LANDK_TALLWOOD, SIGN_BOLT, SIGN_WARM, SIGN_OLD } from '../data/map.mjs';
 
 const realm = (at, start_cell = [7]) => ({ seed: SET_SEEDS[at], start_n: start_cell.length, start_cell });
-const fresh_out = () => ({ start_beyond: [9, 9, 9, 9], start_clear: [], start_signs: new Array(MAP_CELLS).fill(0) });
+const fresh_out = () => ({ start_beyond: [9, 9, 9, 9], start_toward: 9, start_clear: [], start_signs: new Array(MAP_CELLS).fill(0) });
 
 test('the start map tells of each baked land beyond the Meadows once his first pod is home, and of no other', () => {
   const game = game_new();
@@ -68,4 +68,30 @@ test('the storm band\'s bolt, at the top of the band\'s middle column, is kept c
   beyond_fill(out, game, realm(5, [100]));
   const top_row = out.start_clear.filter((cell) => cell < 16);
   assert.equal(top_row.length, 1, 'the first expedition always has a band: its bolt, a cell of the top row');
+});
+
+test('a start place nearer than his last flag to an edge with a baked land says "toward" it: the nearest land only', () => {
+  const game = game_new();
+  const out = fresh_out();
+  game.last_start = 10 * 16 + 8;
+  game_set_cursor(game, 2 * 16 + 8);
+  beyond_fill(out, game, realm(5));
+  assert.equal(out.start_toward, 0, 'no pod is home: nothing');
+  game.dock.mibi_n = 1;
+  game_set_cursor(game, 10 * 16 + 8);
+  beyond_fill(out, game, realm(5));
+  assert.equal(out.start_toward, 0, 'the place of his last flag is no nearer to any edge');
+  game_set_cursor(game, 2 * 16 + 8);
+  beyond_fill(out, game, realm(5));
+  assert.equal(out.start_toward, out.start_beyond[0], 'two places from the north edge, where the flag is ten: the land north');
+  game_set_cursor(game, 2 * 16 + 1);
+  beyond_fill(out, game, realm(5));
+  assert.equal(out.start_toward, out.start_beyond[2], 'one place from the west edge, two from the north: the nearer, the land west');
+  game_set_cursor(game, 10 * 16 + 14);
+  beyond_fill(out, game, realm(4));   // its east side is not baked yet
+  assert.equal(out.start_toward, 0, 'no baked land beyond the edge it is nearer to');
+  game_set_phase(game, PHASE_MAP);
+  game_set_cursor(game, 2 * 16 + 8);
+  beyond_fill(out, game, realm(5));
+  assert.equal(out.start_toward, 0, 'only the start map tells');
 });
