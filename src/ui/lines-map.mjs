@@ -38,7 +38,7 @@ export function lines_map_storm(gap) {
 // A place that brings him nearer a land beyond (status.start_toward) says so after its name; the form without it follows each.
 export function lines_map_start(st, land) {
   const plain = start_forms(st, land);
-  if (st.start_toward === 0) return plain;
+  if (st.start_toward < 0) return plain;
   const toward = start_forms(st, land + MID + WORD_TOWARD + WORD_FAR_LAND[st.start_toward]);
   return plain.flatMap((form, i) => [toward[i], form]).filter((form, i, all) => all.indexOf(form) === i);
 }
