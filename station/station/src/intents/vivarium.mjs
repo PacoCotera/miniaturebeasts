@@ -333,7 +333,8 @@ export function intent(h, target, verb, first = false) {
 export function addRoomNow(h) {
   const r = S.addRoom(h.st, h.settings); if (!r.ok) return r;
   const v = viv(h);
-  if (v.move) { moveConfirm(h, String(r.room), build(h)); return r; }   // added inside Move to: the new room is the pick
+  // in the Move to list with all picked fitting, the new room is the pick; else (a move left open, too many picked) it is added empty
+  if (v.move && v.view === "wall" && (v.move.ids?.length ?? 1) <= S.ROOM) { moveConfirm(h, String(r.room), build(h)); return r; }
   v.view = "room"; v.f = "room." + r.room; h.showRoom(r.room);
   h.say(fill(h.specs.panel.strings.addRoom.done, { Room: S.roomName(h.st, r.room) }));
   h.save(); return r;
