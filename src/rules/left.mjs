@@ -18,7 +18,7 @@ import { marks_left } from './marks.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
-import { sites_field, sites_rim_refuses, SITE_FIELD } from './sites.mjs';
+import { sites_field, sites_rim_refuses, SITE_FIELD, REACHED } from './sites.mjs';
 import { her_fruit_put, her_fruit_in_put } from '../state/her.mjs';
 import { idle_way_of } from './idle-way.mjs';
 import { MAP_W } from '../data/expedition.mjs';
@@ -269,10 +269,15 @@ function step_nears(game, lv, dx, dy) {
 // The side a line gives toward the FIXED tile (col, row) in his own place, from the compass side `way`: the compass while a step that way
 // (either leg of a corner) can be walked and brings him nearer by the walking field, else the side of the first step of the walking way
 // round water, wall or edge. Every step of the walking way brings him nearer, so the line never turns back while he walks round. The
-// compass when no walking way exists, and WAY_CLOSE stays.
+// compass when no walking way exists, and WAY_CLOSE stays. The tiles the creatures of his place stand on now are closed, so the first step
+// is never one a press would refuse ("A Loika is there"); when no way is left with them closed, the way is asked with them open.
 export function left_way_round(game, lv, col, row, way) {
   if (way === WAY_CLOSE) return way;
-  sites_field(lv, col, row, null, SITE_FIELD);
+  const here = game_here(game);
+  REACHED.fill(0);   // a scratch every other walk fills again before it reads it
+  for (let i = 0; i < here.cr_n; i++) REACHED[here.cr_y[i] * lv.grid.width + here.cr_x[i]] = 1;
+  sites_field(lv, col, row, REACHED, SITE_FIELD);
+  if (SITE_FIELD[game.y * lv.grid.width + game.x] < 0) sites_field(lv, col, row, null, SITE_FIELD);
   if (SITE_FIELD[game.y * lv.grid.width + game.x] < 0) return way;
   const dx = WAY_DX[way];
   const dy = WAY_DY[way];
