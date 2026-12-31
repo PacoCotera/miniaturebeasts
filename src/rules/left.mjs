@@ -13,8 +13,7 @@ import {
 } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
-import { stones_left } from './stones.mjs';
-import { line_turned_back } from './line-turn.mjs';
+import { stones_left, line_turned_back } from './stones.mjs';
 import { bed_kept } from './bed.mjs';
 import { day_level } from './day.mjs';
 import { cups_left, tufts_left } from './cups.mjs';
