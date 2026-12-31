@@ -16,10 +16,11 @@ import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { pods_put_down } from './pods.mjs';
 import { press_action, press_put_down } from './press.mjs';
+import { notes_begin, notes_end } from './notes.mjs';
 import { day_spend, day_night_close } from './day.mjs';
 import {
   game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here, game_place, game_set_target,
-  game_set_phase, game_held_set,
+  game_set_phase, game_held_set, game_set_msg,
 } from '../state/game.mjs';
 import { podw_put_her, hold_pod_put_her } from '../state/hold.mjs';
 import { status_new, status_fill } from './status.mjs';
@@ -44,10 +45,10 @@ import {
   ACT_LEFT, ACT_RIGHT, ACT_DOWN, ACT_CONFIRM, MSG_POD_SHUT, MSG_CASE_FULL, MSG_BLOCK_POD, CHECK_NONE, CHECK_CASE_FULL,
   CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
   CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
-  MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS, MSG_BLOCK_LOIKA, MSG_TOOK_HER,
+  MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS, MSG_BLOCK_LOIKA, MSG_TOOK_HER, MSG_NONE,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
-import { PART_FROM, PART_MIDDAY, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT, NOTE_PRI_PLAIN } from '../data/day.mjs';
+import { PART_FROM, PART_MIDDAY, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT, NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { game_cr_ease_set } from '../state/creature-routine.mjs';
 
 const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };   // the realm the names come from
@@ -198,6 +199,27 @@ test('the take of her pod says its own line, whoever stands on the tile and what
   press_action(g, lv, ACT_CONFIRM);
   assert.equal(g.hold.pod_loika[0], 8);
   assert.deepEqual([g.msg_kind, g.msg_a], [MSG_TOOK_HER, 8]);
+});
+
+test('the take of her pod keeps a line he has not seen: the night line shows after the take\'s, the step before\'s bump line does not', () => {
+  const { g, lv } = world();
+  const x = game_here(g).cr_x[1];
+  const y = game_here(g).cr_y[1];
+  podw_put_her(game_here(g).pod, x, y, { ground: 0, how: HOW_NIGHT, loika: 8, bx: x, by: y });
+  game_set_pos(g, x - 1, y);
+  game_set_facing(g, DIR_RIGHT);
+  game_seen_lift(g, x, y);
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  game_held_set(g, { kind: MSG_NIGHT, first: 40, second: 0, pri: NOTE_PRI_DAY, age: 0 });   // the night line waited behind another
+  game_held_set(g, { kind: MSG_POD_SHUT, first: 8, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });   // the step before's bump line
+  press_action(g, lv, ACT_CONFIRM);
+  press_action(g, lv, ACT_CONFIRM);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_TOOK_HER, 8]);
+  assert.equal(g.held_n, 1);
+  game_set_msg(g, MSG_NONE, 0, 0);   // the next press makes no line of its own
+  notes_begin(g);
+  notes_end(g);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_NIGHT, 40]);
 });
 
 // A sleeper's pod takes a cradle like any pod (owner 2026-12-04, internal issue 214): two sleepers ride in the case, a third pod is refused.
