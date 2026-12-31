@@ -3,7 +3,7 @@
 // drawn at the scale that fits the panel's width, or the window's height where that is less, in whole device pixels (1/64 of one at the
 // finest). The Companion's panel and the dock row hang as one group centred between the bar and the build line; the Station's panel, with
 // its own keys, stands on the Companion's line (station_place). Not C-shaped, never ported (the device has its own screen).
-import { pick_a, tray_h, tray_keys, side_cols, side_h, side_keys, EDGE } from './frame-plan.mjs';
+import { pick_a, tray_h, tray_keys, side_cols, side_h, side_keys, EDGE, EDGE_TIGHT } from './frame-plan.mjs';
 import { keys_place } from './station-keys.mjs';
 
 const SCREEN_W = 450;
@@ -17,16 +17,23 @@ const GAP = 16;
 const STEPS_WIDE = 44;
 const SIDE_LAPTOP = 48;
 const SIDE_PHONE = 24;
+const SIDE_SHORT = 8;     // a short landscape window: the panel's margin to the window's side
 const DOCK_H = 44;
 const BAR = 52;
+const BAR_SHORT = 46;     // a short landscape window: the bar is its 44 px controls and their hairlines (index.html)
 // Wide screens and tablets (not phones): the frames grow to the largest size that fits the page. The Companion by whole steps of its own pixels, the Station smoothly.
 const GROW_MIN_W = 600;
-const SHORT_GAP = 8;      // a short landscape window: the Station's panel stands this far under the bar and above the window's foot
+const SHORT_GAP = 4;      // a short landscape window: the Station's panel stands this far under the bar and above the window's foot
 const FOOT = 40;          // the build line's block: 12 above, 12 of text, 16 below
 // a short landscape window (a phone held sideways): index.html's bar row and this plan read the same query
 const SHORT = '(orientation: landscape) and (max-height: 500px)';
 const listeners = [];
 let last = null;
+
+// The key columns' and the panel's edge: half in a short landscape window.
+function edge_of(short) {
+  return short ? EDGE_TIGHT : EDGE;
+}
 
 function dpr_get() {
   return window.devicePixelRatio || 1;
@@ -100,10 +107,11 @@ export function frame_fit() {
   // as the window leaves room for under the bar
   const short = !harness && window.matchMedia(SHORT).matches;
   const step = short ? STEPS_WIDE : pick_a(Math.min(PANEL_MAX, window.innerWidth - 48));
-  const cols = side_cols(step);
-  const room = window.innerHeight - BAR - 2 * SHORT_GAP;
-  const wide = (window.innerWidth - 2 * SIDE_PHONE - cols.left - cols.right) / SCREEN_W;
-  const short_scale = snap64(Math.max(1 / 16, Math.min(wide, (room - 2 * EDGE) / SCREEN_H)));
+  const cols = side_cols(step, short);
+  const edge = edge_of(short);
+  const room = window.innerHeight - BAR_SHORT - 2 * SHORT_GAP;
+  const wide = (window.innerWidth - 2 * SIDE_SHORT - cols.left - cols.right) / SCREEN_W;
+  const short_scale = snap64(Math.max(1 / 16, Math.min(wide, (room - 2 * edge) / SCREEN_H)));
   const upright_w = Math.min(PANEL_MAX, window.innerWidth - 48);
   const tray_c = tray_h(step);
   const zone = window.innerHeight - BAR - FOOT;
@@ -113,7 +121,7 @@ export function frame_fit() {
   const { bw, scale, side, centred } = panel_size({ harness, short, cols: short ? cols : wide_cols, short_scale, fit_h, upright_w, side_grow });
   // raw: the live page centres the group by the panel before its whole-pixel rounding
   const plan = {
-    bw, step: side && centred ? STEPS_WIDE : step, scale, tray_c, zone, side, centred,
+    bw, step: side && centred ? STEPS_WIDE : step, scale, tray_c, zone, side, centred, short, edge: edge_of(short),
     raw: side ? 2 * EDGE + SCREEN_H * scale : EDGE + SCREEN_H * scale + tray_c
   };
   document.documentElement.style.setProperty('--col-w', bw + 'px');
@@ -135,19 +143,19 @@ function companion_place(plan, snap) {
   const co = document.getElementById('co-window');
   co.style.height = fit_up(SCREEN_H * scale) + 'px';
   co.style.width = sw + 'px';
-  co.style.marginLeft = fit_pos((bw - sw) / 2) + 'px';
+  co.style.marginLeft = fit_pos(plan.short ? side_cols(plan.step, true).left : (bw - sw) / 2) + 'px';
   const pad = document.getElementById('pad');
   pad.style.width = bw + 'px';
   document.getElementById('companion-view').classList.toggle('keys-side', plan.centred === true);
   // A side panel's keys are laid over it, a column each side of the screen. A short window's panel stands a little under the bar; any other
   // panel and the dock row hang as one group, centred
-  const panel = EDGE + fit_up(SCREEN_H * scale) + (plan.side ? EDGE : tray_c);
+  const panel = plan.edge + fit_up(SCREEN_H * scale) + (plan.side ? plan.edge : tray_c);
   const fixed = plan.side && !plan.centred;
   const top = fixed ? SHORT_GAP : Math.max(0, Math.floor((plan.zone - (plan.raw + GAP + DOCK_H)) / 2));
   document.getElementById('devices').style.height = panel + 'px';
   document.getElementById('frame').style.paddingTop = top + 'px';
   pad.style.height = (plan.side ? panel : tray_c) + 'px';
-  keys_place(pad, plan.step, plan.side ? side_keys(plan.step, bw, panel) : tray_keys(plan.step, bw), snap);
+  keys_place(pad, plan.step, plan.side ? side_keys(plan.step, bw, panel, plan.short) : tray_keys(plan.step, bw), snap);
   // the Station stands on the Companion's bottom line and may rise to the page's top margin above it
   return fixed ? panel : Math.max(panel, top + panel - GAP);
 }
@@ -172,16 +180,18 @@ function station_plan(bw, cap) {
     };
   }
   const step = STEPS_WIDE;
-  const cols = side_cols(step);
-  const side = window.innerWidth >= FACE_W ? SIDE_LAPTOP : SIDE_PHONE;
+  const short = window.matchMedia(SHORT).matches;
+  const cols = side_cols(step, short);
+  const edge = edge_of(short);
+  const side = short ? SIDE_SHORT : window.innerWidth >= FACE_W ? SIDE_LAPTOP : SIDE_PHONE;
   const by_width = (window.innerWidth - 2 * side - cols.left - cols.right) / FACE_W;
-  const room = window.matchMedia(SHORT).matches ? window.innerHeight - BAR - 2 * SHORT_GAP : cap;
-  const zoom = snap64(Math.max(1 / 16, Math.min(by_width, (room - 2 * EDGE) / FACE_H)));
+  const room = short ? window.innerHeight - BAR_SHORT - 2 * SHORT_GAP : cap;
+  const zoom = snap64(Math.max(1 / 16, Math.min(by_width, (room - 2 * edge) / FACE_H)));
   const face_h = fit_up(FACE_H * zoom);
-  const panel = [cols.left + FACE_W * zoom + cols.right, Math.max(face_h, side_h(step)) + 2 * EDGE];
+  const panel = [cols.left + FACE_W * zoom + cols.right, Math.max(face_h, side_h(step, short)) + 2 * edge];
   return {
     zoom, panel, face: [cols.left, fit_pos((panel[1] - face_h) / 2), face_h], tray: [0, 0, panel[0], panel[1]], step,
-    keys: side_keys(step, panel[0], panel[1])
+    keys: side_keys(step, panel[0], panel[1], short)
   };
 }
 
