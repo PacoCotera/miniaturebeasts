@@ -28,8 +28,8 @@ export const WORD_BED_NOW = 'At her bed now';
 export const WORD_BED_HERE = 'Her bed is near';
 export const WORD_BED_WAIT = 'wait for dusk';
 export const WORD_BED_KEEP = 'keep still';
-// A fed Loika's line while a stone that gives lies on the way with light to spare: "Warm stone north · then her bed by dusk" (by the stone's
-// LEFT_* code: 1 charged, 2 warm).
+// A fed Loika's line while a stone that gives lies on the way with light to spare: "Warm stone north · then her bed by dusk"
+// (the first words by the stone's LEFT_* code: 1 charged, 2 warm).
 export const WORD_STONE_LINE = ['', 'Charged stone ', 'Warm stone '];
 export const WORD_STONE_THEN = 'then her bed by dusk';
 export const WORD_FED_BED = [' takes the fruit from your hand. ' + WORD_BED_TONIGHT + ' ', ' to the ', '.'];
