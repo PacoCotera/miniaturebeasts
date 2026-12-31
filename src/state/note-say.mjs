@@ -1,7 +1,7 @@
 // A note made at this press from its parts (game_note_add's record without the record), as the creatures' lines make theirs: the line
 // of what a creature's ease did, its meal, its settle. Equal notes are kept once, at age 0, as game_note_add keeps them (state/game.mjs
 // holds the arrays and their writers' rules); every call is counted in note_made.
-import { NOTE_MAX, NOTE_PRI_DAY } from '../data/day.mjs';
+import { NOTE_MAX, NOTE_PRI_DAY, NOTE_PRI_QUIET } from '../data/day.mjs';
 
 // The place in this press's notes of the one equal in kind and numbers, or -1.
 function note_find(game, kind, first, second) {
@@ -70,4 +70,9 @@ export function game_note_top(game, kind) {
   let loudest = 0;
   for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] !== kind && game.note_pri[i] > loudest) loudest = game.note_pri[i];
   for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] === kind && game.note_pri[i] <= loudest) game.note_pri[i] = loudest + 1;
+}
+
+// The notes that wait become the quietest, so the press's own line shows first and they follow it (age is kept: they still run out).
+export function game_notes_quiet(game) {
+  for (let i = 0; i < game.note_n; i++) game.note_pri[i] = Math.min(game.note_pri[i], NOTE_PRI_QUIET);
 }

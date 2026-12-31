@@ -9,7 +9,7 @@ import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_CASE_FULL, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
-  MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE,
+  MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE, MSG_BLOCK_LOIKA, MSG_POD_SHUT,
 } from '../data/codes.mjs';
 import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
@@ -17,7 +17,8 @@ import {
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
-import { game_emit, game_note_add, game_notes_reset, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
+import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
+import { game_note_drop, game_notes_quiet } from '../state/note-say.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import {
   night_woke_set, night_set_confirm, night_kind_settles, night_kind_airs, day_part, night_has_page, night_sleep_of, night_sleep_set,
@@ -76,7 +77,9 @@ export function night_her_confirm(game, at) {
   }
   const id = pl.pod.loika[at];
   game_press_start(game);
-  game_notes_reset(game);   // lines of earlier steps still waiting (a wild one is there, her pod is shut) give way: the take says its own
+  game_note_drop(game, MSG_BLOCK_LOIKA);   // the step before's bump lines give way: the take says its own
+  game_note_drop(game, MSG_POD_SHUT);
+  game_notes_quiet(game);   // any other line still waiting (the night's, a found line) follows the take's
   pods_to_case(game, at);
   night_set_confirm(game.night, -1);
   game_emit(game, EV_TOOK_HER, id, 0);
