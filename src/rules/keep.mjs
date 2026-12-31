@@ -25,7 +25,7 @@ import { strike_is_waiting } from '../state/strike.mjs';
 import { strike_stray_waits_on_him } from './strike.mjs';
 import { rest_begin, rest_end } from '../state/rest.mjs';
 import { landmark_camp } from './signs-marks.mjs';
-import { day_part } from '../state/night.mjs';
+import { day_part, at_night, at_dawn } from '../state/night.mjs';
 import { end_can_send } from '../state/hold.mjs';
 import { night_close_fed_now } from './night.mjs';
 import { weather_rain } from '../state/weather.mjs';
@@ -283,6 +283,12 @@ export function keep_help(game, lv, places, count) {
 // Does the night's rest run to dawn here: at the camp (where the expedition was set out from), or at night by a found landmark (within two
 // tiles of it). By day a landmark changes nothing.
 export const landmark_rest = (game) => (day_part(game.spent) === PART_NIGHT && landmark_camp(game) === 1 ? 1 : 0);
+
+// Is it the dark of the day, night or dawn before morning? (A night's pods lie only then, rules/night.mjs.)
+export function night_or_dawn(game) {
+  return at_night(game) || at_dawn(game);
+}
+
 export function camp_can_rest(game) {
   return end_can_send(game) === 1 || landmark_rest(game) === 1 ? 1 : 0;
 }

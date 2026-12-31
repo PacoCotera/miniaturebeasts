@@ -296,6 +296,11 @@ export function gone_key(part, nights) {
   return part === PART_DUSK || part === PART_NIGHT ? GONE_NIGHT_AT + Math.min(nights, GONE_NIGHT_MAX) : part;
 }
 
+// Is it dawn now (the first light of the day, before morning)?
+export function at_dawn(game) {
+  return day_part(game.spent) === 0;
+}
+
 // Is it night now (the last of the light)?
 export function at_night(game) {
   return day_part(game.spent) === PART_NIGHT;

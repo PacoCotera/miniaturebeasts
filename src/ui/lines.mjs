@@ -73,11 +73,14 @@ export function lines_check(st) {
   if (st.check === CHECK_TAKE_CHARGE && st.check_a === 1) return WORD_CHECK_TAKE_ENERGY;   // a stone that is only warm
   // a hold at camp runs to the next part of day (dawn at night)
   if (st.check === CHECK_KEEP_TO) {
-    const night = st.part === WORD_PARTS.length - 1;   // the last part of day
-    const hold = st.goal === GOAL_POD && night ? WORD_LEAVE_TO : CHECK_TEXT[st.check];
-    return hold + WORD_PARTS[(st.part + 1) % WORD_PARTS.length];
+    return (pod_lies_to(st) ? WORD_LEAVE_TO : CHECK_TEXT[st.check]) + WORD_PARTS[(st.part + 1) % WORD_PARTS.length];
   }
   return CHECK_TEXT[st.check];
+}
+
+// Is the hold at camp one that leaves her pod lying: the goal is her pod, at night or at dawn (it opens at morning)?
+function pod_lies_to(st) {
+  return st.goal === GOAL_POD && (st.part === WORD_PARTS.length - 1 || st.part === 0);
 }
 
 // The full form names the nearest and then how many more there are: "fruit north · 1 more to take" (or "a pod
