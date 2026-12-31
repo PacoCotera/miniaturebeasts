@@ -86,6 +86,18 @@ test('a pod in view, not faced: Face the pod; the turn spends nothing and clears
   assert.equal(idle_way(CHECK_FACE_POD), WAY_CLOSE);
 });
 
+test('a pod on his own tile is not a thing to face: the button keeps still and never turns him to -1', () => {
+  const lv = field(9, 9);
+  const g = game_new();
+  game_set_pos(g, 4, 4);
+  game_set_facing(g, DIR_UP);
+  lv.veilable.fill(0);
+  podw_put(game_here(g).pod, 4, 4, 0, HOW_SLAB);
+  assert.equal(finds_action(g, lv), CHECK_STILL);
+  press_action(g, lv, ACT_CONFIRM);
+  assert.equal(g.facing, DIR_UP);
+});
+
 test('fruit in the hand, or a tile in front with words of its own, gives the button no idle word', () => {
   const lv = field(9, 9, [{ kind: FEAT_CUP, id: 0, x: 4, y: 3 }], [[5, 4, T_DEEP], [3, 4, T_SCREE]]);
   lv.veilable.fill(0);   // a cup under the veil says "Veiled · Call to see" instead
