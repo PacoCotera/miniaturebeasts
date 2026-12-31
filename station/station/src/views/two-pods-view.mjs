@@ -3,8 +3,8 @@ import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { measureRole } from "../../../ui/specs/measure.mjs";
 
-// The screen's own words for a line that names what is short or refused ("Needs 1 Essence more").
-export const sayShort = (strings, line) => S.cap(line.replace(/⚡ (\d+)/, (_, n) => fill(strings.shortEnergy, { n })).replace(/❀ (\d+)/, (_, n) => fill(strings.shortEssence, { n })));
+// The screen's own words for a line that names what is short or refused ("Needs 1 Essence · you have 0"): the signs of shortText become the words.
+export const sayShort = (strings, line) => S.cap(line.replace(/⚡(\d+)/g, (_, n) => fill(strings.shortEnergy, { n })).replace(/❀(\d+)/g, (_, n) => fill(strings.shortEssence, { n })));
 const shortWords = (st, strings, cost) => sayShort(strings, S.shortText(st, cost.e, cost.d, cost.s));
 
 // The button's word, centred by its measured width: it is left-aligned type, so the run draws ❀ as the top bar's picture (centred type is plain).

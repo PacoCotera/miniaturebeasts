@@ -181,7 +181,7 @@
   {
    "name": "words/young-words",
    "file": "src/data/young-words.mjs",
-   "sha256": "77da569aeb7ba385af06592aef1a7b92459f20ab4196a62fcb1b3ec149acaf02",
+   "sha256": "3b085798d78e0a50506fb032f6c2797f9efc12f4d418184768bc4b7e2fa51bb3",
    "origin": "ours",
    "given_by": "the walkthrough s1b-walk-1 (internal repo, 2026-12-14), the editorial desk to confirm",
    "made": "typed",

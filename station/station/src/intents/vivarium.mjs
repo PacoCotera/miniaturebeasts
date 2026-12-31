@@ -49,7 +49,7 @@ export function focus(h, target) {
 }
 
 function heldSay(h, p, m) {
-  if (p.act === "warm") { viv(h).warmed = null; say(h, Sg(h).warm.short); return; }   // short of Energy: the foot's words
+  if (p.act === "warm") { viv(h).warmed = null; h.say(S.shortText(h.st, S.WARM_ENERGY, 0, 0)); return; }   // short of Energy: what it needs and what she has
   const H = Sg(h).msg.held, lines = H[p.plate];
   if (!lines) { if (p.why) h.say(p.why); return; }
   const when = m && p.plate === "young" ? youngWhen(h.st, m, h.settings) ?? "" : "";   // a young mibi's plate counts its turns to grow up (the card's own count)

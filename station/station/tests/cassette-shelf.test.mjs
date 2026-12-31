@@ -125,7 +125,7 @@ test("Grow it with a cassette asks first (the foot says Again: grow it, 2 Essenc
   k.pod("step:left"); k.pod("confirm"); assert.equal(st.caps.filter(Boolean).length, 0, "armed again, not grown");
   k.pod("back"); assert.deepEqual([h.ui.pods.armGrow, st.caps.filter(Boolean).length, st.tray.length], [false, 0, 1], "Back disarms; nothing spent");
   st.s = 1; h.ui.pods.view = "pod"; k.pod("confirm");
-  assert.deepEqual([h.said.at(-1), h.ui.pods.armGrow, st.s, st.tray[0].cassette?.key], ["needs more ❀", false, 1, "7:0"], "short: the held message, the cassette stays in the slot");
+  assert.deepEqual([h.said.at(-1), h.ui.pods.armGrow, st.s, st.tray[0].cassette?.key], ["Needs ❀2 · you have 1", false, 1, "7:0"], "short: the held message, the cassette stays in the slot");
   st.s = 5; const genome = JSON.stringify(st.tray[0].genome); k.pod("confirm"); assert.equal(st.caps.filter(Boolean).length, 0); k.pod("confirm");
   assert.deepEqual([st.s, st.tray.length, st.caps.filter(Boolean).length, st.cassettes.length, st.cassettesUsed, st.caps.find(Boolean).cassette.name], [3, 0, 1, 0, ["7:0"], "Hazel"]);
   assert.notEqual(JSON.stringify(st.caps.find(Boolean).genome), genome, "the cassette's copies are written");

@@ -70,7 +70,7 @@ test("one pod stays as it was: one pod, 1 Essence, both rest", () => {
 test("two pods refused when short of Essence: nothing taken, no pod, no rest; one pod is still within reach", () => {
   const { st, first, second } = world(31); st.s = 2;
   const kept = [st.e, st.s, st.d], refused = S.pairPod(st, sv, first, second, settings, NOW, Math.random, 2);
-  assert.equal(refused.ok, false); assert.match(refused.msg, /needs/);
+  assert.equal(refused.ok, false); assert.match(refused.msg, /Needs/);
   assert.deepEqual([st.e, st.s, st.d], kept); assert.equal(st.tray.length, 0); assert.ok(!first.rests && !second.rests, "no rest");
   assert.ok(S.pairPod(st, sv, first, second, settings, NOW).ok);
 });
@@ -110,7 +110,7 @@ test("the screen: the button, the foot, the takes line and the rest line; the sh
   assert.ok(words.includes("After this, both rest until the next pairing time."), "the same line once two pods are chosen");
   st.s = 2;
   const short = wordsOf(shown(st, ui));
-  assert.equal(short.filter((text) => text === "Needs 1 Essence more").length, 1, "the takes line"); assert.ok(short.includes("Two pods · needs 1 more"), "the button keeps its name (#1140)");
+  assert.equal(short.filter((text) => text === "Needs 3 Essence · you have 2").length, 1, "the takes line"); assert.ok(short.includes("Two pods · needs 1 more"), "the button keeps its name (#1140)");
   assert.ok(!short.some((text) => /^Two pods ❀/.test(text)));
 });
 
