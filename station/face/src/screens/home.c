@@ -39,6 +39,12 @@ static int g_trmax, g_rdiv, g_lvin, g_restmore, g_spd[3][2], g_nres;   /* vivari
 #define FEAT (g_viv || g_idle)   /* residents use the built features in the room view and on Idle; both tell the host */
 #define NARROW_W 530   /* the upright phone's window, lp (play/src/layout.mjs NARROW_W) */
 static void fb_remap_all(void);   /* (below the residents' types) */
+/* the room's offset in this window's coordinates (walk_load), and the same for the last context that was loaded */
+static int g_wdx, g_wdy, g_pctx = -1, g_pdx, g_pdy;
+/* A sleeper lies where she lay in her room when Idle shows: her foot point in Idle's coordinates,
+   kept for the one load that starts its walk. */
+typedef struct { char id[24]; unsigned seed; int fx, feet, lv, facing; } carry_t;
+static carry_t g_carry[MAXR]; static int g_ncarry;
 static void walk_load(void) {
   int bed = *v_pstr("regions.bed.state") != 0;   /* the room has a bed (Roots only, the rooms design): the sleepers' keep-out applies only then */
   if (g_viv) {   /* the room view (vivarium.json regions.resident.walk): the box.x range is the walk ground's, 8..680 (the clamp: the ink 8 px inside the window), and the keep-out is the spec's, a foot-point rect over the bed */
@@ -60,6 +66,7 @@ static void walk_load(void) {
   { int dx = 0, dy = 0;
     if (g_viv) { int c[2]; room_crop(v_pstr("regions.room.id"), c); dx = v_sk(sp(), hp("regions.glass.rect"), 0) - c[0]; dy = v_sk(sp(), hp("regions.glass.rect"), 1) - c[1]; }   /* the room view: screen = painting − (cx, cy) + the window's origin (rooms.json crop) */
     else if (g_home) { dx = v_sk(sp(), hp("regions.glass.rect"), 0) - spec_int(H, "regions.window.painting.cx", 0); dy = v_sk(sp(), hp("regions.glass.rect"), 1) - spec_int(H, "regions.window.painting.rows.0", 0); }
+    g_wdx = dx; g_wdy = dy;
     room_view_mode(g_viv); room_select(v_pstr("regions.room.id"), dx, dy, g_home); }
   g_nstand = FEAT && spec_has("features") ? room_stands(g_stand, 8) : 0;   /* the built features' stands (the room view and Idle) */
   fb_remap_all();
@@ -95,6 +102,8 @@ static int rest_again(int vg, unsigned r) {
   return f > 100 && (int)(r % 1000u) < 1000 - 100000 / f;
 }
 static int iabs(int v) { return v < 0 ? -v : v; }
+/* a left edge kept inside this view's walk range, g_xlo to g_xhi less the figure's width (Idle's range starts further in than the room's) */
+static int in_walk_range(int left, int width) { if (left > g_xhi - width) left = g_xhi - width; return left < g_xlo ? g_xlo : left; }
 static int bed_k(int x, int feet, int w) { if (g_viv || g_idle) { int fx = x + w / 2; return fx >= g_kx && fx < g_kx + g_kw && feet > g_ky; } return x + w > g_kx && feet > g_ky; }   /* the bed's keep-out keeps its box rule (and Home's away corner); a piece's keep-out is room.c's: the ground point (F.x, feet) inside its rect, by level */
 /* a figure box at x (its left) with width w and its feet row stands on level lv: inside the walk ground, off the bed's keep-out, on the level (room_on; with `relaxed` the level itself, w = 0, for the legs that run to and from a join's end, which lies on the level's edge) */
 static int gok_ground(int lv, int x, int feet, int w, int relaxed) {
@@ -872,11 +881,41 @@ static int curl_ink(const char *P) {
   if (v_plen(v_fmt("%s.curlFigure", P)) == 4) { int w = v_pint(v_fmt("%s.curlFigure.2", P), 0); if (w > 0) return w; }
   int d = v_sk(sp(), hp("regions.bed.sleepers.ink.max"), 0); return d > 0 ? d : 96;
 }
+/* Idle starts the walk from the seeds, so its sleepers would lie elsewhere than in the room just shown. Each resident who sleeps in
+   the props and has a walker from the room view keeps her foot point, moved from the room window's coordinates to Idle's. */
+static int carry_spot(const char *id, unsigned seed, carry_t *spot) {
+  for (int idx = 0; idx < g_nw; idx++) if (!strcmp(g_w[idx].id, id) && g_w[idx].seed == seed) {
+    const wk_t *walker = &g_w[idx]; spot->fx = walker->x + walker->w / 2; spot->feet = walker->feet;
+    spot->lv = walker->lv; spot->facing = walker->facing; return 1; }
+  for (int idx = 0; idx < g_nm; idx++) if (!strcmp(g_m[idx].id, id) && g_m[idx].seed == seed) {
+    const mv_t *mover = &g_m[idx]; spot->fx = mover->x + mover->fw / 2; spot->feet = mover->feet;
+    spot->lv = mover->lv; spot->facing = mover->facing; return 1; }
+  return 0;
+}
+static void carry_take(int ctx, int sameRoom) {
+  g_ncarry = 0;
+  if (ctx != 1 || g_pctx != 2 || !sameRoom) return;
+  for (int idx = 0, count = v_plen("regions.residents"); idx < count && g_ncarry < MAXR; idx++) {
+    char path[64]; snprintf(path, sizeof path, "regions.residents.%d", idx);
+    if (strcmp(v_pstr(v_fmt("%s.rest", path)), "asleep") != 0 || !v_pbool(v_fmt("%s.shown", path), 1)) continue;
+    carry_t spot; snprintf(spot.id, sizeof spot.id, "%s", v_pstr(v_fmt("%s.id", path)));
+    spot.seed = (unsigned)v_pint(v_fmt("%s.seed", path), 0);
+    if (!carry_spot(spot.id, spot.seed, &spot)) continue;
+    spot.fx += g_wdx - g_pdx; spot.feet += g_wdy - g_pdy; g_carry[g_ncarry++] = spot;
+  }
+}
+static int carry_at(const char *id, unsigned seed, carry_t *spot) {
+  for (int idx = 0; idx < g_ncarry; idx++)
+    if (g_carry[idx].seed == seed && !strcmp(g_carry[idx].id, id)) { *spot = g_carry[idx]; return 1; }
+  return 0;
+}
 static int ent_load(const char *cur) {
   g_ne = 0; walk_load();
   int motion = v_pbool("motion", 1); uint32_t now = anim_now(); g_mv_motion = motion;
   { int ctx = g_viv ? 2 : g_idle ? 1 : g_home ? 3 : 0; const char *rid = v_pstr("regions.room.id");   /* a new screen context or a new shown room: the walks start from their seeds on the room's own levels (R4c) */
-    if (g_ctx != ctx || strcmp(g_room, rid)) { g_have_t0 = 0; g_ctx = ctx; snprintf(g_room, sizeof g_room, "%s", rid); } }
+    if (g_ctx != ctx || strcmp(g_room, rid)) {
+      carry_take(ctx, !strcmp(g_room, rid)); g_have_t0 = 0; g_ctx = ctx; snprintf(g_room, sizeof g_room, "%s", rid); }
+    g_pctx = ctx; g_pdx = g_wdx; g_pdy = g_wdy; }
   int firstLoad = !g_have_t0;   /* the walk starts from the seeds on this frame: a traveller's walk-in (props enter) is for a walk that is already running (R4b) */
   if (!g_have_t0) { for (int i = 0; i < g_nw; i++) fb_gone(g_w[i].id); for (int i = 0; i < g_nm; i++) fb_gone(g_m[i].id); g_call.on = 0; g_nw = 0; g_nm = 0; g_nnap = 0; g_t0 = now; g_wticks = 0; g_have_t0 = 1; memset(&g_hh, 0, sizeof g_hh); g_hh.next_stir = -1; }   /* Home shown again (home_hidden ran in between): the walks start from their seeds */
   if (motion) walk_clock(now);
@@ -902,7 +941,9 @@ static int ent_load(const char *cur) {
       if (v_plen(v_fmt("%s.figure", P)) == 4) { for (int q = 0; q < 4; q++) fig[q] = v_pint(v_fmt("%s.figure.%d", P, q), -1); hf = fig[0] >= 0 && fig[1] >= 0 && fig[2] > 0 && fig[3] > 0 && fig[0] + fig[2] <= w && fig[1] + fig[3] <= h; }
       if (old) { *m = *old; if (!ssh) want = (old->rs == RS_REST && old->rk == RK_CURL) ? 1 : (old->rs == RS_REST ? want : 0);   /* a rester is awake until it rests, and curled at its spot */
         if (m->want != want) { m->want = want; m->flip_due = (long)g_wticks; m->settle_tried = 0; } }
-      else { census_load(kept, nk, mk, nmk, nres); mv_init(m, e->id, e->seed, mset, stage, MS, w, h, hf ? fig : NULL, want, mk, nmk); }
+      else { census_load(kept, nk, mk, nmk, nres); mv_init(m, e->id, e->seed, mset, stage, MS, w, h, hf ? fig : NULL, want, mk, nmk);
+        carry_t lay; if (want && carry_at(e->id, e->seed, &lay)) {   /* Idle: she lies where she lay in her room */
+          m->x = in_walk_range(lay.fx - m->fw / 2, m->fw); m->feet = lay.feet; m->lv = m->tlv = lay.lv; m->facing = lay.facing; } }
       if (old) { m->hasfig = hf; m->fw = hf ? fig[2] : w; m->fh = hf ? fig[3] : h; m->fdx = hf ? fig[0] : 0; m->fdy = hf ? fig[1] : 0; m->bo = hf ? fig[1] + fig[3] - 1 : h; }
       fb_load(&m->fb, P); m->vg = v_pint(v_fmt("%s.restLow", P), 0);
       m->S = MS; m->idx = i; m->cw = curl_ink(P); snprintf(m->walk, sizeof m->walk, "%s", mwalk); snprintf(m->shadow, sizeof m->shadow, "%s", mshadow);
@@ -941,7 +982,13 @@ static int ent_load(const char *cur) {
       if (f[0] >= 0 && f[1] >= 0 && f[2] > 0 && f[3] > 0 && f[0] + f[2] <= w && f[1] + f[3] <= h) { memcpy(fig, f, sizeof fig); e->hasfig = 1; } }
     wk_t *old = NULL; for (int j = 0; j < g_nw; j++) if (strcmp(g_w[j].id, e->id) == 0 && g_w[j].seed == e->seed && g_w[j].w == fig[2]) old = &g_w[j];
     if (old && g_home && g_kx < (1 << 19) && bed_k(old->x, old->feet, old->w)) old = NULL;   /* release 21h2 (E): the away frame came up over a figure standing where it is drawn: that figure is placed again, off the frame */
-    if (old) kept[nk] = *old; else { census_load(kept, nk, mk, nmk, nres); wk_init(&kept[nk], e->id, e->seed, fig[2], fig[3], !strcmp(stg, "juvenile") ? MV_JUV : !strcmp(stg, "elder") ? MV_ELDER : MV_ADULT, i); }
+    if (old) kept[nk] = *old;
+    else { census_load(kept, nk, mk, nmk, nres);
+      int stageOf = !strcmp(stg, "juvenile") ? MV_JUV : !strcmp(stg, "elder") ? MV_ELDER : MV_ADULT;
+      wk_init(&kept[nk], e->id, e->seed, fig[2], fig[3], stageOf, i);
+      carry_t lay; if (propAsleep && carry_at(e->id, e->seed, &lay)) {   /* Idle: she lies where she lay in her room */
+        wk_t *placed = &kept[nk]; placed->x = in_walk_range(lay.fx - placed->w / 2, placed->w); placed->feet = lay.feet;
+        placed->lv = placed->tlv = lay.lv; placed->facing = lay.facing; } }
     wk_t *k = &kept[nk]; k->pi = i; k->cw = curl_ink(P); fb_load(&k->fb, P); k->vg = v_pint(v_fmt("%s.restLow", P), 0);
     k->sh = ssh; if (!ssh) k->rk = srk ? srk : RK_OUT;   /* R4b: a rester finishes its trip, then rests where restAt says; a shown one comes back; a new rester starts at rest */
     if (!old) { if (!ssh) wk_rest_at(k); else if (motion && !firstLoad && !strcmp(v_pstr(v_fmt("%s.enter", P)), "edge")) wk_enter(k); }   /* a traveller home walks in from the edge (reduced motion: a cut to its walk start) */
@@ -955,7 +1002,7 @@ static int ent_load(const char *cur) {
     memcpy(sg[nk].fig, fig, sizeof fig); memcpy(sg[nk].cf, cf, sizeof cf); memcpy(sg[nk].cp, cp, sizeof cp); memcpy(sg[nk].qf, qf, sizeof qf); memcpy(sg[nk].qp, qp, sizeof qp); sg[nk].care = e->care; sg[nk].asleep = asleepStill; sg[nk].ent = g_ne; sg[nk].w = w; sg[nk].h = h; nk++;
     g_ne++;
   }
-  g_lw = g_lm = NULL; g_nlw = g_nlm = NULL;
+  g_ncarry = 0; g_lw = g_lm = NULL; g_nlw = g_nlm = NULL;
   for (int i = 0; i < g_nw; i++) { int here = 0; for (int j = 0; j < nk; j++) if (!strcmp(kept[j].id, g_w[i].id)) here = 1; for (int j = 0; j < nmk; j++) if (!strcmp(mk[j].id, g_w[i].id)) here = 1; if (!here) fb_gone(g_w[i].id); }   /* one who left the room (taken along, tucked away, moved, returned to the wild) */
   for (int i = 0; i < g_nm; i++) { int here = 0; for (int j = 0; j < nk; j++) if (!strcmp(kept[j].id, g_m[i].id)) here = 1; for (int j = 0; j < nmk; j++) if (!strcmp(mk[j].id, g_m[i].id)) here = 1; if (!here) fb_gone(g_m[i].id); }
   memcpy(g_w, kept, sizeof(wk_t) * (size_t)nk); g_nw = nk;
