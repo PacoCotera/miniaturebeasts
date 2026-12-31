@@ -24,7 +24,7 @@ function beside() {
   return { ...play, i };
 }
 
-test('beside her and facing her, with a note of her to make, his next press takes her up', () => {
+test('beside her and facing her, his next press takes her up (a hold ends on her pod, so no note is needed)', () => {
   const play = beside();
   assert.equal(nap_takes_her(play.g, play.i), true);
   assert.equal(nap_beat_flag(play.g, MSG_HAB_BEAT), BEAT_TAKES_HER);

@@ -46,7 +46,7 @@ let tell_count = 0;
 // it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays;
 // `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): no new tell at its end.
 const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, stops: 0, bed: -1, bed_ease: 0, bed_told: 0,
-  told: 0 };
+  naps: 0, told: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
 function tell_counts(game, place, i) {
@@ -204,9 +204,10 @@ function tell_ended(game, place) {
 }
 
 // A line of its own stands in the wait: an Untuva began her stop at a buried pod in his sight (the buried line), or a kind's own habit
-// played a beat there (habit_kind; not at a bed line).
+// played a beat there (habit_kind; not at a bed line); or a creature's nap pod formed in his sight (the hold ends there, the pod lying
+// and the press his again: an Untuva's pod lasts seven actions, a hold up to ten).
 function line_shown(game) {
-  return game.stops_made !== before.stops || (before.bed < 0 && game.beats_made !== before.beats);
+  return game.stops_made !== before.stops || game.naps_made !== before.naps || (before.bed < 0 && game.beats_made !== before.beats);
 }
 
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
@@ -250,6 +251,7 @@ function keep_wait_once(game, lv, places, i, offered) {
   before.tells = game.tells_made;
   before.beats = game.beats_made;
   before.stops = game.stops_made;
+  before.naps = game.naps_made;
   before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
   tells_take(game);
   wait_light(game, lv, places, offered);
