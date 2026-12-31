@@ -277,13 +277,22 @@ function leg_side(dx, dy) {
   return dx === 0 ? (dy > 0 ? WAY_S : WAY_N) : (dx > 0 ? WAY_E : WAY_W);
 }
 
+// Whether a step by (dx, dy) can be taken now: open (step_open) and no creature of his place stands on the tile.
+function step_free(game, lv, dx, dy) {
+  const here = game_here(game);
+  for (let i = 0; i < here.cr_n; i++) if (here.cr_x[i] === game.x + dx && here.cr_y[i] === game.y + dy) return 0;
+  return step_open(game, lv, dx, dy);
+}
+
 // The side for `way` (one leg of it brings him nearer): a corner with one of its two legs he cannot take now (water, wall, a creature's
-// tile) gives the other leg's plain side; both legs open (or a plain side), the way as it is.
+// tile) gives the other leg's plain side when that leg brings him nearer; both legs free (or a plain side), the way as it is.
 function open_leg_way(game, lv, dx, dy, way) {
   if (dx === 0 || dy === 0) return way;
-  const open_x = step_open(game, lv, dx, 0);
-  const open_y = step_open(game, lv, 0, dy);
-  return open_x === open_y ? way : leg_side(open_x === 1 ? dx : 0, open_y === 1 ? dy : 0);
+  const free_x = step_free(game, lv, dx, 0);
+  if (free_x === step_free(game, lv, 0, dy)) return way;
+  const leg_dx = free_x === 1 ? dx : 0;
+  const leg_dy = free_x === 1 ? 0 : dy;
+  return step_nears(game, lv, leg_dx, leg_dy) === 1 ? leg_side(leg_dx, leg_dy) : way;
 }
 
 // The side a line gives toward the FIXED tile (col, row) in his own place, from the compass side `way`: the compass while a step that way
