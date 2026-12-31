@@ -1,7 +1,7 @@
 // The cold-stones line's conditions (rules/cold.mjs); the played check of the whole line is the job's own. Run: node --test src/rules/cold.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cold_due, cold_start } from './cold.mjs';
+import { cold_due, cold_start, cold_reach } from './cold.mjs';
 import { game_new, game_place } from '../state/game.mjs';
 import { PHASE_PLACE, PHASE_START, MAP_CELLS } from '../data/expedition.mjs';
 import { SIGN_WARM } from '../data/map.mjs';
@@ -12,6 +12,8 @@ import { stones_bytes } from '../store/seed-hand.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { stones_start_signs } from './stones.mjs';
+import { MSG_COMPOSE } from '../ui/line-table.mjs';
+import { MSG_TEACH_COLD } from '../data/codes.mjs';
 
 const NO_STONES = { stones: { has: new Uint8Array(1000) }, realm: null };
 
@@ -73,4 +75,19 @@ test('the start map says it where its marks hold none: a place the set-out light
   assert.equal(cold_start(game, signs, 198), 1);   // a cell the game does not hold: nothing
   game.exp_n = 1;
   assert.equal(cold_start(game, signs, 196), 0);   // never on the first expedition
+});
+
+test('the line stops after its first half where no stone he can walk to gives: the start map asks the same question', () => {
+  const { game, world } = held_land();
+  game.start_cell = 196;
+  for (const c of [195, 196, 197]) game_place(game, c).last_in = 1;
+  const signs = new Uint8Array(MAP_CELLS);
+  stones_start_signs(game, world, 196, game.trip.turn, signs);
+  assert.equal(signs.some((s) => s !== 0), false);   // the start map would mark nothing
+  assert.equal(cold_reach(game, world), 0);
+  const say = (reach) => MSG_COMPOSE[MSG_TEACH_COLD]({ msg_a: reach === 1 ? 0 : 1 });
+  assert.equal(say(0), 'The stones here are cold today');
+  game_place(game, 195).last_in = 0;   // a place not entered last time: its stones can still be warm
+  assert.equal(cold_reach(game, world), 1);
+  assert.equal(say(1), 'The stones here are cold today · warm ones lie where you did not go last time');
 });
