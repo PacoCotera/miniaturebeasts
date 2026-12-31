@@ -50,7 +50,9 @@ export function openPage(h, m, lane = null, back = "habitat") {
   const p = pods(h), q = S.mibiById(h.st, m.id); if (!q) return;
   p.view = "room"; p.from = "page"; p.page = q.id; p.pageBack = back === "vivarium" ? { ...h.ui.viv } : null;
   p.at = "rail"; p.watch = false; p.trait = 0; p.ring = lane == null ? "pic" : "rail"; p.ringBack = "rail"; p.focus.set("rail"); p.lane = clamp(lane ?? 0, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
-  h.ui.hab.greet = null; h.goto("pods");
+  h.ui.hab.greet = null;
+  if (S.grewUnseen(h.st, q, h.settings)) { q.grewSeen = true; h.save(); }   // grown and her page open: the grew-up line is done
+  h.goto("pods");
 }
 // Back to her page from the sitting (or anywhere that left it standing), the ring on `ring` (Portrait after the sitting).
 export function returnToPage(h, id, ring = "pic") {
