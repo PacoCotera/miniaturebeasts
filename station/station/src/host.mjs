@@ -138,12 +138,17 @@ export function vivariumBody(light = lightNow()) {
 // The Return card is a held ✓ (the hold ring): while the ring is on it the frame carries the hold and a short ✓ lets nothing go.
 const panelHold = (pb) => { const c = pb.cards?.find((x) => "card." + x.id === pb.overlay.focus.cur); holdNow = c && c.act === "return" && !c.dim ? { ms: 0 } : null; };
 // The Vivarium's props from the host's state (the collection v2 design): the view, the cold page, the carry and the pick of two are UI.viv's; the intents build the same (h.vivBuild)
-export const vivariumModel = (light = lightNow()) => { const V = UI.viv;
+const vivariumField = (light, V) => {
   if (V.view === "wall") return wallBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, last: V.last ?? UI.hab.id, sort: V.sort, filter: V.filter, pick: V.pick, row0: V.row0, first: V.first, nudge: V.nudge, move: V.move, moveFirst: V.moveFirst, pair: V.pair, warmed: V.warmed, metrics: METRICS, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods);
   const call = { call: V.call, who: V.who, cant: V.cant, warmed: V.warmed, metrics: METRICS };
   const base = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, seen: UI.hab.id, pin: V.pin, last: V.last };
   return vivariumBuild({ ...base, view: "room", page: 0, prev: V.prev, feat: V.feat, wading: V.wading, care: V.care, ...call, ...living() },
     SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods); };
+export const vivariumModel = (light = lightNow()) => { const V = UI.viv, built = vivariumField(light, V), plates = built.nav.plates ?? [], on = plates.find((p) => p.id === V.f), was = V.ringPlate;
+  V.ringPlate = on ? { id: on.id, act: on.act } : null;
+  // the ring keeps Warm her nest by name: plates are listed by place, so when she grows up by herself (no press) the plate goes and Return slides into its place; the ring goes to the card's first plate (Look), never to Return
+  if (!on || was?.id !== V.f || was.act !== "warm" || plates.some((p) => p.act === "warm")) return built;
+  V.warmed = null; V.f = plates[0].id; V.ringPlate = { id: plates[0].id, act: plates[0].act }; return vivariumField(light, V); };
 // The room the whole shows changes (the ring on a room's chip, a room added): st.face.room is the rules' one home for it, set here, by seeing a mibi (state.seeRoom, from game.mjs goScreen and the hatch), by a move and by ?dev Room shown; the window and the places pane cross-dither from the room that was shown (vivarium.json events.swap:
 // habitat's swap event, the same dither), the old pictures kept on the face until the event ends; a cut with reduced motion. The chips, the crumb and the line are cuts on the frame of the key.
 export function showRoom(h, i) {
