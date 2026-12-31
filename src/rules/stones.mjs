@@ -197,22 +197,38 @@ const START_REACH = warm_reach_new();
 // first); the night's own storm charges are not known and not shown.
 export function stones_start_signs(game, world, cell, turn, out) {
   out.fill(0);
-  if (cell < 0 || world_slot(world, cell) < 0) return;
+  if (start_pick(game, world, cell, turn) === 0) return;
+  const warm = START_WARM;
+  for (let i = 0; i < warm.count; i++) out[warm.cell[i]] = SIGN_WARM;
+  if (warm.sun_cell >= 0) out[warm.sun_cell] = SIGN_WARM;
+  for (let k = 0; k < START_REACH.count; k++) {
+    if (stones_charged(game, world, START_REACH.cells[k], cell, START_REACH.range) === 1) out[START_REACH.cells[k]] = SIGN_BOLT;
+  }
+}
+
+// 1 when that same choice marks any place at all (stones_start_signs would write a sign), without writing them.
+export function stones_start_any(game, world, cell, turn) {
+  if (start_pick(game, world, cell, turn) === 0) return 0;
+  if (START_WARM.count > 0 || START_WARM.sun_cell >= 0) return 1;
+  for (let k = 0; k < START_REACH.count; k++) {
+    if (stones_charged(game, world, START_REACH.cells[k], cell, START_REACH.range) === 1) return 1;
+  }
+  return 0;
+}
+
+// The reach and the warm choice of a set-out from `cell` in START_REACH and START_WARM; 0 when the realm holds no place at `cell`.
+function start_pick(game, world, cell, turn) {
+  if (cell < 0 || world_slot(world, cell) < 0) return 0;
   const range = ring_range(game, game.dock.tier);
   START_REACH.start = cell;
   START_REACH.range = range;
   START_REACH.turn = turn;
   START_REACH.cells = REACH_CELLS;
   START_REACH.count = reach_of(world.realm, cell, range);
-  const warm = START_WARM;
-  warm.land = -1;
-  warm_pick(game, world, warm, START_REACH);
-  warm_sun(game, world, warm, START_REACH, 0);
-  for (let i = 0; i < warm.count; i++) out[warm.cell[i]] = SIGN_WARM;
-  if (warm.sun_cell >= 0) out[warm.sun_cell] = SIGN_WARM;
-  for (let k = 0; k < START_REACH.count; k++) {
-    if (stones_charged(game, world, START_REACH.cells[k], cell, range) === 1) out[START_REACH.cells[k]] = SIGN_BOLT;
-  }
+  START_WARM.land = -1;
+  warm_pick(game, world, START_WARM, START_REACH);
+  warm_sun(game, world, START_WARM, START_REACH, 0);
+  return 1;
 }
 
 // He crosses into a land new to the expedition (rules/expedition.mjs, its reach named from where he came in): its warm stones are chosen

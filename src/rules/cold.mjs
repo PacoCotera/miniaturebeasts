@@ -4,6 +4,7 @@
 import { PHASE_PLACE, PHASE_START } from '../data/expedition.mjs';
 import { game_place } from '../state/game.mjs';
 import { stones_charged, stones_warm } from './stones-warm.mjs';
+import { stones_start_any } from './stones.mjs';
 
 // 1 while the line is due where he stands (world: the realm's stones; null when the caller has none).
 export function cold_due(game, world) {
@@ -17,4 +18,10 @@ export function cold_due(game, world) {
 // cell: rules/stones.mjs stones_start_signs) hold none there, no stone of its place charged and the set-out from it lighting none in it.
 export function cold_start(game, signs, cell) {
   return game.phase === PHASE_START && game.exp_n > 1 && signs[cell] === 0 ? 1 : 0;
+}
+
+// 1 while a warm stone can still come in the reach of the place he set out from today: the start map's question, asked again where he
+// stands (stones_start_any from game.start_cell: the marks it draws hold one). 0 when none does: the line then stops after its first half.
+export function cold_reach(game, world) {
+  return stones_start_any(game, world, game.start_cell, game.trip.turn);
 }
