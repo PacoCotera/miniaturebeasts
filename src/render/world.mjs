@@ -135,15 +135,14 @@ function creature_draw(port, art, sc, i) {
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
 
-// Her partner on her tile, never tweened: waiting, she curls at night and by day watches, turned to him; at heel she steps.
+// Her partner on her tile, never tweened: waiting, she curls at night, by day watches, turned to him; at heel she steps (not to the bank)
 function partner_draw(port, art, sc) {
   const kind = sc.game.dock.mibi_sp[sc.game.partner], frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
   if (partner_in_pack(frames) === 0) return;
   const pose = partner_pose(sc.game, light_is_night(sc.light), sc.lee, sc.now);
   const tile = partner_tile(sc), walks = tile[TILE_STEPS] === 1 && pose === POSE_IDLE && frames >= 2;
   const beat = walks ? walk_frame_of(kind, sc.now, -1) : wild_beats(sc.game.partner, sc.now) % CREATURE_IDLE_FRAMES;   // as a wild one's
-  const beats = pose === POSE_IDLE && sc.motion !== 0 && tile[TILE_WALKS] === 0;   // not on her walk to the bank: that keeps its frames
-  const pick = beats ? beat : Number(walks) * CREATURE_IDLE_FRAMES;   // less motion: her first frame
+  const pick = pose === POSE_IDLE && sc.motion !== 0 && tile[TILE_WALKS] === 0 ? beat : Number(walks) * CREATURE_IDLE_FRAMES;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + pick];
   const frame = partner_frame(pose, art, idle, sc), at = { x: (tile[TILE_X] + APRON) * TILE, y: (tile[TILE_Y] + APRON) * TILE };
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, drop = partner_drop(sc.game, sc.lv);
