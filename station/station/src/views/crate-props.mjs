@@ -7,7 +7,7 @@ import * as N from "../nursery.mjs";
 import { frameOf, PAIR_TIME } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, unpacked, learnedOf, hasLearned, landmarkRow, podRecord } from "../crate.mjs";
+import { kindName, unpacked, learnedOf, hasLearned, landmarkRow, podRecord, LEARNED_MAX } from "../crate.mjs";
 import { landMark } from "../land-files.mjs";
 import { PAINTED_COAT } from "../stands.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
@@ -341,9 +341,10 @@ function learnedProps(context, pic) {
       // the kinds with a painted coat have a face; the others have their name alone
     }) };
   }
-  if (learned.habits.length) {
-    const lines = learned.habits.map((one) => fill(words.habit, { kind: kindName(one.species), habit: one.word }));
-    regions.habits = { label: words.habits, lines };
+  if (learned.fresh.length || learned.habits.length) {   // the page's list of what he noted: the kinds that are new to him, then the habits
+    const lines = [...learned.fresh.map((id) => fill(words.fresh, { kind: kindName(id) })),
+      ...learned.habits.map((one) => fill(words.habit, { kind: kindName(one.species), habit: one.word }))].slice(0, LEARNED_MAX.habits);
+    regions.habits = { label: learned.fresh.length ? words.freshHead : words.habits, lines };
   }
   if (learned.landmarks.length) regions.landmarks = landmarkProps(context, learned.landmarks);
   const came = crate.things.length || SUPPLIES.some((name) => crate.gained[name]);   // "empty" is said only when nothing at all came home

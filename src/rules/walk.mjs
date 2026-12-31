@@ -27,6 +27,8 @@ import { hold_pods_full } from '../state/hold.mjs';
 import { teach_stone_line } from './teach.mjs';
 import { stand_loika_out, stand_out_kind } from './stand.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
+import { diet_code } from './diet.mjs';
+import { dock_known_has } from '../state/dock.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, FRONT_STONE } from './front.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -110,11 +112,16 @@ function thing_stops(game, lv, tx, ty) {
   return front_stops(front.kind) && !(front.kind === FRONT_FRUIT && lv.ground !== GROUND_CAVE) ? 1 : 0;
 }
 
-// What the refusal's words name: her id in a shut pod, the kind of a creature in the way.
+// What the refusal's words name: her id in a shut pod, the kind of a creature in the way (its diet words ride in b once the kind is known).
 function msg_names(game, msg, tx, ty) {
   if (msg === MSG_POD_SHUT) return pod_shut_id(game);
   if (msg === MSG_CASE_FULL) return game_here(game).pod.loika[front.slot];
   return msg === MSG_BLOCK_CREATURE ? stand_out_kind(game, tx, ty) : 0;
+}
+
+// The refusal's words with what they name; a creature's kind carries its diet code in b (none while the kind is not known).
+function refused_say(game, msg, named) {
+  game_set_msg(game, msg, named, msg === MSG_BLOCK_CREATURE ? diet_code(dock_known_has(game.dock, named), named, 0) : 0);
 }
 
 // A step that is refused: the event, and the words for what stopped it (a rim line says rock).
@@ -129,7 +136,7 @@ function walk_refused(game, lv, why, dir) {
     // a stone that gives Energy now (warm or charged: the foot's own test) is not "in the way": the box says what it says facing it
     const gives = msg === MSG_BLOCK_STONE && front.kind === FRONT_STONE && stones_check(game, lv, front.slot) === CHECK_TAKE_CHARGE;
     if (gives) { game_set_msg(game, teach_stone_line(game, lv), 0, 0); return; }
-    game_set_msg(game, msg, msg_names(game, msg, game.x + DIR_DX[dir], game.y + DIR_DY[dir]), 0);
+    refused_say(game, msg, msg_names(game, msg, game.x + DIR_DX[dir], game.y + DIR_DY[dir]));
   } else if (why === WHY_RIM) {
     if (partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
     game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);

@@ -309,13 +309,13 @@ function partFor(sv) {
 }
 function adopt(sv) {
   sv.st = partFor(sv);
-  const migrated = sv.st.schema !== S.ST_SCHEMA;
+  const migrated = sv.st.schema !== S.ST_SCHEMA, knew = (sv.st.knownIds || []).length;
   sv.st = S.normalize(S.migrate(sv.st, Date.now(), sv));
   G.sv = sv; G.st = sv.st;
   const mh = S.docked(G.st) ? T.mergeHome(G.st, G.sv) : null, home = mh ? mh.home : [];   // docked: the care the Companion earned since, and the welcome
   if (mh) noteArrived(mh.back);
   tendSitting();   // in memory only: the door's opening is written with the next save (a load that changes nothing else writes nothing)
-  if (migrated || home.length) save();
+  if (migrated || home.length || (S.docked(G.st) && G.st.knownIds.length > knew)) save();   // docked: new kinds go out as at a dock
 }
 // The sitting's door (X21) is the screen: once nav.mjs BUILT lists "sitting" the door is open in play. The first read opens it (every moment earned before is owed, given one at a time);
 // after that each read pays the moments newly earned. True when something changed.

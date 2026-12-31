@@ -95,7 +95,6 @@ const rows = SPECIES.map((s, sp) => {
     walk: s.notice[1],
     flee: s.flee,
     wander: share_below(s.wander),
-    shed: share_below(s.shedP),
     settle,
     moment,
     wet,
@@ -174,8 +173,6 @@ const table = [
   'export const WET_CURLS = 2;',
   'export const WET_AIRS = 3;',
   'export const SP_WET = Uint8Array.from(' + list('wet') + ');',
-  '// The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).',
-  'export const SP_SHED_BELOW = Uint32Array.from(' + list_wrapped('shed') + ');',
 ];
 const q = (s) => JSON.stringify(s);
 const words = [

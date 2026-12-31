@@ -75,13 +75,6 @@ export const WET_SHAKES = 1;
 export const WET_CURLS = 2;
 export const WET_AIRS = 3;
 export const SP_WET = Uint8Array.from([1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]);
-// The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).
-export const SP_SHED_BELOW = Uint32Array.from([
-  429496730, 429496730, 429496730, 429496730, 429496730,
-  429496730, 429496730, 429496730, 429496730, 429496730,
-  429496730, 429496730, 429496730, 429496730, 429496730,
-  429496730, 429496730, 429496730, 429496730, 429496730,
-]);
 
 // May a creature of kind `sp` drink from a cup `dx` tiles east and `dy` south of her, beside it: any kind may, but a Wickle only from a
 // cup on the tile east or west of her (her frames are drawn from the side, she leans toward it).
