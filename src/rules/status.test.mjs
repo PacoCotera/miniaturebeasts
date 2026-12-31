@@ -329,7 +329,7 @@ test('goal: her pod to a corner side: a leg he cannot take (wall, creature) is n
   const way = (lv, crowd) => {
     const g = at(lv, 7, 2, DIR_UP);
     game_set_cell(g, 30, 30);
-    for (const [x, y] of crowd) game_cr_add(g, cr_spec({ id: 40, x, y }));
+    for (const [x, y, hide] of crowd) game_here(g).cr_hide[game_cr_add(g, cr_spec({ id: 40, x, y }))] = hide || 0;
     night_met_add(g.night, 8, 2);
     night_fed_add(g.night, 8);
     podw_put_her(game_here(g).pod, 2, 7, { ground: 0, how: 0, loika: 8, bx: 2, by: 7 });   // her pod lies five tiles south-west
@@ -342,6 +342,7 @@ test('goal: her pod to a corner side: a leg he cannot take (wall, creature) is n
   assert.equal(way(walled, []), WAY_W, 'the leg south is a wall: the west leg alone');
   assert.equal(way(field(11, 9), [[7, 3]]), WAY_W, 'a creature on the leg south: the west leg alone');
   assert.equal(way(field(11, 9), [[6, 2]]), WAY_S, 'a creature on the leg west: the south leg alone');
+  assert.equal(way(field(11, 9), [[7, 3, 1]]), WAY_SW, 'a creature hiding in a hole on the leg south: he may step there, the corner');
 });
 
 test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her bed "Her bed is near", no side', () => {
