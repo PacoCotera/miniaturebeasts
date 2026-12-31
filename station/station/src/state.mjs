@@ -559,6 +559,18 @@ export function stageAt(m, turn, j) {
 }
 export const GROW_UP_MS = 2 * 3600 * 1000;   // a young mibi grows up two real hours after it hatched (owner 2026-11-18 14:3x, 11-19 14:11)
 export const mibiStage = (st, m, settings = DEFAULT_SETTINGS) => stageAt(m, stageTurn(st, m), settings.adultTurns ?? JUVENILE_TURNS);   // a tucked-away mibi's clocks are stopped (stageTurn)
+// Warm her nest (owner 2026-12-31 "yes to warm"): on a young one's card, 10 Energy brings her grow-up 10 minutes nearer, at once,
+// as often as she is young and he has the Energy. The grow-up time is her saved growAt, so a reload keeps what was paid;
+// one with under 10 minutes left is grown by the press (stageAt reads growAt against the clock).
+export const WARM_ENERGY = 10, WARM_MS = 10 * 60 * 1000;
+export const warmable = (st, mibi, settings = DEFAULT_SETTINGS, now = Date.now()) =>
+  !mibi.released && mibi.growAt > now && mibiStage(st, mibi, settings) === "juvenile";
+export function warmNest(st, mibi, settings = DEFAULT_SETTINGS, now = Date.now()) {
+  if (!warmable(st, mibi, settings, now) || st.e < WARM_ENERGY) return { ok: false };
+  st.e -= WARM_ENERGY; mibi.growAt -= WARM_MS;
+  logEv(st, "Warmed her nest · " + mibi.name + " · " + spendText(WARM_ENERGY, 0, 0));
+  return { ok: true, grown: mibi.growAt <= now };
+}
 // The family below a mibi: the longest line of grown young that runs down from her, parent to young, through either parent.
 // Her young count once they are grown (a pod, a bud or a young still growing does not); a young let go while still young never
 // counts. The pedigree is walked through the records of mibis let go too.
