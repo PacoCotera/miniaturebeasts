@@ -17,6 +17,7 @@ import { FEAT_STONE, FEAT_CUP, feat_is_cave } from '../src/data/pieces.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../src/data/expedition.mjs';
 import { PART_FROM } from '../src/data/day.mjs';
 import { WORD_LAND_NAME, WORD_NOTHING_MOVING } from '../src/data/words.mjs';
+import { WORD_AT_START } from '../src/data/map-words.mjs';
 import { json, start_game, start_world, start_no_weather } from './start.mjs';
 import { message_split } from './teach-split.mjs';
 
@@ -31,6 +32,17 @@ const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, cal
 const FACING = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 // Presses (1 based) of the older replays where cell 196's warm stone at (5,10) points the reference's lead; the acts replays (record-ref-acts.mjs) clear the warm stones, so none is listed there.
 const WARM_STONE = { 'expedition-s1-c196-map.json': [5] };
+// Presses (1 based) where he walks back into the start's place: the reference says nothing there (message ""), the rewrite's box says WORD_AT_START (way-back-words-1; docs/differences.md).
+// Only the message field, only these presses of these replays, and only that word: anything else at them, or the box at any other press, still fails.
+const AT_START = {
+  'acts-s1-c196-random-b.json': [140, 169, 231],
+  'acts-s1-c196-random-c.json': [23, 88, 234, 269, 321, 382],
+  'acts-s1-c196-random-d.json': [41, 82, 210, 229],
+  'expedition-s1-c196.json': [89],
+  'expedition-s1-c196-random-a.json': [57, 163, 173, 185, 213],
+  'expedition-s1-c196-random-b.json': [75, 146, 238, 247, 252, 337, 409],
+  'expedition-s1-c196-random-c.json': [33, 168],
+};
 let pin = 0;  // the recorder puts the day back to the start of the morning before each press
 
 function why_code(word) {
@@ -111,7 +123,10 @@ for (const path of process.argv.slice(2)) {
     // the reference's reveal ring says "the ring ends on a find" where a sign or landmark lies on its edge: signs are not in the rewrite
     const message = message_split(st, (q) => lines_message(q, land)).own;   // the standing teaching line is the teach column's (teach-split.mjs)
     const want = s.msg === 'Nothing is moving here · ← Leave' ? WORD_NOTHING_MOVING : s.msg;   // the reference's Leave is our menu
+    const back = (AT_START[path.split('/').pop()] || []).includes(i + 1);   // the box of walking back into the start's place (AT_START)
+    if (back && s.msg !== '') throw new Error(`AT_START press ${i + 1} of ${path}: the reference says ${JSON.stringify(s.msg)}, not nothing`);
     if (s.msg === 'the ring ends on a find') { tally.message += 1; skipped.ring += 1; }
+    else if (back) { if (message === WORD_AT_START) tally.message += 1; else said('message', i, s.key, WORD_AT_START, message); }
     else if (message === want || (message === '' && want !== '' && !/reach ends here/.test(s.msg) && !(s.key === 'call' || s.key === 'confirm'))) tally.message += 1;   // the range line is always compared whole (review 1, item 16)
     else said('message', i, s.key, want, message);
   });

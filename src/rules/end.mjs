@@ -36,10 +36,15 @@ import { reach_of, REACH_CELLS } from '../state/reach.mjs';
 export function end_far(game) {
   game_events_clear(game);
   game_msg_clear(game);
+  if (game.phase === PHASE_PLACE) { game_set_msg(game, MSG_END_FAR, end_way(game), 0); return; }
   const dx = (game.start_cell % MAP_W) - (game.cell % MAP_W);
   const dy = ((game.start_cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0);
-  if (game.phase === PHASE_PLACE) game_set_msg(game, MSG_END_FAR, idle_way_of(dx, dy), 0);
-  else game_set_msg(game, MSG_END_FAR, 0, (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy));
+  game_set_msg(game, MSG_END_FAR, 0, (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy));
+}
+
+// The way to the start from the place he stands in, on the straight line between the cells (the End row's dim words say it).
+export function end_way(game) {
+  return idle_way_of((game.start_cell % MAP_W) - (game.cell % MAP_W), ((game.start_cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
 }
 
 // The reach of the walk and how much of it is explored (the reference's reachCounts: found and total): the cells within range of the start,

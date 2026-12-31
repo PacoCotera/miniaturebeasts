@@ -158,7 +158,7 @@ export const MSG_BLOCK_STONE = 6;
 export const MSG_BLOCK_ROCK = 7;
 export const MSG_BLOCK_THING = 8;
 export const MSG_BLOCK_VEILED = 9;
-export const MSG_BLOCK_LOIKA = 10;
+export const MSG_BLOCK_LOIKA = 10;   // a = 0 (her kind), b = her diet code: a step into a wild Loika, the creature line
 export const MSG_DUSK = 11;           // a = light to the night
 export const MSG_NIGHT = 12;          // a = light to the dawn
 export const MSG_NEW_DAY = 13;        // a = the part the new day starts in
@@ -250,7 +250,7 @@ export const MSG_TEACH_END = 88;     // on the reach view on the first walk, a p
 export const MSG_MEAL_AWAY = 89;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
 export const MSG_BEAT_SAY = 90;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
 export const MSG_SIGN_RING = 91;     // a sign: "The ring · a wild one inside it hears your steps."
-export const MSG_BLOCK_CREATURE = 92;   // a = the kind: a step into a wild creature that is not a Loika, "An Untuva is there"
+export const MSG_BLOCK_CREATURE = 92;   // a = the kind: a step into a wild creature of another kind, "An Untuva is there"
 export const MSG_TAKE_ASK = 93;   // a = her id: the take-her-up confirm waits, "Take Mallow up? · ← Leave her asleep"
 export const MSG_CASSETTE_CARD = 94;   // a = the cassette (its number in the realm's set): the card of what it carries, before it is taken
 export const MSG_CASSETTE_FULL = 95;   // the satchel has no place: "The satchel is full · the cassette stays"
