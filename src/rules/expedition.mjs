@@ -351,11 +351,11 @@ function cross_step(game, world, ask, from_land) {
   game_emit(game, EV_CROSSED, ask.from, game.cell);
 }
 
-// The land has been changed (main-change.mjs): `game` stands in the land beyond, in the cell across, its fields as the
-// save keeps them. The step is finished as any crossing, the cost in the light of the place he comes to. A land new to the
-// expedition (`fresh` 1) has its reach named from where he came in; one that joined the list of open lands (`opened` 1) is
-// named; the land was away for `missed` world turns (`made` is what land_change in main-change.mjs returned). `ask` is game.cross as the
-// rules made it, copied before the change.
+// The land has been changed (main-change.mjs): `game` stands in the land beyond, in the cell across, its fields as the save keeps them. The
+// step is finished as any crossing, the cost in the light of the place he comes to. A land new to the expedition (`fresh` 1) has its
+// reach named from where he came in; the land crossed into is named, and one that joined the list of open lands (`opened` 1) as new
+// ground; the land was away for `missed` world turns (`made` is what land_change in main-change.mjs returned). `ask` is game.cross as
+// the rules made it, copied before the change.
 export function expedition_cross_finish(game, world, ask, made) {
   const { fresh, opened, missed } = made;
   game_cross_clear(game);
@@ -371,8 +371,8 @@ export function expedition_cross_finish(game, world, ask, made) {
   strike_cross(game);   // a strike that waited for him is made none
   if (ask.tile < 0) map_cross_finish(game, world, ask);
   else cross_step(game, world, ask, 1);
-  // the land is named the first time he stands in it
-  if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), 0);
+  // the land is named at every crossing; the first time he stands in it, the line says the ground is new
+  game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), opened);
 }
 
 // The start map's marks of the set-out from the cursor's place, and whether its foot says no warm stone comes there: one answer for both.
@@ -380,7 +380,7 @@ function start_fill(out, game, world) {
   const turn = game.trip.turn + (night_passes(game) ? 1 : 0);   // the world turn the set-out is made in
   if (game.phase === PHASE_START) stones_start_signs(game, world, game.cursor, turn, out.start_signs);
   out.start_cold = cold_start(game, out.start_signs, game.cursor);
-  beyond_fill(out, game, world.realm);
+  beyond_fill(out, game, world.realm, world.slot);
   beyond_words_fill(out, game, world);
 }
 

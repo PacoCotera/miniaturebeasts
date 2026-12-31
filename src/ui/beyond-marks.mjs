@@ -106,13 +106,13 @@ function spot_find(box, side, words, status) {
   return slide_to_clear(box, along_x, range, status);
 }
 
-// Shows the chips of status.start_beyond (rules/beyond.mjs: the LANDK_ kind beyond each side, 0 for none), clear of the cells of
+// Shows the chips of status.start_beyond (rules/beyond.mjs: the LANDK_ kind beyond each side, -1 for none), clear of the cells of
 // status.start_clear; every one below the screen when none is due. The map is scrolled to the cursor, which is the status's cell.
 export function beyond_marks_show(status) {
   const beyond = status.start_beyond;
   for (let side = 0; side < 4; side++) {
     const mark = marks[side];
-    if (beyond[side] === 0) {
+    if (beyond[side] < 0) {
       lv.obj_set_pos(mark.chip, 0, SCREEN_H);
       lv.obj_set_pos(mark.label, 0, SCREEN_H);
       continue;

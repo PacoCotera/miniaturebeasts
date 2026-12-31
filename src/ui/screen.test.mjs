@@ -139,11 +139,11 @@ function chips_shown(beyond, cursor, clear = [cursor]) {
 }
 
 test('with no land beyond to tell of, no chip is on the screen', () => {
-  assert.deepEqual(chips_shown([0, 0, 0, 0], 100), []);
+  assert.deepEqual(chips_shown([-1, -1, -1, -1], 100), []);
 });
 
 test('each land beyond is named on its own side with an arrow off the edge, and the others are not', () => {
-  const chips = chips_shown([LANDK_CLIFFS, 0, LANDK_HILLS, LANDK_TALLWOOD], 100);
+  const chips = chips_shown([LANDK_CLIFFS, -1, LANDK_HILLS, LANDK_TALLWOOD], 100);
   assert.deepEqual(chips.map((chip) => chip.words), ['▲ the Cliffs', '◀ the Hills', 'the Tallwood ▶']);
   const left = map_whole_left();
   const north_middle = chips[0].x + (type_w('▲ the Cliffs', 0) + 12) / 2;
@@ -153,7 +153,7 @@ test('each land beyond is named on its own side with an arrow off the edge, and 
 
 test('a chip keeps off the cursor’s place and the start places, sliding along its edge', () => {
   const middle = 8 + 16 * 0;                       // the north edge's middle place
-  const chips = chips_shown([LANDK_CLIFFS, 0, 0, 0], middle);
+  const chips = chips_shown([LANDK_CLIFFS, -1, -1, -1], middle);
   const top = -map_whole_top(middle, 0);
   const width = type_w('▲ the Cliffs', 0) + 12;
   const place = { x: map_whole_left() + 8 * MAPFILE_TILES_W, y: top, w: MAPFILE_TILES_W, h: MAPFILE_TILES_H };
@@ -162,9 +162,9 @@ test('a chip keeps off the cursor’s place and the start places, sliding along 
 
 test('a chip slides along the whole edge, and where the whole edge is taken it is the arrow alone', () => {
   const top_row = Array.from({ length: 16 }, (_, column) => column);
-  assert.deepEqual(chips_shown([LANDK_CLIFFS, 0, 0, 0], 100, top_row).map((chip) => chip.words), ['▲']);
+  assert.deepEqual(chips_shown([LANDK_CLIFFS, -1, -1, -1], 100, top_row).map((chip) => chip.words), ['▲']);
   const gap = top_row.filter((column) => column < 3 || column > 5);   // a gap of three places: the name needs more room, the arrow less
-  assert.ok(chips_shown([LANDK_CLIFFS, 0, 0, 0], 100, gap).every((chip) => chip.words.length > 0));
+  assert.ok(chips_shown([LANDK_CLIFFS, -1, -1, -1], 100, gap).every((chip) => chip.words.length > 0));
   const half = top_row.slice(8);   // the east half taken: the whole name stands in the west half
-  assert.deepEqual(chips_shown([LANDK_CLIFFS, 0, 0, 0], 100, half).map((chip) => chip.words), ['▲ the Cliffs']);
+  assert.deepEqual(chips_shown([LANDK_CLIFFS, -1, -1, -1], 100, half).map((chip) => chip.words), ['▲ the Cliffs']);
 });

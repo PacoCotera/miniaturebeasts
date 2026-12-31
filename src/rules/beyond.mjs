@@ -7,7 +7,7 @@ import { ONCE_BEYOND } from '../data/once.mjs';
 import { PHASE_START, MAP_W, MAP_H } from '../data/expedition.mjs';
 import { LAND_BAKED, SIGN_BOLT, SIGN_WARM } from '../data/map.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
-import { realm_land_beside, realm_land_kind, realm_first_cell } from '../state/realm.mjs';
+import { realm_land_at, realm_land_kind, realm_first_cell } from '../state/realm.mjs';
 import { ring_extra } from '../state/ring.mjs';
 import { weather_band_bolt_column } from './weather.mjs';
 
@@ -33,13 +33,14 @@ function clear_fill(out, game, realm, signs) {
   }
 }
 
-// Fills status.start_beyond[side] for the four sides N, S, W, E with the LANDK_ kind of the baked land beyond that side, else 0, and
-// status.start_clear with the cells to keep clear. All 0 before the first pod is home and on every screen but the start map.
-export function beyond_fill(status, game, realm) {
+// Fills status.start_beyond[side] for the four sides N, S, W, E with the LANDK_ kind of the baked land beyond that side of the land at
+// atlas slot `slot` (the land in play; the Meadows are kind 0), else -1, and status.start_clear with the cells to keep clear. All -1
+// before the first pod is home and on every screen but the start map.
+export function beyond_fill(status, game, realm, slot) {
   const shown = game.phase === PHASE_START && (first_walk(game) === 0 || once_has(game.once, ONCE_BEYOND) === 1);
   for (let side = 0; side < 4; side++) {
-    const beside = realm_land_beside(realm, side);
-    status.start_beyond[side] = shown && beside >= LAND_BAKED ? realm_land_kind(realm, beside - LAND_BAKED) : 0;
+    const beside = realm_land_at(realm, slot, side);
+    status.start_beyond[side] = shown && beside >= LAND_BAKED ? realm_land_kind(realm, beside - LAND_BAKED) : -1;
   }
   if (shown) clear_fill(status.start_clear, game, realm, status.start_signs);
 }

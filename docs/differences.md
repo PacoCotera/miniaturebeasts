@@ -338,7 +338,7 @@ The creature ratchet rose by three presses on 2026-12-22 because the Wickle live
   a Hills and a Tallwood one crossing from the Meadows; the Meadows' edges change with it (the start places or their order differ in 26
   realms). Each has its own mibis (Hills: Untuva, Loika; Tallwood: Tuliko, Loika; the book's other kinds for these biomes have no pictures
   and are left out), the Tallwood lays more scree crossings than the Meadows (see lands-open-two-2 below for the number the played land shows), and the line at the edge and the line on arrival name the land
-  ("Ahead: the Hills", "You walk into the Tallwood. It is all new ground here."). A save keeps its lands, flags and names: the version is
+  ("Ahead: the Hills", "You walk into the Tallwood. It is all new ground here." the first time, "You walk into the Tallwood." after). A save keeps its lands, flags and names: the version is
   only part of the folder the page fetches from.
 - **The Tallwood's scree, the Hills' heather and the creature replays (lands-open-two-2, land `f901589-17` baked again; it has not left the dev machine).**
   *Scree.* The maker lays `SOFT_SCREE_N_TALLWOOD` = 10 scree edges in a Tallwood region (the first version laid 6), and the places turn

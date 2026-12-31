@@ -23,9 +23,11 @@ export const WORD_MAP_MORE_LAND = 'more land';
 // a land's word by its kind (data/map.mjs LANDK_MEADOWS, LANDK_CLIFFS, LANDK_HILLS, LANDK_TALLWOOD)
 export const WORD_FAR_LAND = ['the Meadows', 'the Cliffs', 'the Hills', 'the Tallwood'];
 export const WORD_TOWARD = 'toward ';   // before a land's name on the start map's foot: "toward the Cliffs"
-// The line when he first stands in a land (the editor, 12-22): the land's word (above) stands between the two.
+// The line when he stands in a land (the editor, 12-22; 12-31): the land's word (above) stands between A and END; NEW follows the first
+// time he is ever in it.
 export const WORD_LAND_NEW_A = 'You walk into ';
-export const WORD_LAND_NEW_B = '. It is all new ground here.';
+export const WORD_LAND_END = '.';
+export const WORD_LAND_NEW = ' It is all new ground here.';
 export const WORD_MAP_HIGH_CLIFFS = 'high cliffs';
 export const WORD_MAP_SHORE = 'shore';
 export const WORD_SIGN_POD = 'pod found';                // the signs the reach view names, in the reference's SIGN_NAME
