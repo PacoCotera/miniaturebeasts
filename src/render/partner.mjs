@@ -26,7 +26,7 @@ export const POSE_WAIT = 3;   // waiting by day, a kind with no alert frame, or 
 // she walks) and steps (1 when her step frame is on: every other tile of her walk, else with his own steps).
 export const TILE_X = WALK_X;
 export const TILE_Y = WALK_Y;
-const TILE_WALKS = 4;
+export const TILE_WALKS = 4;
 export const TILE_STEPS = 5;
 const TILE_AT = new Int8Array(6);    // the walk's four numbers (render/dig.mjs), then walks and steps
 export function partner_tile(sc) {

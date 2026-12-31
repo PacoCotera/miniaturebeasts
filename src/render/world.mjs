@@ -44,7 +44,7 @@ import { brackets_draw } from './brackets.mjs';
 import { walk_frame_of } from './wild-motion.mjs';
 import { wild_beats } from './wild-beat.mjs';
 import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
-import { partner_tile, partner_flip, TILE_X, TILE_Y, TILE_STEPS, POSE_IDLE } from './partner.mjs';
+import { partner_tile, partner_flip, TILE_X, TILE_Y, TILE_STEPS, TILE_WALKS, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
@@ -142,7 +142,8 @@ function partner_draw(port, art, sc) {
   const pose = partner_pose(sc.game, light_is_night(sc.light), sc.lee, sc.now);
   const tile = partner_tile(sc), walks = tile[TILE_STEPS] === 1 && pose === POSE_IDLE && frames >= 2;
   const beat = walks ? walk_frame_of(kind, sc.now, -1) : wild_beats(sc.game.partner, sc.now) % CREATURE_IDLE_FRAMES;   // as a wild one's
-  const pick = pose === POSE_IDLE && sc.motion !== 0 ? beat : Number(walks) * CREATURE_IDLE_FRAMES;   // less motion: her first frame
+  const beats = pose === POSE_IDLE && sc.motion !== 0 && tile[TILE_WALKS] === 0;   // not on her walk to the bank: that keeps its frames
+  const pick = beats ? beat : Number(walks) * CREATURE_IDLE_FRAMES;   // less motion: her first frame
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + pick];
   const frame = partner_frame(pose, art, idle, sc), at = { x: (tile[TILE_X] + APRON) * TILE, y: (tile[TILE_Y] + APRON) * TILE };
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, drop = partner_drop(sc.game, sc.lv);
