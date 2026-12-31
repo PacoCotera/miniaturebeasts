@@ -324,7 +324,9 @@ export function intent(h, target, verb, first = false) {
 // The Add the room card's act (panel.json addRoom): the rule spends ⚡ and adds the room, the room view shows the new room empty with the ring on its chip, and the plate says it is ready.
 export function addRoomNow(h) {
   const r = S.addRoom(h.st, h.settings); if (!r.ok) return r;
-  else { const v = viv(h); v.view = "room"; v.f = "room." + r.room; h.showRoom(r.room); }
+  const v = viv(h);
+  if (v.move) { moveConfirm(h, String(r.room), build(h)); return r; }   // picked inside a mibi's Move to: the new room is picked as the room she goes to (moveConfirm says it and saves)
+  v.view = "room"; v.f = "room." + r.room; h.showRoom(r.room);
   h.say(fill(h.specs.panel.strings.addRoom.done, { Room: S.roomName(h.st, r.room) }));
   h.save(); return r;
 }
