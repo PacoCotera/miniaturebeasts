@@ -120,6 +120,14 @@ const withWarm = (out, st, mibi, settings, Sg) => {
   const warm = { act: "warm", verb: Sg.plate.warm, price: Sg.warm.price, held: st.e < S.WARM_ENERGY, why: "" };
   return [...out.slice(0, -1), warm, out[out.length - 1]];
 };
+// The ring keeps Warm her nest by name: plates are listed by place, so when she grows up by herself (no press)
+// the plate goes and Return slides into its place. Then the ring goes to the card's first plate (Look), never to Return.
+export const ringByName = (viv, build) => {
+  const field = build(), plates = field.nav.plates ?? [], on = plates.find((plate) => plate.id === viv.f), was = viv.ringPlate;
+  viv.ringPlate = on ? { id: on.id, act: on.act } : null;
+  if (!on || was?.id !== viv.f || was.act !== "warm" || plates.some((plate) => plate.act === "warm")) return field;
+  viv.warmed = null; viv.f = plates[0].id; viv.ringPlate = { id: plates[0].id, act: plates[0].act }; return build();
+};
 const firstLive = (plates) => (plates.find((p) => !p.held) ?? plates[0])?.id ?? null;   // the card reach rule: ▼ from a mibi lands on its first live plate (Look)
 
 // The state line of the card (§2, §6): its one state's words, or "" (an adult with nothing to report has no line)
