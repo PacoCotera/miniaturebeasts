@@ -355,7 +355,7 @@ function cross_step(game, world, ask, from_land) {
 // step is finished as any crossing, the cost in the light of the place he comes to. A land new to the expedition (`fresh` 1) has its
 // reach named from where he came in; the land crossed into is named, and one that joined the list of open lands (`opened` 1) as new
 // ground; the land was away for `missed` world turns (`made` is what land_change in main-change.mjs returned). `ask` is game.cross as
-// the rules made it, copied before the change.
+// the rules made it, copied before the change. The land's line never covers one the arrival said (the pods lost here).
 export function expedition_cross_finish(game, world, ask, made) {
   const { fresh, opened, missed } = made;
   game_cross_clear(game);
@@ -371,11 +371,8 @@ export function expedition_cross_finish(game, world, ask, made) {
   strike_cross(game);   // a strike that waited for him is made none
   if (ask.tile < 0) map_cross_finish(game, world, ask);
   else cross_step(game, world, ask, 1);
-  // the land is named at every crossing (the first time he stands in it, the line says the ground is new), but never over a line the
-  // arrival itself said, as where he lost his pods
-  if (opened === 1 || game.msg_kind === MSG_NONE || game.msg_kind === MSG_PLACE_NAMED) {
+  if (opened === 1 || game.msg_kind === MSG_NONE || game.msg_kind === MSG_PLACE_NAMED)
     game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), opened);
-  }
 }
 
 // The start map's marks of the set-out from the cursor's place, and whether its foot says no warm stone comes there: one answer for both.
