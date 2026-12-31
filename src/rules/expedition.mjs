@@ -6,7 +6,7 @@ import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_NO_WAY_BACK, MSG_DOCK_TEACH, MSG_TEACH_GO,
   MSG_TEACH_END, MSG_DOCKED,
-  MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
+  MSG_SET_OUT_DAWN,
 } from '../data/codes.mjs';
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
@@ -42,7 +42,7 @@ import { first_walk } from './first-walk.mjs';
 import { dug_set_out, dug_sync } from '../state/dug.mjs';
 import { strike_set_out, strike_tick_map, strike_roll, strike_cross } from './strike.mjs';
 import { stones_set_out, stones_cross_in, stones_start_signs } from './stones.mjs';
-import { beyond_fill } from './beyond.mjs';
+import { beyond_fill, beyond_land_named } from './beyond.mjs';
 import { beyond_words_fill } from './beyond-words.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
@@ -188,7 +188,7 @@ function arrive(game, world, entry, dir, along) {
   sight_arrive(game, world.realm);
   sweep_arrive(game);   // the reference's recordSigns on coming into a place (:2441); the arrival line is due
   game_emit(game, EV_ENTERED, game.cell, first);
-  if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
+  if (game.msg_kind === MSG_NONE && (first || game.cell === game.start_cell)) game_set_msg(game, MSG_PLACE_NAMED, 1 - first, 0);
 }
 
 // Does a set-out now pass the night first: in the night's light after an end of the day (a camp).
@@ -371,8 +371,7 @@ export function expedition_cross_finish(game, world, ask, made) {
   strike_cross(game);   // a strike that waited for him is made none
   if (ask.tile < 0) map_cross_finish(game, world, ask);
   else cross_step(game, world, ask, 1);
-  if (opened === 1 || game.msg_kind === MSG_NONE || game.msg_kind === MSG_PLACE_NAMED)
-    game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), opened);
+  beyond_land_named(game, world, opened);
 }
 
 // The start map's marks of the set-out from the cursor's place, and whether its foot says no warm stone comes there: one answer for both.

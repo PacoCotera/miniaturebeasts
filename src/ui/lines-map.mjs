@@ -7,7 +7,7 @@ import {
   WORD_STORM_IN, WORD_STORM_BEHIND, WORD_STORM_LIGHT, WORD_MAP_AHEAD, WORD_MAP_CLIFF, WORD_MAP_FOG, WORD_MAP_RANGE_EDGE,
   WORD_MAP_SCREE, WORD_MAP_BANK, WORD_MAP_MORE_LAND, WORD_MAP_HIGH_CLIFFS, WORD_MAP_SHORE, WORD_SIGN_POD, WORD_SIGN_TRACKS,
   WORD_SIGN_BEAT, WORD_SIGN_BOLT, WORD_SIGN_WARM, WORD_FAR_LAND, WORD_LAND_NEW_A, WORD_LAND_END, WORD_LAND_NEW, WORD_START_COLD,
-  WORD_TOWARD,
+  WORD_TOWARD, WORD_AT_START,
 } from '../data/map-words.mjs';
 import {
   AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, AHEAD_FAR_LAND,
@@ -130,7 +130,7 @@ export function lines_map_land_named(st) {
   return WORD_LAND_NEW_A + WORD_FAR_LAND[st.msg_a] + WORD_LAND_END + (st.msg_b === 1 ? WORD_LAND_NEW : '');
 }
 
-// The place's name, the first time he is in it. land: the place's word, lower case.
+// The place's name, the first time he is in it (land: the place's word, lower case); back in the flag's place (msg_a 1), where he ends it.
 export function lines_map_place_named(st, land) {
-  return text_cap(land);
+  return st.msg_a === 1 ? WORD_AT_START : text_cap(land);
 }

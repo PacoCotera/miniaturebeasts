@@ -34,6 +34,7 @@ export const WORD_SIGN_POD = 'pod found';                // the signs the reach 
 export const WORD_SIGN_TRACKS = 'tracks';
 export const WORD_SIGN_BEAT = 'slow beat';
 export const WORD_SIGN_BOLT = 'bolt';
+export const WORD_AT_START = 'The start · end the expedition here';   // the place's box when he walks back into the flag's place
 export const WORD_START_COLD = 'no warm stone here today';   // the start map's foot: a start with no bolt, after the first expedition
 export const WORD_SIGN_WARM = 'warm stone';
 export const WORD_TEACH_END = '← End · your finds go in a crate';   // the reference's FIRST_TEXT.teach.endHere

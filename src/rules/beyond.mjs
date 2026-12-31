@@ -7,6 +7,8 @@ import { ONCE_BEYOND } from '../data/once.mjs';
 import { PHASE_START, MAP_W, MAP_H } from '../data/expedition.mjs';
 import { LAND_BAKED, SIGN_BOLT, SIGN_WARM } from '../data/map.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
+import { MSG_NONE, MSG_PLACE_NAMED, MSG_LAND_NAMED } from '../data/codes.mjs';
+import { game_set_msg } from '../state/game.mjs';
 import { realm_land_at, realm_land_kind, realm_first_cell } from '../state/realm.mjs';
 import { ring_extra } from '../state/ring.mjs';
 import { weather_band_bolt_column } from './weather.mjs';
@@ -43,4 +45,11 @@ export function beyond_fill(status, game, realm, slot) {
     status.start_beyond[side] = shown && beside >= LAND_BAKED ? realm_land_kind(realm, beside - LAND_BAKED) : -1;
   }
   if (shown) clear_fill(status.start_clear, game, realm, status.start_signs);
+}
+
+// The box after a crossing: the land's name, at its first crossing or when the box holds nothing or only a place's name (so it never
+// covers a line that matters, such as the skull's).
+export function beyond_land_named(game, world, opened) {
+  if (opened === 1 || game.msg_kind === MSG_NONE || game.msg_kind === MSG_PLACE_NAMED)
+    game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), opened);
 }

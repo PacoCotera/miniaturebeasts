@@ -331,12 +331,12 @@ test('a step off the place\'s edge crosses into the next place on the same row f
   assert.equal(g.msg_kind, MSG_PLACE_NAMED);
   assert.ok(Array.from(g.ev_kind.subarray(0, g.ev_count)).includes(EV_CROSSED));
   assert.equal(world_slot(w, g.cell), g.slot);
-  // and back: the other side's edge, no name this time
+  // and back, into the start's place: no name, the box that says he ends it here (msg_a 1)
   expedition_press(g, w, ACT_LEFT);
   assert.equal(g.cell, 5);
   assert.deepEqual([g.x, g.y], [7, row]);
   assert.equal(g.crossings, 2);
-  assert.notEqual(g.msg_kind, MSG_PLACE_NAMED);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_PLACE_NAMED, 1]);
 });
 
 test('each place keeps its own veil: what was lifted in the place he left is still lifted when he comes back', () => {
