@@ -296,8 +296,7 @@ export function normalize(st, now = Date.now()) {
   normalizePairTime(st); normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
-  knowKinds(st, st);   /* a save from before: the kinds its Station still holds (its keepsakes, its met list) are known */
-  syncKnown(st);
+  knowKinds(st, st); syncKnown(st);   /* a save from before: the kinds its Station still holds (keepsakes, met list) are known */
   claimExisting(st); renameDigits(st);
   return st;
 }
@@ -695,7 +694,7 @@ export function readWorldEv(c) {
   return ev.filter((e) => Array.isArray(e) && e.length === 4 && WORLD_EV_KINDS.includes(e[0]) && (e[1] === null || typeof e[1] === "string") && (e[2] === null || Number.isInteger(e[2])) && Number.isInteger(e[3]))
     .map(([kind, place, who, n]) => ({ kind, place, who, n }));
 }
-// A crate whose met list holds a kind makes it known when it is opened (a note of it, from any range, was met too): -> the kinds it made known, new to the player.
+// A crate whose met list holds a kind makes it known when it is opened (a note of any range met it too): -> the kinds new to the player.
 // At load the Station itself is the crate: what it still holds (st.met, st.samples) names kinds the same way.
 function knowKinds(st, crate) {
   const fresh = [];
