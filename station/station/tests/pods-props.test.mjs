@@ -149,6 +149,22 @@ test("her page (ui-watch-minute-1): the foot counts the minute of watching her d
   portrait(host, m);
   assert.deepEqual(said, [words.noPoseAsleep], "pressing the row while she sleeps says the same as the row");
 });
+test("her page (ui-page-foot-out-1): with an expedition out her portrait line comes before 'The expedition is still out'", () => {
+  const st = home(0); S.seedAdults(st, "S01", 5, 2, settings); const mibi = st.mibis[0], now = 5000, hours = 3600000;
+  const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3, expOut: 1 };
+  mibi.page = { looked: [], sights: {} }; mibi.habits = []; mibi.name = "Loika";
+  const page = (ring) => model(st, { view: "room", page: mibi.id, lane: 0, ring }, ring);
+  const foot = (ring, over = {}) => body({ ...page(ring), now, sv, ...over }).line.subject;
+  assert.equal(foot("pic"), "", "no portrait: nothing of hers to say, the middle is left to the expedition line");
+  st.sittingCrates.push({ id: "sit1", mibiId: mibi.id, start: now, painted: false, opened: false });
+  mibi.portrait = { state: "painting", crate: "sit1" };
+  for (const ring of ["pic", "btn.rename", "btn.portrait", "rail"]) {
+    assert.equal(foot(ring), "Loika's portrait is on its way · 15 min", "the wait, ring on " + ring);
+  }
+  assert.equal(foot("pic", { sv: { ...sv, expOut: 0 } }), "", "no expedition out: the foot is as it was");
+  assert.equal(foot("pic", { docked: false }), "", "away: the expedition line is not the foot's, nothing is added");
+  assert.equal(foot("pic", { now: now + hours }), "Loika's portrait has come", "the portrait has come");
+});
 test("her page (ui-watch-noted-1): when a watch notes a habit the foot says so, named as her Data row names it", () => {
   const st = home(0); S.seedAdults(st, "S01", 5, 2, settings); const mibi = st.mibis[0], words = J("habitat.json").strings;
   const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 };

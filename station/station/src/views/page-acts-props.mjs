@@ -4,6 +4,7 @@ import * as S from "../state.mjs";
 import { fill } from "./words.mjs";
 import { mibiReq, figureOf } from "./home-props.mjs";
 import { modulesOf } from "./habitat-props.mjs";
+import { statusWords } from "./goal-words.mjs";
 import { slot as slotOf } from "./requests.mjs";
 import HABITAT from "../../../ui/specs/station/habitat.json" with { type: "json" };
 import SITTING from "../../../ui/specs/station/sitting.json" with { type: "json" };
@@ -89,8 +90,21 @@ const watchingWords = (model, mibi, rail) => {
   const left = off ? null : S.watchLeftMs(model.st, mibi, model.settings);
   return left == null ? "" : fill(HABITAT.strings.watching, { seconds: Math.max(1, Math.ceil(left / 1000)) });
 };
+// While an expedition is out the foot's middle says so (host.mjs goalNow) wherever her page leaves it empty:
+// her portrait on its way or come stands in that place first. "" when no expedition is out, she is carried, or her portrait is neither.
+function portraitNews(model, mibi) {
+  if (!statusWords(model.sv, model.docked, model.frameSpec, null)) return "";
+  const mods = modulesOf(model, mibi, HABITAT.strings, SITTING);
+  if (mods.out) return "";
+  if (mods.open) return fill(HABITAT.strings.portraitCameLine, { name: S.cap(mibi.name) });
+  return mods.pst === "painting" ? mods.rows.portrait?.subject ?? "" : "";
+}
 // Her page's foot line: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
 export function pageLine(model, spec, mibi, rail) {
+  const line = ownLine(model, spec, mibi, rail);
+  return rail.careK || line.subject ? line : { ...line, subject: portraitNews(model, mibi) };
+}
+function ownLine(model, spec, mibi, rail) {
   const Sg = spec.strings.read, home = model.frameSpec.strings.answer.rooms.habitat;
   const back = rail.watch ? rail.cells[rail.hand]?.name ?? home : home;   // after ✓ Watch her, ← opens the chapter he came from
   if (rail.careK) return careLine(model, mibi, back);
