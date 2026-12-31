@@ -41,6 +41,8 @@ import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
+import { walk_frame_of } from './wild-motion.mjs';
+import { wild_beats } from './wild-beat.mjs';
 import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
 import { partner_tile, partner_flip, TILE_X, TILE_Y, TILE_STEPS, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
@@ -135,14 +137,14 @@ function creature_draw(port, art, sc, i) {
 
 // Her partner on her tile, never tweened: waiting, she curls at night and by day watches, turned to him; at heel she steps.
 function partner_draw(port, art, sc) {
-  const kind = sc.game.dock.mibi_sp[sc.game.partner];
-  const frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
+  const kind = sc.game.dock.mibi_sp[sc.game.partner], frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
   if (partner_in_pack(frames) === 0) return;
   const pose = partner_pose(sc.game, light_is_night(sc.light), sc.lee, sc.now);
   const tile = partner_tile(sc), walks = tile[TILE_STEPS] === 1 && pose === POSE_IDLE && frames >= 2;
-  const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
-  const frame = partner_frame(pose, art, idle, sc);
-  const at = { x: (tile[TILE_X] + APRON) * TILE, y: (tile[TILE_Y] + APRON) * TILE };
+  const beat = walks ? walk_frame_of(kind, sc.now, -1) : wild_beats(sc.game.partner, sc.now) % CREATURE_IDLE_FRAMES;   // as a wild one's
+  const pick = pose === POSE_IDLE && sc.motion !== 0 ? beat : Number(walks) * CREATURE_IDLE_FRAMES;   // less motion: her first frame
+  const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + pick];
+  const frame = partner_frame(pose, art, idle, sc), at = { x: (tile[TILE_X] + APRON) * TILE, y: (tile[TILE_Y] + APRON) * TILE };
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, drop = partner_drop(sc.game, sc.lv);
   const top = at.y + PAWN_DY + drop - partner_lift(pose, sc), flip = partner_flip(sc.game, tile, pose);
   const picture = pic_of(frame, CREATURE_SIZE, drop === 0 ? CREATURE_SIZE : sunk_by(frame, CREATURE_SIZE, drop), flip);
