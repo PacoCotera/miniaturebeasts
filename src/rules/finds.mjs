@@ -13,8 +13,8 @@ import { UNDER_MAT, PUT_OK, PUT_BESIDE } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT, FRONT_STONE, FRONT_CUP,
-  FRONT_MARK, FRONT_PARTNER } from './front.mjs';
+import { front_new, front_find, front_pod_at, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT, FRONT_STONE,
+  FRONT_CUP, FRONT_MARK, FRONT_PARTNER } from './front.mjs';
 import { partner_come } from './partner.mjs';
 import { partner_nose_dug } from './partner-nose.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
@@ -56,10 +56,21 @@ function pieces_check_or_idle(game, lv, world) {
   return own !== CHECK_NONE ? own : idle_check(game, world, lv, front.x, front.y);
 }
 
+// At night or dawn her pod on the tile in front comes before a creature standing on that tile (front_at puts creatures first): the press
+// takes her up, as when nobody stands there.
+function pod_before_creature(game) {
+  if (front.kind !== FRONT_LOIKA || !night_or_dawn(game)) return;
+  const slot = front_pod_at(game, front.x, front.y);
+  if (slot < 0 || game_here(game).pod.loika[slot] === NO_LOIKA) return;
+  front.kind = FRONT_POD;
+  front.slot = slot;
+}
+
 // What the check button does now: what the place's own things say it is (finds_other), unless a creature takes the button (check_label:
 // keeping still, offering fruit, her name).
 export function finds_action(game, lv, world = null) {
   front_find(game, lv, front);
+  pod_before_creature(game);
   const ground = fruit_check(game, lv, front);   // a fruit lying in front, or under his feet with nothing in front and the hand free
   if (ground >= 0) return ground;
   cassettes_under(game, front);   // a cassette under his feet with nothing in front
