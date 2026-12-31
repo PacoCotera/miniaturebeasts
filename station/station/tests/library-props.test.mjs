@@ -103,7 +103,7 @@ test("the line of the lands beyond: with the ring on a dark cell, from three lit
     const st = world(); st.knownIds = known; st.metIds = met;
     return build(st, ring ? { l1: ring } : {});
   };
-  assert.equal(landKinds.length, 8, "counted from the lands' kind lists, not the tiles");
+  assert.equal(landKinds.length, 5, "counted from the kind lists of the lands beyond the Meadows, not the tiles");
   assert.ok(landKinds.every((id) => ids.includes(id)), "every kind of the lands has its code");
   const fells = LIFE_BIOME_KINDS_V3.slice(BIOME_FELLS * LIFE_KINDS_PER_BIOME, (BIOME_FELLS + 1) * LIFE_KINDS_PER_BIOME);
   assert.deepEqual([...CLIFF_KINDS], [...fells], "the Cliffs' row is the land's own fells row");
