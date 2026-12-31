@@ -190,7 +190,11 @@ static int card_vigour(void) { return !strcmp(v_pstr("regions.card.state"), "mib
 /* how far the plates, and the why line under them, stand below their spec places: the elder line and the likes line above them */
 static int wide_back(void) { return card_wide() && card_likes() ? v_si(V, "regions.card.state.wideBack", 6) : 0; }   /* the elder line stands one text line under the likes line: no extra gap between them */
 static int plates_shift(void) { return (card_wide() ? v_si(V, "regions.card.state.wideShift", 23) : 0) - wide_back() + likes_shift(); }
-static void plate_box(int k, int r[4]) { v_srect(V, "regions.card.plates.first", r); r[1] += k * v_si(V, "regions.card.plates.pitch", 36) + plates_shift(); }
+/* past six plates (a young one with Warm her nest) they stand closer, by plates.compact, so the last stays above the foot */
+static void plate_box(int k, int r[4]) {
+  v_srect(V, "regions.card.plates.first", r); int tight = v_plen("regions.card.plates") > 6;
+  if (tight) r[3] = v_si(V, "regions.card.plates.compact.h", 34);
+  r[1] += k * v_si(V, tight ? "regions.card.plates.compact.pitch" : "regions.card.plates.pitch", tight ? 38 : 36) + plates_shift(); }
 /* a state's words: each part up to a newline wrapped by itself (an elder's "Elder" and "7 generations below" are two lines), the lines one after another, NUL-ended, at most `max` in all */
 static int wrap_parts(const char *s, int w, const char *role, char *out, int cap, int max) {
   int n = 0, used = 0; char part[96];

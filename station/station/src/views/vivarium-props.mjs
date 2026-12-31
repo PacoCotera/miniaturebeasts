@@ -13,6 +13,7 @@ import { menuLooks } from "../look-words.mjs";
 import { fill } from "./words.mjs";
 import { podPlateWords } from "./goal-words.mjs";
 import { growIn } from "../age-words.mjs";
+import { measureRole } from "../../../ui/specs/measure.mjs";
 import * as F from "../features.mjs";
 import { footOf, spotsOf, roomClosed, SPEC as FEAT } from "../features.mjs";
 import * as C from "../care.mjs";
@@ -111,8 +112,14 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
   { const b = S.returnMibiBlock(st, sv, m); let h = null;
     if (w === "store") h = tucked; else if (b === "a bonded mibi stays") h = held(W.returnBond, "bond"); else if (b === "your last mibi at home stays") h = held(W.last, "last"); else if (b) h = onboard;
     out.push({ act: "return", verb: P.return, price: "", ...(h ?? { held: false, why: "" }) }); }
-  return out.map((p, k) => ({ id: "plate." + k, ...p }));
+  return withWarm(out, st, m, settings, Sg).map((p, k) => ({ id: "plate." + k, ...p }));
 }
+// Warm her nest stands before Return on a young one's card; held short of Energy (the foot says so)
+const withWarm = (out, st, mibi, settings, Sg) => {
+  if (!S.warmable(st, mibi, settings)) return out;
+  const warm = { act: "warm", verb: Sg.plate.warm, price: Sg.warm.price, held: st.e < S.WARM_ENERGY, why: "" };
+  return [...out.slice(0, -1), warm, out[out.length - 1]];
+};
 const firstLive = (plates) => (plates.find((p) => !p.held) ?? plates[0])?.id ?? null;   // the card reach rule: ▼ from a mibi lands on its first live plate (Look)
 
 // The state line of the card (§2, §6): its one state's words, or "" (an adult with nothing to report has no line)
@@ -267,6 +274,9 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const ringed = /^feature\.(\d+)$/.exec(cur ?? "");   // the ring is on a built feature: its own line (call.mjs)
   const line = featLine ?? (ringed ? callLine({ ok: null, subject: "", back: "", need: null }, st, +ringed[1], ring)
     : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame, now: m.now ?? Date.now() }));
+  if (p0?.act === "warm") {
+    line.subject = warmFoot({ metrics: m.metrics, frame, warmed: m.warmed }, S.mibiById(st, +card.id), Sg, p0);
+  }
   if (!line.subject && !featLine) line.subject = grewWords(st, settings, shown, Sg);   // a young one grew up here
   // somebody is up in the evening, in this room or another: the foot says so, no more
   if (!line.subject && !featLine && m.time != null && m.restRules) {
@@ -336,6 +346,14 @@ const tabFoot = (st, cur, foot) => {
   return tab && +tab[1] !== (st.face?.room ?? 0) ? { ok: fill(foot.open, { name: S.roomName(st, +tab[1]) }) } : {};
 };
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
+// The foot's middle while the ring is on Warm her nest: what the press does, what it did, or what it needs.
+// The longer words fall back to the shorter when the name cuts in the foot.
+export function warmFoot({ metrics, frame, warmed }, mibi, Sg, plate) {
+  const words = Sg.warm, name = mibi.name, left = Math.max(0, mibi.growAt - Date.now());
+  if (warmed !== mibi.id) return plate.held ? words.short : fill(left <= S.WARM_MS ? words.now : words.sooner, { name });
+  const when = growIn(left), role = frame?.regions?.subject, long = fill(words.warmed, { name, when });
+  return metrics && role && measureRole(metrics, frame, role.role)(long) > role.rect[2] ? fill(words.warmedCut, { name, when }) : long;
+}
 function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, frame, now }) {
   const rules = { st, sv, settings, frame, now };
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
@@ -353,7 +371,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, f
   if (/^room\./.test(cur ?? "")) return Object.assign(line, tabFoot(st, cur, F));
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
-  if (p) { if (p.held) return line; const key = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = landWord(st, fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) })); return readySaid(line, rules); }
+  if (p) { if (p.held) return line; const key = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", warm: "warm", return: "return" }[p.act]; line.ok = landWord(st, fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) })); return readySaid(line, rules); }
   const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
   line.subject = wadingFoot(o, wading);
   C.offerLine(line, o, care);   // the ring is on her: ✓ Be with her
