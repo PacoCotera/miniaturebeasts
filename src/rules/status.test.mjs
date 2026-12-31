@@ -246,6 +246,27 @@ test('goal: fed, the line says where she sleeps tonight; once her pod lies in th
   assert.equal(lines_goal(out), name + ' · Take her up · south');
 });
 
+test('goal: her pod across a wall: the line names the first step of the walk round; a pod with a straight way keeps the compass', () => {
+  const p = place_hand(7, 5);
+  for (let y = 1; y < 5; y++) p.tiles[y * 7 + 3] = 1;   // a wall across column 3, open at the top row only
+  const walled = level_make(p, blocked);
+  walled.veilable.fill(0);
+  const side = (lv, x) => {
+    const g = at(lv, x, 4, DIR_UP);
+    game_set_cell(g, 30, 30);   // in a place of the map: the pod lies in his own place
+    night_met_add(g.night, 8, 2);
+    night_fed_add(g.night, 8);
+    podw_put_her(game_here(g).pod, 5, 4, { ground: 0, how: 0, loika: 8, bx: 5, by: 4 });
+    const out = status_new();
+    status_fill(out, g, lv);
+    assert.equal(out.goal, GOAL_POD);
+    return out.goal_way;
+  };
+  assert.equal(side(walled, 2), WAY_N, 'east is the wall: the walk round starts north');
+  assert.equal(side(walled, 1), WAY_E, 'east can still be walked: the compass');
+  assert.equal(side(field(7, 5), 2), WAY_E, 'no wall: the compass, as before');
+});
+
 test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her bed "Her bed is near", no side', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
