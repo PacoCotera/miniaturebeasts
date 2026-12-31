@@ -272,20 +272,24 @@ test('the day changes over: whole at the ends, a matrix of the two inside', () =
     return pixels;
   };
   const cam = { x: 0, y: 0 };
-  assert.equal(cross_find(1427), -1);
-  assert.ok(cross_find(1428) >= 0);   // the window round the dusk's start: 72 light each side, 9 light a level
-  assert.deepEqual(crossed(1427, PART_AFTERNOON, cam), pure(PART_AFTERNOON, cam), 'before the window: the afternoon\'s own frame');
-  assert.deepEqual(crossed(1428, PART_AFTERNOON, cam), pure(PART_AFTERNOON, cam), 'level 0: the afternoon\'s own frame');
-  assert.deepEqual(crossed(1572, PART_DUSK, cam), pure(PART_DUSK, cam), 'level 16: the dusk\'s own frame');
+  // dusk starts at 1500; the window is 60 light (40 of the 150), wholly before it: 1440 to 1499, 3.75 light a level
+  assert.equal(cross_find(1439), -1);
+  assert.ok(cross_find(1440) >= 0);
+  assert.equal(cross_find(1500), -1, 'the dusk\'s start is clear of a crossing');
+  assert.equal(cross_find(1650), -1, 'the night\'s start is clear of a crossing');
+  assert.equal(cross_find(0), -1, 'the dawn\'s start is clear of a crossing');
+  assert.equal(cross_find(1499) % 16, 15);
+  assert.deepEqual(crossed(1439, PART_AFTERNOON, cam), pure(PART_AFTERNOON, cam), 'before the window: the afternoon\'s own frame');
+  assert.deepEqual(crossed(1440, PART_AFTERNOON, cam), pure(PART_AFTERNOON, cam), 'level 0: the afternoon\'s own frame');
+  assert.deepEqual(crossed(1500, PART_DUSK, cam), pure(PART_DUSK, cam), 'the dusk\'s start: the dusk\'s own frame');
   const whole_before = pure(PART_AFTERNOON, cam);
-  const whole_after = pure(PART_DUSK, cam);
   let differ = 0;
-  for (let spent = 1437; spent < 1572; spent += 9) {
-    const level = (spent - 1428) / 9;
+  for (let spent = 1441; spent < 1500; spent += 1) {
+    const level = cross_find(spent) % 16;
     const hero = level < 5 ? 0 : level < 11 ? 2 : 1;   // he is drawn whole in both pictures, in three steps: clear, half-way, dusk's
     const before = pure(PART_AFTERNOON, cam, hero);
     const after = pure(PART_DUSK, cam, hero);
-    const mid = crossed(spent, spent < 1500 ? PART_AFTERNOON : PART_DUSK, cam);
+    const mid = crossed(spent, PART_AFTERNOON, cam);
     for (let at = 0; at < mid.length; at++) {
       const want = BAYER4[((Math.floor(at / VIEW_W) & 3) << 2) + ((at % VIEW_W) & 3)] < level ? after[at] : before[at];
       if (mid[at] !== want) differ += 1;
@@ -293,12 +297,12 @@ test('the day changes over: whole at the ends, a matrix of the two inside', () =
   }
   assert.equal(differ, 0, 'each pixel is the outgoing or the incoming one by the matrix');
   // inside the window he is whole: the half-way table at its middle, the dusk's near its end (nothing else here differs between the tables)
-  const mid = crossed(1500, PART_DUSK, { x: 0, y: 0 });
+  const mid = crossed(1470, PART_AFTERNOON, { x: 0, y: 0 });
   assert.notDeepEqual(mid, whole_before);
   assert.deepEqual(mid, pure(PART_DUSK, cam, 2));
-  assert.deepEqual(crossed(1554, PART_DUSK, cam), pure(PART_DUSK, cam, 1));
-  assert.ok(cross_find(0) >= 0, 'the night to dawn crosses the day\'s turn');
-  assert.deepEqual(crossed(72, PART_DAWN, cam), pure(PART_DAWN, cam));
+  assert.deepEqual(crossed(1494, PART_AFTERNOON, cam), pure(PART_DUSK, cam, 1));
+  assert.ok(cross_find(1790) >= 0, 'the night to dawn crosses the day\'s turn');
+  assert.deepEqual(crossed(0, PART_DAWN, cam), pure(PART_DAWN, cam));
 });
 
 // What stands near him does not drop out of the night's picture drawn while the clock is still at dusk or already at dawn (the sight's
@@ -342,10 +346,10 @@ test('a bush two tiles off stays through the change; an animal past the lamp fad
   assert.equal(seen(0, 0, 0), 1, 'by day');
   // through the dusk-to-night change: the animal 5 tiles off is in the dusk's picture throughout and never in the night's (weather.mjs
   // gives the night picture the night reach whatever the clock), so its pixels go by the matrix's levels, a share a press
-  for (const [spent, clock_d2] of [[1638, 9], [1650, 9], [1662, 9]]) {
+  for (const [spent, clock_d2] of [[1608, 9], [1620, 9], [1632, 9]]) {
     const pictures = [];
     sc.wl = { d2: clock_d2, fog_on: 0 };
-    light_cross_draw(sc.light, { spent, part: PART_NIGHT }, new Uint8Array(VIEW_W * VIEW_H), (to) => {
+    light_cross_draw(sc.light, { spent, part: PART_DUSK }, new Uint8Array(VIEW_W * VIEW_H), (to) => {
       pictures.push(creature_seen(sc, 5, 0));
       to.fill(0);
     });
@@ -388,7 +392,7 @@ test('an animal 4 tiles off fades through the night\'s start and the day\'s turn
   for (const bank of [0, 1]) {
     for (const turn of [PART_FROM[PART_NIGHT], DAY_LIGHT]) {
       const counts = [];
-      for (let k = -27; k <= 27; k += 3) counts.push(animal(turn + k + DAY_LIGHT, bank));
+      for (let k = -57; k <= 3; k += 3) counts.push(animal(turn + k + DAY_LIGHT, bank));
       const top = Math.max(...counts);
       assert.ok(top > 100, 'the animal is drawn somewhere (bank ' + bank + '): ' + counts);
       for (let k = 1; k < counts.length; k++) {
