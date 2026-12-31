@@ -8,12 +8,13 @@
 // is no candidate.
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { WARM_MIN, WARM_MAX, WARM_NEAR_SHIFT } from '../data/stones.mjs';
+import { WARM_MIN, WARM_MAX, WARM_NEAR_SHIFT, WARM_NEAREST } from '../data/stones.mjs';
 import { game_place } from '../state/game.mjs';
 import { far_ch } from '../state/far.mjs';
 import { piece_warm_add, piece_warm_clear, piece_set_ws, stone_charge, stone_warm, stone_warm_listed } from '../state/pieces.mjs';
 import { stones_fit_range, stones_first, stones_end } from '../state/stones.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end, dice_draw_isi } from './dice.mjs';
+import { joined_places } from './joined.mjs';
 
 // What a set-out's choice leaves: the warm stones it keeps in their order (n of them: place cell[i], stone id[i], order key[i])
 // and the stone the sun warmed (sun_cell -1 for none). The caller owns it.
@@ -59,7 +60,7 @@ export function held_slot(lv, id) {
 }
 
 // What stone i of the record stands as in the place of `cell`, into out: its storm charge now (what a held place kept, else what it
-// was made with) and whether it was drawn this turn.
+// was made with) and whether it was drawn in the turn `out.turn` names.
 function stone_stand(game, world, cell, i, out) {
   const lv = world.lv[cell];
   const slot = held_slot(lv, world.stones.id[i]);
@@ -73,7 +74,7 @@ function stone_stand(game, world, cell, i, out) {
   if (slot < 0) return;
   const piece = game_place(game, cell).piece;
   out.ch = stone_charge(lv, piece, slot);
-  out.drawn = piece.wt[slot] === game.trip.turn ? 1 : 0;
+  out.drawn = piece.wt[slot] === out.turn ? 1 : 0;
 }
 
 // Is stone i one that gives something now (the reference's stoneCharge above 0): a storm charge, or warm by the list
@@ -85,7 +86,7 @@ function stone_gives(game, world, cell, i, stand) {
   const id = world.stones.id[i];
   const piece = game_place(game, cell).piece;
   const slot = held_slot(world.lv[cell], id);
-  if (slot >= 0) return stone_warm(world.lv[cell], piece, { slot, id, cave: 0 }, game.trip.turn);
+  if (slot >= 0) return stone_warm(world.lv[cell], piece, { slot, id, cave: 0 }, stand.turn);
   return stone_warm_listed(piece, id);
 }
 
@@ -95,13 +96,14 @@ function cell_in_reach(realm, cell) {
 }
 
 const CHARGED_FIT = { from: 0, to: 0 };
-const CHARGED_STAND = { ch: 0, drawn: 0 };
+const CHARGED_STAND = { ch: 0, drawn: 0, turn: 0 };   // what a stone stands as (the turn is read only by the callers that ask warmth)
 
 // Does a stone of the place of `cell` hold a storm charge (the reference's cellSigns, :1434): the place's stones of the fit in force, a
-// held place's by what it kept, any other by the far-place record or what the stone was made with. A cell with no place has none.
-export function stones_charged(game, world, cell) {
+// held place's by what it kept, any other by the far-place record or what the stone was made with. A cell with no place has none. The
+// place is laid for the walk from `start` with `range` (the expedition the game is on, unless the start map asks for another).
+export function stones_charged(game, world, cell, start = game.start_cell, range = game.range) {
   if (cell_in_reach(world.realm, cell) === 0 || world.stones.has[cell] === 0) return 0;
-  stones_fit_range(game, world, cell, CHARGED_FIT);
+  stones_fit_range(world, cell, start, range, CHARGED_FIT);
   for (let i = CHARGED_FIT.from; i < CHARGED_FIT.to; i++) {
     stone_stand(game, world, cell, i, CHARGED_STAND);
     if (CHARGED_STAND.ch > 0) return 1;
@@ -113,12 +115,13 @@ export function stones_charged(game, world, cell) {
 // warm list or the sun this turn, and no stone of the place holds a storm charge. A cell with no place has none.
 export function stones_warm(game, world, cell) {
   if (cell_in_reach(world.realm, cell) === 0 || world.stones.has[cell] === 0) return 0;
-  stones_fit_range(game, world, cell, CHARGED_FIT);
+  stones_fit_range(world, cell, game.start_cell, game.range, CHARGED_FIT);
   let warm = 0;
+  const stand = { ch: 0, drawn: 0, turn: game.trip.turn };
   for (let i = CHARGED_FIT.from; i < CHARGED_FIT.to; i++) {
-    stone_stand(game, world, cell, i, CHARGED_STAND);
-    if (CHARGED_STAND.ch > 0) return 0;
-    warm |= stone_gives(game, world, cell, i, CHARGED_STAND);
+    stone_stand(game, world, cell, i, stand);
+    if (stand.ch > 0) return 0;
+    warm |= stone_gives(game, world, cell, i, stand);
   }
   return warm;
 }
@@ -144,50 +147,167 @@ function cell_dist(from_cell, to_cell) {
   return Math.abs((from_cell % MAP_W) - (to_cell % MAP_W)) + Math.abs(((from_cell / MAP_W) | 0) - ((to_cell / MAP_W) | 0));
 }
 
-// The warm stones into each place's list: among the stones of the reach (no storm charge, not drawn this turn) in the order of the draw
-// plus WARM_NEAR times the cell's distance from the start, the first WARM_MIN + hash(seed, 'warmN', turn) % (WARM_MAX - WARM_MIN + 1). The
-// order key is the draw plus the distance times 2^30 (a quarter of 2^32): the reference's float sum has no rounding in it, so the same
-// order. The choice is left in `warm` (warm_new); returns how many were chosen.
-export function warm_choose(game, world, warm) {
-  const seed = world.realm.seed;
-  const turn = game.trip.turn + (warm.land + 1) * LAND_TURN;
-  const limit = WARM_MIN + (dice_draw_isi(seed, 'warmN', turn) % (WARM_MAX - WARM_MIN + 1));
-  const stones = world.stones;
+// The reach a choice reads: the start (the flag's place), the range of the walk, and the cells the reach names (`cells`, `count` of them,
+// land and water; the water is no candidate), and the world turn the choice is made for. A set-out's is the game's (warm_reach_of); the
+// start map asks the same of any start, and of the turn after a night that will pass before the set-out.
+export function warm_reach_new() {
+  return { start: -1, range: 0, turn: 0, cells: null, count: 0 };
+}
+
+// The reach of the expedition the game is on.
+export function warm_reach_of(game, reach) {
+  reach.start = game.start_cell;
+  reach.range = game.range;
+  reach.turn = game.trip.turn;
+  reach.cells = game.named;
+  reach.count = game.named_n;
+  return reach;
+}
+
+const REST = warm_new();   // the stones of the draw's own order, after the nearest place's
+const PLACE = warm_new();   // the free stones of one place, the least keys of the draw first
+
+// Does the place of `cell` hold a stone free for the choice (no storm charge, not drawn this turn)?
+function place_free(game, world, reach, cell) {
   const fit = { from: 0, to: 0 };
-  const stand = { ch: 0, drawn: 0 };
-  warm.count = 0;
-  for (let k = 0; k < game.named_n; k++) {
-    const cell = game.named[k];
-    if (!cell_in_reach(world.realm, cell) || stones.has[cell] === 0) continue;
-    if (game_place(game, cell).last_in !== 0) continue;   // never in a place he entered last expedition (:1407)
-    stones_fit_range(game, world, cell, fit);
-    const near = cell_dist(cell, game.start_cell) * 2 ** WARM_NEAR_SHIFT;
+  const stand = { ch: 0, drawn: 0, turn: reach.turn };
+  stones_fit_range(world, cell, reach.start, reach.range, fit);
+  for (let i = fit.from; i < fit.to; i++) {
+    stone_stand(game, world, cell, i, stand);
+    if (stand.ch <= 0 && stand.drawn === 0) return 1;
+  }
+  return 0;
+}
+
+// Is the place of `cell` one the nearest choice may light: land of the reach with stones, a walk from the flag leads to it, he did not
+// enter it on the last expedition, a stone of it is free?
+function fresh_place(game, world, reach, walk, cell) {
+  if (!cell_in_reach(world.realm, cell) || world.stones.has[cell] === 0 || walk[cell] < 0) return 0;
+  return game_place(game, cell).last_in === 0 && place_free(game, world, reach, cell) === 1 ? 1 : 0;
+}
+
+// The order of the places a walk from the flag reaches: the fewest places crossed (`walk`: joined_places), then the lower cell.
+function walk_order(walk, cell) {
+  return walk[cell] * MAP_CELLS + cell;
+}
+
+// The fresh place after the one of order `after` (walk_order) in the order of the walk, the nearest first; -1 when there is none.
+function nearest_fresh(game, world, reach, walk, after) {
+  let best = -1;
+  for (let k = 0; k < reach.count; k++) {
+    const cell = reach.cells[k];
+    if (cell_in_reach(world.realm, cell) === 0 || walk_order(walk, cell) <= after) continue;
+    if ((best < 0 || walk_order(walk, cell) < walk_order(walk, best)) && fresh_place(game, world, reach, walk, cell) === 1) best = cell;
+  }
+  return best;
+}
+
+// The least keys of the draw among the free stones of the place of `cell`, into PLACE, at most `limit` of them.
+function place_keys(game, world, reach, cell, limit) {
+  const fit = { from: 0, to: 0 };
+  const stand = { ch: 0, drawn: 0, turn: reach.turn };
+  const seed = world.realm.seed;
+  PLACE.count = 0;
+  stones_fit_range(world, cell, reach.start, reach.range, fit);
+  for (let i = fit.from; i < fit.to; i++) {
+    stone_stand(game, world, cell, i, stand);
+    if (stand.ch > 0 || stand.drawn !== 0) continue;
+    top_add(PLACE, limit, cell, world.stones.id[i], warm_draw(seed, reach.turn, cell, world.stones.id[i]));
+  }
+}
+
+// WARM_NEAREST stones in the nearest fresh place, the first of the choice: the least keys of the draw among the free stones of the nearest
+// place (nearest_fresh), and if it has fewer, the rest from the next nearest. A place no walk leads to from the flag is never one.
+function near_choose(game, world, warm, reach) {
+  const walk = joined_places(world, reach.start, reach.range);
+  let cell = nearest_fresh(game, world, reach, walk, -1);
+  while (cell >= 0 && warm.count < WARM_NEAREST) {
+    place_keys(game, world, reach, cell, WARM_NEAREST - warm.count);
+    for (let i = 0; i < PLACE.count; i++) top_append(warm, PLACE.cell[i], PLACE.id[i], PLACE.key[i]);
+    cell = nearest_fresh(game, world, reach, walk, walk_order(walk, cell));
+  }
+}
+
+// One stone after those the choice holds.
+function top_append(warm, cell, id, key) {
+  warm.cell[warm.count] = cell;
+  warm.id[warm.count] = id;
+  warm.key[warm.count] = key;
+  warm.count += 1;
+}
+
+// The stones of the reach that are no candidate of the draw's order, the nearest place's apart (REST: the least `limit` keys): no storm
+// charge, not drawn this turn, in no place he entered on the last expedition (the reference's awayFromLast, :1407).
+function draw_choose(game, world, warm, reach, limit) {
+  const stones = world.stones;
+  const seed = world.realm.seed;
+  const turn = reach.turn + (warm.land + 1) * LAND_TURN;
+  const fit = { from: 0, to: 0 };
+  const stand = { ch: 0, drawn: 0, turn: reach.turn };
+  const near = warm.count;
+  REST.count = 0;
+  for (let k = 0; k < reach.count; k++) {
+    const cell = reach.cells[k];
+    if (!cell_in_reach(world.realm, cell) || stones.has[cell] === 0 || game_place(game, cell).last_in !== 0) continue;
+    stones_fit_range(world, cell, reach.start, reach.range, fit);
+    const away = cell_dist(cell, reach.start) * 2 ** WARM_NEAR_SHIFT;
     for (let i = fit.from; i < fit.to; i++) {
       stone_stand(game, world, cell, i, stand);
-      if (stand.ch > 0 || stand.drawn !== 0) continue;
-      top_add(warm, limit, cell, stones.id[i], warm_draw(seed, turn, cell, stones.id[i]) + near);
+      if (stand.ch > 0 || stand.drawn !== 0 || taken_has(warm, near, cell, stones.id[i])) continue;
+      top_add(REST, limit - near, cell, stones.id[i], warm_draw(seed, turn, cell, stones.id[i]) + away);
     }
   }
-  for (let cell_index = 0; cell_index < MAP_CELLS; cell_index++) piece_warm_clear(game_place(game, cell_index).piece);
-  for (let i = 0; i < warm.count; i++) piece_warm_add(game_place(game, warm.cell[i]).piece, warm.id[i]);
+}
+
+// The warm stones of a choice, left in `warm` (warm_new), none written: WARM_NEAREST of them in the nearest fresh place of a set-out
+// (warm.land < 0), then, among the stones of the reach in the order of the draw plus WARM_NEAR times the cell's distance from the start,
+// the first of the rest, WARM_MIN + hash(seed, 'warmN', turn) % (WARM_MAX - WARM_MIN + 1) in all. The order key is the draw plus the
+// distance times 2^30 (a quarter of 2^32): the reference's float sum has no rounding in it, so the same order. A land crossed into has no
+// flag in it to walk from: its choice is the draw's order alone. Returns how many were chosen.
+export function warm_pick(game, world, warm, reach) {
+  const turn = reach.turn + (warm.land + 1) * LAND_TURN;
+  warm.count = 0;
+  if (warm.land < 0) near_choose(game, world, warm, reach);
+  draw_choose(game, world, warm, reach, WARM_MIN + (dice_draw_isi(world.realm.seed, 'warmN', turn) % (WARM_MAX - WARM_MIN + 1)));
+  for (let i = 0; i < REST.count; i++) top_append(warm, REST.cell[i], REST.id[i], REST.key[i]);
   return warm.count;
 }
+
+// Is the stone one of the first `near` of the choice?
+function taken_has(warm, near, cell, id) {
+  for (let i = 0; i < near; i++) if (warm.cell[i] === cell && warm.id[i] === id) return 1;
+  return 0;
+}
+
+// The choice into each place's warm list: every place's list is made empty, then the stones of `warm` put in.
+function warm_write(game, warm) {
+  for (let cell_index = 0; cell_index < MAP_CELLS; cell_index++) piece_warm_clear(game_place(game, cell_index).piece);
+  for (let i = 0; i < warm.count; i++) piece_warm_add(game_place(game, warm.cell[i]).piece, warm.id[i]);
+}
+
+// The warm stones of the expedition the game is on (the reference's chooseWarm): picked and written into the places' lists.
+export function warm_choose(game, world, warm) {
+  warm_pick(game, world, warm, warm_reach_of(game, GAME_REACH));
+  warm_write(game, warm);
+  return warm.count;
+}
+
+const GAME_REACH = warm_reach_new();
 
 // ---------------------------------------------------------------- the sun's one stone
 
 // The doubled walk from stone (x, y) of the place of `cell` to the nearest way in: a place other than the start has the door of the side
 // toward the start on each axis it differs on; the start's own has the place's bottom door. Doubled so the half tiles of the reference's
 // `lay.w / 2` stay whole numbers.
-function door_dist2(game, world, cell, x, y) {
-  const stones = world.stones;
+function door_dist2(stones, cell, x, y, start) {
   const pw = stones.w[cell];
   const ph = stones.h[cell];
-  const dx = Math.sign((cell % MAP_W) - (game.start_cell % MAP_W));
-  const dy = Math.sign(((cell / MAP_W) | 0) - ((game.start_cell / MAP_W) | 0));
+  const dx = Math.sign((cell % MAP_W) - (start % MAP_W));
+  const dy = Math.sign(((cell / MAP_W) | 0) - ((start / MAP_W) | 0));
   let best = 1 << 20;
   const x2 = 2 * x;
   const y2 = 2 * y;
-  if (cell === game.start_cell) best = Math.abs(x2 - pw) + Math.abs(y2 - 2 * (ph - 3));
+  if (cell === start) best = Math.abs(x2 - pw) + Math.abs(y2 - 2 * (ph - 3));
   if (dx !== 0) best = Math.min(best, Math.abs(x2 - 2 * (dx > 0 ? 0 : pw - 1)) + Math.abs(y2 - ph));
   if (dy !== 0) best = Math.min(best, Math.abs(x2 - pw) + Math.abs(y2 - 2 * (dy > 0 ? 0 : ph - 1)));
   return best;
@@ -206,37 +326,45 @@ function sun_warms(game, world, cell, id) {
   else piece_warm_add(game_place(game, cell).piece, id);
 }
 
-// Energy never stalls: with no stone of the reach giving anything, the sun warms the one nearest a way in (the reference's
-// ensureCharge), and says which in warm.sun_cell and warm.sun_id. Returns 1 when it warmed one, else 0.
-export function warm_ensure(game, world, warm) {
+// Energy never stalls: with no stone of the reach giving anything (the choice in `warm` counts, so does a storm charge; with `lists` 1 a
+// stone warm by its place's list or the sun this turn too), the sun warms the one nearest a way in (the reference's ensureCharge). Says
+// which in warm.sun_cell and warm.sun_id (-1 for none); writes nothing.
+export function warm_sun(game, world, warm, reach, lists) {
   const stones = world.stones;
-  const pick = { have: 0, key: 0, cell: -1, id: 0 };
+  const pick = { have: warm.count, key: 0, cell: -1, id: 0, start: reach.start, turn: reach.turn, lists };
   const fit = { from: 0, to: 0 };
-  for (let k = 0; k < game.named_n; k++) {
-    const cell = game.named[k];
+  for (let k = 0; k < reach.count; k++) {
+    const cell = reach.cells[k];
     if (!cell_in_reach(world.realm, cell) || stones.has[cell] === 0) continue;
-    stones_fit_range(game, world, cell, fit);
+    stones_fit_range(world, cell, reach.start, reach.range, fit);
     sun_place(game, world, cell, fit, pick);
   }
   if (pick.have > 0) pick.cell = -1;
   warm.sun_cell = pick.cell;
   warm.sun_id = pick.id;
-  if (pick.cell < 0) return 0;
-  sun_warms(game, world, pick.cell, pick.id);
+}
+
+// The sun warms its stone, if the choice found one. Returns 1 when it warmed one, else 0.
+export function warm_ensure(game, world, warm) {
+  warm_sun(game, world, warm, warm_reach_of(game, GAME_REACH), 1);
+  if (warm.sun_cell < 0) return 0;
+  sun_warms(game, world, warm.sun_cell, warm.sun_id);
   return 1;
 }
 
 // The stones of one place of the reach (fit: its range of the stones): the ones that give are counted wherever they lie, and the nearest
-// a way in is the sun's stone unless he entered the place on the last expedition (awayFromLast :1698). pick: { have, key, cell, id }.
+// a way in is the sun's stone unless he entered the place on the last expedition (awayFromLast :1698). pick: { have, key, cell, id, start,
+// turn, lists } (start: the flag's place; lists: 1 where the places' warm lists count as giving).
 function sun_place(game, world, cell, fit, pick) {
-  const stand = { ch: 0, drawn: 0 };
+  const stand = { ch: 0, drawn: 0, turn: pick.turn };
   const stones = world.stones;
-  const distance = cell_dist(cell, game.start_cell);
+  const distance = cell_dist(cell, pick.start);
   const away = game_place(game, cell).last_in === 0;
   for (let i = fit.from; i < fit.to; i++) {
-    pick.have += stone_gives(game, world, cell, i, stand);
+    if (pick.lists === 1) pick.have += stone_gives(game, world, cell, i, stand);
+    else { stone_stand(game, world, cell, i, stand); pick.have += stand.ch > 0 ? 1 : 0; }
     if (!away) continue;
-    const door = door_dist2(game, world, cell, stones.x[i], stones.y[i]);
+    const door = door_dist2(stones, cell, stones.x[i], stones.y[i], pick.start);
     const key = sun_key(door > 24 ? 1 : 0, distance, door, cell);
     if (pick.cell < 0 || key < pick.key) { pick.cell = cell; pick.id = stones.id[i]; pick.key = key; }
   }

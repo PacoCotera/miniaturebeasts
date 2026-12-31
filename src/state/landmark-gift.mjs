@@ -10,7 +10,7 @@ const RANGE = { from: 0, to: 0 };
 export function split_stone(game, world, cell) {
   const stones = world.stones;
   if (stones.has[cell] === 0) return -1;
-  stones_fit_range(game, world, cell, RANGE);
+  stones_fit_range(world, cell, game.start_cell, game.range, RANGE);
   let best = -1;
   let near = LANDMARK_STONE_NEAR + 1;
   for (let i = RANGE.from; i < RANGE.to; i++) {

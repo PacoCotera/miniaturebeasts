@@ -6,22 +6,25 @@
 import { DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { edge_landing, walk_check, walk_stands } from '../state/edge.mjs';
-import { realm_neighbour, realm_crossable, realm_in_range } from '../state/realm.mjs';
+import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 
 const TILES = PLACE_MAX_W * PLACE_MAX_H;
+const CLOSED = -2;   // a place the search leaves out: not in reach, or not held
+const OPEN = -1;   // a place it may reach and has not
 const WAITING = 1;   // a tile that joins and has not been looked back from
 const LOOKED = 2;   // a tile that joins and has been
 const pool = new Array(MAP_CELLS).fill(null);   // the scratch of each place (by slot)
 const joined = new Array(MAP_CELLS).fill(null);   // the same for the places in reach: not 0 where the tile joins the flag's place
-const dirty = new Array(MAP_CELLS).fill(0);   // the places that hold a waiting tile
+const dirty = new Array(MAP_CELLS).fill(0);   // the places that hold a waiting tile: 1 to look back from in this wave, 2 in the next
 const stack = new Array(TILES).fill(0);   // the tiles of the place being looked back from, y * 256 + x
 const height = [0];   // how many the stack holds
+const places = new Array(MAP_CELLS).fill(CLOSED);   // by place: how many places a walk back to the flag's crosses (0 for the flag's)
 
 // A cell he can stand in: in reach and held. The map's arrows take him into a cell of water too, and a step across a side asks the cell
 // it steps into to be land.
-function open_cell(game, world, cell) {
-  return cell >= 0 && realm_in_range(game, cell) && world_slot(world, cell) >= 0;
+function open_cell(cell) {
+  return cell >= 0 && places[cell] !== CLOSED;
 }
 
 // A coordinate one step off a place of `size` tiles, brought onto the far side of a place of `other` tiles; one on the place stays.
@@ -43,13 +46,19 @@ function look_inside(world, here, dir) {
   height[0] += 1;
 }
 
+// The place `from` holds a tile that waits: it is looked back from in the next wave, one place further from the flag's than `slot`.
+function place_waits(from, slot) {
+  if (dirty[from] === 0) dirty[from] = 2;
+  if (places[from] === OPEN) places[from] = places[slot] + 1;
+}
+
 // The same across the side: the step toward dir from the place on the other side, into land, lands on tile `here`; the tile it comes
 // from joins, waiting, and its place is dirty.
-function look_across(game, world, here, dir) {
+function look_across(world, here, dir) {
   const slot = here >> 16;
   const lv = world.lv[slot];
   const from = realm_neighbour(slot, dir ^ 1);
-  if (!open_cell(game, world, from) || !realm_crossable(world.realm, slot)) return;
+  if (!open_cell(from) || !realm_crossable(world.realm, slot)) return;
   const across = world.lv[from];
   const from_x = wrap((here & 255) - DIR_DX[dir], lv.grid.width, across.grid.width);
   const from_y = wrap(((here >> 8) & 255) - DIR_DY[dir], lv.grid.height, across.grid.height);
@@ -57,11 +66,11 @@ function look_across(game, world, here, dir) {
   if (!walk_stands(across, from_x, from_y) || walk_check(across, from_x, from_y, dir) !== WHY_EDGE) return;
   if (edge_landing(across, lv, dir, from_y * 256 + from_x) !== (here & 65535)) return;
   joined[from][from_y * across.grid.width + from_x] = WAITING;
-  dirty[from] = 1;
+  place_waits(from, slot);
 }
 
 // Look back from every waiting tile of place `slot`, and from each tile that brings in, inside the place.
-function look_back(game, world, slot) {
+function look_back(world, slot) {
   const set = joined[slot];
   const width = world.lv[slot].grid.width;
   height[0] = 0;
@@ -79,43 +88,60 @@ function look_back(game, world, slot) {
       const onto_x = (here & 255) - DIR_DX[dir];
       const onto_y = ((here >> 8) & 255) - DIR_DY[dir];
       if (onto_x >= 0 && onto_y >= 0 && onto_x < lv.grid.width && onto_y < lv.grid.height) look_inside(world, here, dir);
-      else look_across(game, world, here, dir);
+      else look_across(world, here, dir);
     }
   }
 }
 
 // Make the sets of the places in reach empty (null for the others) and put in, waiting, the tiles of the flag's own place he can stand on.
-function joined_start(game, world) {
+function joined_start(world, start, range) {
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     joined[cell] = null;
     dirty[cell] = 0;
-    if (!open_cell(game, world, cell)) continue;
+    places[cell] = CLOSED;
+    if (realm_cheb(cell, start) > range || world_slot(world, cell) < 0) continue;
     if (pool[cell] === null) pool[cell] = new Uint8Array(TILES);
     joined[cell] = pool[cell].fill(0);
+    places[cell] = OPEN;
   }
-  const flag = joined[game.start_cell];
+  const flag = joined[start];
   if (flag === null) return;
-  const lv = world.lv[game.start_cell];
+  const lv = world.lv[start];
   for (let y = 0; y < lv.grid.height; y++) {
     for (let x = 0; x < lv.grid.width; x++) if (walk_stands(lv, x, y)) flag[y * lv.grid.width + x] = WAITING;
   }
-  dirty[game.start_cell] = 1;
+  dirty[start] = 2;
+  places[start] = 0;
+}
+
+// The search, wave after wave: each wave looks back from the places that hold a waiting tile, and the places it newly reaches are the next
+// wave's, one place further from the flag's.
+function joined_run(world, start, range) {
+  joined_start(world, start, range);
+  // backwards: each tile a step lands on takes the tile the step came from, place after place while one holds a waiting tile
+  for (let again = 1; again === 1;) {
+    again = 0;
+    for (let cell = 0; cell < MAP_CELLS; cell++) if (dirty[cell] === 2) { dirty[cell] = 1; again = 1; }
+    for (let cell = 0; cell < MAP_CELLS; cell++) {
+      if (dirty[cell] !== 1) continue;
+      dirty[cell] = 0;
+      look_back(world, cell);
+    }
+  }
 }
 
 // The tiles that join the flag's place, as one array per place (by slot, indexed y * width + x, not 0 where the tile joins) for the places
 // in reach; a place out of reach or not held has null. Every tile he can stand on in the flag's own place joins. The arrays are scratch:
 // they hold until the next call.
 export function joined_tiles(game, world) {
-  joined_start(game, world);
-  // backwards: each tile a step lands on takes the tile the step came from, place after place while one holds a waiting tile
-  for (let again = 1; again === 1;) {
-    again = 0;
-    for (let cell = 0; cell < MAP_CELLS; cell++) {
-      if (dirty[cell] === 0) continue;
-      dirty[cell] = 0;
-      look_back(game, world, cell);
-      again = 1;
-    }
-  }
+  joined_run(world, game.start_cell, game.range);
   return joined;
+}
+
+// How many places a walk crosses to come from each place of the reach of `start` (within `range`) to the flag's place: the fewest, by the
+// same walk as joined_tiles (the flag's own place 0), -1 for a place no walk leads back from, one not held or out of the reach. By place
+// (realm cell); the array is scratch and holds until the next call of this or joined_tiles.
+export function joined_places(world, start, range) {
+  joined_run(world, start, range);
+  return places;
 }

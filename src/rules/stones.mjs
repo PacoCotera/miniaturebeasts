@@ -19,9 +19,13 @@ import { piece_set_ch, piece_set_wt, piece_set_wseen, stone_charge, stone_warm, 
 import { seen_is_seen } from './seen.mjs';
 import { marks_on_screen } from './marks.mjs';
 import { hold_mat_add } from './hold.mjs';
-import { warm_new, warm_choose, warm_ensure } from './stones-warm.mjs';
+import { warm_new, warm_choose, warm_ensure, warm_pick, warm_sun, warm_reach_new, stones_charged } from './stones-warm.mjs';
+import { reach_of, REACH_CELLS } from '../state/reach.mjs';
+import { ring_range } from '../state/ring.mjs';
+import { world_slot } from '../state/world.mjs';
+import { SIGN_BOLT, SIGN_WARM } from '../data/map.mjs';
 
-// What the stone at place `slot` gives now: its storm charge, else 1 when it is warm, else 0 (the reference's stoneCharge).
+// What the stone at place `slot` gives now: its storm charge, else WARM_PULL when it is warm, else 0 (the reference's stoneCharge).
 function stones_pull(game, lv, slot) {
   return stone_pull(lv, game_here(game).piece, { slot, id: lv.feat_id[slot], cave: lv.ground === GROUND_CAVE ? 1 : 0 }, game.trip.turn);
 }
@@ -181,6 +185,34 @@ export function stones_set_out(game, world) {
   const warm = warm_new();
   warm_choose(game, world, warm);
   warm_ensure(game, world, warm);
+}
+
+const START_WARM = warm_new();
+const START_REACH = warm_reach_new();
+
+// What the set-out from `cell` will light, ahead of it, for the start map: the SIGN_* bits by realm cell into `out` (a Uint8Array of
+// MAP_CELLS), SIGN_BOLT in a place of the reach with a charged stone, else SIGN_WARM in one with a warm stone of the choice (or the sun's).
+// The same choice as stones_set_out makes from the same state (warm_pick and warm_sun, the reach and range the set-out takes), written to
+// no place: the set-out takes the stones it shows. `turn` is the world turn the set-out will be made in (the next one when a night passes
+// first); the night's own storm charges are not known and not shown.
+export function stones_start_signs(game, world, cell, turn, out) {
+  out.fill(0);
+  if (cell < 0 || world_slot(world, cell) < 0) return;
+  const range = ring_range(game, game.dock.tier);
+  START_REACH.start = cell;
+  START_REACH.range = range;
+  START_REACH.turn = turn;
+  START_REACH.cells = REACH_CELLS;
+  START_REACH.count = reach_of(world.realm, cell, range);
+  const warm = START_WARM;
+  warm.land = -1;
+  warm_pick(game, world, warm, START_REACH);
+  warm_sun(game, world, warm, START_REACH, 0);
+  for (let i = 0; i < warm.count; i++) out[warm.cell[i]] = SIGN_WARM;
+  if (warm.sun_cell >= 0) out[warm.sun_cell] = SIGN_WARM;
+  for (let k = 0; k < START_REACH.count; k++) {
+    if (stones_charged(game, world, START_REACH.cells[k], cell, range) === 1) out[START_REACH.cells[k]] = SIGN_BOLT;
+  }
 }
 
 // He crosses into a land new to the expedition (rules/expedition.mjs, its reach named from where he came in): its warm stones are chosen

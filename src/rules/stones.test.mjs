@@ -78,11 +78,11 @@ test('a hold at its most of Energy refuses, spends nothing and does not draw the
   assert.equal(game_here(g).piece.ch[0], -1);
 });
 
-test('a warm stone gives 1 and no charge is kept', () => {
+test('a warm stone gives 2 and no charge is kept', () => {
   const { g, lv } = field();
   piece_set_ws(game_here(g).piece, 1, g.trip.turn);
   assert.equal(stones_confirm(g, lv, 1), 1);
-  assert.equal(g.hold.mat[MAT_E], 1);
+  assert.equal(g.hold.mat[MAT_E], 2);
   assert.equal(game_here(g).piece.ch[1], -1);
   assert.equal(game_here(g).piece.wt[1], g.trip.turn);
 });

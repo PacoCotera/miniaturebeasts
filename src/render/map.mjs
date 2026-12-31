@@ -7,8 +7,9 @@
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import {
   MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPWAY_PITCH, MAPWAY_ARROW_CLEAR, WAY_BEARING_N, WAY_BEARING_E, WAY_BEARING_S, WAY_BEARING_W,
-  MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF,
-  MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF, MAPPIECE_MARK_20, MARK_SHAPES, MARKPICK_SLOT, MARKPICK_GAP, MARKPICK_RISE,
+  MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_BOLT_20, MAPPIECE_WARM_20, SIGN_BOLT, SIGN_WARM, MAPROW_INSET, MAPPIECE_WAY_ARROW_20,
+  MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF, MAPWHOLE_DASH_ON,
+  MAPWHOLE_DASH_OFF, MAPPIECE_MARK_20, MARK_SHAPES, MARKPICK_SLOT, MARKPICK_GAP, MARKPICK_RISE,
 } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
@@ -283,13 +284,25 @@ function pick_draw(view, loaded, pick) {
   }
 }
 
+// The bolt marks of the set-out from the cursor's place, the reach view's own pieces (the charged stone's bolt, the warm stone's hollow
+// one), each in the mark row of its place: from its bottom left corner, MAPROW_INSET in. `signs`: the SIGN_* bits by realm cell.
+function start_signs_draw(view, art, signs) {
+  for (let cell = 0; cell < signs.length; cell++) {
+    if ((signs[cell] & (SIGN_BOLT | SIGN_WARM)) === 0) continue;
+    const piece = (signs[cell] & SIGN_BOLT) !== 0 ? MAPPIECE_BOLT_20 : MAPPIECE_WARM_20;
+    const bottom = place_y(cell) + MAPFILE_TILES_H * win.scale;
+    mark_blit(view, art, piece, place_x(cell) + MAPROW_INSET, bottom - MAPROW_INSET - art.heights[piece]);
+  }
+}
+
 // The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the
 // cursor's place in an orange frame.
-function start_draw(view, loaded, game) {
+function start_draw(view, loaded, game, signs) {
   const realm = loaded.realm;
   window_whole(game.cursor, 0);
   mapland_draw(view, game, land, win);
   mapmarks_draw(view, loaded, game, win, START_MARKS);
+  if (signs !== null) start_signs_draw(view, loaded.mapart, signs);
   for (let i = 0; i < realm.start_n; i++) {
     const cell = realm.start_cell[i];
     brackets_draw(view, { x: place_x(cell), y: place_y(cell), w: MAPFILE_TILES_W, h: MAPFILE_TILES_H }, 6, realm.col_amber);
@@ -333,7 +346,7 @@ export function map_draw(view, loaded, game, ask) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);
   mapland_dark_fill(view, land, VIEW_RECT);
-  if (game.phase === PHASE_START) { start_draw(view, loaded, game); return; }
+  if (game.phase === PHASE_START) { start_draw(view, loaded, game, ask.start_signs ?? null); return; }
   const room = ask.cursor >= 0 ? MAPCARD_ROOM : 0;   // the menu's map has the card at its foot
   if (ask.size === MAP_SIZE_WHOLE) window_whole(ask.cursor >= 0 ? ask.cursor : game.cell, room); else window_reach(game, room);
   layers_draw(view, loaded, game, ask);

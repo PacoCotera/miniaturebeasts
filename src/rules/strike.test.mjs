@@ -209,9 +209,9 @@ test('the stray roll needs the warned pass, no stray waiting, plates, the level,
   assert.equal(g.strike.hit_at !== HIT_NEVER, true);
 });
 
-test('a place\'s warned strike charges its stone once (max of its charge, 3 at the peak, else 2), lifts 3 x 3, marks the cell', () => {
+test('a place\'s warned strike charges its stone once (max of its charge, 4 at the peak, else 3), lifts 3 x 3, marks the cell', () => {
   const g = stormy();
-  const lv = field([{ kind: FEAT_STONE, id: 1, x: 12, y: 10, ch: 0 }, { kind: FEAT_STONE, id: 2, x: 14, y: 10, ch: 3 }]);
+  const lv = field([{ kind: FEAT_STONE, id: 1, x: 12, y: 10, ch: 0 }, { kind: FEAT_STONE, id: 2, x: 14, y: 10, ch: 4 }]);
   acts(g, 30);
   strike_ps_set(g.strike, { cell: CELL, x: 12, y: 10, at: g.acts, peak: 1 });
   const was = game_seen_at(g, 11, 9);
@@ -221,12 +221,12 @@ test('a place\'s warned strike charges its stone once (max of its charge, 3 at t
   assert.equal(g.strike.pass_warned, 1);
   assert.equal(g.weather.marks[CELL], 1);
   const p = g.place[CELL].piece;
-  assert.equal(stone_charge(lv, p, 0), 3);
+  assert.equal(stone_charge(lv, p, 0), 4);
   assert.equal(p.struck[0], 1);
   assert.equal(game_seen_at(g, 11, 9) >= was, true);
-  strike_ps_set(g.strike, { cell: CELL, x: 14, y: 10, at: g.acts, peak: 0 });   // a stone that holds 3 keeps 3
+  strike_ps_set(g.strike, { cell: CELL, x: 14, y: 10, at: g.acts, peak: 0 });   // a stone that holds 4 keeps 4
   strike_land_place(g, lv);
-  assert.equal(stone_charge(lv, p, 1), 3);
+  assert.equal(stone_charge(lv, p, 1), 4);
   p.ch[0] = 1;
   strike_ps_set(g.strike, { cell: CELL, x: 12, y: 10, at: g.acts, peak: 1 });   // struck before on this expedition: nothing more
   strike_land_place(g, lv);
