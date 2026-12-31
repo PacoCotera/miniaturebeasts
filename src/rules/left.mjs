@@ -459,6 +459,25 @@ function line_stand(game, lv, here) {
   return best;
 }
 
+// The sides the stone line gave on the last presses, newest first, with the light spent and the place of the newest: where creatures
+// hold a passage the side flips as they shift. A side that changed on the last press and would change back on this one is not shown
+// (he is never sent back and forth): `line_turned_back` is 1 for that press. One press is one light spent; a new place or a lower
+// light (a new game) starts the memory again.
+let line_cell = -1;
+let line_spent = -1;
+let line_now = -1;
+let line_last = -1;
+let line_older = -1;
+
+function line_turned_back(game, side) {
+  if (game.cell !== line_cell || game.spent < line_spent) { line_last = -1; line_older = -1; }
+  else if (game.spent > line_spent) { line_older = line_last; line_last = line_now; }
+  line_cell = game.cell;
+  line_spent = game.spent;
+  line_now = side;
+  return line_older >= 0 && line_last !== line_older && side === line_older ? 1 : 0;
+}
+
 // The fed line (the caller has checked she is fed, it is day, the line is her bed's and the hold has room for Energy): the kind of the
 // stone it names first (LEFT_CHARGE or LEFT_WARM) with out.goal_way its side, the side of his first step round water or a wall as her
 // bed's is, else 0 and out as it was.
@@ -482,6 +501,8 @@ export function left_stone_line(out, game, lv, id) {
   const aim_x = beside ? lv.feat_x[slot] : x;
   const aim_y = beside ? lv.feat_y[slot] : y;
   const way = finds_way_of(aim_x - game.x, aim_y - game.y);
-  out.goal_way = beside ? way : left_way_round(game, lv, x, y, way);
+  const side = beside ? way : left_way_round(game, lv, x, y, way);
+  if (line_turned_back(game, side) === 1) return 0;   // the line has turned and would turn back: her bed's line holds this press
+  out.goal_way = side;
   return stones_left(game, lv, slot);
 }
