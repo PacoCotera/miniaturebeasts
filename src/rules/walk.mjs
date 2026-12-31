@@ -11,7 +11,7 @@ import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE,
   MSG_BLOCK_SCREE,
-  MSG_POD_SHUT, MSG_CASE_FULL, CHECK_NONE,
+  MSG_POD_SHUT, MSG_CASE_FULL, CHECK_NONE, CHECK_TAKE_CHARGE,
 } from '../data/codes.mjs';
 import {
   game_step_to, game_trod_put, game_set_facing, game_set_why, game_emit, game_set_msg, game_msg_clear, game_here, game_press_start,
@@ -33,6 +33,7 @@ import { partner_follow } from './partner.mjs';
 import { partner_dig_back, partner_dig_check } from './partner-dig.mjs';
 import { partner_nose_step } from './partner-nose.mjs';
 import { moment_nap_wake_at } from './moment.mjs';
+import { stones_check } from './stones.mjs';
 
 const front = front_new();
 
@@ -124,6 +125,9 @@ function walk_refused(game, lv, why, dir) {
     const msg = block_message(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
     // an earth bank his Rupar can dig is not "steep rock · no way over": the check button's words say what can be done
     if (msg === MSG_BLOCK_ROCK && partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
+    // a stone that gives Energy now (warm or charged: the foot's own test) is not "in the way": the box says what it says facing it
+    const gives = msg === MSG_BLOCK_STONE && front.kind === FRONT_STONE && stones_check(game, lv, front.slot) === CHECK_TAKE_CHARGE;
+    if (gives) { game_msg_clear(game); return; }
     game_set_msg(game, msg, msg_names(game, msg, game.x + DIR_DX[dir], game.y + DIR_DY[dir]), 0);
   } else if (why === WHY_RIM) {
     if (partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
