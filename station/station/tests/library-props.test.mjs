@@ -11,7 +11,10 @@ import { setFrames, frameIds, frameOf } from "../src/genome.mjs";
 import { currentLooks } from "../../species/framework/describe.mjs";
 import * as S from "../src/state.mjs";
 import * as Lib from "../src/library.mjs";
-import { libraryBuild as libraryBuildUnchecked, subjectOf } from "../src/views/library-props.mjs";
+import { CLIFF_KINDS } from "../../../src/data/home-kinds.mjs";
+import { LIFE_BIOME_KINDS_V3, LIFE_KINDS_PER_BIOME } from "../../../src/land/life-k.mjs";
+import { BIOME_FELLS } from "../../../src/land/biome.mjs";
+import { libraryBuild as libraryBuildUnchecked, subjectOf, LAND_KIND_IDS } from "../src/views/library-props.mjs";
 import { speciesBuild } from "../src/views/library-kind.mjs";
 import { species as speciesIntents } from "../src/intents/library.mjs";
 import { kindCardOf } from "../src/trait-crops.mjs";
@@ -67,10 +70,10 @@ test("found, met and unmet cells: the picture, the mark and the name by state; m
   for (const id of ["S02", "S03"]) { const c = cellOf(b, id); assert.equal(c.status, "found"); assert.equal(c.name, frameOf(id).species.name); assert.match(c.picture, new RegExp(`^library-cell-${id}-[0-9a-f]{8}$`)); assert.equal(c.mark, `species-mark-${id}-10`); }
   for (const id of ["S01", "S04"]) { const c = cellOf(b, id); assert.equal(c.status, "met"); assert.match(c.picture, new RegExp(`^library-cell-${id}-`)); assert.equal(c.mark, `species-mark-${id}-10`); }
   assert.deepEqual([cellOf(b, "S05").status, cellOf(b, "S05").picture], ["unmet", ""]);
-  assert.deepEqual(b.props.focus.targets.map((t) => t.id), ["cell.S01", "cell.S02", "cell.S03", "cell.S04"], "met and found only, in species order");
+  assert.deepEqual(b.props.focus.targets.filter((t) => t.enabled).map((t) => t.id), ["cell.S01", "cell.S02", "cell.S03", "cell.S04"], "met and found are the enabled targets, in species order");
   assert.equal(b.props.focus.cur, "cell.S03"); assert.equal(b.line.ok, `Open ${frameOf("S03").species.name}`); assert.equal(b.line.back, "Vivarium");
   assert.equal(build(st, { l1: "S04" }).line.ok, `Open ${frameOf("S04").species.name}`, "a met cell opens too");
-  assert.equal(build(st, { l1: "S09" }).props.focus.cur, "cell.S01", "a species that is not a target: the first target");
+  assert.equal(build(st, { l1: "S99" }).props.focus.cur, "cell.S01", "a species that is not a target: the first target");
   assert.equal(build(st, { l1: null }).props.focus.cur, "cell.S01");
   const reqOf = (id) => b.requests.find((r) => r.id === cellOf(b, id).picture);
   assert.deepEqual([reqOf("S02").kind, reqOf("S02").status, reqOf("S02").ground, reqOf("S02").size], ["librarycell", "found", "libPanel", [116, 114]]);
@@ -88,10 +91,36 @@ test("the subject: a new look, two to six spelled, seven or more drop the count,
 
 test("new this visit: a found species with looks found since the seen record glints, and the subject counts them across species; a met one never glints", () => {
   const st = world(); st.knownIds = ["S02", "S03"]; st.metIds = ["S04"]; findLooks(st, "S02", 4); findLooks(st, "S03", 2); st.libSeen = S.libSnapshot(st);
-  let b = build(st); assert.ok(b.props.regions.cells.every((c) => !c.glint)); assert.equal(b.line.subject, "");
+  let b = build(st); assert.ok(b.props.regions.cells.every((c) => !c.glint)); assert.equal(b.line.subject, "", "three lit, none new, the ring on a lit cell: no subject, the goal keeps the foot");
   findLooks(st, "S02", 2); b = build(st); assert.deepEqual(b.props.regions.cells.filter((c) => c.glint).map((c) => c.id), ["S02"]); assert.equal(b.line.subject, "two new looks");
   findLooks(st, "S03", 1); b = build(st); assert.deepEqual(b.props.regions.cells.filter((c) => c.glint).map((c) => c.id), ["S02", "S03"]); assert.equal(b.line.subject, "three new looks");
   assert.equal(cellOf(b, "S04").glint, false);
+});
+
+test("the line of the lands beyond: with the ring on a dark cell, from three lit while a land kind is dark; elsewhere the goal keeps the foot", () => {
+  const ids = frameIds(), landKinds = [...LAND_KIND_IDS], dark = ids.find((id) => !landKinds.includes(id));
+  const buildWith = (known, met, ring) => {
+    const st = world(); st.knownIds = known; st.metIds = met;
+    return build(st, ring ? { l1: ring } : {});
+  };
+  assert.equal(landKinds.length, 8, "counted from the lands' kind lists, not the tiles");
+  assert.ok(landKinds.every((id) => ids.includes(id)), "every kind of the lands has its code");
+  const fells = LIFE_BIOME_KINDS_V3.slice(BIOME_FELLS * LIFE_KINDS_PER_BIOME, (BIOME_FELLS + 1) * LIFE_KINDS_PER_BIOME);
+  assert.deepEqual([...CLIFF_KINDS], [...fells], "the Cliffs' row is the land's own fells row");
+  assert.equal(buildWith(["S02", "S03"], [], "S10").props.focus.targets.length, 2, "two lit: the ring rests on the lit cells only");
+  const three = buildWith(["S02", "S03"], ["S04"], "");
+  assert.equal(three.props.focus.targets.length, ids.length, "three lit: the ring may rest on a dark cell");
+  assert.equal(three.line.subject, "", "on a lit cell: no line, the goal keeps the middle");
+  const onDark = buildWith(["S02", "S03"], ["S04"], "S10");
+  const beyondLine = "Other kinds live beyond the Meadows";
+  assert.deepEqual([onDark.props.focus.cur, onDark.line.ok, onDark.line.subject], ["cell.S10", null, beyondLine]);
+  const darkCells = onDark.props.regions.cells.filter((cell) => cell.status === "unmet");
+  const bare = ids.slice(3).map(() => ["", "", ""]);
+  assert.deepEqual(darkCells.map((cell) => [cell.name, cell.picture, cell.face]), bare, "no kind named or pictured");
+  assert.equal(onDark.props.focus.targets.find((target) => target.id === "cell.S10").enabled, false);
+  const allLands = buildWith(landKinds, [], dark);
+  assert.equal(allLands.props.focus.targets.length, landKinds.length, "every land kind lit: the ring is back on the lit cells");
+  assert.equal(allLands.line.subject, "");
 });
 
 test("the wish's species carries the wish mark; a face chip names the species' face, faded once that mibi is released", () => {

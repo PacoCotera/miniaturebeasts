@@ -38,6 +38,7 @@ import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { plates_build } from './plates.mjs';
 import { partner_bar_name, partner_bar_show } from './partner-bar.mjs';
 import { nametag_build } from './nametag.mjs';
+import { beyond_marks_build, beyond_marks_show } from './beyond-marks.mjs';
 import { cond_line_show, cond_line_hide, cond_line_sep } from './cond-line.mjs';
 import {
   COL_INK, COL_NIGHT, COL_SLATE, COL_BONE, COL_AMBER, bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL,
@@ -181,6 +182,7 @@ export function screen_build(image, cover, hud, day, corner) {
   ui.view = lv.image_create(ui.screen);
   lv.image_set_src(ui.view, image);
   lv.obj_set_pos(ui.view, 0, BAR_H);
+  beyond_marks_build(ui.screen);   // the start map's land-beyond chips, right over the view
   // Right over the view and under the goal band, the bottom line and the message box, as the reference draws it (after the crowns, before
   // the bars); the menus and pages are built later still.
   nametag_build(ui.screen);
@@ -409,6 +411,7 @@ export function screen_show(st, land, foot, goal_on, her = -1) {
   daystrip_show(st);
   partner_bar_show(st, ui.pt_name);
   title_show(st);
+  beyond_marks_show(st);
   const band = band_show(st, goal_on);
   line_set(st, land);
   const words = type_clean(lines_message(st, land));

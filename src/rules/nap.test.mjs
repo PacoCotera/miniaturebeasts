@@ -56,6 +56,19 @@ test('a named napper is her pod for NAP_T actions, then stands on her tile again
 });
 }
 
+test('a nap pod formed in his sight is counted (a hold ends there); a napper with no pod is not', () => {
+  const play = listed(UNTUVA);
+  play.g.night.name_no[40] = UNTUVA * 256 + 1;
+  play.g.night.named[40] = 1;
+  moment_nap_start(play.g, play.lv, play.i, 0);
+  assert.equal(play.pl.pod.count, 1);
+  assert.equal(play.g.naps_made, 1);
+  const other = listed(UNTUVA);   // no name: she naps standing, no pod forms
+  moment_nap_start(other.g, other.lv, other.i, 0);
+  assert.equal(other.pl.pod.count, 0);
+  assert.equal(other.g.naps_made, 0);
+});
+
 // A record of a game that laid a meal pod beside the napper (the owner's save: Wool and her pod in the case): one mibi, never two.
 function meal_id(id) {
   return { sp: UNTUVA, idk: IDK_MEAL, ida: id, idb: 3, cell: NO_CELL, name: 0, gs: GS_NONE };

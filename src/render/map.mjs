@@ -27,6 +27,8 @@ import { TIER_RANGE } from '../data/fit.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
 const LAND_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;       // the whole land's height in pixels at that level
+export const MAP_WHOLE_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;   // and its width
+export const MAP_WHOLE_H = LAND_H;
 const RING_DOT = 4;                                      // a gold dot of the partner's ring on the start map: this wide
 const HIM_SIDE = 8;                                      // him on the whole land: a square this wide, in the frame's colours
 const DASH_REACH = { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF };
@@ -111,6 +113,17 @@ function window_reach(game, room) {
   win.y = (VIEW_H - room - shown * MAPFILE_TILES_H * win.scale) >> 1;
 }
 
+// The view's x of the whole land's left edge: the land is centred across.
+export function map_whole_left() {
+  return (VIEW_W - MAPFILE_CELLS_W * MAPFILE_TILES_W) >> 1;
+}
+
+// The view's x and y of the left and top of the place of realm cell `cell` on the whole land scrolled to realm cell `focus` (no card).
+export const map_whole_place_x = (cell) => map_whole_left() + (cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
+export const map_whole_place_y = (cell, focus) => ((cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H - map_whole_top(focus, 0);
+export const MAP_PLACE_W = MAPFILE_TILES_W;   // a place's width and height in the whole land
+export const MAP_PLACE_H = MAPFILE_TILES_H;
+
 // The window of the whole land, centred across and scrolled to the place of realm cell `focus`, with `room` left at the view's foot.
 function window_whole(focus, room) {
   win.level = WHOLE_LEVEL;
@@ -119,7 +132,7 @@ function window_whole(focus, room) {
   win.rows = MAPFILE_CELLS_H;
   win.col = 0;
   win.row = 0;
-  win.x = (VIEW_W - MAPFILE_CELLS_W * MAPFILE_TILES_W) >> 1;
+  win.x = map_whole_left();
   win.y = -map_whole_top(focus, room);
 }
 

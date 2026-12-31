@@ -8,6 +8,7 @@ import { cassettes_under } from './cassette.mjs';
 import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
+import { nap_beat_flag } from './nap-offer.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { cold_due, cold_reach } from './cold.mjs';
 import { game_here } from '../state/game.mjs';
@@ -271,6 +272,7 @@ export function status_new() {
     // 1 on the start map after the first expedition when the ring is on a place with no bolt (no charged, no warm stone): its foot says so
     start_cold: 0,
     start_signs: new Array(MAP_CELLS).fill(0),   // the start map's marks of the set-out from the cursor's place, by realm cell (SIGN_*)
+    start_beyond: [0, 0, 0, 0], start_clear: [],   // the land beyond N, S, W, E (a LANDK_ kind, 0 none) and the cells its chips keep clear
     // the reach view's bottom line: what lies in the cell he faces (map-ahead.mjs, ahead an AHEAD_ code) and whether the side to it is shut
     // (ahead_cliff is a SIDE_ code; the signs are SIGN_ bits of his own cell and the faced one; the names are the landmarks'
     // of the two cells when he has been in them, main-scene.mjs goal_fill_name)
@@ -482,7 +484,7 @@ export function status_fill(out, game, lv, world = null) {
   const card = game.cassette.card >= 0;   // a cassette's card has the box too, with what it carries
   out.msg_kind = asking ? MSG_TAKE_ASK : card ? MSG_CASSETTE_CARD : game.msg_kind;
   out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : card ? game.cassette.card : game.msg_a;
-  out.msg_b = asking || card ? 0 : game.msg_b;
+  out.msg_b = asking || card ? 0 : game.msg_b | nap_beat_flag(game, out.msg_kind);   // her nap's last beat
   out.tell_away = follow_tell_away(game, out.msg_kind);
   status_clock(out, game);
   goal_fill(out, game, lv);

@@ -12,6 +12,8 @@ import { game_new, game_set_phase, game_set_msg } from '../state/game.mjs';
 import { dock_out_new, dock_in_new, dock_set_probe, dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead, dock_trips_handed } from '../state/dock.mjs';
 import { bay_seal, trip_habit_add, trip_lm_add, trip_walk_clear } from '../state/bay.mjs';
 import { hold_pod_put_her, hold_pod_set_id, hold_set_mat } from '../state/hold.mjs';
+import { once_has } from '../state/once.mjs';
+import { ONCE_BEYOND } from '../data/once.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import {
@@ -200,6 +202,7 @@ test('the crates the Station took leave the Bay once; a record applied twice cha
   assert.equal(g.bay.pod_gs[0], 1010);
   assert.equal(g.bay.pod_n[1], 0, 'the vacated places are empty again');
   assert.deepEqual(events(g), [[EV_CRATES_TAKEN, 2, 1 + 3]]);
+  assert.equal(once_has(g.once, ONCE_BEYOND), 1, 'the first pod to reach the Station is kept');
   dock_take(g, inn);
   assert.equal(g.bay.count, 1);
   assert.deepEqual(events(g), []);

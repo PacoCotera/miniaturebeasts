@@ -72,6 +72,13 @@ export function weather_band_preview(game, seed, first, out) {
   out.heading = 0;
 }
 
+// The realm column the next set-out's band has its middle on, where the map draws its bolt; -1 for no band or one off the land.
+export function weather_band_bolt_column(game, seed, first) {
+  const anchor = band_anchor(game, first);
+  const column = band_west_edge(anchor, game.exp_n) + (BAND_W >> 1);
+  return storm_comes(game, seed) && column >= 0 && column < MAP_W ? column : -1;
+}
+
 // Does the expedition have a band: the first always does; after it a draw of its own number, with a share of STORM_SHARE. Its own stream
 // ('storm'), so the bank's draws below stay as the reference makes them.
 function storm_comes(game, seed) {
