@@ -107,6 +107,12 @@ test('the nearest unread mark seen on the screen is faced, its distance Manhatta
   game_cell_lift(g, 5, 3, 3);
   assert.equal(marks_near(g, lv, out), 1);
   assert.deepEqual([out.x, out.y, out.distance], [3, 3, 2]);
+  g.x = 3;
+  g.y = 3;
+  assert.equal(marks_near(g, lv, out), 0);   // the mark on his own tile is not one to face
+  assert.equal(marks_left(g, lv, 0), 1);   // but it still counts as one to take
+  g.x = 3;
+  g.y = 5;
   marks_confirm(g, lv, 0);
   assert.equal(marks_near(g, lv, out), 0);
   const full = field();
