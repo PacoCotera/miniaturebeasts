@@ -42,17 +42,22 @@ test("the banner, the card and the library read the time left from growAt, not a
   assert.equal(stageNote(a, st.turn, 2, 16).ms > 39 * MIN, true, "the library's stage row has the milliseconds");
 });
 
-test("the foot names the one the count waits for: the last of the two to grow up, never one already grown", () => {
+test("the foot names the young one that grows up nearest, never one already grown; after she grows up, the next", () => {
   const st = S.freshSt("w1", 3, 1_000_000); S.normalize(st); st.e = 99; st.d = 99; st.s = 99; st.firstMibi = false;
-  const [a, b] = S.seedAdults(st, "S01", 5, 2, settings).mibis; a.name = "Tita"; b.name = "Kenya";
+  const [a, b, c] = S.seedAdults(st, "S01", 5, 3, settings).mibis; a.name = "Tita"; b.name = "Kenya"; c.name = "Nina";
   const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 };
-  a.growAt = Date.now() - 40 * MIN; b.born = st.turn; delete b.grownTurn; b.growAt = Date.now() + 52 * MIN - 5000;
-  assert.equal(goalWords(S.goalKey(st, sv, settings), true, frameSpec).text, "Kenya grows up in 52 minutes", "one grown, one young: the young one");
-  for (const m of [a, b]) { m.born = st.turn; delete m.grownTurn; }
-  a.growAt = Date.now() + 80 * MIN; b.growAt = Date.now() + 20 * MIN;
-  assert.equal(goalWords(S.goalKey(st, sv, settings), true, frameSpec).text, "Tita grows up in an hour", "two young: the later one");
-  a.growAt = Date.now() + 20 * MIN; b.growAt = Date.now() + 80 * MIN;
-  assert.equal(goalWords(S.goalKey(st, sv, settings), true, frameSpec).text, "Kenya grows up in an hour");
+  const foot = () => goalWords(S.goalKey(st, sv, settings), true, frameSpec).text;
+  for (const m of [a, b, c]) { m.born = st.turn; delete m.grownTurn; }
+  a.growAt = Date.now() - 40 * MIN; b.growAt = Date.now() + 52 * MIN - 5000; c.growAt = Date.now() + 100 * MIN;
+  assert.equal(foot(), "Kenya grows up in 52 minutes", "one grown, two young: the nearer young one");
+  a.growAt = Date.now() + 30 * MIN; b.growAt = Date.now() + 60 * MIN; c.growAt = Date.now() + 90 * MIN;
+  assert.equal(foot(), "Tita grows up in 30 minutes", "three young, hatched 30 minutes apart: the earliest");
+  a.growAt = Date.now() - MIN;
+  assert.equal(foot(), "Kenya grows up in an hour", "she grew up: the next");
+  b.growAt = c.growAt = Date.now() + 45 * MIN;
+  assert.equal(foot(), "Kenya grows up in 45 minutes", "the same minute: the first in the list");
+  b.born = st.turn + 1;
+  assert.equal(foot(), "Nina grows up in 45 minutes", "the same minute: the one hatched first");
 });
 
 test("owner #165: the Companion header, out, findPod with no species reads 'Find a pod', not 'Go out with the Companion'", () => {
