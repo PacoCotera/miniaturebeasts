@@ -240,7 +240,8 @@ function can_move() {
   return dv.days > 1 || (dv.days === 1 && dv.count[0] > 1) ? 1 : 0;
 }
 
-// The record the mark is on among all the Log's records, and how many there are: [place, total]; [0, 0] when the Log is empty.
+// The record the mark is on among all the Log's records, and how many there are: [place, total]; [0, 0] when the Log is empty or the page
+// shown has no record to mark (a new day's page: its place would pass the total).
 function record_count(day) {
   let before = 0;
   let total = 0;
@@ -248,7 +249,7 @@ function record_count(day) {
     if (k < day) before += dv.count[k];
     total += dv.count[k];
   }
-  return total === 0 ? [0, 0] : [before + mark_at(day) + 1, total];
+  return total === 0 || dv.count[day] === 0 ? [0, 0] : [before + mark_at(day) + 1, total];
 }
 
 // The entry marked: the one chosen, else the first drawn.
