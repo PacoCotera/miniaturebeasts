@@ -13,7 +13,8 @@ import { partner_stay, partner_come } from './rules/partner.mjs';
 import { partner_heel, partner_away, partner_waits } from './state/partner-lights.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
-import { end_far, end_run } from './rules/end.mjs';
+import { PHASE_PLACE } from './data/expedition.mjs';
+import { end_far, end_way, end_run } from './rules/end.mjs';
 import {
   cargo_open, cargo_return, cargo_leave, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set,
   CASE_LOG, CASE_RIDING,
@@ -22,7 +23,7 @@ import {
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
-import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set } from './ui/menu.mjs';
+import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set, menu_end_way_set } from './ui/menu.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
@@ -60,6 +61,7 @@ function menu_press(game, held, action) {
 function menu_up(game, sealed) {
   const partner = partner_heel(game) + 2 * partner_away(game) + 3 * partner_waits(game);
   menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner);
+  if (game.phase === PHASE_PLACE) menu_end_way_set(end_way(game));
 }
 
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the

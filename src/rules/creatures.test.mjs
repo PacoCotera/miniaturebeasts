@@ -159,6 +159,11 @@ test('a wild Loika stops the explorer\'s step, and the box says a Loika is there
   assert.equal(g.msg_kind, MSG_BLOCK_LOIKA);
   assert.deepEqual([g.x, g.y, g.spent], [13, 24, spent]);
   assert.notEqual(MSG_BLOCK_LOIKA, MSG_NONE);
+  assert.equal(walk_block_creature({ msg_a: g.msg_a, msg_b: g.msg_b }), 'A Loika is there');
+  dock_known_add(g.dock, 0);   // once the Station knows her kind, she says what she eats, as the other kinds do
+  walk_press(g, lv, DIR_UP);
+  assert.equal(g.msg_kind, MSG_BLOCK_LOIKA);
+  assert.equal(walk_block_creature({ msg_a: g.msg_a, msg_b: g.msg_b }), 'A Loika · eats fruit');
 });
 
 const SP_UNTUVA = 2;   // WORD_SPECIES[2]
