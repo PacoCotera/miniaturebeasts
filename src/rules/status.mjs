@@ -189,13 +189,15 @@ export function goal_fill(out, game, lv = null) {
 // where she sleeps, or the last-seen line when that cannot say.
 function goal_fed_line(out, game, lv, id) {
   if (follow_told_tile(game, id) >= 0 && last_seen_fill(out, game, lv, id) === 1) return;
-  if (goal_fed_fill(out, game, id) === 0) last_seen_fill(out, game, lv, id);
+  if (goal_fed_fill(out, game, lv, id) === 0) last_seen_fill(out, game, lv, id);
 }
 
 // She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);
 // once her pod lies on the ground it points at the pod: by its tile in his own place, else by the first step the map's way-finder knows
-// toward its place, else by the compass to that place. Returns 1 when the line can say where, else 0 (the bare line, GOAL_FED with no way).
-function goal_fed_fill(out, game, id) {
+// toward its place, else by the compass to that place; in his own place the side is the first step of the walking way when water or a
+// wall lies between (the bed's side before night stays the compass: BED_* has four sides). Returns 1 when the line can say where, else 0
+// (the bare line, GOAL_FED with no way).
+function goal_fed_fill(out, game, lv, id) {
   out.goal = GOAL_FED;
   out.goal_way = LAST_NO_WAY;
   out.goal_dusk = day_is_light(game.spent) ? 0 : 1;   // dusk has started: until she sleeps (then GOAL_POD) the line says "At her bed now"
@@ -203,7 +205,9 @@ function goal_fed_fill(out, game, id) {
     out.goal = GOAL_POD;
     if (pod_at.cell === game.cell) {
       const pods = game_here(game).pod;
-      out.goal_way = finds_way_of(pods.x[pod_at.row] - game.x, pods.y[pod_at.row] - game.y);
+      const way = finds_way_of(pods.x[pod_at.row] - game.x, pods.y[pod_at.row] - game.y);
+      // round water or a wall: the walking way's first step
+      out.goal_way = !lv ? way : left_way_round(game, lv, pods.x[pod_at.row], pods.y[pod_at.row], way);
     } else {
       const next = map_way_next(game, game.cell, pod_at.cell);
       out.goal_way = way_to_cell(game, next >= 0 ? next : pod_at.cell);
