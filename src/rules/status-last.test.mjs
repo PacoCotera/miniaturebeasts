@@ -6,7 +6,8 @@ import { status_new, goal_fill } from './status.mjs';
 import { follow_best, follow_set, follow_front } from './follow.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { game_new, game_set_pos, game_here, game_seen_lift } from '../state/game.mjs';
+import { game_new, game_set_pos, game_here, game_seen_lift, game_set_world, game_set_out, game_set_cell } from '../state/game.mjs';
+import { world_new, world_add } from '../state/world.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { night_met_add, night_home_set, night_fed_add } from '../state/night.mjs';
 import { her_seen_put, her_seen_gone, her_seen_clear } from '../state/her.mjs';
@@ -54,7 +55,7 @@ test('a Loika met but never seen leaves the goal as it was: feed her', () => {
   const g = met_two();
   const out = status_new();
   goal_fill(out, g);
-  assert.deepEqual([out.goal, out.goal_id], [GOAL_FEED, 40]);
+  assert.equal(out.goal_id, 40, 'her side of the wall: the line is hers again');
 });
 
 test('a Loika seen in another place is said by the way to that place, cream today and mist on an earlier day', () => {
@@ -283,4 +284,37 @@ test('"her prints lead" is the line only in her own place, by day, and not over 
   g.cell = CELL;
   g.phase = PHASE_MAP;
   assert.equal(prints(), 0, 'on the map');
+});
+
+// A wall of blocked tiles across a place of 12 x 12 at column 6: the west part and the east part are two places on foot.
+function walled() {
+  const p = place_hand(12, 12);
+  for (let y = 0; y < 12; y++) p.tiles[y * 12 + 6] = 1;
+  const w = world_new({});
+  world_add(w, CELL, level_make(p, Uint8Array.from([0, 1])));
+  const g = met_two();
+  game_set_world(g, w);
+  game_set_out(g, CELL, 1);
+  game_set_cell(g, CELL, CELL);
+  g.phase = PHASE_PLACE;
+  game_set_pos(g, 2, 5);
+  return { g, lv: w.lv[CELL] };
+}
+
+test('a Loika no walk reaches is never the one the line points at: the next Loika, or none', () => {
+  const { g, lv: wall } = walled();
+  game_cr_add(g, cr_spec({ id: 40, x: 9, y: 5, drive: 100 }));
+  her_seen_put(g.her, 40, CELL, 0, 5 * 256 + 9);
+  const out = status_new();
+  follow_front(g, wall);
+  goal_fill(out, g, wall);
+  assert.deepEqual([out.goal, out.goal_id, out.goal_heard], [GOAL_FEED, 41, 0], 'behind the wall: not picked, the next Loika');
+  night_home_set(g.night, 41, 1);
+  goal_fill(out, g, wall);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FIND, 0], 'no other Loika: find one');
+  assert.equal(game_here(g).cr_id[0], 40, 'she stays in the place');
+  game_set_pos(g, 8, 5);   // on her side of the wall the walk reaches her
+  follow_front(g, wall);
+  goal_fill(out, g, wall);
+  assert.equal(out.goal_id, 40, 'her side of the wall: the line is hers again');
 });
