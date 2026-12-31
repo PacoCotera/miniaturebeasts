@@ -428,13 +428,13 @@ const walk_ms = (pl, i) => (flutters(pl, i) ? WILD_FLUTTER_FLEE_MS : WILD_WALK_M
 // The kinds that walk by their pictures, in the order of the rows of FOOT_WALKS (foot-walk.mjs): fx.wild_foot is 1 + the place, 0 for none.
 const FOOT_KINDS = [SP_WICKLE, SP_TULIKO];
 export const foot_row = (sp) => FOOT_KINDS.indexOf(sp) + 1;
-
-// Which frame of her row she shows while she walks (her idle frames come first), by the clock; the Wickle's and the Tuliko's is the
-// picture of her walk she is in (`pic`, foot-walk.mjs: a place in the pics of her row).
-export function walk_frame(game, i, now, pic) {
-  const pl = game_here(game), row = foot_row(pl.cr_sp[i]);
-  return row > 0 ? FOOT_WALKS[row - 1].pics[pic] : CREATURE_IDLE_FRAMES + Math.floor(now / walk_ms(pl, i)) % CREATURE_WALK_FRAMES;
+// The frame of her row she shows while she walks (her idle frames come first); pic: a Wickle's or Tuliko's picture, -1 by the clock.
+export function walk_frame_of(sp, now, pic, ms = WILD_WALK_MS) {
+  const walk = FOOT_WALKS[foot_row(sp) - 1];
+  if (walk) return walk.pics[pic >= 0 ? pic : Math.floor(now / walk.ms) % walk.pics.length];
+  return CREATURE_IDLE_FRAMES + Math.floor(now / ms) % CREATURE_WALK_FRAMES;
 }
+export const walk_frame = (game, i, now, pic) => walk_frame_of(game_here(game).cr_sp[i], now, pic, walk_ms(game_here(game), i));
 
 // A settled Peplos (calm 3 actions on an idle state, as the Tuikis's rule) holds her two settled frames, one each WILD_SETTLED_MS, still.
 // With less motion she holds the first.
