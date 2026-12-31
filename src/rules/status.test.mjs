@@ -21,6 +21,8 @@ import { loika_name } from '../data/loika-names.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT, PART_DUSK, PART_MORNING, PART_FROM } from '../data/day.mjs';
 import { fruit_add } from '../state/fruit.mjs';
+import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 import { GOAL_POD, GOAL_FRUIT, LAST_NO_WAY, MSG_TAKE_ASK } from '../data/codes.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -286,6 +288,37 @@ test('goal: her bed across a wall, by day: the line names the first step of the 
   assert.equal(line(walled, 3), 'north', 'east is the wall: the walk round starts north');
   assert.equal(line(walled, 1), 'east', 'east can still be walked: the compass');
   assert.equal(line(field(9, 5), 3), 'east', 'no wall: the compass, as before');
+});
+
+test('goal: her bed or pod round a creature: the first step named is never the tile a creature stands on; none left, the side as before', () => {
+  const p = place_hand(9, 5);
+  for (let y = 1; y < 5; y++) p.tiles[y * 9 + 4] = 1;   // a wall across column 4, open at the top row only
+  const walled = level_make(p, blocked);
+  walled.veilable.fill(0);
+  const side = (crowd) => {
+    const g = at(walled, 3, 4, DIR_UP);
+    for (const [x, y] of crowd) game_cr_add(g, cr_spec({ id: 40, x, y }));
+    night_met_add(g.night, 8, 2);
+    night_fed_add(g.night, 8);
+    her_keep_put(g.her, 8, PART_NIGHT, 4 * 256 + 7, HINT_BED);
+    her_keep_place(g.her, 8, g.cell);
+    const out = status_new();
+    status_fill(out, g, walled);
+    return lines_goal(out).split(' · ').pop();
+  };
+  assert.equal(side([]), 'north', 'nobody in the way: the first step of the walk round, as before');
+  assert.equal(side([[3, 3]]), 'west', 'a creature on that step: the way round her');
+  assert.equal(side([[3, 3], [2, 4], [3, 2]]), 'north', 'no way left round them: the side as before');
+  const g = at(walled, 3, 4, DIR_UP);
+  game_set_cell(g, 30, 30);
+  game_cr_add(g, cr_spec({ id: 40, x: 3, y: 3 }));
+  night_met_add(g.night, 8, 2);
+  night_fed_add(g.night, 8);
+  podw_put_her(game_here(g).pod, 7, 4, { ground: 0, how: 0, loika: 8, bx: 7, by: 4 });
+  const out = status_new();
+  status_fill(out, g, walled);
+  assert.equal(out.goal, GOAL_POD);
+  assert.equal(out.goal_way, WAY_W, 'her pod at night: the same');
 });
 
 test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her bed "Her bed is near", no side', () => {
