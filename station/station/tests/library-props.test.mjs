@@ -88,10 +88,21 @@ test("the subject: a new look, two to six spelled, seven or more drop the count,
 
 test("new this visit: a found species with looks found since the seen record glints, and the subject counts them across species; a met one never glints", () => {
   const st = world(); st.knownIds = ["S02", "S03"]; st.metIds = ["S04"]; findLooks(st, "S02", 4); findLooks(st, "S03", 2); st.libSeen = S.libSnapshot(st);
-  let b = build(st); assert.ok(b.props.regions.cells.every((c) => !c.glint)); assert.equal(b.line.subject, "");
+  let b = build(st); assert.ok(b.props.regions.cells.every((c) => !c.glint)); assert.equal(b.line.subject, L.strings.subjects.beyond, "three lit, none new: the line of the lands beyond");
   findLooks(st, "S02", 2); b = build(st); assert.deepEqual(b.props.regions.cells.filter((c) => c.glint).map((c) => c.id), ["S02"]); assert.equal(b.line.subject, "two new looks");
   findLooks(st, "S03", 1); b = build(st); assert.deepEqual(b.props.regions.cells.filter((c) => c.glint).map((c) => c.id), ["S02", "S03"]); assert.equal(b.line.subject, "three new looks");
   assert.equal(cellOf(b, "S04").glint, false);
+});
+
+test("the line of the lands beyond: not under three species lit, from the third on, gone once every one is lit; the dark cells stay dark", () => {
+  const ids = frameIds(), line = (known, met) => { const st = world(); st.knownIds = known; st.metIds = met; return build(st); };
+  assert.equal(line([], []).line.subject, L.strings.subjects.none);
+  assert.equal(line(["S02", "S03"], []).line.subject, "", "two lit: no line");
+  const three = line(["S02", "S03"], ["S04"]);
+  assert.equal(three.line.subject, "Other kinds live beyond the Meadows");
+  assert.deepEqual(three.props.regions.cells.filter((c) => c.status === "unmet").map((c) => [c.name, c.picture, c.face]), ids.slice(3).map(() => ["", "", ""]), "no kind named or pictured");
+  assert.equal(line(ids.slice(0, ids.length - 1), []).line.subject, L.strings.subjects.beyond, "one still dark: the line stays");
+  assert.equal(line(ids, []).line.subject, "", "every kind lit: no line");
 });
 
 test("the wish's species carries the wish mark; a face chip names the species' face, faded once that mibi is released", () => {

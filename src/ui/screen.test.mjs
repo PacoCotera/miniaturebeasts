@@ -14,6 +14,10 @@ import { type_w, type_clean } from './type.mjs';
 import { lines_message } from './lines.mjs';
 import { MSG_SIGN_WARN } from '../data/codes.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
+import { beyond_marks_show } from './beyond-marks.mjs';
+import { map_whole_left, map_whole_top } from '../render/map.mjs';
+import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
+import { LANDK_CLIFFS, LANDK_HILLS, LANDK_TALLWOOD } from '../data/map.mjs';
 
 const log = screens_fixture();
 const MSG_LINE = 20;
@@ -121,4 +125,37 @@ test('the layers the other screens are made on are all there, and a rewritten pi
   screen_view_changed();
   screen_corner_changed();
   assert.equal(log.slice(from).filter((call) => call.name === 'obj_invalidate').length, 2);
+});
+
+// The land beyond (ui/beyond-marks.mjs): a chip with the land's name at the middle of each edge that has one, clear of the cursor's place.
+function chips_shown(beyond, cursor, clear = [cursor]) {
+  const from = log.length;
+  beyond_marks_show({ ...status_new(), cell: cursor, start_beyond: beyond, start_clear: clear });
+  const calls = log.slice(from);
+  const spots = new Map(calls.filter((call) => call.name === 'obj_set_pos').map((call) => [call.args[0], call.args.slice(1)]));
+  return calls.filter((call) => call.name === 'label_set_text' && call.args[1] !== '').map((call) => ({
+    words: call.args[1], x: spots.get(call.args[0])[0], y: spots.get(call.args[0])[1],
+  }));
+}
+
+test('with no land beyond to tell of, no chip is on the screen', () => {
+  assert.deepEqual(chips_shown([0, 0, 0, 0], 100), []);
+});
+
+test('each land beyond is named on its own side with an arrow off the edge, and the others are not', () => {
+  const chips = chips_shown([LANDK_CLIFFS, 0, LANDK_HILLS, LANDK_TALLWOOD], 100);
+  assert.deepEqual(chips.map((chip) => chip.words), ['▲ the Cliffs', '◀ the Hills', 'the Tallwood ▶']);
+  const left = map_whole_left();
+  const north_middle = chips[0].x + (type_w('▲ the Cliffs', 0) + 12) / 2;
+  assert.ok(Math.abs(north_middle - (left + 192)) <= MAPFILE_TILES_W, 'north: along the middle of the edge');
+  assert.ok(chips[1].x < left + 20 && chips[2].x > left + 384 - 170, 'west and east stand at their own edge');
+});
+
+test('a chip keeps off the cursor’s place and the start places, sliding along its edge', () => {
+  const middle = 8 + 16 * 0;                       // the north edge's middle place
+  const chips = chips_shown([LANDK_CLIFFS, 0, 0, 0], middle);
+  const top = -map_whole_top(middle, 0);
+  const width = type_w('▲ the Cliffs', 0) + 12;
+  const place = { x: map_whole_left() + 8 * MAPFILE_TILES_W, y: top, w: MAPFILE_TILES_W, h: MAPFILE_TILES_H };
+  assert.ok(chips[0].x + width <= place.x || chips[0].x >= place.x + place.w, 'it does not stand over the cursor’s place');
 });

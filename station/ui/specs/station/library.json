@@ -61,8 +61,8 @@
    "_note": "the copywriter's words",
    "readout": "All species",
    "open": "Open {species}",
-   "subjects": { "one": "a new look", "few": "{n} new looks", "many": "new looks", "none": "no species seen yet" },
-   "subjectsNote": "n is the looks new this visit across every species: one is \"a new look\"; two to six spell n (words.mjs); seven or more drop the count; none is empty; with no species met the subject is strings.subjects.none",
+   "subjects": { "one": "a new look", "few": "{n} new looks", "many": "new looks", "none": "no species seen yet", "beyond": "Other kinds live beyond the Meadows" },
+   "subjectsNote": "n is the looks new this visit across every species: one is \"a new look\"; two to six spell n (words.mjs); seven or more drop the count; none is empty; with no species met the subject is strings.subjects.none; with no new look and at least three species lit but not all, it is strings.subjects.beyond (the lead 2026-12-31: other kinds live in other lands)",
    "back": "Vivarium"
   }
  },

@@ -3,6 +3,10 @@
 // Run: node --test src/rules/map.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { beyond_fill } from './beyond.mjs';
+import { own_marks_put } from '../state/own-marks.mjs';
+import { SET_SEEDS } from '../data/sets.mjs';
+import { LANDK_CLIFFS, LANDK_HILLS, LANDK_TALLWOOD } from '../data/map.mjs';
 import { map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
 import { edge_side_open } from '../state/edge.mjs';
 import { weather_bank_set } from '../state/weather.mjs';
@@ -332,4 +336,36 @@ test('every step clears the last press\'s events and words first', () => {
   assert.equal(g.cell, 101);
   assert.equal(g.ev_count, 1, 'a step that goes makes no refused event');
   assert.equal(g.ev_kind[0], EV_MAP_STEP);
+});
+
+// The land beyond (rules/beyond.mjs): the start map names a baked land beyond a side once a pod is home, and no other side.
+test('the start map tells of each baked land beyond the Meadows once his first pod is home, and of no other', () => {
+  const game = game_new();
+  const out = { start_beyond: [9, 9, 9, 9], start_clear: [] };
+  const sides = () => out.start_beyond.map((kind) => kind > 0);
+  const realm = (at) => ({ seed: SET_SEEDS[at], start_n: 1, start_cell: [7] });
+  beyond_fill(out, game, realm(5));
+  assert.deepEqual(out.start_beyond, [0, 0, 0, 0], 'no pod is home: the map is as it was');
+  game.dock.mibi_n = 1;
+  beyond_fill(out, game, realm(5));   // all four sides baked
+  assert.ok(out.start_beyond.every((kind) => kind >= LANDK_CLIFFS && kind <= LANDK_TALLWOOD), 'a name for each of the four sides');
+  assert.ok(new Set(out.start_beyond).size > 1, 'the lands differ by side');
+  beyond_fill(out, game, realm(4));   // its east side is not baked yet
+  assert.deepEqual(sides(), [true, true, true, false]);
+  beyond_fill(out, game, realm(0));   // its south side is not baked yet
+  assert.deepEqual(sides(), [true, false, true, true]);
+  game.phase = PHASE_MAP;
+  beyond_fill(out, game, realm(5));
+  assert.deepEqual(out.start_beyond, [0, 0, 0, 0], 'only the start map tells');
+});
+
+test('the chips keep clear of the start places, the cursor, the flag and his own marks', () => {
+  const game = game_new();
+  game.dock.mibi_n = 1;
+  game_set_cursor(game, 40);
+  game.last_start = 41;
+  own_marks_put(game.own_marks, 42, 3, 3, 0);
+  const out = { start_beyond: [0, 0, 0, 0], start_clear: [] };
+  beyond_fill(out, game, { seed: SET_SEEDS[5], start_n: 2, start_cell: [7, 9] });
+  assert.deepEqual([...out.start_clear].sort((a, b) => a - b), [7, 9, 40, 41, 42]);
 });

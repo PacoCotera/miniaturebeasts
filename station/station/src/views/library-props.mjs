@@ -17,15 +17,18 @@ import { createMeasure, measureRole, clipTo, wrapCount } from "../../../ui/specs
 import { lineageOf, targetsOf, resolveOf, fitsClose, farGeometry, camAt, camFromOffset, panSteps, slotsOf, overviewBox, nameBelow, compareLooks, pathBetween, canCompare } from "../lineage.mjs";
 import { bodyColour } from "../lineage-pictures.mjs";
 
-// The subject of Level 1 (strings.subjects): n looks new this visit, across every species. One is "a new look"; two to six spell n; seven or more drop the count; none is empty; no species met is its own line.
-export function subjectOf(strings, n, anyMet) {
+// The subject of Level 1 (strings.subjects): n looks new this visit, across every species. One is "a new look"; two to six spell n; seven or more drop the count; none new is empty, or the line of the lands beyond
+// (`beyond`: three species or more are lit and not all); no species met is its own line.
+export function subjectOf(strings, n, anyMet, beyond = false) {
   if (!anyMet) return strings.subjects.none;
-  if (n <= 0) return "";
+  if (n <= 0) return beyond ? strings.subjects.beyond : "";
   if (n === 1) return strings.subjects.one;
   return n <= 6 ? fill(strings.subjects.few, { n: spell(n) }) : strings.subjects.many;
 }
 // The cell picture's id: library-cell-{SNN}-{digest}, the digest of what it draws (the status, the found looks in the order found and the sealed chapters still shut).
 const cellPicture = (id, status, found, shut) => `library-cell-${id}-${keyToken(JSON.stringify([status, status === "found" ? Object.keys(found).sort().map((t) => [t, found[t]]) : [], status === "found" ? shut : []]))}`;
+
+const BEYOND_FROM = 3;   // species lit (met or found) before Level 1 says other kinds live beyond the Meadows
 
 export function libraryBuild(m, spec, frame) {
   const { st, settings, ui } = m, L = spec.l1, requests = [], later = [], req = collector(requests, true), slot = slotOf(req, "its master (library.json l1)"), made = m.ready ?? (() => true);
@@ -49,7 +52,7 @@ export function libraryBuild(m, spec, frame) {
   const targets = cells.filter((c) => c.status !== "unmet").map((c) => ({ id: "cell." + c.id, group: "cell", enabled: true }));
   const want = ui?.l1 ? "cell." + ui.l1 : null, cur = targets.some((t) => t.id === want) ? want : targets[0]?.id ?? "";
   const on = cur ? cells.find((c) => "cell." + c.id === cur) : null, Sg = L.strings;
-  const line = { ok: on ? fill(Sg.open, { species: on.name }) : null, subject: subjectOf(Sg, fresh, targets.length > 0), back: Sg.back, need: null };
+  const line = { ok: on ? fill(Sg.open, { species: on.name }) : null, subject: subjectOf(Sg, fresh, targets.length > 0, targets.length >= BEYOND_FROM && targets.length < ids.length), back: Sg.back, need: null };
   return { props: { state: L.initial, regions: { stage: { picture: [ground] }, cells }, focus: { cur, targets } }, line, top: { readout: { text: Sg.readout, mark: null } }, requests, later };
 }
 // A Library face request (library.json faces): the mibi's face at a size, faded when released; the stage is the one its portrait was made at, else its stage now (the art director, F4: the id names the mibi and the size).

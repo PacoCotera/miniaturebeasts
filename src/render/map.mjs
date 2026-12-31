@@ -111,6 +111,11 @@ function window_reach(game, room) {
   win.y = (VIEW_H - room - shown * MAPFILE_TILES_H * win.scale) >> 1;
 }
 
+// The view's x of the whole land's left edge: the land is centred across.
+export function map_whole_left() {
+  return (VIEW_W - MAPFILE_CELLS_W * MAPFILE_TILES_W) >> 1;
+}
+
 // The window of the whole land, centred across and scrolled to the place of realm cell `focus`, with `room` left at the view's foot.
 function window_whole(focus, room) {
   win.level = WHOLE_LEVEL;
@@ -119,7 +124,7 @@ function window_whole(focus, room) {
   win.rows = MAPFILE_CELLS_H;
   win.col = 0;
   win.row = 0;
-  win.x = (VIEW_W - MAPFILE_CELLS_W * MAPFILE_TILES_W) >> 1;
+  win.x = map_whole_left();
   win.y = -map_whole_top(focus, room);
 }
 
