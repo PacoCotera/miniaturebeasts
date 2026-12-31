@@ -1,7 +1,7 @@
 // Which places a game needs in hand, so the page can fetch them before a walk comes to them. Pure: it reads the game's state, the realm's
 // facts and the seed's manifest; it fetches and adds nothing (main-load.mjs does, platform/browser.mjs reads the files). A cell the seed's
 // manifest does not list is a cell the reference makes no place of: it is never wanted.
-import { MAP_CELLS, MAP_W, MAP_H, PHASE_START } from '../data/expedition.mjs';
+import { MAP_CELLS, MAP_W, MAP_H, PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
 import { realm_cheb, realm_revealed_start } from '../state/realm.mjs';
 
 // (cr_cell is not here: it lists where the realm's wild Loikas live, in cells he has never been to; a place's Loikas are
@@ -27,7 +27,18 @@ export function land_need(game, realm, has, sides) {
   }
   want(has, game.cell, out);
   want_round(game, has, sides, out);
+  if (game.phase === PHASE_MAP && sides !== 1) want_reach(game, has, out);
   return out;
+}
+
+// On the reach view, every place the Probe's reach covers: Go in lands on a tile with a walk back that may run through any of them.
+function want_reach(game, has, out) {
+  if (game.start_cell < 0) return;
+  const x = game.start_cell % MAP_W;
+  const y = (game.start_cell / MAP_W) | 0;
+  for (let ny = Math.max(0, y - game.range); ny <= Math.min(MAP_H - 1, y + game.range); ny++) {
+    for (let nx = Math.max(0, x - game.range); nx <= Math.min(MAP_W - 1, x + game.range); nx++) want(has, ny * MAP_W + nx, out);
+  }
 }
 
 // The cells round the one he stands in that the Probe's reach covers (every one when no start is set); with `sides`
