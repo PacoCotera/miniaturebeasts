@@ -6,7 +6,7 @@ import { idle_way_of, idle_face_of } from './idle-way.mjs';
 import { idle_way } from './idle.mjs';
 import { finds_action } from './finds.mjs';
 import { press_action } from './press.mjs';
-import { game_new, game_set_pos, game_set_cell, game_set_facing, game_set_carry, game_here, game_light_spend } from '../state/game.mjs';
+import { game_new, game_set_world, game_set_pos, game_set_cell, game_set_facing, game_set_carry, game_here, game_light_spend } from '../state/game.mjs';
 import { podw_put, podw_put_her, hold_pod_put_her } from '../state/hold.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { game_cr_move, game_cr_hide, game_cr_state } from '../state/creature-turn.mjs';
@@ -18,8 +18,12 @@ import { level_make } from '../store/level.mjs';
 import { HOW_SLAB, HOLD_PODS } from '../data/hold.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
-import { COST_WAIT, PART_FROM, PART_NIGHT } from '../data/day.mjs';
-import { CHECK_FACE_MARK } from '../data/codes.mjs';
+import { COST_WAIT, PART_FROM, PART_NIGHT, PART_MIDDAY } from '../data/day.mjs';
+import { CHECK_FACE_MARK, CHECK_KEEP, CHECK_READ_PRINTS } from '../data/codes.mjs';
+import { set_build } from '../store/set.mjs';
+import { set_files } from '../../parity/set-files.mjs';
+import { expedition_start, expedition_press } from './expedition.mjs';
+import { night_met_add } from '../state/night.mjs';
 import { ACT_CONFIRM, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_PRESS_TREE, MSG_PRESS_BUMP, CHECK_NEEDS_TULIKO, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, T_DEEP, T_SCREE,
@@ -216,4 +220,52 @@ test('fruit in the hand with a creature on the faced tile: "Put down the fruit",
   const s = creature_scene(AZKON);
   game_set_carry(s.g, 1);
   assert.equal(finds_action(s.g, s.lv), CHECK_PUT_DOWN);
+});
+
+test('a creature that plays in view does not take the press from her pod: at night the foot offers to face her, Case holding a pod or empty; by day it keeps it', () => {
+  const lv = field(9, 9);
+  for (const held of [1, 0]) {
+    const g = game_new();
+    game_set_pos(g, 4, 4);
+    game_set_facing(g, DIR_UP);
+    lv.veilable.fill(0);
+    if (held) hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+    podw_put_her(game_here(g).pod, 4, 7, { ground: 0, how: 0, loika: 8, bx: 4, by: 7 });
+    game_here(g).cr_hab[game_cr_add(g, cr_spec({ id: 3, x: 6, y: 3, sp: 0, st: ST_IDLE }))] = 1;
+    game_light_spend(g, PART_FROM[2]);
+    assert.equal(finds_action(g, lv), CHECK_KEEP);   // midday: as main, the creature that plays has the press
+    game_light_spend(g, PART_FROM[PART_NIGHT] - PART_FROM[2]);
+    assert.equal(finds_action(g, lv), CHECK_FACE_POD);
+  }
+});
+
+test('at night a pod of the ground that is no Loika\'s (the Case empty) does not take the press from a creature that plays', () => {
+  const lv = field(9, 9);
+  const g = game_new();
+  game_set_pos(g, 4, 4);
+  game_set_facing(g, DIR_UP);
+  lv.veilable.fill(0);
+  podw_put(game_here(g).pod, 4, 7, 0, HOW_SLAB);
+  game_here(g).cr_hab[game_cr_add(g, cr_spec({ id: 3, x: 6, y: 3, sp: 0, st: ST_IDLE }))] = 1;
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  assert.equal(finds_action(g, lv), CHECK_KEEP);
+});
+
+test('at night or dawn her pod to face comes before an unread print beside him; by day the print keeps the press', () => {
+  const world = set_build(set_files(1)).world;   // seed 1: wild Loikas keep haunts, so a print lies at (9,1) by day and by night
+  for (const part of [PART_MIDDAY, PART_NIGHT]) {
+    const g = game_new();
+    game_set_world(g, world);
+    expedition_start(g, world);
+    expedition_press(g, world, ACT_CONFIRM);
+    expedition_press(g, world, ACT_CONFIRM);
+    for (let i = 0; i < game_here(g).cr_n; i++) night_met_add(g.night, game_here(g).cr_id[i], 1 + i);
+    game_light_spend(g, PART_FROM[part]);
+    world.lv[g.slot].veilable.fill(0);
+    game_set_pos(g, 9, 1);
+    game_set_facing(g, DIR_UP);
+    assert.equal(finds_action(g, world.lv[g.slot]), CHECK_READ_PRINTS);
+    podw_put_her(game_here(g).pod, 9, 3, { ground: 0, how: 0, loika: 8, bx: 9, by: 3 });
+    assert.equal(finds_action(g, world.lv[g.slot]), part === PART_NIGHT ? CHECK_FACE_POD : CHECK_READ_PRINTS);
+  }
 });

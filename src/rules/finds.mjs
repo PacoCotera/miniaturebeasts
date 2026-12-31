@@ -5,7 +5,7 @@ import { DIR_DX, DIR_DY, FEAT_BUSH } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
   CHECK_DIG_POD, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
-  CHECK_TAKE_HER, CHECK_CASE_FULL, CHECK_READ_PRINTS, CHECK_COME, MSG_TOOK_FRUIT,
+  CHECK_TAKE_HER, CHECK_CASE_FULL, CHECK_READ_PRINTS, CHECK_COME, CHECK_FACE_POD, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import { game_set_bare, game_set_carry, game_set_msg, game_emit, game_here, game_press_start } from '../state/game.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
@@ -18,7 +18,7 @@ import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LE
 import { partner_come } from './partner.mjs';
 import { partner_nose_dug } from './partner-nose.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
-import { keep_still, keep_offer, keep_menu_wait } from './keep.mjs';
+import { keep_still, keep_offer, keep_menu_wait, night_or_dawn } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';
 import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
 import { cassettes_under } from './cassette.mjs';
@@ -30,7 +30,7 @@ import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { pods_take, pods_case_full, pods_put_check, pods_put_down } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { near_reachable } from './near.mjs';
-import { idle_check, idle_confirm, idle_bare_check } from './idle.mjs';
+import { idle_check, idle_confirm, idle_bare_check, idle_pod_hers } from './idle.mjs';
 import { prints_check, prints_confirm, PRINTS_NEW } from './prints.mjs';
 
 // The bush in front of the explorer as its place in the list, or -1.
@@ -84,9 +84,16 @@ function finds_thing(game, lv, places) {
   return game.carry ? idle_bare_check(lv, front.x, front.y) : idle_check(game, places, lv, front.x, front.y);
 }
 
+// Nothing in front, at night or dawn, and her pod to face: it comes before her prints beside him (check_label keeps it before a creature).
+function pod_to_face(game, lv, places) {
+  return front.kind === FRONT_NONE && night_or_dawn(game) && idle_check(game, places, lv, front.x, front.y) === CHECK_FACE_POD &&
+    idle_pod_hers() === 1;
+}
+
 // What the check button is for what is in front, with no creature in mind. A thing in front still under the veil says so and spends
 // nothing; a creature in front is check_label's to answer.
 function finds_other(game, lv, places) {
+  if (pod_to_face(game, lv, places)) return CHECK_FACE_POD;
   // her prints beside him: ✓ reads them once (the reference's patchAction); a print read already is not offered again, the button is
   // the Keep still it would be without it, so Enter never stops on a check that takes no time
   if (front.kind === FRONT_NONE && prints_check(game, lv) === PRINTS_NEW) return CHECK_READ_PRINTS;
