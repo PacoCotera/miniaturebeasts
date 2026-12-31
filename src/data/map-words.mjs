@@ -22,6 +22,7 @@ export const WORD_MAP_MORE_LAND = 'more land';
 // The land beyond an edge, by the word of its slot (stand-ins until the editor rules: one word for any land but the Meadows).
 // a land's word by its kind (data/map.mjs LANDK_MEADOWS, LANDK_CLIFFS, LANDK_HILLS, LANDK_TALLWOOD)
 export const WORD_FAR_LAND = ['the Meadows', 'the Cliffs', 'the Hills', 'the Tallwood'];
+export const WORD_TOWARD = 'toward ';   // before a land's name on the start map's foot: "toward the Cliffs"
 // The line when he first stands in a land (the editor, 12-22): the land's word (above) stands between the two.
 export const WORD_LAND_NEW_A = 'You walk into ';
 export const WORD_LAND_NEW_B = '. It is all new ground here.';
