@@ -5,6 +5,7 @@
 // ch, wt, ws, wseen, and the warm list), what it was made as is lv.feat_ch[slot]. Writers: state/pieces.mjs only. The warm
 // choice of a set-out is rules/stones-warm.mjs.
 import { cheb } from './cheb.mjs';
+import { idle_way_vx, idle_way_vy } from './idle-way.mjs';
 import {
   CHECK_NONE, CHECK_TAKE_CHARGE, CHECK_PRESS_STONE, CHECK_PRESS_TREE, EV_TOOK_CHARGE, EV_PRESSED,
   MSG_TOOK_CHARGE, MSG_REFUSE_CHARGE, MSG_STONE_KEEPS, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST, MSG_TOOK_ESSENCE,
@@ -238,4 +239,49 @@ export function stones_cross_in(game, world) {
   warm.land = world.slot;
   warm_choose(game, world, warm);
   warm_ensure(game, world, warm);
+}
+
+// ---- The line that names a stone (rules/left.mjs left_stone_line)
+
+// The stone line's side flips where creatures hold a passage. When he is back on the tile he stood on two presses ago and the line gives
+// the side it gave there, after a different one between, and he walked where the line pointed both times (a leg of the side it gave
+// there out, a leg of the side it gave between back: it has sent him back and forth), the line is off for the rest of that day in
+// that place and her bed's line stands. One press is one light spent; a new place, a new day or a lower light (a new game) starts again.
+let cell = -1;
+let day = -1;
+let spent = -1;
+let off = 0;
+const sides = [-1, -1, -1];   // the side the line gave, newest first
+const tiles = [-1, -1, -1];   // the tile he stood on then
+
+// Records `side` for his tile now (`width` is the place's width); 1 when the line is off.
+export function line_turned_back(game, side, width) {
+  if (game.cell !== cell || game.days !== day || game.spent < spent) {
+    sides.fill(-1);
+    off = 0;
+  } else if (game.spent > spent) {
+    sides.copyWithin(1, 0, 2);
+    tiles.copyWithin(1, 0, 2);
+  }
+  cell = game.cell;
+  day = game.days;
+  spent = game.spent;
+  sides[0] = side;
+  tiles[0] = game.y * width + game.x;
+  if (line_went_back(width)) off = 1;
+  return off;
+}
+
+// 1 when the press just recorded sent him back: he is on the tile he stood on two presses ago and the line gives the side it gave there,
+// after a different one between, and he walked where the line pointed out and back.
+function line_went_back(width) {
+  if (sides[2] < 0 || sides[1] === sides[2] || sides[0] !== sides[2] || tiles[0] !== tiles[2]) return 0;
+  return line_walked(2, 1, width) && line_walked(1, 0, width) ? 1 : 0;
+}
+
+// True when the step from the tile `from` presses ago to the tile `to` presses ago was one leg of the way the line gave at `from`
+// (walking where the line pointed); a press that did not move him is not a leg.
+function line_walked(from, to, width) {
+  const step = tiles[to] - tiles[from];
+  return step !== 0 && (step === idle_way_vx(sides[from]) || step === idle_way_vy(sides[from]) * width);
 }
