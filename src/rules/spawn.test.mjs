@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawn_enter, spawn_arrive, spawn_off_rocks } from './spawn.mjs';
 import { creatures_tick } from './creatures.mjs';
-import { dice_draw_isii, dice_draw_iiis } from './dice.mjs';
+import { dice_draw_iiis } from './dice.mjs';
 import { game_new, game_set_pos, game_set_cell, game_here, game_light_spend } from '../state/game.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { game_cr_token, game_cr_listed, creature_spec_new } from '../state/creature.mjs';
@@ -17,7 +17,7 @@ import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { manifest_record } from '../store/seed-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { SP_WANDER_BELOW, SP_SHED_BELOW } from '../data/species.mjs';
+import { SP_WANDER_BELOW } from '../data/species.mjs';
 import { ST_IDLE, ST_HAB, NO_SITE, SLOT_N, SLOT_BED } from '../data/creatures.mjs';
 import { stand_ground, stand_walks } from './stand.mjs';
 import { night_fed_add } from '../state/night.mjs';
@@ -113,15 +113,14 @@ test('the same creatures with another expedition number are placed by another st
   assert.ok(moved.some((differs) => differs), 'some expedition places them elsewhere');
 });
 
-test('a creature is ready to shed when its kind is not known to the Station, else by the kind\'s share', () => {
+test('a creature is ready to shed whether its kind is known to the Station or not', () => {
   const level = level_of_place();
   const game = game_with(level, [UNTUVA, TUIKIS]);
   dock_known_add(game.dock, TUIKIS);
   spawn_enter(game, level);
   const place = game_here(game);
   assert.equal(place.cr_ready[0], 1, 'the Untuva is not known');
-  const draw = dice_draw_isii(level.cw.seed, 'ready', 41, game.exp_n);
-  assert.equal(place.cr_ready[1], draw < SP_SHED_BELOW[TUIKIS] ? 1 : 0);
+  assert.equal(place.cr_ready[1], 1, 'the Tuikis is known');
 });
 
 test('a Loika keeps her haunts and no other kind gets any', () => {

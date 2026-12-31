@@ -26,7 +26,7 @@ export function crateOf(play) {
   const crate = play.c, got = play.gained, things = thingsOf(play);
   const met = [...new Set((crate.met || []).map(metId).filter(Boolean))];
   const gained = { energy: got.e, data: got.d, essence: got.s };
-  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], landmarkKinds: crate.landmarkKinds ?? [], gained, things };
+  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, fresh: play.fresh ?? [], habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], landmarkKinds: crate.landmarkKinds ?? [], gained, things };
 }
 
 // The crate that opens last, with the cassettes that came home outside a crate (keys, the dock's `loose`) among its things: each is named
@@ -43,7 +43,7 @@ export const withPair = (crate, rec) => ({ ...crate, pair: rec?.pair ?? null });
 
 // The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
 export const emptyCrateOf = (rec) => ({
-  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, pair: rec.pair ?? null, met: [], gained: { energy: 0, data: 0,
+  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, pair: rec.pair ?? null, met: [], fresh: [], gained: { energy: 0, data: 0,
     essence: 0 }, things: [],
   habits: rec.habits ?? [], landmarks: rec.landmarks ?? [], landmarkKinds: rec.landmarkKinds ?? [],
 });
@@ -88,8 +88,8 @@ for (let sp = 0; sp < SP_N; sp++) for (let hab = 1; hab < HAB_N; hab++) { const 
 // The painted landmark of each kind the Companion sends with its name (hollow tree, windstep, split stone, reedpool, watch stone, great root): a signed piece of ui/assets/land/landmarks.
 // The Windstep is a lone tree on a ledge: the great pine stands for it, until art paints its own.
 export const LANDMARK_FILES = ["hollow-tree", "pine-great", "split-stone", "reed-bank", "standing-stone-tall", "great-root"];
-const LEARNED_MAX = { kinds: 8, habits: 4, landmarks: 4 };
-// -> { kinds: [species id], habits: [{ species, word }], landmarks: [{ name, file (null: no picture) }] }, in the order met, noted and found
+export const LEARNED_MAX = { kinds: 8, habits: 4, landmarks: 4 };
+// -> { kinds: [species id], fresh: [kinds the crate made known], habits: [{ species, word }], landmarks: [{ name, file (null: no picture) }] }, in the order met, noted and found
 export function learnedOf(crate) {
   const kinds = crate.met.filter((id) => frameOf(id)).slice(0, LEARNED_MAX.kinds);
   const habits = [];
@@ -99,7 +99,8 @@ export function learnedOf(crate) {
   }
   const landmarks = [];
   crate.landmarks.forEach((name, at) => { if (!landmarks.some((one) => one.name === name)) landmarks.push({ name, file: LANDMARK_FILES[crate.landmarkKinds[at]] ?? null }); });
-  return { kinds, habits: habits.slice(0, LEARNED_MAX.habits), landmarks: landmarks.slice(0, LEARNED_MAX.landmarks) };
+  const fresh = (crate.fresh ?? []).filter((id) => frameOf(id)).slice(0, LEARNED_MAX.habits);
+  return { kinds, fresh, habits: habits.slice(0, LEARNED_MAX.habits), landmarks: landmarks.slice(0, LEARNED_MAX.landmarks) };
 }
 // The landmark row's size (What you learned): `pieces` are { width (the picture's own), name }; `measure`: text => width.
 // A row that fits its box at its own size keeps it; else one step at 5/6 of every piece, else the exact step that fills the box.
@@ -126,7 +127,7 @@ function layRow(pieces, scale, gap, measure) {
   const slots = pieces.map((one, at) => Math.max(widths[at], ...lines[at].map((text) => (text ? measure(text) : 0))));
   return { scale, widths, lines, slots, total: slots.reduce((sum, width) => sum + width, 0) + gap * (pieces.length - 1) };
 }
-export const hasLearned = (learned) => learned.kinds.length + learned.habits.length + learned.landmarks.length > 0;
+export const hasLearned = (learned) => learned.kinds.length + learned.fresh.length + learned.habits.length + learned.landmarks.length > 0;
 
 // The things still in the crate (not lifted yet).
 export const unpacked = (state) => state.crate.things.slice(state.at + 1);

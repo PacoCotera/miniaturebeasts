@@ -10,8 +10,7 @@
 import { cheb } from './cheb.mjs';
 import { CR_MAX, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
 import { PLACE_AREA_MAX } from '../data/place-file.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SP_SHED_BELOW } from '../data/species.mjs';
-import { dock_known_has } from '../state/dock.mjs';
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { grid_holds } from '../state/grid.mjs';
@@ -23,7 +22,7 @@ import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { camera_first_shows } from './camera.mjs';
 import { APRON, TILE } from '../data/walk.mjs';
 import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doings, creature_spec_new } from '../state/creature.mjs';
-import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
+import { dice_draw_issi, dice_stream_new, dice_stream_below } from './dice.mjs';
 import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';
 import { stand_on, stand_ground, stand_haunt_free, stand_walks } from './stand.mjs';
@@ -212,13 +211,6 @@ function herd_of(kind, wild_n) {
   return count > HERD_WIDE ? 1 : 0;
 }
 
-// Ready to shed a pod: always for a kind the Station has not identified, else by the kind's share, drawn
-// for this creature and this expedition.
-function spawn_ready(game, seed, id, kind) {
-  if (!dock_known_has(game.dock, kind)) return 1;
-  return dice_draw_isii(seed, 'ready', id, game.exp_n) < SP_SHED_BELOW[kind] ? 1 : 0;
-}
-
 // A creature that keeps no routine has no doings and no haunts. Returns 0, the answer of haunts_drawn.
 function haunts_none() {
   DOINGS.wary = 0;
@@ -364,7 +356,7 @@ export function spawn_enter(game, level) {
     MADE.drive = DOINGS.drive;
     MADE.late = DOINGS.late;
     MADE.bold = WILD_BOLD[entry];
-    MADE.ready = spawn_ready(game, cw.seed, WILD_ID[entry], WILD_SP[entry]);
+    MADE.ready = 1;   // ready to shed, whether the Station knows the kind or not
     const at = game_cr_add(game, MADE);
     if (at < 0) continue;
     for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, at, slot, HAUNTS[slot]);
