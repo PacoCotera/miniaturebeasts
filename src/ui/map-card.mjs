@@ -315,17 +315,23 @@ function place_lines(loaded, game, cell, put, skip) {
   put(kinds_line(game, cell));
   if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
-  if (game.cell !== game.start_cell) put(WORD_WAY_BACK);
+  if (game.cell !== game.start_cell) put(WORD_WAY_BACK, undefined, 1);
 }
 
 // The map's pieces that stand before each line of the last card made: for each line an array of MAPPIECE_* codes, [] for none.
 export const card_pieces = [];
 
-// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces.
+// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces. A `last` line (1)
+// is never lost to a full card: it takes the place of the card's last line, but never of the first (the place's own).
 function card_put(lines, most) {
   card_pieces.length = 0;
-  return (line, pieces) => {
-    if (line === '' || lines.length >= most) return;
+  return (line, pieces, last) => {
+    if (line === '') return;
+    if (lines.length >= most) {
+      if (last !== 1 || most < 2) return;
+      lines.pop();
+      card_pieces.pop();
+    }
     lines.push(line);
     card_pieces.push(pieces === undefined ? [] : pieces.slice());
   };

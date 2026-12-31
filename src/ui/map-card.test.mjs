@@ -409,6 +409,18 @@ test('the card holds as many lines as it is asked for, the place first', () => {
   assert.deepEqual(card(game, FLAG, loaded, 1), ['Meadow · seen today']);
 });
 
+test('away from the flag the way-back line is never lost to a full card: the last line gives way to it, never the place\'s own', () => {
+  const game = game_new_on(3);
+  game_set_cell(game, FLAG, -1);
+  game_set_entered(game, FLAG);
+  game_fruit_known_put(game, FLAG, 2);
+  game_trod_put(game, FLAG, 2, 2);
+  assert.deepEqual(card(game, FLAG, loaded, 3), ['Meadow · seen today', '2 fruit · seen, not taken', 'Case · way back']);
+  assert.deepEqual(card(game, FLAG, loaded, 1), ['Meadow · seen today']);
+  game.start_cell = FLAG;
+  assert.equal(card(game, FLAG, loaded, MANY).includes('Case · way back'), false, 'none at the flag\'s place');
+});
+
 test('the target\'s card says the way: its crossings and light, then what the flag costs; nothing more when it is the flag', () => {
   const game = game_new_on(3);
   game.start_cell = FLAG;
