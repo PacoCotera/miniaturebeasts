@@ -325,7 +325,7 @@ export function intent(h, target, verb, first = false) {
 export function addRoomNow(h) {
   const r = S.addRoom(h.st, h.settings); if (!r.ok) return r;
   const v = viv(h);
-  if (v.move) { moveConfirm(h, String(r.room), build(h)); return r; }   // picked inside a mibi's Move to: the new room is picked as the room she goes to (moveConfirm says it and saves)
+  if (v.move) { moveConfirm(h, String(r.room), build(h)); return r; }   // added inside Move to: the new room is the pick
   v.view = "room"; v.f = "room." + r.room; h.showRoom(r.room);
   h.say(fill(h.specs.panel.strings.addRoom.done, { Room: S.roomName(h.st, r.room) }));
   h.save(); return r;
