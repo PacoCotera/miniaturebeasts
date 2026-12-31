@@ -94,7 +94,7 @@ function plateDo(h, target, act = null, first = false) {
 
 // ---- the Wall (the inventory page's design §4): the key walk is wall-walk.mjs's, the host moves the ring, refilters, scrolls and nudges ----
 const wallCtx = (h) => { const b = build(h), n = b.nav; return { b, n, ctx: { row0: n.row0, railAt: n.railAt, order: n.order.map(Number), cols: n.cols, rail: n.rail, lit: n.lit, sort: n.sort, last: n.card, plates: n.plates, picking: !!viv(h).pick, band: n.hasBand, pair: n.pair != null } }; };
-const landOn = (v, to) => { v.f = to; const id = idOf(to) ?? (/^cell\.(\d+)$/.exec(to ?? "") ? +/^cell\.(\d+)$/.exec(to)[1] : null); if (id != null) v.last = id; };
+const landOn = (v, to) => { if (v.f !== to) v.warmed = null; v.f = to; const id = idOf(to) ?? (/^cell\.(\d+)$/.exec(to ?? "") ? +/^cell\.(\d+)$/.exec(to)[1] : null); if (id != null) v.last = id; };
 function wallStep(h, dir) {
   const v = viv(h), { b, ctx, n } = wallCtx(h); v.nudge = null;
   if (n.swap) {   // the swap grid: the residents of the full room, walked as a grid; nothing beyond is a nudge

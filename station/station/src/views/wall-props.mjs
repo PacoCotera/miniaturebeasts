@@ -213,6 +213,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   if (!cur && swapInfo) cur = "swap." + (swapInfo.ids.find((id) => !swapInfo.held[id]) ?? swapInfo.ids[0]);
   if (!cur && moving) cur = (targets.find((t) => { const row = regions.move.rows.find((x) => "move." + x.id === t.id); return row && row.state === "free"; }) ?? targets[0])?.id ?? null;
   if (!cur) cur = cardFor(lastId) ?? (ordered.length ? "cell." + ordered[0].id : !all.length ? "plate.0" : "rail." + lit);
+  if (/^plate\.\d+$/.test(cur) && !has(cur) && card.plates.length) cur = card.plates[card.plates.length - 1].id;   // her card lost its last plate (she grew up by herself): the ring goes to the last, Return again
   if (swapInfo) { const w = swapInfo.held[/^swap\.(\d+)$/.exec(cur ?? "")?.[1]]; regions.move.swap.why = w ? regions.move.swap.cells.find((c) => "swap." + c.id === cur).why : ""; }
   const p0 = plates.find((x) => x.id === cur); card.why = p0 ? p0.why ?? "" : "";
   if (pairing && cmb && pairWhy(st, sv, cmb, settings, Sg, pairA)?.key === "family") card.why = Sg.why.partnerFamily;   // a family card always says why, wherever the ring is (the plate's own refusal line is the same text)
