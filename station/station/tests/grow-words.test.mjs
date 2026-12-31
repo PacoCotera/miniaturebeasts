@@ -31,7 +31,7 @@ test("the banner, the card and the library read the time left from growAt, not a
   const goal = S.goalKey(st, { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 }, settings);
   assert.equal(goal.key, "growUp");
   assert.equal(goalWords(goal, false, frameSpec).text, "Dot grows up in 30 minutes", "away, the aim");
-  assert.equal(goalWords(goal, true, frameSpec).text, "The pair grows up in 30 minutes");
+  assert.equal(goalWords(goal, true, frameSpec).text, "Dot grows up in 30 minutes");
   assert.equal(companionWords(goal, frameSpec).text, "Dot grows up in 30 min", "the Companion banner");
   a.growAt = b.growAt = Date.now() + 119 * MIN;
   assert.equal(goalWords(S.goalKey(st, { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 }, settings), false, frameSpec).text, "Dot grows up in 2 hours");
@@ -40,6 +40,19 @@ test("the banner, the card and the library read the time left from growAt, not a
   assert.equal(youngWhen(st, a, settings), "soon", "the vivarium and wall plates say it the same way");
   a.growAt = Date.now() + 40 * MIN - 1000; assert.equal(youngWhen(st, a, settings), "in 40 minutes");
   assert.equal(stageNote(a, st.turn, 2, 16).ms > 39 * MIN, true, "the library's stage row has the milliseconds");
+});
+
+test("the foot names the one the count waits for: the last of the two to grow up, never one already grown", () => {
+  const st = S.freshSt("w1", 3, 1_000_000); S.normalize(st); st.e = 99; st.d = 99; st.s = 99; st.firstMibi = false;
+  const [a, b] = S.seedAdults(st, "S01", 5, 2, settings).mibis; a.name = "Tita"; b.name = "Kenya";
+  const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3 };
+  a.growAt = Date.now() - 40 * MIN; b.born = st.turn; delete b.grownTurn; b.growAt = Date.now() + 52 * MIN - 5000;
+  assert.equal(goalWords(S.goalKey(st, sv, settings), true, frameSpec).text, "Kenya grows up in 52 minutes", "one grown, one young: the young one");
+  for (const m of [a, b]) { m.born = st.turn; delete m.grownTurn; }
+  a.growAt = Date.now() + 80 * MIN; b.growAt = Date.now() + 20 * MIN;
+  assert.equal(goalWords(S.goalKey(st, sv, settings), true, frameSpec).text, "Tita grows up in an hour", "two young: the later one");
+  a.growAt = Date.now() + 20 * MIN; b.growAt = Date.now() + 80 * MIN;
+  assert.equal(goalWords(S.goalKey(st, sv, settings), true, frameSpec).text, "Kenya grows up in an hour");
 });
 
 test("owner #165: the Companion header, out, findPod with no species reads 'Find a pod', not 'Go out with the Companion'", () => {
