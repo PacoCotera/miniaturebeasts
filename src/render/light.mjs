@@ -266,7 +266,9 @@ export function light_cross_draw(light, status, pixels, draw) {
   other.set(pixels);
   light_set(light, level_of(from), from, level);
   light.hero_by = hero;
-  light.night_cross = status.part === PART_NIGHT ? 1 : 0;   // wild_marks_draw: no sign past the night's sight, at night only
+  // wild_marks_draw: no sign past the night's sight while the night's picture is the most of the frame (the second half of the way into
+  // the night, the first half of the way out of it): what the clock's part said when the window lay half either side of the part's start
+  light.night_cross = (to === PART_NIGHT && level >= CROSS_LEVELS / 2) || (from === PART_NIGHT && level < CROSS_LEVELS / 2) ? 1 : 0;
   draw(other);
   light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
   light.hero_by = hero;
