@@ -35,7 +35,7 @@ import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, T_SCREE, FEAT_BUSH, WAY_W, TILE, APRON } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD,
-  MSG_CROSS_STEEP, MSG_BLOCK_SCREE, CHECK_NEEDS_TULIKO, CHECK_PICK,
+  MSG_CROSS_STEEP, MSG_BLOCK_SCREE, CHECK_NEEDS_TULIKO, CHECK_PICK, MSG_NO_WAY_BACK, MSG_SHORE,
   MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE, MSG_TEACH_GO, MSG_TEACH_END, GOAL_TARGET,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -233,11 +233,46 @@ test('a step on the reach view goes to the next place for the map step\'s light 
   assert.equal(g.spent, 100);
 });
 
+// Cell 6 has a wall down its middle (no walk from its east part to the flag's place); cell 7 steps into that east part only.
+function cut_off_world(water) {
+  const wall = [];
+  for (let y = 0; y < 10; y++) wall.push([5, y]);
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10, wall)], [7, place(12, 10)]]);
+  if (water) w.realm.water[7] = 1;
+  return w;
+}
+
+test('Go in on a place with no walk back to the flag is refused with its line, he stays on the reach view; water has its own; a joined one is entered', () => {
+  const w = cut_off_world(0);
+  const g = game_new();
+  g.world = w;   // the land the flag stands on (the page sets it)
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  expedition_press(g, w, ACT_RIGHT);
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.cell, 7);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.deepEqual([g.phase, g.cell, g.msg_kind], [PHASE_MAP, 7, MSG_NO_WAY_BACK]);
+  expedition_press(g, w, ACT_LEFT);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.deepEqual([g.phase, g.cell], [PHASE_PLACE, 6]);
+  const sea = cut_off_world(1);
+  const s = game_new();
+  s.world = sea;
+  expedition_start(s, sea);
+  expedition_press(s, sea, ACT_CONFIRM);
+  expedition_press(s, sea, ACT_RIGHT);
+  expedition_press(s, sea, ACT_RIGHT);
+  expedition_press(s, sea, ACT_CONFIRM);
+  assert.deepEqual([s.phase, s.cell, s.msg_kind], [PHASE_MAP, 7, MSG_SHORE]);
+});
+
 test('a step on the reach view past the Probe\'s range is refused with the range line and costs nothing', () => {
   const places = [];
   for (let c = 5; c <= 8; c++) places.push([c, place(12, 10)]);
   const w = world_made(places);
   const g = game_new();
+  g.world = w;   // the land the flag stands on (the page sets it)
   expedition_start(g, w);
   expedition_press(g, w, ACT_CONFIRM);
   expedition_press(g, w, ACT_RIGHT);

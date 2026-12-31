@@ -1,10 +1,11 @@
 // The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the
 // next one and back. One press goes to one of them by the screen the explorer is on. The reference's startExpedition, enterPatch,
 // entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
-import { DIR_UP, DIR_LEFT, DIR_RIGHT, DIR_COUNT, DIR_DX, DIR_DY, WHY_EDGE } from '../data/walk.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, DIR_COUNT, DIR_DX, DIR_DY, WHY_EDGE, WHY_LINE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
-  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
+  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_NO_WAY_BACK, MSG_DOCK_TEACH, MSG_TEACH_GO,
+  MSG_TEACH_END, MSG_DOCKED,
   MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
 } from '../data/codes.mjs';
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
@@ -55,7 +56,7 @@ import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
-import { joined_tiles } from './joined.mjs';
+import { joined_tiles, joined_back } from './joined.mjs';
 import { map_cross_finish, map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
@@ -237,11 +238,17 @@ function set_out(game, world) {
 function go_in(game, world) {
   const slot = world_slot(world, game.cell);
   if (slot < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
+  // on the flag's land, away from the flag's place: the tiles with a walk back to it; a place with none is refused (water: its own line)
+  const away = world === game.world && game.cell !== game.start_cell;
+  const back = away ? joined_tiles(game, world)[slot] : null;
+  if (away && joined_back(game.cell) === 0) {
+    game_set_msg(game, realm_crossable(world.realm, game.cell) ? MSG_NO_WAY_BACK : MSG_SHORE, 0, 0);
+    game_emit(game, EV_REFUSED, WHY_LINE, game.facing);
+    return;
+  }
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);   // the place is laid for the sides shut now before the entry point is chosen on it
   lines_apply(game, world, slot);
-  // on the flag's land and away from the flag's place: only a tile with a walk back to it
-  const back = world === game.world && game.cell !== game.start_cell ? joined_tiles(game, world)[slot] : null;
   const at = landing_entry(game, world.lv[slot], game.last_dir, back);
   arrive(game, world, at, game.last_dir >= 0 ? game.last_dir : DIR_UP, -1);
   if (game.cross.landed === 1) meets_arrive(game, world, slot);

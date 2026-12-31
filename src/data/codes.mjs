@@ -293,4 +293,5 @@ export const MSG_LANDMARK_PAID = 129;   // a = how many landmarks paid, b = the 
 export const MSG_LANDMARK_WAITS = 130;   // a = how many wait, b = the cell of one: "<Name> · found", then "3 Data when there is room" below
 export const MSG_ROUND_BURIED = 131;   // a wild Untuva stops by a pod buried in the place: "She stops, face to the moss ..."
 export const MSG_TEACH_COLD = 132;   // after the first expedition, a place entered last time with no stone giving
-export const MSG_COUNT = 133;
+export const MSG_NO_WAY_BACK = 133;   // Go in on a place no walk leads back from: "No way back to the flag · can’t go in here"
+export const MSG_COUNT = 134;
