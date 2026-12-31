@@ -143,7 +143,7 @@ function companion_place(plan, snap) {
   const co = document.getElementById('co-window');
   co.style.height = fit_up(SCREEN_H * scale) + 'px';
   co.style.width = sw + 'px';
-  co.style.marginLeft = fit_pos((bw - sw) / 2) + 'px';
+  co.style.marginLeft = fit_pos(plan.short ? side_cols(plan.step, true).left : (bw - sw) / 2) + 'px';
   const pad = document.getElementById('pad');
   pad.style.width = bw + 'px';
   document.getElementById('companion-view').classList.toggle('keys-side', plan.centred === true);
