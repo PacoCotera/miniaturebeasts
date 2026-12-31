@@ -370,7 +370,7 @@ test("What you learned: the kinds, the habits in the game's words and the landma
   assert.equal(page.props.state, "learned"); assert.equal(page.props.regions.head, LW.head); assert.equal(page.props.regions.sub, "");
   const rows = page.props.regions.learned;
   assert.deepEqual(rows.kinds.items.map((one) => one.name), ["Loika", "Tuikis"]); assert.equal(rows.kinds.label, LW.kinds);
-  assert.deepEqual(rows.habits.lines, ["Loika \u00b7 calming a wary one", "Tuikis \u00b7 lighting her tail tip"]);
+  assert.deepEqual(rows.habits.lines, ["New kind \u00b7 Loika", "New kind \u00b7 Tuikis", "Loika \u00b7 calming a wary one", "Tuikis \u00b7 lighting her tail tip"]);
   assert.deepEqual(rows.landmarks.items.map((one) => one.name), ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]);
   assert.ok(rows.landmarks.items.every((one) => one.panel.picture.startsWith("landmark:")), "each landmark kind has its painted piece");
   const asked = page.requests.filter((one) => one.kind === "landmark").map((one) => one.file);
