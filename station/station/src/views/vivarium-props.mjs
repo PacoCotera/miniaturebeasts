@@ -267,7 +267,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const ringed = /^feature\.(\d+)$/.exec(cur ?? "");   // the ring is on a built feature: its own line (call.mjs)
   const line = featLine ?? (ringed ? callLine({ ok: null, subject: "", back: "", need: null }, st, +ringed[1], ring)
     : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame, now: m.now ?? Date.now() }));
-  if (!line.subject && !featLine) line.subject = grewWords(st, settings, shown, Sg, m.fits);   // a young one grew up here
+  if (!line.subject && !featLine) line.subject = grewWords(st, settings, shown, Sg);   // a young one grew up here
   // somebody is up in the evening, in this room or another: the foot says so, no more
   if (!line.subject && !featLine && m.time != null && m.restRules) {
     const up = upNow({ st, sv, settings }, m.time, m.restRules, careOn?.id ?? null), who = up && S.mibiById(st, +up.id);
@@ -279,12 +279,10 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
 
-// The foot's words for the one in this room who grew up (state.grewIn): the long form, the short one when the slot would cut it.
-// `fits(cell, text)` is the face's measure (the host passes footFits); without it the long form stands. "" for none.
-function grewWords(st, settings, room, Sg, fits) {
-  const one = S.grewIn(st, room, settings); if (!one) return "";
-  const vals = { name: one.name, kind: S.spName(one) }, long = fill(Sg.grewUp, vals);
-  return !fits || fits("subject", long) ? long : fill(Sg.grewUpShort, vals);
+// The foot's words for the one in this room who grew up (state.grewIn); "" for none.
+function grewWords(st, settings, room, Sg) {
+  const one = S.grewIn(st, room, settings);
+  return one ? fill(Sg.grewUp, { name: one.name }) : "";
 }
 // The Add a feature card's rows: one per kind, with the small face of each mibi that has a doing there (one of the player's own).
 // `ctx` = { st, settings, shown, all, pic, slot }.

@@ -298,9 +298,7 @@ test("the room says that a young one grew up, until her page has been opened (ui
   const w = roomsWorld(1), [she] = inRoom(w, 0, 1), sv = sv0(), said = (over) => build(w, sv, over).line.subject;
   assert.equal(said(), "", "no flag: an older or grown one says nothing");
   she.grewSeen = false;
-  assert.equal(said(), she.name + " grew up \u00b7 she can pair when another " + S.spName(she) + " is grown");
-  const short = she.name + " grew up \u00b7 no other " + S.spName(she) + " is grown yet";
-  assert.equal(said({ fits: () => false }), short, "the short form when the slot would cut the long one");
+  assert.equal(said(), she.name + " grew up \u00b7 no pair yet");
   she.growAt = Date.now() + 3600000; she.grownTurn = null; she.born = w.st.turn;
   assert.equal(said(), "", "still young: nothing yet");
   she.growAt = 0; she.born = w.st.turn - 9;
