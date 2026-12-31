@@ -102,6 +102,8 @@ static int rest_again(int vg, unsigned r) {
   return f > 100 && (int)(r % 1000u) < 1000 - 100000 / f;
 }
 static int iabs(int v) { return v < 0 ? -v : v; }
+/* a left edge kept inside this view's walk range, g_xlo to g_xhi less the figure's width (Idle's range starts further in than the room's) */
+static int in_walk_range(int left, int width) { if (left > g_xhi - width) left = g_xhi - width; return left < g_xlo ? g_xlo : left; }
 static int bed_k(int x, int feet, int w) { if (g_viv || g_idle) { int fx = x + w / 2; return fx >= g_kx && fx < g_kx + g_kw && feet > g_ky; } return x + w > g_kx && feet > g_ky; }   /* the bed's keep-out keeps its box rule (and Home's away corner); a piece's keep-out is room.c's: the ground point (F.x, feet) inside its rect, by level */
 /* a figure box at x (its left) with width w and its feet row stands on level lv: inside the walk ground, off the bed's keep-out, on the level (room_on; with `relaxed` the level itself, w = 0, for the legs that run to and from a join's end, which lies on the level's edge) */
 static int gok_ground(int lv, int x, int feet, int w, int relaxed) {
@@ -941,7 +943,7 @@ static int ent_load(const char *cur) {
         if (m->want != want) { m->want = want; m->flip_due = (long)g_wticks; m->settle_tried = 0; } }
       else { census_load(kept, nk, mk, nmk, nres); mv_init(m, e->id, e->seed, mset, stage, MS, w, h, hf ? fig : NULL, want, mk, nmk);
         carry_t lay; if (want && carry_at(e->id, e->seed, &lay)) {   /* Idle: she lies where she lay in her room */
-          m->x = lay.fx - m->fw / 2; m->feet = lay.feet; m->lv = m->tlv = lay.lv; m->facing = lay.facing; } }
+          m->x = in_walk_range(lay.fx - m->fw / 2, m->fw); m->feet = lay.feet; m->lv = m->tlv = lay.lv; m->facing = lay.facing; } }
       if (old) { m->hasfig = hf; m->fw = hf ? fig[2] : w; m->fh = hf ? fig[3] : h; m->fdx = hf ? fig[0] : 0; m->fdy = hf ? fig[1] : 0; m->bo = hf ? fig[1] + fig[3] - 1 : h; }
       fb_load(&m->fb, P); m->vg = v_pint(v_fmt("%s.restLow", P), 0);
       m->S = MS; m->idx = i; m->cw = curl_ink(P); snprintf(m->walk, sizeof m->walk, "%s", mwalk); snprintf(m->shadow, sizeof m->shadow, "%s", mshadow);
@@ -985,7 +987,7 @@ static int ent_load(const char *cur) {
       int stageOf = !strcmp(stg, "juvenile") ? MV_JUV : !strcmp(stg, "elder") ? MV_ELDER : MV_ADULT;
       wk_init(&kept[nk], e->id, e->seed, fig[2], fig[3], stageOf, i);
       carry_t lay; if (propAsleep && carry_at(e->id, e->seed, &lay)) {   /* Idle: she lies where she lay in her room */
-        wk_t *placed = &kept[nk]; placed->x = lay.fx - placed->w / 2; placed->feet = lay.feet;
+        wk_t *placed = &kept[nk]; placed->x = in_walk_range(lay.fx - placed->w / 2, placed->w); placed->feet = lay.feet;
         placed->lv = placed->tlv = lay.lv; placed->facing = lay.facing; } }
     wk_t *k = &kept[nk]; k->pi = i; k->cw = curl_ink(P); fb_load(&k->fb, P); k->vg = v_pint(v_fmt("%s.restLow", P), 0);
     k->sh = ssh; if (!ssh) k->rk = srk ? srk : RK_OUT;   /* R4b: a rester finishes its trip, then rests where restAt says; a shown one comes back; a new rester starts at rest */
