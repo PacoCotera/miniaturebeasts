@@ -115,6 +115,16 @@ function sign_listed(out, tile) {
   return 0;
 }
 
+// The guide lists each kind once a mibi of it lives at the Station (the dock's mibi list), not the kinds ever found.
+function kinds_fill(out, dock) {
+  out.known_n = 0;
+  for (let i = 0; i < dock.mibi_n && out.known_n < GUIDE_SHOWN; i++) {
+    let seen = 0;
+    for (let k = 0; k < out.known_n; k++) if (out.known[k] === dock.mibi_sp[i]) seen = 1;
+    if (seen === 0) { out.known[out.known_n] = dock.mibi_sp[i]; out.known_n += 1; }
+  }
+}
+
 // g: the game; realm: state/realm.mjs's record. Fills out.
 export function probe_fill(out, game, realm) {
   const dock = game.dock;
@@ -130,7 +140,6 @@ export function probe_fill(out, game, realm) {
   grid_fill(out, game, realm, ex);
   landmark_count(game, out);
   signs_fill(out, game);
-  out.known_n = dock.known_n < GUIDE_SHOWN ? dock.known_n : GUIDE_SHOWN;
-  for (let i = 0; i < out.known_n; i++) out.known[i] = dock.known[i];
+  kinds_fill(out, dock);
   out.tier_two = dock.tier < TIER_MAX ? 1 : 0;
 }
