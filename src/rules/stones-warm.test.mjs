@@ -133,7 +133,7 @@ test('the sun\'s stone is never in a place he entered last expedition, though a 
   const p = stone_place([{ kind: FEAT_STONE, id: 4, x: 13, y: 26 }]);
   for (const c of [0, 1]) {
     w.lv[c] = level_make(p, Uint8Array.from([0]));
-    g.place[c].piece.wt.fill(0);
+    g.place[c].piece.wt.fill(9);
     game_named_add(g, c);
   }
   stones_put(w, [0, 1].map((c) => stones_cell(c, [[4, 13, 26, 0]])));
@@ -150,7 +150,7 @@ test('a stone that gives in a place of the last expedition still means the sun w
   const p = stone_place([{ kind: FEAT_STONE, id: 4, x: 13, y: 26 }]);
   for (const c of [0, 1]) {
     w.lv[c] = level_make(p, Uint8Array.from([0]));
-    g.place[c].piece.wt.fill(0);
+    g.place[c].piece.wt.fill(9);
     game_named_add(g, c);
   }
   stones_put(w, [0, 1].map((c) => stones_cell(c, [[4, 13, 26, 0]])));
@@ -173,7 +173,7 @@ test('the set-out chooses, and the sun warms one stone when nothing in reach giv
   assert.equal(none.g.place[0].piece.warm_n, 0);
 });
 
-test('the sun warms the stone nearest a way in when every stone of the reach was drawn this turn', () => {
+test('the sun never warms a stone drawn this turn: the nearest one he has not taken, and none when every stone of the reach was taken', () => {
   const { g, w } = reach_of(0, 0);
   const p = stone_place([{ kind: FEAT_STONE, id: 4, x: 13, y: 26 }, { kind: FEAT_STONE, id: 7, x: 2, y: 2 }]);
   w.lv[0] = level_make(p, Uint8Array.from([0, 1]));
@@ -181,8 +181,15 @@ test('the sun warms the stone nearest a way in when every stone of the reach was
   g.place[0].piece.wt.fill(0);
   game_named_add(g, 0);
   stones_set_out(g, w);
-  assert.equal(g.place[0].piece.ws[0], 0);   // k4 stands by the start's door at 13, 27: the sun's stone; its turn is 0
+  assert.equal(g.place[0].piece.ws[0], -1);   // k4 stands by the start's door at 13, 27 but was drawn this turn: not the sun's stone
+  assert.equal(g.place[0].piece.ws[1], -1);   // k7 too: every stone of the reach was taken, so the sun warms none
   assert.equal(g.place[0].piece.warm_n, 0);
+  g.place[0].piece.wt[1] = 9;                 // k7 was not drawn this turn
+  const warm = warm_new();
+  assert.equal(warm_ensure(g, w, warm), 1);
+  assert.equal(warm.sun_id, 7);               // the nearest a way in that he has not taken
+  assert.equal(g.place[0].piece.ws[1], 0);
+  assert.equal(g.place[0].piece.ws[0], -1);
 });
 
 // The cells the set-out lit: those with a warm stone in their list.

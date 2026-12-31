@@ -353,8 +353,8 @@ export function warm_ensure(game, world, warm) {
 }
 
 // The stones of one place of the reach (fit: its range of the stones): the ones that give are counted wherever they lie, and the nearest
-// a way in is the sun's stone unless he entered the place on the last expedition (awayFromLast :1698). pick: { have, key, cell, id, start,
-// turn, lists } (start: the flag's place; lists: 1 where the places' warm lists count as giving).
+// a way in is the sun's stone unless he entered the place on the last expedition (awayFromLast :1698) or the stone was drawn this turn.
+// pick: { have, key, cell, id, start, turn, lists } (start: the flag's place; lists: 1 where the places' warm lists count as giving).
 function sun_place(game, world, cell, fit, pick) {
   const stand = { ch: 0, drawn: 0, turn: pick.turn };
   const stones = world.stones;
@@ -363,7 +363,7 @@ function sun_place(game, world, cell, fit, pick) {
   for (let i = fit.from; i < fit.to; i++) {
     if (pick.lists === 1) pick.have += stone_gives(game, world, cell, i, stand);
     else { stone_stand(game, world, cell, i, stand); pick.have += stand.ch > 0 ? 1 : 0; }
-    if (!away) continue;
+    if (!away || stand.drawn !== 0) continue;
     const door = door_dist2(stones, cell, stones.x[i], stones.y[i], pick.start);
     const key = sun_key(door > 24 ? 1 : 0, distance, door, cell);
     if (pick.cell < 0 || key < pick.key) { pick.cell = cell; pick.id = stones.id[i]; pick.key = key; }
