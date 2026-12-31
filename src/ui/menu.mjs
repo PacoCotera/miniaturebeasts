@@ -17,7 +17,7 @@ import { PHASE_START } from '../data/expedition.mjs';
 import { WORD_MAP_ROW } from '../data/map-words.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import {
-  WORD_END, WORD_END_WHERE, WORD_OPEN, WORD_CLOSE, WORD_NEXT,
+  WORD_END, WORD_END_WHERE, WORD_WAYS, WORD_OPEN, WORD_CLOSE, WORD_NEXT,
 } from '../data/end-words.mjs';
 import { WORD_WAIT_TO } from '../data/ease-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
@@ -47,7 +47,7 @@ const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a 
 const st = {
   open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', pt_come: 0, wait: MENU_WAIT_NONE,
   box_x: 0, box_y: 0, box_w: 0, box_h: 0,   // where the rows were last drawn (menu_show); box_w 0 while no box stands
-  far_end: 0, far_wait: 0,    // the two rows that are dimmed where they do not work: End expedition away from the start, Wait while docked
+  far_end: 0, far_way: 0, far_wait: 0,    // the dimmed rows: End expedition away from the start (and the way there), Wait while docked
   row: new Uint8Array(MENU_ROWS_MAX),
 };
 const label = [];             // LINES_MAX labels for each row
@@ -83,6 +83,7 @@ export function menu_open(game, sealed, her, wait, stay) {
   st.wait = wait;
   if (sealed) { sealed_rows(game); return; }
   st.far_end = end_can_send(game) ? 0 : 1;
+  st.far_way = 0;   // set by menu_end_way_set when he is in a place
   st.far_wait = game.dock.seated !== 0 ? 1 : 0;
   if (game.phase !== PHASE_START) row_add(ROW_MAP);   // the start map is the whole land already
   row_add(ROW_PROBE);
@@ -125,6 +126,11 @@ export function menu_back() {
 // The Wait row's words after a wait: the light moved on (MENU_WAIT_*).
 export function menu_wait_set(wait) {
   st.wait = wait;
+}
+
+// The way to the start (a WAY_ code, 0 none) that the dimmed End row adds to its words, from a place.
+export function menu_end_way_set(way) {
+  st.far_way = way;
 }
 
 // The Loika whose page the first row opens.
@@ -191,9 +197,14 @@ FIXED_WORDS[ROW_LOG] = WORD_LOG_TITLE;
 FIXED_WORDS[ROW_PROBE] = WORD_PROBE;
 FIXED_WORDS[ROW_CASE] = WORD_CASE_TITLE;
 
+// Where he must stand to end it, and the way there when he is in a place: "only at the start · north-west".
+function end_where() {
+  return st.far_way > 0 ? WORD_END_WHERE + MID + WORD_WAYS[st.far_way] : WORD_END_WHERE;
+}
+
 // The words of a row (the greyed End expedition says where he must stand).
 export function menu_row_words(row) {
-  if (row === ROW_END && st.far_end === 1) return WORD_END + MID + WORD_END_WHERE;
+  if (row === ROW_END && st.far_end === 1) return WORD_END + MID + end_where();
   if (row === ROW_HER) return loika_name_of(st.her_no) + WORD_HER_ROW;
   if (row === ROW_STAY) return st.pt_name + (st.pt_come === 1 ? WORD_PARTNER_COME_ROW : WORD_PARTNER_ROW);
   if (row === ROW_WAIT) return WORD_WAIT_TO + WORD_PARTS[st.wait];
@@ -234,7 +245,7 @@ export function menu_ok() {
 // The lines of a row before wrapping: the greyed End expedition keeps its name on one line and the reason on the next, so the reason never
 // wraps into the row beneath; every other row is one run of words.
 export function row_parts(row) {
-  return row === ROW_END && st.far_end === 1 ? [WORD_END, WORD_END_WHERE] : [menu_row_words(row)];
+  return row === ROW_END && st.far_end === 1 ? [WORD_END, end_where()] : [menu_row_words(row)];
 }
 
 // Row i's words from x, wrapped to the room: one line on the row's middle, more centred on it 16 px apart (as the reference does).

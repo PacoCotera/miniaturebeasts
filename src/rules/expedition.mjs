@@ -188,7 +188,7 @@ function arrive(game, world, entry, dir, along) {
   sight_arrive(game, world.realm);
   sweep_arrive(game);   // the reference's recordSigns on coming into a place (:2441); the arrival line is due
   game_emit(game, EV_ENTERED, game.cell, first);
-  if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
+  if (game.msg_kind === MSG_NONE && (first || game.cell === game.start_cell)) game_set_msg(game, MSG_PLACE_NAMED, 1 - first, 0);
 }
 
 // Does a set-out now pass the night first: in the night's light after an end of the day (a camp).
