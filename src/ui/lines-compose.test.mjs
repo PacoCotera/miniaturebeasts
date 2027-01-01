@@ -63,7 +63,7 @@ test('the Call tells the fruit in sight: the count, the way, and the place first
 });
 
 test('dusk, night and the new day say how far the change is and where the day starts', () => {
-  assert.equal(walk_dusk(status_with({ msg_a: 5 })), 'Dusk. Night in 5.');
+  assert.equal(walk_dusk(status_with({ msg_a: 5 })), 'Dusk. Night in 5 light.');
   assert.ok(walk_night(status_with({ msg_a: 7 })).includes('7'));
   assert.equal(walk_new_day(status_with({ msg_a: 1 })), 'Night passed. A new day: morning.');
 });
