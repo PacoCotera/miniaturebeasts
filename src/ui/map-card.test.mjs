@@ -250,7 +250,7 @@ test('the finder\'s card on a Loika: her name, when and the way to her first, th
   const lines = [];
   map_card_finder(loaded, game, 87, WAY_N, lines);
   assert.deepEqual(lines, [
-    'Mallow · seen today · 2 places north', 'Meadow · seen today', `${loika_name_of(2)} · seen before`, 'Case · way back',
+    'Mallow · seen today · 2 places north', 'Meadow · seen today', `${loika_name_of(2)} · seen before`, '✓ on the flag · way back',
   ]);
   game.days = 10;
   map_card_finder(loaded, game, 87, WAY_N, lines);
@@ -415,10 +415,10 @@ test('away from the flag the way-back line is never lost to a full card: the las
   game_set_entered(game, FLAG);
   game_fruit_known_put(game, FLAG, 2);
   game_trod_put(game, FLAG, 2, 2);
-  assert.deepEqual(card(game, FLAG, loaded, 3), ['Meadow · seen today', '2 fruit · seen, not taken', 'Case · way back']);
+  assert.deepEqual(card(game, FLAG, loaded, 3), ['Meadow · seen today', '2 fruit · seen, not taken', '✓ on the flag · way back']);
   assert.deepEqual(card(game, FLAG, loaded, 1), ['Meadow · seen today']);
   game.start_cell = FLAG;
-  assert.equal(card(game, FLAG, loaded, MANY).includes('Case · way back'), false, 'none at the flag\'s place');
+  assert.equal(card(game, FLAG, loaded, MANY).includes('✓ on the flag · way back'), false, 'none at the flag\'s place');
 });
 
 test('a full card of the target keeps its price line: way back takes the line before it, never the price or the first', () => {
@@ -432,10 +432,10 @@ test('a full card of the target keeps its price line: way back takes the line be
   game_trod_put(game, FLAG + 1, 2, 2);
   assert.deepEqual(card(game, FLAG + 1, loaded, MANY), [
     'Test Stone · seen today', '1 crossing · 10 light · +10 to the flag', 'a landmark · rest here at night', '2 fruit · seen, not taken',
-    'Trail · the way you walked', 'Case · way back',
+    'Trail · the way you walked', '✓ on the flag · way back',
   ]);
   assert.deepEqual(card(game, FLAG + 1, loaded, 4), [
-    'Test Stone · seen today', '1 crossing · 10 light · +10 to the flag', 'a landmark · rest here at night', 'Case · way back',
+    'Test Stone · seen today', '1 crossing · 10 light · +10 to the flag', 'a landmark · rest here at night', '✓ on the flag · way back',
   ]);
   assert.deepEqual(card(game, FLAG + 1, loaded, 2), ['Test Stone · seen today', '1 crossing · 10 light · +10 to the flag'], 'room for two');
 });
