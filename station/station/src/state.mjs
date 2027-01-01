@@ -637,11 +637,12 @@ export const price = (base, settings = DEFAULT_SETTINGS) => (settings.economy ==
 export const canPay = (st, e, d, s) => st.e >= (e || 0) && st.d >= (d || 0) && st.s >= (s || 0);
 // The materials a price is short of, as icons in the order of shortText, space-separated (the form of needKey's icons): "⚡ ◆", "◆"; "" when none is short.
 export const shortIcons = (st, e, d, s) => [e > st.e ? "⚡" : "", d > st.d ? "◆" : "", s > st.s ? "❀" : ""].filter(Boolean).join(" ");
-// What a refused spend says: what the price asks and what she holds of it, "Needs ⚡8 · you have 0" (the form of the Move to list's addShort).
+// What a refused spend says: the price and what she holds of it, "Needs ⚡8 · you have 0" (the Move to list's addShort form).
 // With more than one material short each figure carries its icon: "Needs ⚡5 ◆2 · you have ⚡1 ◆0".
 export function shortText(st, e, d, s) {
   const p = [["⚡", e, st.e], ["◆", d, st.d], ["❀", s, st.s]].filter(([, need, have]) => (need || 0) > have), many = p.length > 1;
-  return "Needs " + p.map(([icon, need]) => icon + need).join(" ") + " · you have " + p.map(([icon, , have]) => (many ? icon : "") + have).join(" ");
+  const asked = p.map(([icon, need]) => icon + need), held = p.map(([icon, , have]) => (many ? icon : "") + have);
+  return "Needs " + asked.join(" ") + " · you have " + held.join(" ");
 }
 // The two forms of a log line or a button: what is gained and what is spent. One place, so the answer on the wording is a one-line change (forms PLACEHOLDER until the UI designer and copywriter answer).
 export const gainText = (s) => "❀ +" + s;

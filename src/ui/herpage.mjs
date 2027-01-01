@@ -206,7 +206,8 @@ export function herpage_said(rec, code, bar) {
     state.said = [name + type_clean(WORD_SHARP_SAID[bar]), type_clean(WORD_SHARP_LIKE),
       type_clean(WORD_SHARP_PAID[0] + SHARPEN_PRICE + WORD_SHARP_PAID[1] + rec.sharp_left + WORD_SHARP_PAID[2])];
   } else {
-    const said = code === SHARP_SHORT ? WORD_SHARP_SHORT[0] + SHARPEN_PRICE + WORD_SHARP_SHORT[1] + rec.sharp_data : WORD_SHARP_REFUSE[code - 1];
+    const short = WORD_SHARP_SHORT[0] + SHARPEN_PRICE + WORD_SHARP_SHORT[1] + rec.sharp_data;
+    const said = code === SHARP_SHORT ? short : WORD_SHARP_REFUSE[code - 1];
     state.said = type_wrap(type_clean(said), MSG_ROOM, 3);
   }
 }

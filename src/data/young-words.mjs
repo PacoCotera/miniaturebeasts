@@ -12,4 +12,4 @@ export const WORD_SHARP_SAID = [' · her coat, sharpened', ' · her face, sharpe
 export const WORD_SHARP_LIKE = 'as a day by her would show';
 export const WORD_SHARP_PAID = ['−', ' Data · ', ' more today'];                  // "−1 Data · 1 more today"
 export const WORD_SHARP_REFUSE = ['nothing to sharpen · watch her at another habit', 'sharpened twice today'];
-export const WORD_SHARP_SHORT = ['Needs ', ' Data · you have '];               // the third refusal, round the price then the Data carried: "Needs 1 Data · you have 0"
+export const WORD_SHARP_SHORT = ['Needs ', ' Data · you have '];   // the third refusal: "Needs 1 Data · you have 0"
