@@ -38,7 +38,7 @@ extern const char *const WORD_WAYS[9];
 extern const char *const WORD_CRATE_HAS[5];
 #define WORD_GOAL_DOCK "Dock the Companion \302\267 the pod goes home"
 #define WORD_GOAL_DOCK_FINDS "Dock the Companion \302\267 your finds go home"
-#define WORD_TEACH_DOCK "Dock: the key below"
+#define WORD_TEACH_DOCK "Below: Dock the Companion"
 #define WORD_NEXT "Next expedition"
 #define WORD_MENU "menu"
 #define WORD_OPEN "Open "
