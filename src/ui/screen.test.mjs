@@ -10,7 +10,7 @@ import {
   message_show, message_rect, screen_hide_message, screen_show, screen_peek, screen_chip, screen_cover, screen_root, screen_top,
   screen_cover_words, screen_game, screen_view_changed, screen_corner_changed,
 } from './screen.mjs';
-import { type_w, type_clean } from './type.mjs';
+import { type_w, type_clean, TYPE_H } from './type.mjs';
 import { lines_message } from './lines.mjs';
 import { MSG_SIGN_WARN } from '../data/codes.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
@@ -128,9 +128,9 @@ test('the layers the other screens are made on are all there, and a rewritten pi
 });
 
 // The land beyond (ui/beyond-marks.mjs): a chip with the land's name at the middle of each edge that has one, clear of the cursor's place.
-function chips_shown(beyond, cursor, clear = [cursor]) {
+function chips_shown(beyond, cursor, clear = [cursor], box = { x: 0, y: 0, w: 0, h: 0 }) {
   const from = log.length;
-  beyond_marks_show({ ...status_new(), cell: cursor, start_beyond: beyond, start_clear: clear });
+  beyond_marks_show({ ...status_new(), cell: cursor, start_beyond: beyond, start_clear: clear }, box);
   const calls = log.slice(from);
   const spots = new Map(calls.filter((call) => call.name === 'obj_set_pos').map((call) => [call.args[0], call.args.slice(1)]));
   return calls.filter((call) => call.name === 'label_set_text' && call.args[1] !== '').map((call) => ({
@@ -167,4 +167,14 @@ test('a chip slides along the whole edge, and where the whole edge is taken it i
   assert.ok(chips_shown([LANDK_CLIFFS, -1, -1, -1], 100, gap).every((chip) => chip.words.length > 0));
   const half = top_row.slice(8);   // the east half taken: the whole name stands in the west half
   assert.deepEqual(chips_shown([LANDK_CLIFFS, -1, -1, -1], 100, half).map((chip) => chip.words), ['▲ the Cliffs']);
+});
+
+test('a message box on the start map: the south chip stands 4 px above it at its own x; the other sides stay', () => {
+  const box = { x: 40, y: SCREEN_H - 50, w: 200, h: 24 };
+  const bare = chips_shown([LANDK_CLIFFS, LANDK_TALLWOOD, LANDK_HILLS, -1], 100);
+  const boxed = chips_shown([LANDK_CLIFFS, LANDK_TALLWOOD, LANDK_HILLS, -1], 100, [100], box);
+  assert.equal(boxed[1].x, bare[1].x);
+  assert.equal(boxed[1].y + TYPE_H + 2 + 4, box.y, 'the chip (its words 2 px in) ends 4 px above the box');
+  assert.ok(boxed[1].y < bare[1].y, 'it has moved up off the edge');
+  assert.deepEqual([boxed[0], boxed[2]], [bare[0], bare[2]]);
 });
