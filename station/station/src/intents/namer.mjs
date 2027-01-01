@@ -47,7 +47,8 @@ function typeKey(host, state, ch) {
 const offered = (spec, char) => MARKS.includes(char)
   || Object.values(spec.keys.pages).flat().some((key) => key != null && (key === char.toLowerCase() || key.toUpperCase() === char));
 export function typeText(host, state, text) {
-  Object.assign(state, { text: "", fs: "empty", shift: false, say: null, sugg: -1, f: "act.done" });   // the phone's Done (Enter) keeps the typed name
+  Object.assign(state, { text: "", fs: "empty", shift: false, say: null, sugg: -1 });
+  state.f = "act.done";   // the phone's Done (Enter) keeps the typed name
   for (const char of [...text.normalize("NFC").replace(/'/g, "’")]) if (offered(host.specs.namer, char)) typeKey(host, state, char);
 }
 
