@@ -560,13 +560,6 @@
   },
   "unknownSubject": "sealed until identified",
   "backTo": "Back to the {place}",
-  "needMore": "needs more {icons}",
-  "needMoreFrom": {
-   "field": "needs more {icons}: go out",
-   "bench": "needs more {icons}: watch your mibis",
-   "fieldOrPod": "needs {icons}: go out or return pods",
-   "fieldAndBench": "needs {icons}: go out and watch"
-  },
   "glintHere": "something new here",
   "glintPod": "something new waits",
   "openChapter": "Turn to {chapter}",
@@ -583,7 +576,7 @@
   "unknownPodNote": "only for a pod whose species is not in knownIds (GB1; decisions 2026-10-05)"
  },
  "bottomLine": {
-  "need": "Pods' own line, the first that holds: the shortfall (needMoreFrom/needMore), a blocked reason, the pre-spend warning (frame.json goalWarn), glintHere, glintPod, Compare's three, the empty rack's three. None: empty (\"\"), no text and no lamp. The frame's station-wide notice (state.mjs need()) is never shown on Pods (fix 5 P8; station-layouts.md Words on Pods)"
+  "need": "Pods' own line, the first that holds: the shortfall (state.mjs shortText, 'Needs ⚡8 · you have 0', ending ' · go out' where only Energy is short), a blocked reason, the pre-spend warning (frame.json goalWarn), glintHere, glintPod, Compare's three, the empty rack's three. None: empty (\"\"), no text and no lamp. The frame's station-wide notice (state.mjs need()) is never shown on Pods (fix 5 P8; station-layouts.md Words on Pods)"
  },
  "states": ["page"],
  "initial": "nursery",

@@ -68,11 +68,11 @@ export function incubatorBuild(m, spec, pods) {
     const subject = kind === "cross" ? fill(Sg.crossBud, { A: S.cap(B.parents?.[0]?.name ?? ""), B: S.cap(B.parents?.[1]?.name ?? "") }) : fill(Sg.bud, { "a/an": S.aAn(S.spName(B)).split(" ")[0], Species: S.cap(S.spName(B)) });
     const bud = kind === "cross" && B.parents?.length !== 2 ? fill(Sg.bud, { "a/an": S.aAn(S.spName(B)).split(" ")[0], Species: S.cap(S.spName(B)) }) : subject;
     if (state === "growing") {
-      const c = gs ? gs.cost : S.instantGrowCost(st, settings, now), key = S.canPay(st, c.e, c.d, c.s) || gs ? null : { short: S.shortIcons(st, c.e, c.d, c.s) };
+      const c = gs ? gs.cost : S.instantGrowCost(st, settings, now), key = S.canPay(st, c.e, c.d, c.s) || gs ? null : { short: S.shortIcons(st, c.e, c.d, c.s), need: S.shortText(st, c.e, c.d, c.s) };
       const price = S.priceText(c.e, c.d, c.s);
       line = { ok: Sg.grow, price, back: Sg.back, subject: `${bud} · ${regions.readyIn}`, need: gs ? gs.need : null };   // the context is the bud and the time left, whole on the phone (first-session scheme item 6; the left wall keeps regions.readyIn); while Hatch now plays the notice is the one the bud had (the snapshot)
       if (!gs) line.need = fill(Sg.rule, { price });   // the one rule line, until a notice (below) has something to say
-      if (key) { line.dim = true; line.short = key.short; line.need = fill(pods.strings.needMore, { icons: key.short }); }
+      if (key) { line.dim = true; line.short = key.short; line.need = key.need; }
       else if (!gs && m.frame) line.need = warnWords(st, m.sv, settings, m.frame, c, { key: "growNow" }) ?? line.need;
     } else {
       line = { ok: Sg.open, back: Sg.back, subject: bud, need: null };

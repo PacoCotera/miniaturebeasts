@@ -8,6 +8,7 @@ import {
 } from '../data/her.mjs';
 import { HAB_NONE, HAB_N, habit_sample, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
+import { MAT_D } from '../data/hold.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { realm_land_written } from '../state/realm.mjs';
 import { her_met_put } from '../state/her.mjs';
@@ -39,6 +40,8 @@ export function her_record_new() {
     young: 0, tint_lo: 0, tint_n: 0, eyes_lo: 0, eyes_n: 0,
     // the notes he can still sharpen with Data today (rules/sharpen.mjs)
     sharp_left: 0,
+    // the Data she carries: a refused sharpening says it beside the price
+    sharp_data: 0,
   };
 }
 
@@ -144,6 +147,7 @@ export function her_fill(out, game, realm, id) {
   if (night_is_routine(game.night, id) === 1) young_fill(out, realm.seed, id);
   else out.young = 0;
   out.sharp_left = sharpen_left(game);
+  out.sharp_data = game.hold.mat[MAT_D];
   keeps_fill(out, game, id);
 }
 
