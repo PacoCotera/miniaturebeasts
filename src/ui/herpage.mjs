@@ -314,10 +314,10 @@ function keep_row_show(rec, i, y) {
 }
 
 // The line of how her kind comes to him, under the header at y (below the screen when the header is left out), once the Station knows the
-// kind (none for a kind with no words yet). Returns the room it takes.
+// kind (none for a kind with no words yet); it gives way when the rows would not then fit. Returns the room it takes.
 function how_show(rec, y) {
   const how = WORD_HER_HOW.get(rec.how) ?? '';
-  const said = how !== '' && y < SCREEN_H;
+  const said = how !== '' && y + rec.keep_n * HER_KEEP_LINE_H <= HER_KEEP_END_Y;
   put(ui.how, said ? type_clip(type_clean(how), HER_KEEP_HOW_ROOM, 0) : '', HER_KEEP_X, said ? y : SCREEN_H);
   return said ? HER_KEEP_LINE_H : 0;
 }

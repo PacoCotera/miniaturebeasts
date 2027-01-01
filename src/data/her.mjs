@@ -75,8 +75,8 @@ export const HER_KEEP_ROW_X = 58;
 export const HER_KEEP_ROW_ROOM = 330;
 // One line under the header once her kind is known at the Station: how her kind comes to him (the editor's words, bus aedaa91c2a). A kind
 // with no word has no line. The Loika sleeps at her bed, a haunt of her own (rules/bed.mjs, rules/night.mjs close_into_pod); the Rupar's
-// meal and her nap are at her fruit bush (rules/round.mjs round_places_eats). The Tuliko's is the editor's shorter form: the longer one
-// did not fit the page whole.
+// meal and her nap are at her fruit bush (rules/round.mjs round_places_eats). The Tuliko and the Wickle take to him, for a whole airing or
+// gaze watched makes her a pod that night (rules/air.mjs night_scene_bond); the Tuliko never settles (SP_SETTLE is 0).
 export const WORD_HER_HOW = new Map([
   [SP_LOIKA, 'Eats from the hand · sleeps at her bed'],
   [SP_UNTUVA, 'Naps after her own meal · a short nap'],
@@ -84,8 +84,8 @@ export const WORD_HER_HOW = new Map([
   [SP_AZKON, 'Eats fruit left beside her · then naps'],
   [SP_RUPAR, 'Naps after a meal · by her fruit bush'],
   [SP_PEPLOS, 'Settles in fog when you keep still'],
-  [SP_WICKLE, 'Gazes long at dusk · settles if watched'],
-  [SP_TULIKO, 'Airs after rain · settles if watched'],
+  [SP_WICKLE, 'Gazes at dusk · takes to you if watched'],
+  [SP_TULIKO, 'Airs after rain · takes to you if watched'],
 ]);
 export const HER_KEEP_HOW_ROOM = 418;   // the line of how her kind comes: x 22 to x 440, 4 short of the paper's edge
 export const HER_KEEP_PAW_X = 408;
