@@ -12,7 +12,7 @@ import {
   MAPWHOLE_DASH_OFF, MAPPIECE_MARK_20, MARK_SHAPES, MARKPICK_SLOT, MARKPICK_GAP, MARKPICK_RISE,
 } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
-import { PHASE_START } from '../data/expedition.mjs';
+import { PHASE_START, PHASE_PLACE } from '../data/expedition.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
 import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
 import { mapmarks_draw, mark_blit } from './mapmarks.mjs';
@@ -247,10 +247,26 @@ function run_end(ask, k) {
   return end;
 }
 
+// The tile of the line the drawing begins at. The way is found from the tile he stands on, but the map draws him in the middle of his
+// place (pawn_draw, square_draw), so on foot in the way's first place the line is drawn from the tile nearest that spot, and the dots
+// between his tile and the pawn are left out; elsewhere from the first tile.
+function line_from(ask, game) {
+  if (game.phase !== PHASE_PLACE || game.cell !== ask.way[0]) return 0;
+  const x = place_x(game.cell) + ((MAPFILE_TILES_W * win.scale) >> 1);
+  const y = place_y(game.cell) + ((MAPFILE_TILES_H * win.scale) >> 1);
+  let from = 0;
+  let best = Infinity;
+  for (let k = 0; k < ask.line.count && ask.line.place[k] === 0; k++) {
+    const near = (line_x(ask, k) - x) ** 2 + (line_y(ask, k) - y) ** 2;
+    if (near < best) { best = near; from = k; }
+  }
+  return from;
+}
+
 // The dot pieces of the line, one every MAPWAY_PITCH pixels along it (the first tile of each pitch carries one), clear of the arrows.
-function dots_draw(view, art, ask, arrows) {
-  for (let k = 0; k < ask.line.count; k++) {
-    if (k > 0 && Math.floor((k * win.scale) / MAPWAY_PITCH) === Math.floor(((k - 1) * win.scale) / MAPWAY_PITCH)) continue;
+function dots_draw(view, art, ask, arrows, from) {
+  for (let k = from; k < ask.line.count; k++) {
+    if (k > from && Math.floor((k * win.scale) / MAPWAY_PITCH) === Math.floor(((k - 1) * win.scale) / MAPWAY_PITCH)) continue;
     if (arrows.some((arrow) => Math.abs(k - arrow) * win.scale < MAPWAY_ARROW_CLEAR)) continue;
     piece_centred(view, art, MAPPIECE_DOT_WAY_20, line_x(ask, k), line_y(ask, k));
   }
@@ -259,10 +275,11 @@ function dots_draw(view, art, ask, arrows) {
 // The way to the target (the line of tiles in ask.line, from his place's to the target's: state/way-line.mjs), in the pixel desk's
 // signed pieces: a line of dots along it, an arrow in the middle of each straight run long enough to hold one (the reach sizes), and the
 // four corner marks on the target's place.
-function way_draw(view, art, ask) {
+function way_draw(view, art, ask, game) {
   if (ask.way_n === 0) return;
   const arrows = [];
-  for (let k = 0; k + 1 < ask.line.count; k = run_end(ask, k)) {
+  const from = line_from(ask, game);
+  for (let k = from; k + 1 < ask.line.count; k = run_end(ask, k)) {
     const end = run_end(ask, k);
     if ((end - k) * win.scale < 2 * art.widths[MAPPIECE_WAY_ARROW_20]) continue;
     const middle = (k + end) >> 1;
@@ -270,7 +287,7 @@ function way_draw(view, art, ask) {
     const bearing = bearing_of(line_x(ask, k + 1) - line_x(ask, k), line_y(ask, k + 1) - line_y(ask, k));
     piece_centred(view, art, MAPPIECE_WAY_ARROW_20 + bearing, line_x(ask, middle), line_y(ask, middle));
   }
-  dots_draw(view, art, ask, arrows);
+  dots_draw(view, art, ask, arrows, from);
   corners_draw(view, art, ask.way[ask.way_n - 1]);
 }
 
@@ -389,7 +406,7 @@ function layers_draw(view, loaded, game, ask) {
   }
   if (ask.no_reach_square !== 1) reach_dash_draw(view, loaded.realm, game, ask.size);
   if (ask.cursor >= 0 && !on_target(ask, ask.cursor)) cursor_draw(view, loaded.realm, ask.cursor);
-  way_draw(view, loaded.mapart, ask);
+  way_draw(view, loaded.mapart, ask, game);
 }
 
 // The menu's map through a window of the caller's choice, a piece of a larger picture: the Station's pane draws one view of it at a time.
