@@ -44,7 +44,7 @@ function sweep_signs(game, cell) {
   return read | (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | sweep_stone_bits(game, cell);
 }
 
-// The SWEEP_* bits of the stones of the cell: SWEEP_BOLT for a charged one, else SWEEP_WARM for a warm one, none for stones that give nothing.
+// The SWEEP_* bits of the stones of the cell: SWEEP_BOLT for a charged one, else SWEEP_WARM for a warm one, none when none gives.
 function sweep_stone_bits(game, cell) {
   if (game.world === null) return 0;
   if (stones_charged(game, game.world, cell) === 1) return SWEEP_BOLT;
