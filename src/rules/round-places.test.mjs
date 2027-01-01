@@ -41,6 +41,8 @@ function places_scene({ cup = 0, hole = 0, grove = 0, stones = 1, hollow = 1 } =
   s.g.roster.count = 1;
   s.g.roster.id[0] = 44;
   game_set_pos(s.g, 2, 5);
+  s.g.night.named[44] = 1;   // one he has met: a Tuikis he has not met does not settle (rules/settle.mjs)
+  s.g.night.name_no[44] = 256 + 1;
   return { ...s, i: wild(s, { id: 44, sp: 1, x: 6, y: 5 }) };
 }
 
