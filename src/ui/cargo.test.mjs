@@ -8,7 +8,7 @@ import { cassette_set, cassette_take } from '../state/cassette.mjs';
 import { CASSETTE_PIC_W, CASSETTE_PIC_H } from '../data/cassette.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import {
-  cargo_open, cargo_open_end, cargo_close, cargo_is_open, cargo_is_end, cargo_key, cargo_build, cargo_hide, cargo_show, CASE_LOG, CASE_RIDING,
+  cargo_open, cargo_open_end, cargo_close, cargo_is_open, cargo_is_end, cargo_key, cargo_build, cargo_hide, cargo_show, CASE_LOG, CASE_RIDING, case_pod_who,
 } from './cargo.mjs';
 import {
   WORD_CASE_SUPPLY, WORD_CASE_SUPPLY_LINE, WORD_CASE_TITLE, WORD_CASE_POD, WORD_CASE_POD_AT, WORD_CASE_POD_HOW, WORD_CASE_TOOK,
@@ -79,10 +79,14 @@ test('a sleeper’s pod is hers, by her name', () => {
   const game = game_new();
   game.hold.pod_n = 1;
   game.hold.pod_loika[0] = 2;
+  game.hold.pod_name[0] = 6 * 256 + 1;   // an Azkon's: the land in play's table (id 2 is a Loika's there) must not name her
   game.night.name_no[2] = 1;
   const words = case_words(game);
-  assert.ok(words.includes(loika_name_of(1)));
+  assert.ok(words.includes(loika_name_of(6 * 256 + 1)));
   assert.ok(words.some((text) => text.startsWith(WORD_ASLEEP_IN_POD)));
+  game.hold.pod_name[0] = 0;
+  game.hold.pod_sp[0] = 6;   // a pod with no name says her kind, with its article
+  assert.equal(case_pod_who(game.hold, 0), 'an Azkon');
 });
 
 test('opened from End expedition the Case leaves the tally’s words to the end screen', () => {

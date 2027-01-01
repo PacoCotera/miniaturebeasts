@@ -21,7 +21,6 @@ import {
 import { HUD_CRATE } from '../data/hud.mjs';
 import { MID } from './text.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../state/hold.mjs';
-import { loika_name } from '../data/loika-names.mjs';
 import {
   end_lines_preview, end_lines_mend, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_home, end_lines_home_outcome,
   end_lines_bay, end_lines_station, end_lines_cassettes,
@@ -42,7 +41,7 @@ import {
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
-import { put, cargo_line_set, cargo_cassettes } from './cargo.mjs';
+import { put, cargo_line_set, cargo_cassettes, case_pod_who } from './cargo.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
 
 const LINE_N = 10;
@@ -163,7 +162,7 @@ function preview_show() {
 export function end_case_show(view, game, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(game.hold);
-  const sleeper_name = sleeper >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[sleeper]) : '';
+  const sleeper_name = sleeper >= 0 ? case_pod_who(game.hold, sleeper) : '';
   end_lines_preview(end_branch(game), { pods: game.hold.pod_n, cass: cargo_cassettes(game), supplies: hold_supplies(game.hold) },
     game.bay.count, sleeper_name, lines);
   if (game.dock.exp_shield < game.dock.exp_smax) end_lines_mend(end_branch(game), lines);
