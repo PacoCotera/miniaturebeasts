@@ -7,6 +7,7 @@ import { openPair } from "./pairing.mjs";
 import { openNursery } from "./nursery.mjs";
 import { openLand } from "./land.mjs";
 import { landWord } from "../land.mjs";
+import { PAIR_TIME } from "../genome.mjs";
 import { fill } from "../views/words.mjs";
 import { vivariumBuild, idOf, platesOf, pickHeld, youngWhen } from "../views/vivarium-props.mjs";
 import { enterBar } from "./bar.mjs";
@@ -72,6 +73,7 @@ function plateDo(h, target, act = null, first = false) {
   if (!m) return;
   const list = platesOf(st, h.sv, m, h.settings, Sg(h), S.docked(st)), p = act ? list.find((x) => x.act === act) : list.find((x) => x.id === target); if (!p) return;
   if (p.held) { heldSay(h, p, m); return; }   // the house rule: ✓ on a held plate plays its message plate
+  if (p.act === "breed" && S.rests(m)) { heldSay(h, { plate: "resting", by: { places: PAIR_TIME.places } }, m); return; }   // a rest is no hold (the row stays as it is): ✓ on it says what counts as an expedition
   switch (p.act) {
     case "moveTo": {   // the room's Move to: the list's own room list; it ends back on the room
       if (v.view === "wall") return;
