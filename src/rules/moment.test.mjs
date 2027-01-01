@@ -8,7 +8,7 @@ import {
 } from './moment.mjs';
 import { ST_IDLE, ST_FULL, ST_GLOW, NAP_T, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 
-import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
+import { MSG_MEAL_ATE, MSG_SETTLED, SETTLED_FULL, SETTLED_NAME } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { CAP, MAT_D } from '../data/hold.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
@@ -58,7 +58,7 @@ test('the meal and the settle are said once each, the Data when the hold has roo
   hold_set_mat(full.g.hold, MAT_D, CAP);
   dock_known_add(full.g.dock, UNTUVA);
   moment_award(full.g, full.i, MOMENT_ACT_SETTLE);
-  assert.deepEqual(notes(full.g), [[MSG_SETTLED, UNTUVA, 2, NOTE_PRI_PLAIN]], 'hold full, kind known');
+  assert.deepEqual(notes(full.g), [[MSG_SETTLED, UNTUVA, 2 | SETTLED_FULL, NOTE_PRI_PLAIN]], 'hold full, kind known');
 });
 
 test('a creature that is neither ready nor has done an act does not shed', () => {
@@ -151,4 +151,33 @@ test('a Tuikis that settles later in a place still settles: no Data, a settled l
   assert.equal(play.g.hold.mat[MAT_D], data, 'the second pays no Data');
   assert.equal(play.g.note_b[play.g.note_n - 1] & 1, 0, 'its line says it paid none');
   assert.equal(night_fed_of(play.g.night, 41), 1, 'a named one bonds');
+});
+
+test('a named Tuikis that settles says her name and her pod: paid, not paid, hold full; her ease up, the kind\'s words', () => {
+  const TUIKIS = 1;
+  const no = TUIKIS * 256 + 3;
+  const said = (g) => g.note_b[g.note_n - 1];
+  const named = () => {
+    const play = listed(TUIKIS);
+    play.g.night.name_no[40] = no;
+    play.g.night.named[40] = 1;
+    return play;
+  };
+  const a = named();
+  moment_award(a.g, a.i, MOMENT_ACT_SETTLE);
+  assert.equal(said(a.g), 1 | (no << SETTLED_NAME), 'paid');
+  assert.equal(night_fed_of(a.g.night, 40), 1);
+  const b = named();
+  b.pl.cr_taken = 1 << TUIKIS;
+  moment_award(b.g, b.i, MOMENT_ACT_SETTLE);
+  assert.equal(said(b.g), no << SETTLED_NAME, 'not paid, the hold has room: no full flag');
+  const c = named();
+  hold_set_mat(c.g.hold, MAT_D, CAP);
+  moment_award(c.g, c.i, MOMENT_ACT_SETTLE);
+  assert.equal(said(c.g), SETTLED_FULL | (no << SETTLED_NAME), 'not paid, the hold full');
+  const d = named();
+  d.pl.cr_ease[d.i] = 1;
+  moment_award(d.g, d.i, MOMENT_ACT_SETTLE);
+  assert.equal(said(d.g), 1, 'her ease up: she is not closed into her pod, so the words are the kind\'s');
+  assert.equal(night_fed_of(d.g.night, 40), 1, 'and she is bonded as before');
 });

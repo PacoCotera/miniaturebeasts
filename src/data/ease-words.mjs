@@ -68,6 +68,10 @@ export const WORD_WHERE = [
 ];
 export const WORD_SETTLED_PAID = ['+', ' Data · the ', ' settled'];
 export const WORD_SETTLED_FULL = ['The ', ' settled'];
+// A bonded settler (the Tuikis, the Peplos) is named and sleeps in her pod tonight (the editor 12-28): the Data before her name when it
+// was paid, the hold's tag (data/diet-words.mjs WORD_ACT_TAG) after the line when the hold is full. The whole fits the message box with
+// the longest name of either kind (ui/moment-lines.test.mjs).
+export const WORD_SETTLED_POD = [' Data · ', ' settled · she sleeps in her pod tonight']
 
 // The line a hold ends on, by KEEP_* why (data/ease.mjs; the reference's WORDS.ease.hold less the beat, which says nothing, and the
 // one the rewrite cannot reach: the day ends).
