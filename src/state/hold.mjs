@@ -329,6 +329,17 @@ export function podw_set_name(pods, at, name) {
   pods.name[at] = name;
 }
 
+// What a line says of a pod rides in the message's b: the name the pod carries (0 for none) and, above it, her kind (`sp`). The pod may
+// be of another land, so the land in play's table of ids cannot name her (ui/night-lines.mjs pod_who reads this).
+export function pod_who_code(name, sp) {
+  return sp * 65536 + name;
+}
+
+// Who the pod at `at` of a place is, for a line that speaks of her.
+export function podw_who(pods, at) {
+  return pod_who_code(pods.name[at], pods.sp[at]);
+}
+
 export function podw_remove(pods, at) {
   for (let i = at; i < pods.count - 1; i++) {
     pods.x[i] = pods.x[i + 1];

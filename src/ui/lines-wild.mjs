@@ -3,7 +3,7 @@
 // holds her id and, in `wl`, her stage word, the hearing and stay numbers and the codes of the diet and hint words (rules/wild-line.mjs).
 import { WORD_WILD_KIND } from '../data/words.mjs';
 import {
-  WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY, WORD_NAP, WORD_NAP_POD, WORD_NAP_WOKEN, WORD_NAP_WOKEN_NAMED,
+  WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY, WORD_NAP, WORD_NAP_NAMED, WORD_NAP_POD, WORD_NAP_WOKEN, WORD_NAP_WOKEN_NAMED,
   WORD_NAP_GAIT,
   WORD_NAP_STRUCK, WORD_NAP_STRUCK_NAMED, WORD_ROUND_EAT,
 } from '../data/ease-words.mjs';
@@ -11,6 +11,7 @@ import { WORD_DIET, WORD_HINT, WORD_ACT_TAG } from '../data/diet-words.mjs';
 import { DIET_UNKNOWN } from '../data/diet.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { loika_name, loika_name_of } from '../data/loika-names.mjs';
+import { NAP_POD } from '../data/codes.mjs';
 import { kind_name } from './moment-lines.mjs';
 import { habit_card_asleep } from './habit-lines.mjs';
 import { MID, text_cap } from './text.mjs';
@@ -120,9 +121,13 @@ function nap_name(st) {
   return st.msg_b > 1 ? loika_name_of(st.msg_b >> 1) : '';
 }
 
+// A named napper is told to be taken up only when she became her pod (NAP_POD in msg_b); else she is told to sleep, as the unnamed are.
 export function nap_line(st) {
-  const name = nap_name(st);
-  return name !== '' ? name + WORD_NAP[1] : WORD_NAP[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP[1];
+  const pod = (st.msg_b & NAP_POD) !== 0;
+  const bits = st.msg_b & ~NAP_POD;
+  const name = nap_name({ msg_b: bits });
+  if (name === '') return WORD_NAP[0] + kind_name(st.msg_a, bits & 1) + WORD_NAP[1];
+  return name + (pod ? WORD_NAP_NAMED : WORD_NAP[1]);
 }
 
 export function round_eat_line(st) {

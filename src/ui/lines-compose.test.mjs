@@ -1,5 +1,6 @@
 // The message box's composers that only join words: the wait's weather, keeping still, the stone family, the walk, the night and the hold.
 // Each is checked against the sentence a player reads. Run: node --test src/ui/lines-compose.test.mjs
+import { loika_name_of } from '../data/loika-names.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { status_new } from '../rules/status.mjs';
@@ -114,6 +115,9 @@ test('a full Case gives its reason first, then hers by name or the plain pod; a 
   assert.equal(night_case_full(status_with({ msg_a: -1 })), 'Your Case is full (2 of 2) · the pod stays where it is');
   assert.ok(night_put_down(status_with({ names: [1], msg_a: 0 })).endsWith("'s pod · put down"));
   assert.equal(night_put_down(status_with({ msg_a: -1 })), 'The pod · put down');
+  // a pod of another land: the name she carries (b), her kind when she has none, whatever the land in play calls her id
+  assert.equal(night_put_down(status_with({ names: [1], msg_a: 0, msg_b: 6 * 65536 + 6 * 256 + 5 })), loika_name_of(6 * 256 + 5) + "'s pod · put down");
+  assert.equal(night_put_down(status_with({ names: [1], msg_a: 0, msg_b: 6 * 65536 })), "an Azkon's pod · put down");
 });
 
 test('a push and a full Probe say how much and of what', () => {

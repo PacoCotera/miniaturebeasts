@@ -261,10 +261,11 @@ export const MSG_MORNING_FIND = 99;   // the first line of a day that follows a 
 export const MSG_DREW_EATING = 100;   // a = the kind, b = 1 when the Station knows it: "The Tuikis is drinking the dew"
 export const MSG_DREW_AWAY = 101;     // a = where it stands (data/where.mjs): "Something drank the dew by the water", off the screen
 export const MSG_SIGN_PARTNER = 102;   // a sign: "<name> walks at your heel"; the first place a partner walks in
-export const MSG_NAP = 103;         // a = the kind, b = known + name's number x 2 when named: "Fig eats very well, and naps right here."
+export const MSG_NAP = 103;         // a = the kind, b = known + name x 2 if named + NAP_POD: "Fig eats very well, and naps where she ate."
 export const MSG_NAP_POD = 104;     // the same: "The Untuva wakes and trundles on."
 export const MSG_NAP_WOKEN = 105;   // the same: "Your step wakes the Untuva. She trundles off, and leaves no pod."
 export const MSG_NAP_STRUCK = 106; // the same, for a strike: "The strike wakes the Untuva. She stays put, and leaves no pod."
+export const NAP_POD = 65536;       // added to MSG_NAP's b when she became her pod: a named one is then told to take up
 export const MSG_ROUND_EAT = 107;   // a = the kind, b = her name's number x 2 when named: "Fig noses under the bush and eats ..."
 export const MSG_LAND_NAMED = 108;   // a = the land's LANDK_ kind (data/map.mjs), at every crossing; b 1 the first time he stands in it
 export const MSG_DUSK_KINDS = 109;   // a = id of the first bonded today, b = how many were: the day's bonded ones are of more than one kind
