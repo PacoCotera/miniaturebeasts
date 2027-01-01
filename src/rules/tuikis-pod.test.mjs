@@ -118,7 +118,8 @@ test('the dusk line names her and says she settled', () => {
   night_dusk(s.g, 0);
   assert.equal(s.g.note_kind[s.g.note_n - 1], MSG_DUSK_FED);
   const line = night_dusk_fed({ names: s.g.night.name_no, msg_a: ID, msg_b: 0 });
-  assert.equal(line.includes(loika_name(s.g.night.name_no, ID) + ' settled for you. Tonight she sleeps in her pod. Walk to it and take her up before dawn.'), true);
+  const tail = ' settled for you. Tonight she sleeps in her pod. Walk to it and take her up before dawn.';
+  assert.equal(line.includes(loika_name(s.g.night.name_no, ID) + tail), true);
 });
 
 test('a named Tuikis that settled in the morning keeps her round: her pod forms at her burrow', () => {
