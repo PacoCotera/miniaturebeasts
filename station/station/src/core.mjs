@@ -344,9 +344,11 @@ function waits(k, replay) {
   answerWaiting(k);
   return true;
 }
-// What a key puts away: the message plate (but ← on Home), and the arrival mode of the jump flag, which the Incubator's ←
+// What a key puts away: the message plate (but ← on Home; UI.msgWas keeps the one that stood, for the intent this press makes), and the arrival mode of the jump flag, which the Incubator's ←
 // returns to Pods with only until another key.
+const msgUp = () => (FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000) ? FX.msg : "");   // the message plate as it stands now, "" when none is up
 function clearedBy(k) {
+  UI.msgWas = msgUp();
   if (k !== "back" || UI.screen !== "home") FX.msg = "";
   if (k !== "back") UI.arrival = null;
 }
@@ -391,7 +393,7 @@ export function tap(x, y, replay = false) {
   if (!replay && (waiting.length || CORE.held)) { waiting.push({ x, y }); return; }
   clock.now = performance.now(); UI.lastInput = clock.now; stamp(); UI.homeSaid = null; if (UI.answer) UI.answerAt = clock.now;
   if (wakesRest(host)) return;
-  FX.msg = ""; UI.arrival = null;
+  UI.msgWas = msgUp(); FX.msg = ""; UI.arrival = null;
   UI.bar = null;   // a finger takes the ring off the cog
   const said = CORE.said.length;
   faceTap(x, y);

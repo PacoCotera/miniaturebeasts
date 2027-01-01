@@ -26,7 +26,8 @@ export const newViv = () => ({ care: null, f: null, prev: null, view: "wall", pa
 const viv = (h) => { const v = h.ui.viv; for (const [k, d] of Object.entries(newViv())) if (!(k in v)) v[k] = d; return v; };
 const Sg = (h) => h.specs.vivarium.strings;
 // the land's name stands where a line says your land
-const say = (h, lines, vals = {}) => h.say(landWord(h.st, (Array.isArray(lines) ? lines : [lines]).map((l) => fill(l, vals)).join("\n")));
+const sayText = (h, lines, vals = {}) => landWord(h.st, (Array.isArray(lines) ? lines : [lines]).map((l) => fill(l, vals)).join("\n"));
+const say = (h, lines, vals = {}) => h.say(sayText(h, lines, vals));
 // the field as the props builder sees it now
 export const build = (h) => { const v = viv(h); if (h.vivBuild) return h.vivBuild();
   const m = { st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), light: h.light ? h.light() : "day", focus: v.f,
@@ -73,7 +74,10 @@ function plateDo(h, target, act = null, first = false) {
   if (!m) return;
   const list = platesOf(st, h.sv, m, h.settings, Sg(h), S.docked(st)), p = act ? list.find((x) => x.act === act) : list.find((x) => x.id === target); if (!p) return;
   if (p.held) { heldSay(h, p, m); return; }   // the house rule: ✓ on a held plate plays its message plate
-  if (p.act === "breed" && S.rests(m)) { heldSay(h, { plate: "resting", by: { places: PAIR_TIME.places } }, m); return; }   // a rest is no hold (the row stays as it is): ✓ on it says what counts as an expedition
+  if (p.act === "breed" && S.rests(m)) {   // a rest is no hold (the row stays as it is): the first ✓ says what counts as an expedition; a ✓ while that box stands (UI.msgWas, core.mjs clearedBy) goes on to the read-only Pair them screen / partner pick
+    const note = sayText(h, Sg(h).msg.held.resting, { places: PAIR_TIME.places });
+    if (h.ui.msgWas !== note) { h.say(note); return; }
+  }
   switch (p.act) {
     case "moveTo": {   // the room's Move to: the list's own room list; it ends back on the room
       if (v.view === "wall") return;
