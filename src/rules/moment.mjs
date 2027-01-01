@@ -165,7 +165,7 @@ export function moment_finish(game, level, i) {
 function nap_say(game, kind, i) {
   const place = game_here(game);
   const named = night_is_named(game.night, place.cr_id[i]) === 1 ? game.night.name_no[place.cr_id[i]] : 0;
-  const pod = kind === MSG_NAP && nap_has_place(game, i) === 1 ? 1 : 0;
+  const pod = kind === MSG_NAP && nap_has_place(game, i) ? 1 : 0;
   game_note_say(game, kind, place.cr_sp[i], kind_told(game, place.cr_sp[i]) | (pod << 1) | (named << 2), NOTE_PRI_PLAIN);
 }
 
