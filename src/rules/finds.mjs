@@ -18,7 +18,7 @@ import { front_new, front_find, front_pod_at, FRONT_NONE, FRONT_SLAB, FRONT_POD,
 import { partner_come } from './partner.mjs';
 import { partner_nose_dug } from './partner-nose.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
-import { keep_still, keep_offer, keep_menu_wait, night_or_dawn } from './keep.mjs';
+import { keep_still, keep_offer, keep_still_nobody, night_or_dawn } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';
 import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
 import { cassettes_under } from './cassette.mjs';
@@ -171,7 +171,7 @@ function finds_take_here(game, lv, action) {
 // by keeping still until she is at ease; or a line that says to bring fruit, no light. Returns 1 when the action was one of these.
 function creature_confirm(game, lv, world, action) {
   const slot = check_label_slot();
-  if (action === CHECK_KEEP_TO && slot < 0) keep_menu_wait(game, lv, world);   // nobody to hold on: the rest to the next part
+  if (action === CHECK_KEEP_TO && slot < 0) keep_still_nobody(game, lv, world);   // nobody to hold on: the rest to the next part
   else if (action === CHECK_KEEP || action === CHECK_KEEP_TO) keep_still(game, lv, world, slot);
   else if (action === CHECK_OFFER_HOLD) keep_offer(game, lv, world, slot);
   else if (action === CHECK_BRING_FRUIT) feed_bring(game, slot);
