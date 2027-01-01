@@ -8,7 +8,7 @@
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_REST, WORD_CARD_REST_TOLD,
+  WORD_CARD_REST, WORD_CARD_REST_TOLD, WORD_FAR_LAND,
   WORD_CARD_LANDMARK_REST, WORD_CARD_GIFT, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
   WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_WARM, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
@@ -20,11 +20,11 @@ import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs';
 import { way_drawn } from '../state/way-line.mjs';
 import { word_of_land, WORD_WAY } from '../data/words.mjs';
-import { realm_land_written } from '../state/realm.mjs';
+import { realm_land_written, realm_land_kind } from '../state/realm.mjs';
 import {
   MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_WARM, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20,
   MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
-  MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
+  MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20, LANDK_MEADOWS,
 } from '../data/map.mjs';
 import { LANDMARK_SPLIT, LANDMARK_REEDPOOL, LANDMARK_DRAWN } from '../data/marks.mjs';
 import { gift_split_has, gift_reed_has } from '../state/landmark-gift.mjs';
@@ -81,11 +81,18 @@ export function place_title(loaded, game, cell) {
   return known_place_seen(game, cell) === 1 || place_surveyed(loaded, cell) ? place_name(loaded, game, cell) : '';
 }
 
+// The land he is in after the place's name, outside the Meadows ("Rock field · the Cliffs · seen today"): the crossing box's word.
+function land_tail(game) {
+  if (game.world === null) return '';
+  const kind = realm_land_kind(game.world.realm, game.world.slot);
+  return kind === LANDK_MEADOWS ? '' : MID + WORD_FAR_LAND[kind];
+}
+
 // The place's own line. A name that would crowd the line out of its room stands alone.
 function place_line(loaded, game, cell) {
   if (known_place_seen(game, cell) === 0) return place_surveyed(loaded, cell) ? WORD_CARD_SURVEYED : WORD_CARD_NOT_KNOWN;
   const name = place_name(loaded, game, cell);
-  const line = name + (known_place_today(game, cell) === 1 ? WORD_CARD_SEEN_TODAY : WORD_CARD_SEEN_BEFORE);
+  const line = name + land_tail(game) + (known_place_today(game, cell) === 1 ? WORD_CARD_SEEN_TODAY : WORD_CARD_SEEN_BEFORE);
   return type_w(type_clean(line), 0) > MSG_ROOM ? name : line;
 }
 
@@ -148,7 +155,8 @@ function sighting_before(game, prior, id) {
 
 function who_line(game, id) {
   const name = loika_name(game.night.name_no, id);
-  return known_sighting_today(game, id) === 1 ? name + WORD_CARD_WHO_TODAY + game.her.seen_turn[id] : name + WORD_CARD_SEEN_BEFORE;
+  if (known_sighting_today(game, id) === 0) return name + WORD_CARD_SEEN_BEFORE;
+  return name + WORD_CARD_WHO_TODAY + (game.her.seen_turn[id] + 1);   // her page's T: the turns are counted from T1 (rules/her.mjs)
 }
 
 function fruit_line(game, cell) {
