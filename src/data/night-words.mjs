@@ -42,19 +42,19 @@ export const WORD_BED_SIDE = ['north', 'south', 'west', 'east'];
 export const WORD_POD_SHUT = [' sleeps. Her pod stays shut till first light.'];
 
 // Dusk on a fed day: one Loika, or the first and how many more (a count n, the line says "n other Loika" and an "s" from two).
-export const WORD_DUSK_FED_ONE = ['Dusk. ', ' ate from your hand today. She will sleep in her pod if you do not wake her.'];
+export const WORD_DUSK_FED_ONE = ['Dusk. ', ' ate from your hand. Tonight she sleeps in her pod. Walk to it and take her up before dawn.'];
 // Dusk when the first bonded today is a named Tuikis: she settled for him (words for the editor to confirm).
-export const WORD_DUSK_SETTLED = ['Dusk. ', ' settled for you today. She will sleep in her pod if you do not wake her.'];
+export const WORD_DUSK_SETTLED = ['Dusk. ', ' settled for you. Tonight she sleeps in her pod. Walk to it and take her up before dawn.'];
 export const WORD_DUSK_FED_MANY = [
-  'Dusk. ', ' and ', ' other Loika', 's', ' ate from your hand today. They will sleep in their pods if you do not wake them.'
+  'Dusk. ', ' and ', ' other Loika', 's', ' ate from your hand. Tonight they sleep in their pods. Take them up before dawn.'
 ];
 // The same when the day's bonded ones are of more than one kind (the editor, design 12-22), or all of one kind that is not the Loika:
 // the first and how many others (an "s" from two).
 export const WORD_DUSK_KINDS = [
-  'Dusk. ', ' and ', ' other', 's', ' took to you today. They will sleep in their pods if you do not wake them.'
+  'Dusk. ', ' and ', ' other', 's', ' took to you today. Tonight they sleep in their pods. Take them up before dawn.'
 ];
 // The same for one such creature alone (the Tuliko: she aired her scales while he stayed).
-export const WORD_DUSK_KIND_ONE = ['Dusk. ', ' took to you today. She will sleep in her pod if you do not wake her.'];
+export const WORD_DUSK_KIND_ONE = ['Dusk. ', ' took to you today. Tonight she sleeps in her pod. Walk to it and take her up before dawn.'];
 
 // Night on a fed day: her pod closed, or she was woken.
 export const WORD_NIGHT_FED = ['Night. ', ' sleeps in her pod'];

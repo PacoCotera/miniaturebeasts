@@ -226,6 +226,6 @@ test('the dusk line of one fed Azkon says she ate, not that she settled', () => 
   const names = [];
   names[ID] = NAME_NO;
   const line = night_dusk_fed({ names, msg_a: ID, msg_b: 1 });
-  assert.ok(line.includes('ate from your hand today'));
+  assert.ok(line.includes('ate from your hand. Tonight she sleeps'));
   assert.ok(!line.includes('settled'));
 });
