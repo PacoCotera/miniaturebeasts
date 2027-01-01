@@ -1,6 +1,6 @@
 // Her page: where each piece stands (the reference's drawHer and faceFrame, commit f901589, on its 450 x 600 screen) and the codes of
 // what she says. Plain numbers only.
-import { HINT_FRUIT, HINT_STONES } from './diet.mjs';
+import { HINT_FRUIT } from './diet.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_RUPAR, SP_TULIKO } from './species.mjs';
 
 // The state line (the reference's herState): none, fed today, asleep in her pod, her pod in the Case.
@@ -142,18 +142,19 @@ export const HAUNT_LEAVES = 17;
 export const HAUNT_OPEN = 18;
 export const HAUNT_TRUNK = 19;
 // The Rupar (her day: rules/sites-rupar.mjs): at her hole at dawn, dusk and night, at a fruit bush in the morning, in the sun at midday
-// (her slats), at her bank in the afternoon. The Tuikis: where the dew is (her cup) at dawn and in the morning, among the stones by day,
+// (her slats), at her bank in the afternoon. The Tuikis: where the dew is (her cup) at dawn and in the morning, by her stones by day,
 // and asleep at her burrow from dusk.
-// The words already in the table serve the rest: the fruit bush (HINT_FRUIT), the cup (HAUNT_CUP) and the stones (HINT_STONES).
+// The words already in the table serve the rest: the fruit bush (HINT_FRUIT) and the cup (HAUNT_CUP).
 export const HAUNT_HOLE = 21;
 export const HAUNT_SUN = 22;
 export const HAUNT_BANK = 23;
 export const HAUNT_BURROW_SLEEP = 24;
+export const HAUNT_HER_STONES = 25;   // 'among the stones' (HINT_STONES) is 332 wide, 2 over the row's room
 export const HER_PLACES_OF_KIND = new Map([
   [SP_PEPLOS, [HAUNT_CUP, HAUNT_CUP, HAUNT_FLOWERS, HAUNT_FLOWERS, HAUNT_ROOST, HAUNT_ROOST]],
   [SP_AZKON, [HAUNT_AMONG_ROCKS, HAUNT_AMONG_ROCKS, HAUNT_ROCKS, HAUNT_ROCKS, HAUNT_SLEEP_ROCK, HAUNT_SLEEP_ROCK]],
   [SP_WICKLE, [HAUNT_CUP, HAUNT_CUP, HAUNT_GRASS, HAUNT_GRASS, HAUNT_EDGE, HAUNT_GRASS_ROOST]],
   [SP_TULIKO, [HAUNT_LEAVES, HAUNT_OPEN, HAUNT_LEAVES, HAUNT_OPEN, HAUNT_TRUNK, HAUNT_TRUNK]],
   [SP_RUPAR, [HAUNT_HOLE, HINT_FRUIT, HAUNT_SUN, HAUNT_BANK, HAUNT_HOLE, HAUNT_HOLE]],
-  [SP_TUIKIS, [HAUNT_CUP, HAUNT_CUP, HINT_STONES, HINT_STONES, HAUNT_BURROW_SLEEP, HAUNT_BURROW_SLEEP]],
+  [SP_TUIKIS, [HAUNT_CUP, HAUNT_CUP, HAUNT_HER_STONES, HAUNT_HER_STONES, HAUNT_BURROW_SLEEP, HAUNT_BURROW_SLEEP]],
 ]);
