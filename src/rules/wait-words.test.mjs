@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell } from '../state/game.mjs';
-import { weather_band_set, weather_band_move, weather_band_gone, weather_bank_set } from '../state/weather.mjs';
+import { weather_band_set, weather_band_move, weather_band_gone, weather_bank_set, weather_trip_set } from '../state/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 import { wait_lines } from '../ui/wait-lines.mjs';
@@ -40,14 +40,25 @@ test('a fall to 0 is "moves off <way>", another fall "the rain eases"', () => {
   assert.equal(wait_band(6.5, -1, 0, -0.25), 'The rain eases');   // the peak to rain
 });
 
-test('a band that has left the map: "the storm has passed"', () => {
+test('a band that has left the map: "the storm has passed" only when it was over his column this trip', () => {
   const g = game_new();
   game_set_cell(g, 3 * MAP_W + COL, 0);
   weather_band_set(g.weather, 17, 1, 5);
+  weather_trip_set(g.weather);
   wait_words_before(g);
   weather_band_gone(g.weather);
   assert.equal(wait_words_diff(g), 1);
   assert.equal(said(g), 'The storm has passed');
+  wait_words_before(g);   // a second wait with the weather still: no part is left over from the first
+  assert.equal(wait_words_diff(g), 0);
+  assert.equal(wait_words_pack(0), 0);
+  assert.equal(wait_words_pack(1), 0);
+  const far = game_new();   // the band crossed the map and never came over him: no storm passed him
+  game_set_cell(far, 3 * MAP_W + COL, 0);
+  weather_band_set(far.weather, 17, 1, 5);
+  wait_words_before(far);
+  weather_band_gone(far.weather);
+  assert.equal(wait_words_diff(far), 0);
 });
 
 test('the fog bank rolls in and drifts off, joined to the storm\'s part by " · "', () => {
