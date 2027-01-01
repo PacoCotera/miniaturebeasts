@@ -250,8 +250,8 @@ function kinds_line(game, cell) {
 function way_line(game, cell) {
   if (cell !== target_place(game) || cell === game.cell) return '';
   const seen = way_drawn(game, game.cell, cell) - 1;   // the card says what the map draws: its crossings, none where it draws none
-  if (seen < 0) return WORD_WAY_NONE;
   const go = map_go_there_crossings(game);   // Go there walks the way over places he has been in, which can be longer than the seen way
+  if (seen < 0 && go <= 0) return WORD_WAY_NONE;   // the none-words only where neither the map nor Go there has a way
   const crossings = go > 0 ? go : seen;
   const lead = go > 0 ? WORD_GO_THERE : '';
   const count = crossings + (crossings === 1 ? WORD_WAY_CROSSING : WORD_WAY_CROSSINGS);
