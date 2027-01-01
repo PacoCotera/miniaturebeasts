@@ -10,7 +10,7 @@ import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_CASE_FULL, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
   MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_POD_OPENED, MSG_TOOK_HER, MSG_NIGHT_CASSETTE, MSG_BLOCK_LOIKA,
-  MSG_POD_SHUT, MSG_NONE, MSG_EASE_SAY,
+  MSG_POD_SHUT, MSG_NONE,
 } from '../data/codes.mjs';
 import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
@@ -19,7 +19,7 @@ import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
-import { game_note_drop, game_note_top, game_note_over, game_notes_quiet } from '../state/note-say.mjs';
+import { game_note_drop, game_note_top, game_notes_quiet } from '../state/note-say.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at, podw_who } from '../state/hold.mjs';
 import {
   night_woke_set, night_set_confirm, night_kind_settles, night_kind_airs, day_part, night_has_page, night_sleep_of, night_sleep_set,
@@ -40,13 +40,6 @@ import { game_cr_remove_at, game_cr_add, game_cr_haunts, creature_spec_new } fro
 // One of the day's notes, at the day's priority: the dusk, night and morning lines and the cassette's.
 function night_note(game, kind, first, second) {
   game_note_add(game, { kind, first, second, pri: NOTE_PRI_DAY, age: 0 });
-}
-
-// A line of the day's turn (dusk, night, her pod that woke where it lay): a creature's line made in the same Wait, or one that waited
-// from an earlier slice of it, does not take its place, as its equal in priority would when it was made first. The creature's line waits.
-function night_news(game, kind, first, second) {
-  night_note(game, kind, first, second);
-  game_note_over(game, kind, MSG_EASE_SAY);
 }
 
 // Is Loika `id` a pod now: on the ground of any place, or in the case? (Or gone home in a sealed crate: the realm never makes her again.)
@@ -110,13 +103,13 @@ export function night_her_cancel(game) {
 // becomes the target, so the map's band points him to her (her pod, when night has fallen).
 export function night_dusk(game, until) {
   if (game.night.fed_n === 0) {
-    night_news(game, MSG_DUSK, until, 0);
+    night_note(game, MSG_DUSK, until, 0);
     return;
   }
   // bonded ones not all of the Loika's kind, or one that airs her scales (she ate nothing from his hand): no "Loika" in the line
   const kinds = (game.night.fed_n > 1 && kinds_say(game, game.night.fed_id, game.night.fed_n, 2))
     || night_kind_airs(game.night.name_no[game.night.fed_id[0]] >> 8) === 1;
-  night_news(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], dusk_count(game, kinds));
+  night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], dusk_count(game, kinds));
   target_at_dusk(game, game.night.fed_id[0]);
 }
 
@@ -186,7 +179,7 @@ export function night_fall(game, lv, until) {
   }
   if (closed > 1 && game.night.name_no[first] >> 8 !== 0) kinds = true;
   night_say_cassettes(game);   // first: of equal priority the first made stands on the night card, the rest wait for the next press
-  if (fed === 0) night_news(game, MSG_NIGHT, until, 0);
+  if (fed === 0) night_note(game, MSG_NIGHT, until, 0);
   night_say_closed(game, first, closed, kinds);
 }
 
@@ -215,8 +208,8 @@ export function night_fall_elsewhere(game, world) {
 
 // The line of the pods closed: the first one's name, and how many more.
 function night_say_closed(game, first, closed, kinds) {
-  if (closed === 1) night_news(game, MSG_NIGHT_FED, first, 0);
-  else if (closed > 1) night_news(game, kinds ? MSG_NIGHT_KINDS : MSG_NIGHT_FED_MORE, first, closed - 1);
+  if (closed === 1) night_note(game, MSG_NIGHT_FED, first, 0);
+  else if (closed > 1) night_note(game, kinds ? MSG_NIGHT_KINDS : MSG_NIGHT_FED_MORE, first, closed - 1);
 }
 
 // A Loika fed from the hand in the night itself lies down in her pod at her bed: the fall of night that closes the day's fed ones
@@ -329,7 +322,7 @@ export function night_wake(game, lv, say) {
     const id = pods.loika[i];
     const moved = pods.x[i] !== pods.bx[i] || pods.y[i] !== pods.by[i];
     pod_opens(game, lv, i, 0);
-    if (moved && say) night_news(game, MSG_WOKE_SET, id, 0);
+    if (moved && say) night_note(game, MSG_WOKE_SET, id, 0);
   }
 }
 
