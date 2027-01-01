@@ -370,10 +370,11 @@ function actNow(k, replay = false) {
 // The keyboard in the namer (namer.json keys.back): a letter, digit, space, dash or apostrophe types that character.
 // Enter is the ✓ key and presses what the ring is on; ← (Backspace) goes the usual way. Returns the namer verb a key means, or null.
 export const typedChar = (key) => key.length === 1 && /^[\p{L}\p{N} '’-]$/u.test(key);
-export function namerVerb(event) {
-  if (!G.ready || !CORE.face || !CORE.host || UI.idle || CORE.host.holding() || !namerOf(CORE.host)) return null;
-  return typedChar(event.key) ? "type:" + event.key : null;
-}
+export const namerOpen = () => !!(G.ready && CORE.face && CORE.host && !UI.idle && !CORE.host.holding() && namerOf(CORE.host));
+export function namerVerb(event) { return namerOpen() && typedChar(event.key) ? "type:" + event.key : null; }
+// The name field's text on touch (main.mjs nameField): what the phone's keyboard left in the page's input, whole.
+export const namerText = () => (namerOpen() ? namerOf(CORE.host).text : "");
+export function namerSet(text) { if (namerOpen()) namerKey("text:" + text); }
 export function namerKey(verb) {
   const host = CORE.host, open = namerOf(host); clock.now = performance.now(); UI.lastInput = clock.now; stamp(); syncProps();
   namerIntent(host, open.f, verb); syncProps(); pump();

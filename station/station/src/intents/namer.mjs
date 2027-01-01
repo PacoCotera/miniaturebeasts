@@ -41,6 +41,14 @@ function typeKey(host, state, ch) {
   type(host, state, ch === "'" ? "’" : state.fs === "typed" && !state.shift ? ch : ch.toUpperCase());
 }
 
+// The phone's keyboard (main.mjs nameField): the input's whole text replaces the field, typed from an empty one a character at a time, so each
+// follows the keys' rules: a letter the grid does not offer is dropped, a mark first or twice and anything past NAME_MAX is refused in words.
+const offered = (spec, c) => MARKS.includes(c) || Object.values(spec.keys.pages).flat().some((k) => k != null && (k === c.toLowerCase() || k.toUpperCase() === c));
+function typeText(h, n, text) {
+  Object.assign(n, { text: "", fs: "empty", shift: false, say: null, sugg: -1 });
+  for (const c of [...text.normalize("NFC").replace(/'/g, "’")]) if (offered(h.specs.namer, c)) typeKey(h, n, c);
+}
+
 // `target`: key.<i> | mod.shift | mod.space | mod.page | act.done | act.suggest.
 export function intent(h, target, verb) {
   const n = namerOf(h); if (!n) return;
@@ -53,6 +61,7 @@ export function intent(h, target, verb) {
     return;
   }
   if (verb?.startsWith("type:")) { typeKey(h, n, verb.slice(5)); return; }
+  if (verb?.startsWith("text:")) { typeText(h, n, verb.slice(5)); return; }
   if (verb !== "confirm") return;
   if (target.startsWith("key.")) { const c = gridOf(spec, n)[+target.slice(4)]; if (c != null) type(h, n, c); }
   else if (target === "mod.shift") { if (n.fs === "typed") n.shift = !n.shift; }   // at the start of a name it does nothing

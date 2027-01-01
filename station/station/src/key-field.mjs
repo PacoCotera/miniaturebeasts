@@ -1,19 +1,17 @@
-// The key field of Bring in a realm: the web page's own text input, laid over the box the face draws
-// (settings.json regions.wide.field.rect), so a tap on it brings up the device's own keyboard and a keyboard
-// types into it. It is clear: the face draws what is typed, regrouped as the key step's grid.
+// A text field of the web page: its own text input, laid over a box the face draws, so a tap on it brings up the
+// device's own keyboard and a keyboard types into it. It is clear: the face draws what is typed. Two are mounted
+// (main.mjs): the key field of Bring in a realm (settings.json regions.wide.field.rect, regrouped as the key step's
+// grid) and the name field of the namer on touch (namer.json regions.field.rect).
 // The Station has no keyboard of its own; nothing here is on the face.
 //   wanted()   whether the field is up now (the step is open and the file asks for a key)
 //   typed      get/set the text typed (UI.settings.typed)
 //   act, release  the Station's key calls: Enter is ✓ (held for the hold ring), Escape is ←
 const FOCUS_TRIES = 120;
 
-function made(parent) {
+function made(parent, { id, label, autocapitalize }) {
   const input = document.createElement("input");
-  Object.assign(input, {
-    type: "text", id: "keyField", autocapitalize: "characters", autocomplete: "off",
-    spellcheck: false, enterKeyHint: "done",
-  });
-  input.setAttribute("aria-label", "Your recovery key");
+  Object.assign(input, { type: "text", id, autocapitalize, autocomplete: "off", spellcheck: false, enterKeyHint: "done" });
+  input.setAttribute("aria-label", label);
   input.className = "key-field";
   input.hidden = true;
   parent.appendChild(input);
@@ -50,15 +48,17 @@ function focused(input, tries) {
   return tries - 1;
 }
 
-export function mountKeyField({ parent, embed, rect, wanted, get, set, act, release }) {
-  const input = made(parent);
+// `focus`: the field takes the focus when it comes up (the key field); not the name field, so the phone's keyboard
+// does not cover the namer until a finger taps the name
+export function mountKeyField({ parent, embed, rect, wanted, get, set, act, release, id = "keyField", label = "Your recovery key", autocapitalize = "characters", focus = true }) {
+  const input = made(parent, { id, label, autocapitalize });
   wired(input, { set, act, release });
   const now = { shown: false, tries: 0 };
   // it comes up or goes away
   const toggled = (up) => {
     now.shown = up;
     input.hidden = !up;
-    now.tries = up ? FOCUS_TRIES : 0;
+    now.tries = up && focus ? FOCUS_TRIES : 0;
     if (up) input.value = get(); else input.blur();
   };
   return {
