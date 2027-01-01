@@ -265,7 +265,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
     card = { state: "feature", name: strings.title, looks: [], mark: "", words, picture: "", plates: [], why: "",
       rows: featureRows({ st, settings, shown, all, pic, slot }, pick) };
     regions.card = card; plates = [];
-    featLine = featureLine({ st, settings, pods }, { shown, pick, cur });
+    featLine = featureLine({ st, settings },{ shown, pick, cur });
   }
   // ---- the selectors ----
   resolve["plate.first"] = firstLive(plates) ?? "";
@@ -283,7 +283,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const line = featLine ?? (ringed ? callLine({ ok: null, subject: "", back: "", need: null }, st, +ringed[1], ring)
     : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame, now: m.now ?? Date.now() }));
   if (p0?.act === "warm") {
-    line.subject = warmFoot({ metrics: m.metrics, frame, warmed: m.warmed }, S.mibiById(st, +card.id), Sg, p0);
+    line.subject = warmFoot({ metrics: m.metrics, frame, warmed: m.warmed, st }, S.mibiById(st, +card.id), Sg, p0);
   }
   if (!line.subject && !featLine) line.subject = grewWords(st, settings, shown, Sg);   // a young one grew up here
   // somebody is up in the evening, in this room or another: the foot says so, no more
@@ -315,16 +315,16 @@ function featureRows(ctx, pick) {
   });
 }
 // The bottom line while the Add a feature choice is open: on a spot, the spot line; on the row, its price and time (short of
-// Energy: dimmed, with what is missing). `rules` = { st, settings, pods }, `at` = { shown, pick, cur }.
+// Energy: dimmed, with what is missing). `rules` = { st, settings }, `at` = { shown, pick, cur }.
 function featureLine(rules, at) {
-  const { st, settings, pods } = rules, kind = /^feat\.(\w+)$/.exec(at.cur)?.[1];
+  const { st, settings } = rules, kind = /^feat\.(\w+)$/.exec(at.cur)?.[1];
   if (at.cur.startsWith("spot.")) return { ok: F.SPEC.strings.pick, subject: "", back: "", need: null };
   const words = F.buildWords(st, settings, kind), block = F.buildBlock(st, settings, at.shown, at.pick, kind);
   const line = { ok: words.ok, subject: "", back: "", need: words.time, price: words.price };
   if (block && (block.key === "full" || block.key === "once")) { line.dim = true; line.need = F.SPEC.strings[block.key]; }
   if (block && block.key === "short") {
     const price = F.priceOf(st, settings, kind), icons = S.shortIcons(st, price, 0, 0);
-    line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, price, 0, 0)], { icons });
+    line.dim = true; line.short = icons; line.need = S.shortText(st, price, 0, 0);   // Energy alone is short
   }
   return line;
 }
@@ -356,9 +356,9 @@ const tabFoot = (st, cur, foot) => {
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
 // The foot's middle while the ring is on Warm her nest: what the press does, what it did, or what it needs.
 // The longer words fall back to the shorter when the name cuts in the foot.
-export function warmFoot({ metrics, frame, warmed }, mibi, Sg, plate) {
+export function warmFoot({ metrics, frame, warmed, st }, mibi, Sg, plate) {
   const words = Sg.warm, name = mibi.name, left = Math.max(0, mibi.growAt - Date.now());
-  if (warmed !== mibi.id) return plate.held ? words.short : fill(left <= S.WARM_MS ? words.now : words.sooner, { name });
+  if (warmed !== mibi.id) return plate.held ? S.shortText(st, S.WARM_ENERGY, 0, 0) : fill(left <= S.WARM_MS ? words.now : words.sooner, { name });
   const when = growIn(left), role = frame?.regions?.subject, long = fill(words.warmed, { name, when });
   return metrics && role && measureRole(metrics, frame, role.role)(long) > role.rect[2] ? fill(words.warmedCut, { name, when }) : long;
 }
@@ -370,7 +370,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, f
     line.ok = Sg.newRoom.action; line.price = S.roomPriceText(p);
     if (block) {
       const icons = S.shortIcons(st, p, 0, 0);
-      line.dim = true; line.short = icons; line.need = fill(Sg.newRoom.short, { icons });
+      line.dim = true; line.short = icons; line.need = S.shortText(st, p, 0, 0);
     }
     return line;
   }

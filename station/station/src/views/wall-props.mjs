@@ -233,7 +233,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   else if (cur === "rail.all") line.ok = F.seeAll;   // ✓ goes into the wall of every room's mibis
   else if (/^rail\./.test(cur) || /^sort\./.test(cur) || cur === "pill") line.ok = cur === "pill" ? (pick ? F.pillOff : F.pillOn) : null;
   // the ring is on Warm her nest: the foot says what it does, did or needs; the press that made her grown: the Station's usual line
-  if (p0?.act === "warm") line.subject = warmFoot({ metrics: m.metrics, frame, warmed: m.warmed }, cmb, Sg, p0);
+  if (p0?.act === "warm") line.subject = warmFoot({ metrics: m.metrics, frame, warmed: m.warmed, st }, cmb, Sg, p0);
   else if (cmb && m.warmed === cmb.id && S.grewIn(st, cmb.room, settings) === cmb) line.subject = fill(Sg.grewUp, { name });
   if (pairing) { line.back = Sg.backCancel; const pp = plates[0]; line.ok = pp && !pp.held ? fill(Sg.foot.plate.seePair, { a: pairA.name, b: name }) : null; }   // See {A} and {B} on a partner the plate is live for; held, no act: ✓ plays the plate's message
   if (swapInfo) { line.back = Sg.backCancel; const sc = /^swap\.(\d+)$/.exec(cur ?? ""), c = sc ? regions.move.swap.cells.find((x) => x.id === sc[1]) : null, MS = Sg.move;
