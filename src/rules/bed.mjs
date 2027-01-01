@@ -8,6 +8,7 @@ import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
 import { WAY_N, WAY_S, WAY_W, WAY_E } from '../data/walk.mjs';
 import { cheb } from './cheb.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
+import { day_part } from '../state/night.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { way_to_cell } from './idle-way.mjs';
 
@@ -76,9 +77,11 @@ export function bed_told(game, lv, pl, i) {
   return bed_say(lv.cw.sites.kind[pl.cr_hs[i * SLOT_N + SLOT_BED]], tile, game.x, game.y);
 }
 
-// Her bed lies in another place than his: the fed line stays hers, its way the map's first step toward that place, and always "by dusk"
-// ("At her bed now" is said in her place only). Returns 1, or 0 where no way to that place is known (the last-seen line, as it was).
+// Her bed lies in another place than his: by day and at dusk the fed line stays hers, its way the map's first step toward that place, and
+// "by dusk" ("At her bed now" is said in her place only). Once dusk has ended it is not true: 0, and the ladder goes on as on main.
+// Returns 1, or 0 at night or where no way to that place is known (the last-seen line, as it was).
 export function bed_far_fill(out, game, id) {
+  if (day_part(game.spent) >= PART_NIGHT) return 0;
   const cell = game.her.keep_cell[id];
   const next = cell >= 0 ? map_way_next(game, game.cell, cell) : -1;
   if (next < 0) return 0;

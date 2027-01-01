@@ -390,7 +390,7 @@ test('goal: fed before dusk, within two tiles of her bed: "Her bed is near · wa
   assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Her bed is near · wait for dusk');
 });
 
-test('goal: fed, from another place than her bed: her bed by the first step toward its place, "by dusk" even at dusk; no known way: last seen', () => {
+test('goal: fed, from another place than her bed: her bed by the first step toward its place, "by dusk" even at dusk, not at night; no known way: last seen', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
   night_met_add(g.night, 8, 2);
@@ -420,6 +420,10 @@ test('goal: fed, from another place than her bed: her bed by the first step towa
   game_light_spend(g, PART_FROM[PART_DUSK]);   // dusk has started: "At her bed now" is said in her place only
   status_fill(out, g, lv);
   assert.equal(lines_goal(out), name + ' · Be at her bed by dusk · south');
+  game_light_spend(g, PART_FROM[PART_NIGHT] - PART_FROM[PART_DUSK]);   // night: dusk is over, "by dusk" is untrue: the last-seen line, as on main
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_LAST);
+  assert.match(lines_goal(out), /last seen/);
   her_keep_place(g.her, 8, cell);   // in her bed's place the fed line says where
   status_fill(out, g, lv);
   assert.equal(out.goal, GOAL_FED);
