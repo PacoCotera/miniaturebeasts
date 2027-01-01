@@ -198,8 +198,15 @@ function map_press(game, held, action) {
   if (map_picking() === 1) pick_press(game, action);
   else if (action === ACT_CASE) target_way_back(game);
   else if (action !== ACT_CONFIRM) map_key(game, action);
-  else if (map_finding() >= 0 && game.her.seen_cell[map_finding()] !== game.cell) target_toggle_who(game, map_finding());
+  else if (map_finding() >= 0 && game.her.seen_cell[map_finding()] !== game.cell) finder_press(game, held, map_finding());
   else if (map_pick_open(game) === 0) place_press(game, held);
+}
+
+// The check button with the finder on Loika `id`: on the Loika who is the target, where Go there is offered, it goes there (the card says
+// so); else it sets her as the target, or clears it where she already is and Go there is not offered.
+function finder_press(game, held, id) {
+  if (game.target_who === id && map_go_there_crossings(game) > 0) go_there(game, held);
+  else target_toggle_who(game, id);
 }
 
 // The check button on a place of the map: Go there where the target is offered, else the target's toggle.

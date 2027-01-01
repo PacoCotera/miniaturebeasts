@@ -10,8 +10,9 @@ import { PHASE_PLACE } from './data/expedition.mjs';
 import { PHASE_SEALED, MENU_WAIT_NONE } from './data/end.mjs';
 import { her_seen_put } from './state/her.mjs';
 import { screens_fixture } from './ui/screens-fixture.mjs';
+import { walked_row, FIRST } from './state/map-world-fixture.test.mjs';
 import { ACT_CONFIRM, ACT_RIGHT, ACT_LEFT, ACT_CALL, ACT_BACK, MSG_NONE, MSG_EASE_SAY, MSG_BLOCK_STONE } from './data/codes.mjs';
-import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_msg } from './state/game.mjs';
+import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_msg, game_set_target_who } from './state/game.mjs';
 import { MAPFILE_CELLS_W } from './data/mapfile.mjs';
 import { haunt_put } from './state/haunt.mjs';
 import { HINT_SHORE } from './data/diet.mjs';
@@ -106,6 +107,32 @@ test('on the open map the check button sets the target on the cursor\'s place, a
   assert.equal(game.target, -1);
   screen_press(game, null, null, ACT_BACK);
   assert.equal(map_cursor(), -1, 'back closed the map');
+});
+
+test('the check button on the Loika who is the target goes there where the card offers it, and clears her where it does not', () => {
+  screens_fixture();
+  const { game, world } = walked_row();
+  her_seen_put(game.her, 31, FIRST, game.days, 0);
+  in_mibis_layer(() => {
+    map_open(game);
+    screen_press(game, world, null, ACT_RIGHT);
+    assert.deepEqual([map_finding(), map_cursor()], [31, FIRST]);
+    screen_press(game, world, null, ACT_CONFIRM);
+    assert.deepEqual([game.target_who, game.cell], [31, FIRST + 3], 'the first press makes her the target');
+    screen_press(game, world, null, ACT_CONFIRM);
+    assert.deepEqual([game.cell, game.target_who], [FIRST, -1], 'the second goes there, as the card says, and arriving clears her');
+    screen_press(game, world, null, ACT_BACK);
+  });
+  game.been[FIRST + 1] = 0;
+  game_set_target_who(game, 31);
+  game_set_cell(game, FIRST + 3, -1);
+  in_mibis_layer(() => {
+    map_open(game);
+    screen_press(game, world, null, ACT_RIGHT);
+    screen_press(game, world, null, ACT_CONFIRM);
+    assert.deepEqual([game.cell, game.target_who], [FIRST + 3, -1], 'where Go there is not offered the press clears her, as before');
+    screen_press(game, world, null, ACT_BACK);
+  });
 });
 
 test('a press on the field with her prints read opens the empty haunt card', () => {
