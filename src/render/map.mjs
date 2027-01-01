@@ -247,8 +247,11 @@ function run_end(ask, k) {
   return end;
 }
 
+// Whether tile `k` of the line is one that carries a dot: the first tile of each MAPWAY_PITCH pixels along the line.
+const dot_tile = (k) => k === 0 || Math.floor((k * win.scale) / MAPWAY_PITCH) !== Math.floor(((k - 1) * win.scale) / MAPWAY_PITCH);
+
 // The tile of the line the drawing begins at. The way is found from the tile he stands on, but the map draws him in the middle of his
-// place (pawn_draw, square_draw), so on foot in the way's first place the line is drawn from the tile nearest that spot, and the dots
+// place (pawn_draw, square_draw), so on foot in the way's first place the line is drawn from the dot nearest that spot, and the dots
 // between his tile and the pawn are left out; elsewhere from the first tile.
 function line_from(ask, game) {
   if (game.phase !== PHASE_PLACE || game.cell !== ask.way[0]) return 0;
@@ -258,16 +261,15 @@ function line_from(ask, game) {
   let best = Infinity;
   for (let k = 0; k < ask.line.count && ask.line.place[k] === 0; k++) {
     const near = (line_x(ask, k) - x) ** 2 + (line_y(ask, k) - y) ** 2;
-    if (near < best) { best = near; from = k; }
+    if (dot_tile(k) && near < best) { best = near; from = k; }
   }
   return from;
 }
 
-// The dot pieces of the line, one every MAPWAY_PITCH pixels along it (the first tile of each pitch carries one), clear of the arrows.
+// The dot pieces of the line from tile `from` on, one every MAPWAY_PITCH pixels along it (dot_tile), clear of the arrows.
 function dots_draw(view, art, ask, arrows, from) {
   for (let k = from; k < ask.line.count; k++) {
-    if (k > from && Math.floor((k * win.scale) / MAPWAY_PITCH) === Math.floor(((k - 1) * win.scale) / MAPWAY_PITCH)) continue;
-    if (arrows.some((arrow) => Math.abs(k - arrow) * win.scale < MAPWAY_ARROW_CLEAR)) continue;
+    if (!dot_tile(k) || arrows.some((arrow) => Math.abs(k - arrow) * win.scale < MAPWAY_ARROW_CLEAR)) continue;
     piece_centred(view, art, MAPPIECE_DOT_WAY_20, line_x(ask, k), line_y(ask, k));
   }
 }
@@ -279,11 +281,12 @@ function way_draw(view, art, ask, game) {
   if (ask.way_n === 0) return;
   const arrows = [];
   const from = line_from(ask, game);
-  for (let k = from; k + 1 < ask.line.count; k = run_end(ask, k)) {
+  for (let k = 0; k + 1 < ask.line.count; k = run_end(ask, k)) {
     const end = run_end(ask, k);
     if ((end - k) * win.scale < 2 * art.widths[MAPPIECE_WAY_ARROW_20]) continue;
     const middle = (k + end) >> 1;
     arrows.push(middle);
+    if ((from - middle) * win.scale >= MAPWAY_ARROW_CLEAR) continue;   // behind where the line is drawn from
     const bearing = bearing_of(line_x(ask, k + 1) - line_x(ask, k), line_y(ask, k + 1) - line_y(ask, k));
     piece_centred(view, art, MAPPIECE_WAY_ARROW_20 + bearing, line_x(ask, middle), line_y(ask, middle));
   }
