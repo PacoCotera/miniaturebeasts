@@ -41,7 +41,9 @@ import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from '.
 
 import { PHASE_SEALED } from '../data/end.mjs';
 import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // a sealed crate's label
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
+import { a_kind } from './wait-lines.mjs';
 import { WORD_ASLEEP_IN_POD } from '../data/night-words.mjs';
 
 const BIG = 3;   // the headlines and counts are the reference's type at 3x
@@ -328,12 +330,18 @@ function pod_land_word(game, ground, atlas) {
   return word_of_land(game.world === null ? LAND_OPEN : realm_open_land(realm_land_kind(game.world.realm, atlas)));
 }
 
+// Who the pod at cradle `at` is: the name the pod carries (the land in play's table names only its own mibi), else her kind ("an Azkon").
+export function case_pod_who(hold, at) {
+  const no = hold.pod_name[at];
+  return no > 0 ? loika_name_of(no) : a_kind(WORD_SPECIES[hold.pod_sp[at]]);
+}
+
 // A pod in its cradle (a sleeper's pod is hers, by her name), else a free cradle.
 function thing_pod(game, idx) {
   const hold = game.hold;
   if (idx >= hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
   const sleeper = hold.pod_loika[idx] >= 0;
-  thing.name = sleeper ? loika_name(game.night.name_no, hold.pod_loika[idx]) : WORD_CASE_POD;
+  thing.name = sleeper ? case_pod_who(hold, idx) : WORD_CASE_POD;
   thing.how = (sleeper ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] +
     pod_land_word(game, hold.pod_ground[idx], hold.pod_atlas[idx]) + WORD_CASE_TOOK[1] + hold.pod_day[idx];
   thing.took = WORD_CASE_POD_AT;
@@ -396,7 +404,7 @@ function put_words(game, down) {
 // The ask for the pod at cradle `pod`: `where` 1 is the tile in front ('... down here?'), 2 a tile beside him ('... down beside you?').
 function put_ask(game, pod, where) {
   const who = game.hold.pod_loika[pod];
-  return who >= 0 ? WORD_PUT_ASK[0] + loika_name(game.night.name_no, who) + WORD_PUT_ASK[where] : WORD_PUT_ASK_PLAIN[where];
+  return who >= 0 ? WORD_PUT_ASK[0] + case_pod_who(game.hold, pod) + WORD_PUT_ASK[where] : WORD_PUT_ASK_PLAIN[where];
 }
 
 // The words and picture that sit on place `i`: a supply's icon and count, a sample's word and count, the Fruit place's word.
