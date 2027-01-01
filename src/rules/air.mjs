@@ -5,9 +5,11 @@
 // rain is dry at once. It replaces the one-action shake the kinds that air took (rules/shelter.mjs). Due each time she is wet and named,
 // with no other scene of the place playing; it pays no Data of its own.
 // Rain coming back over her column loses the airing: she is out in it, wet, and runs for cover again.
-// THE BOND (hers alone): he stays within GAZE_NEAR tiles in clear sight, does not walk from the tell to the last beat, and she is not
-// stirred; then she is one of the day's bonded and closes into her pod that night (rules/night.mjs). A step, a lost sight, a stir or a far
-// stand marks her record (AIR_BROKEN_BIT of night.sleep): no bond, the airing plays on.
+// THE BOND (hers alone): he stays within GAZE_NEAR tiles in clear sight from her first beat to her last, does not walk from her first
+// beat to the last (his steps from the tell on, up to and with the press of her first beat, are free: the tell says "walk nearer"), and
+// she is not stirred; then she is one of the day's bonded and closes into her pod that night (rules/night.mjs). A step after the first
+// beat, a lost sight or a far stand while the beats play, or a stir marks her record (AIR_BROKEN_BIT of night.sleep): no bond, the
+// airing plays on.
 // Writes only through state/ and rules/night.mjs (game_cr_wet, night_scene_*, shelter_step_out and what habit.mjs writes).
 // HER HOP down a slope is in this file too (hop_tick, below): her second habit, which moves her down a drop (rules/drop.mjs).
 import { HAB_NONE, HAB_AIR, HAB_HOP, ROW_AIR, ROW_HOP, DAY_LOST, BEATS, GAZE_NEAR, habit_row } from '../data/habit.mjs';
@@ -42,11 +44,14 @@ function air_due(game, i, world) {
   return habit_may_start(game, i) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
 
-// The watch of this action: marks her record when he stepped, is more than GAZE_NEAR tiles off or out of her sight, or she is stirred.
-function air_watch(game, i, world) {
+// The watch of this action (`beat` is the beat it plays: below 0 for her tell and her steps out of the cover): marks her record when she
+// is stirred, or from her first beat on when he is more than GAZE_NEAR tiles off or out of her sight, or after the press of her first
+// beat when he stepped. Before that his steps and his place are free: the tell told him to walk nearer.
+function air_watch(game, i, world, beat) {
   const place = game_here(game);
   const near = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= GAZE_NEAR && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1;
-  if (world.moved === 0 && near && habit_ease(game, i) === 0) return;
+  const steady = beat < 0 || (near && (beat === 0 || world.moved === 0));
+  if (steady && habit_ease(game, i) === 0) return;
   night_scene_mark(game, place.cr_id[i], AIR_BROKEN_BIT, 1);
 }
 
@@ -58,7 +63,7 @@ function air_begin(game, level, i, world, by_day) {
   if (air_due(game, i, world) === 0) return 0;
   night_scene_mark(game, id, AIR_BROKEN_BIT, 0);
   habit_start(game, level, i, HAB_AIR);
-  air_watch(game, i, world);
+  air_watch(game, i, world, -1);
   return 1;
 }
 
@@ -79,9 +84,10 @@ function air_end(game, i, shown) {
 // One action of an airing that plays: she steps out to open ground while the tell lasts (its count held), then the beats play.
 function air_play(game, level, i, world) {
   const place = game_here(game);
-  const next_beat = () => place.cr_hab_n[i] + 1 - place.cr_hab_tell[i];   // the beat this action would play (0 or less: the tell)
-  if (next_beat() < BEATS) air_watch(game, i, world);   // once he has seen it all, a press may be anything
-  if (next_beat() <= 0 && shelter_step_out(game, level, i) === 1) return 1;
+  const next_beat = () => place.cr_hab_n[i] + 1 - place.cr_hab_tell[i];   // the beat this action would play, from 0 (below 0: the tell)
+  const out = next_beat() <= 0 && shelter_step_out(game, level, i) === 1;
+  if (next_beat() < BEATS) air_watch(game, i, world, out ? -1 : next_beat());   // once he has seen it all, a press may be anything
+  if (out) return 1;
   const has = habit_play(game, level, i);
   air_end(game, i, has === 1 && next_beat() >= BEATS);   // the press that shows her last line
   return has;
