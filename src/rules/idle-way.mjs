@@ -4,6 +4,7 @@
 import {
   WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
 } from '../data/walk.mjs';
+import { MAP_W } from '../data/expedition.mjs';
 
 // A way that leans both up or down and to a side: a leg more than twice the other is said alone, else the corner.
 function way_corner(dx, dy, up, side) {
@@ -57,4 +58,9 @@ export function idle_face_of(x, y, tx, ty) {
   if (dx === 0 && dy === 0) return -1;
   if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? DIR_LEFT : DIR_RIGHT;
   return dy < 0 ? DIR_UP : DIR_DOWN;
+}
+
+// The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
+export function way_to_cell(game, cell) {
+  return idle_way_of((cell % MAP_W) - (game.cell % MAP_W), ((cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
 }
