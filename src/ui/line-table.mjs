@@ -26,7 +26,7 @@ import {
   MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL, MSG_TOOK_POD, MSG_CALL_LEFT,
   MSG_END_FAR,
   MSG_FED, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS,
-  MSG_NIGHT_WOKEN, MSG_WOKE_SET, MSG_TOOK_HER, MSG_TAKE_ASK,
+  MSG_NIGHT_WOKEN, MSG_WOKE_SET, MSG_POD_OPENED, MSG_TOOK_HER, MSG_TAKE_ASK,
   MSG_DOCKED, MSG_STATION_HAS,
   MSG_DOCK_TEACH, MSG_POD_SHUT, MSG_CASE_FULL, MSG_PUT_DOWN,
   CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE,
@@ -77,7 +77,7 @@ import { lines_map_next_door, lines_map_place_named, lines_map_land_named } from
 import { hold_call_left, hold_push_mat, hold_push_find, hold_full } from './hold-lines.mjs';
 import {
   night_fed, night_dusk_fed, night_night_fed, night_night_fed_more, night_dusk_kinds, night_night_kinds, night_night_woken, night_woke_set,
-  night_took_her,
+  night_pod_opened, night_took_her,
   night_pod_shut, night_take_ask, night_case_full, night_put_down,
   night_teach_fruit,
 } from './night-lines.mjs';
@@ -247,6 +247,7 @@ MSG_COMPOSE[MSG_DUSK_KINDS] = night_dusk_kinds;
 MSG_COMPOSE[MSG_NIGHT_KINDS] = night_night_kinds;
 MSG_COMPOSE[MSG_NIGHT_WOKEN] = night_night_woken;
 MSG_COMPOSE[MSG_WOKE_SET] = night_woke_set;
+MSG_COMPOSE[MSG_POD_OPENED] = night_pod_opened;
 MSG_COMPOSE[MSG_TOOK_HER] = night_took_her;
 MSG_COMPOSE[MSG_TAKE_ASK] = night_take_ask;
 MSG_COMPOSE[MSG_CASSETTE_CARD] = cassette_card_text;
