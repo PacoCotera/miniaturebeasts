@@ -7,8 +7,9 @@ import { lines_message } from '../src/ui/lines.mjs';
 import { start_place, START_LAND } from './start.mjs';
 import { core_open, core_press } from './check-core-lib.mjs';
 
-// Presses (1 based) where the reference says "Dusk. Night in 50." or "Night. Dawn in 50." and the rewrite says the same with " light." after the number (dusk-light-words-1; docs/differences.md).
-// Only these presses of these replays, only the message field, and only that word: the other presses, the other fields and the other replays are compared as before.
+// Presses (1 based) where the reference says "Dusk. Night in 50." or "Night. Dawn in 50." and the rewrite says it
+// with " light." after the number (dusk-light-words-1; docs/differences.md). Only these presses of these replays,
+// only the message field, and only that word: the other presses, fields and replays are compared as before.
 const LIGHT_WORD = {
   'day-s1-c196-loop.json': [501, 551],
   'day-s1-c196-random.json': [634, 692],
@@ -40,14 +41,18 @@ for (const path of replays) {
     // a Call near the place's edge lifts the land next door and says so: the neighbours are step 3's, so that line is not compared
     const message = lines_message(st, START_LAND);
     const light = (LIGHT_WORD[path.split('/').pop()] || []).includes(i + 1);   // the dusk or night line that says its unit (LIGHT_WORD)
-    if (light && !/^(Dusk\. Night|Night\. Dawn) in \d+\.$/.test(s.msg)) throw new Error(`LIGHT_WORD press ${i + 1} of ${path}: the reference says ${JSON.stringify(s.msg)}, not a dusk or night line`);
+    const dusk_night = /^(Dusk\. Night|Night\. Dawn) in \d+\.$/;
+    if (light && !dusk_night.test(s.msg)) throw new Error(`LIGHT_WORD press ${i + 1} of ${path}: the reference says ${s.msg}`);
     // an arrival's own lines (the place's name, "the ring ends on a find") belong to crossing the edge, step 3's, and stand in the box in the press that crossed and the two after it (a note waits two presses);
     // the recording puts the reference back after such a press, with the notes the crossing made (and a map step's ten light, which can make a dusk of its own) still in its box
     if (s.why === 'edge') since_edge = 3;
     if (since_edge > 0) { since_edge -= 1; tally.message += 1; skipped.arrival += 1; }
     else if (s.msg.startsWith('The Call lifted the land next door')) { tally.message += 1; skipped.door += 1; }
     else if (s.msg === 'the ring ends on a find' || /^[A-Z][a-z]+$/.test(s.msg)) { tally.message += 1; skipped.arrival += 1; }   // a place's name alone: the arrival's line
-    else if (light) { if (message === s.msg.replace(/\.$/, ' light.')) tally.message += 1; else said('message', i, s.key, s.msg.replace(/\.$/, ' light.'), message); }
+    else if (light) {
+      const want_light = s.msg.replace(/\.$/, ' light.');
+      if (message === want_light) tally.message += 1; else said('message', i, s.key, want_light, message);
+    }
     else if (message === s.msg) tally.message += 1;
     else said('message', i, s.key, s.msg, message);
   });
