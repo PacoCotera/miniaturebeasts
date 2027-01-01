@@ -83,12 +83,6 @@ export function loika_name_of(no) {
   return no > 0 && table && at >= 0 && at < LOIKA_NAME_COUNT ? table[at] : 'a Loika';
 }
 
-// What a line says of a pod rides in the message's b: the name the pod carries (0 for none) and, above it, her kind (`sp`). The pod may
-// be of another land, so the land in play's table of ids cannot name her (ui/night-lines.mjs pod_who reads this).
-export function pod_who_code(name, sp) {
-  return sp * 65536 + name;
-}
-
 // The name of the Loika with this realm id: `names` is the game's table of name numbers by id (state/night.mjs name_no), 0 for one not met.
 export function loika_name(names, id) {
   return loika_name_of(id >= 0 && id < names.length ? names[id] : 0);

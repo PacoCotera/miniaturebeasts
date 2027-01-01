@@ -2,7 +2,6 @@
 // the reference's takePod (a free cradle only: no swap with a full case) and callPlace's `out`. A pod has an id made of a kind
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
 // the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
-import { pod_who_code } from '../data/loika-names.mjs';
 import { EV_TOOK_POD, MSG_TOOK_POD, MSG_CASE_FULL, MSG_PUT_DOWN } from '../data/codes.mjs';
 import {
   HOW_SLAB, HOW_GROUND, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS, WORLD_POD_MAX,
@@ -18,7 +17,7 @@ import { game_emit, game_set_msg, game_here, game_press_start } from '../state/g
 import {
   podw_shown_at, podw_put, podw_put_her, podw_set_id, podw_set_name, podw_remove, podw_set_out,
   hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
-  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_pod_take, podw_set_buried, podw_set_night, podw_who,
+  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_pod_take, podw_set_buried, podw_set_night, podw_who, pod_who_code,
   podw_set_ground,
   hold_sample_set_id, hold_sample_set_whose, podw_show
 } from '../state/hold.mjs';
