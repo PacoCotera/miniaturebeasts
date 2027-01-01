@@ -28,7 +28,7 @@ import { sight_on_screen } from './sight.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { game_emit, game_note_add, game_here, game_place } from '../state/game.mjs';
 import { game_note_say } from '../state/note-say.mjs';
-import { sweep_show } from './sweep.mjs';
+import { sweep_read, sweep_show } from './sweep.mjs';
 import { dock_set_exp_shield } from '../state/dock.mjs';
 import {
   strike_clear, strike_stray_set, strike_stray_clear, strike_ms_set, strike_ms_clear, strike_ps_set, strike_ps_clear, strike_pass_set,
@@ -185,6 +185,7 @@ export function strike_land_place(game, lv) {
     const own = stone_charge(lv, piece, st);
     const want = peak !== 0 ? STONE_CHARGE_PEAK : STONE_CHARGE_RAIN;
     piece_set_ch(piece, st, own > want ? own : want);
+    sweep_read(game, game.cell);   // the stone gives again: his own place is read again for the Map
     if (lv.ground !== GROUND_CAVE && seen_is_seen(game, lv, x, y) === 0) seen_square_lift(game, lv, x, y, STONE_LIFT_R);
   }
   weather_mark(game.weather, game.cell);
