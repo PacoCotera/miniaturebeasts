@@ -7,15 +7,16 @@ import { map_open, map_open_on, map_cursor, map_finding, map_size } from './ui/m
 import { map_hold } from './ui/map-layers.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SHOW } from './data/map.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
-import { PHASE_SEALED } from './data/end.mjs';
+import { PHASE_SEALED, MENU_WAIT_NONE } from './data/end.mjs';
 import { her_seen_put } from './state/her.mjs';
 import { screens_fixture } from './ui/screens-fixture.mjs';
-import { ACT_CONFIRM, ACT_RIGHT, ACT_LEFT, ACT_CALL, ACT_BACK } from './data/codes.mjs';
-import { game_new, game_set_out, game_set_cell, game_set_phase } from './state/game.mjs';
+import { ACT_CONFIRM, ACT_RIGHT, ACT_LEFT, ACT_CALL, ACT_BACK, MSG_NONE, MSG_EASE_SAY, MSG_BLOCK_STONE } from './data/codes.mjs';
+import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_msg } from './state/game.mjs';
 import { MAPFILE_CELLS_W } from './data/mapfile.mjs';
 import { haunt_put } from './state/haunt.mjs';
 import { HINT_SHORE } from './data/diet.mjs';
 import { haunt_card_is_open, haunt_card_key } from './ui/haunt-card.mjs';
+import { menu_is_open, menu_wait_set } from './ui/menu.mjs';
 
 // The Mibis layer (the second state of Call's hold), then back to All marks after the test, whatever it did.
 function in_mibis_layer(body) {
@@ -115,4 +116,22 @@ test('a press on the field with her prints read opens the empty haunt card', () 
   screen_press(game, null, null, ACT_RIGHT);
   assert.equal(haunt_card_is_open(), 1);
   haunt_card_key(game, ACT_BACK);
+});
+
+test('the menu: ← with no Wait clears the field\'s line; after a Wait under it the line it raised (her ease too) stays', () => {
+  screens_fixture();
+  const game = game_new();
+  game_set_out(game, 10 * MAPFILE_CELLS_W + 8, 2);
+  game_set_msg(game, MSG_BLOCK_STONE, 0, 0);   // the field's line from before the menu
+  screen_press(game, null, null, ACT_BACK);
+  assert.equal(menu_is_open(), 1);
+  screen_press(game, null, null, ACT_BACK);
+  assert.equal(menu_is_open(), 0);
+  assert.equal(game.msg_kind, MSG_NONE, 'no Wait: the old line goes as on main');
+  screen_press(game, null, null, ACT_BACK);
+  menu_wait_set(MENU_WAIT_NONE);   // what a Wait that raised a quiet line does (main-keys.mjs menu_waited): the menu stays open
+  game_set_msg(game, MSG_EASE_SAY, 0, 0);
+  screen_press(game, null, null, ACT_BACK);
+  assert.equal(menu_is_open(), 0);
+  assert.equal(game.msg_kind, MSG_EASE_SAY, 'her ease is quiet under a Wait and shows after ←');
 });
