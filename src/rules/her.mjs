@@ -12,6 +12,7 @@ import { MAT_D } from '../data/hold.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { realm_land_written } from '../state/realm.mjs';
 import { her_met_put } from '../state/her.mjs';
+import { dock_known_has } from '../state/dock.mjs';
 import { young_fill } from './young.mjs';
 import { sharpen_left } from './sharpen.mjs';
 import { book_from } from '../state/book.mjs';
@@ -33,6 +34,8 @@ export function her_record_new() {
     state: HER_STATE_NONE, home_day: 0, pod: HER_POD_NONE,
     // where she keeps: a row a haunt, its parts as bits
     keep_n: 0, keep_haunt: new Uint8Array(DAY_PART_N), keep_parts: new Uint8Array(DAY_PART_N),
+    // her kind when the Station knows it (the line under where she keeps says how her kind comes), else -1
+    how: -1,
     // what he has been shown of her habits, by habit code: her record of it (REC_NOTED, REC_KEPT, the GOT_* bits) and HER_HABIT_HELD when
     // her keepsake of it is still in the Case; 0 when no range of it was noted
     habit: new Uint8Array(HAB_N),
@@ -149,5 +152,6 @@ export function her_fill(out, game, realm, id) {
   out.sharp_left = sharpen_left(game);
   out.sharp_data = game.hold.mat[MAT_D];
   keeps_fill(out, game, id);
+  out.how = dock_known_has(game.dock, out.name_no >> 8) === 1 ? out.name_no >> 8 : -1;
 }
 
