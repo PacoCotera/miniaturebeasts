@@ -153,7 +153,8 @@ keyField = mountKeyField({
 // over the face's name field, so a tap on the name brings up the phone's keyboard; the on-screen keys stay. Not focused
 // by itself: the keyboard would cover the namer. What it holds is the field's text (intents/namer.mjs "text:").
 nameField = mountKeyField({
-  parent: EMBED ? document.body : stWindow, embed: EMBED, rect: () => namerSpec.regions.field.rect, id: "nameField", label: "A name", autocapitalize: "words", focus: false,
+  parent: EMBED ? document.body : stWindow, embed: EMBED, rect: () => namerSpec.regions.field.rect,
+  id: "nameField", label: "A name", autocapitalize: "words", focus: false,
   wanted: () => window.matchMedia("(pointer: coarse)").matches && namerOpen(),
   get: namerText, set: namerSet, act, release,
 });

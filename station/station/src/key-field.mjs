@@ -50,7 +50,10 @@ function focused(input, tries) {
 
 // `focus`: the field takes the focus when it comes up (the key field); not the name field, so the phone's keyboard
 // does not cover the namer until a finger taps the name
-export function mountKeyField({ parent, embed, rect, wanted, get, set, act, release, id = "keyField", label = "Your recovery key", autocapitalize = "characters", focus = true }) {
+export function mountKeyField({
+  parent, embed, rect, wanted, get, set, act, release,
+  id = "keyField", label = "Your recovery key", autocapitalize = "characters", focus = true,
+}) {
   const input = made(parent, { id, label, autocapitalize });
   wired(input, { set, act, release });
   const now = { shown: false, tries: 0 };

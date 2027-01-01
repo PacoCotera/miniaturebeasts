@@ -41,12 +41,14 @@ function typeKey(host, state, ch) {
   type(host, state, ch === "'" ? "’" : state.fs === "typed" && !state.shift ? ch : ch.toUpperCase());
 }
 
-// The phone's keyboard (main.mjs nameField): the input's whole text replaces the field, typed from an empty one a character at a time, so each
-// follows the keys' rules: a letter the grid does not offer is dropped, a mark first or twice and anything past NAME_MAX is refused in words.
-const offered = (spec, c) => MARKS.includes(c) || Object.values(spec.keys.pages).flat().some((k) => k != null && (k === c.toLowerCase() || k.toUpperCase() === c));
-function typeText(h, n, text) {
-  Object.assign(n, { text: "", fs: "empty", shift: false, say: null, sugg: -1 });
-  for (const c of [...text.normalize("NFC").replace(/'/g, "’")]) if (offered(h.specs.namer, c)) typeKey(h, n, c);
+// The phone's keyboard (main.mjs nameField): the input's whole text replaces the field, typed from an empty one a character at a
+// time, so each follows the keys' rules: a letter the grid does not offer is dropped; a mark first or twice, or a letter past
+// NAME_MAX, is refused in words, as a key is.
+const offered = (spec, char) => MARKS.includes(char)
+  || Object.values(spec.keys.pages).flat().some((key) => key != null && (key === char.toLowerCase() || key.toUpperCase() === char));
+function typeText(host, state, text) {
+  Object.assign(state, { text: "", fs: "empty", shift: false, say: null, sugg: -1 });
+  for (const char of [...text.normalize("NFC").replace(/'/g, "’")]) if (offered(host.specs.namer, char)) typeKey(host, state, char);
 }
 
 // `target`: key.<i> | mod.shift | mod.space | mod.page | act.done | act.suggest.
