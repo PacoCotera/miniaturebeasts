@@ -3,7 +3,7 @@
 // holds her id and, in `wl`, her stage word, the hearing and stay numbers and the codes of the diet and hint words (rules/wild-line.mjs).
 import { WORD_WILD_KIND } from '../data/words.mjs';
 import {
-  WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY, WORD_NAP, WORD_NAP_POD, WORD_NAP_WOKEN, WORD_NAP_WOKEN_NAMED,
+  WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY, WORD_NAP, WORD_NAP_NAMED, WORD_NAP_POD, WORD_NAP_WOKEN, WORD_NAP_WOKEN_NAMED,
   WORD_NAP_GAIT,
   WORD_NAP_STRUCK, WORD_NAP_STRUCK_NAMED, WORD_ROUND_EAT,
 } from '../data/ease-words.mjs';
@@ -122,7 +122,7 @@ function nap_name(st) {
 
 export function nap_line(st) {
   const name = nap_name(st);
-  return name !== '' ? name + WORD_NAP[1] : WORD_NAP[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP[1];
+  return name !== '' ? name + WORD_NAP_NAMED : WORD_NAP[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP[1];
 }
 
 export function round_eat_line(st) {
