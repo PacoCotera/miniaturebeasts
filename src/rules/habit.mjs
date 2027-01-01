@@ -468,12 +468,12 @@ function gaze_due(game, i, rt) {
   return gaze_to_come(game, i) === 1 && habit_at_spot(game, i, rt) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
 
-export const bond_steady = (near, beat, moved) => beat < 0 || (near && (beat === 0 || moved === 0));   // the tell is free; beat 0: a step too
+const gaze_steady = (near, beat, moved) => beat < 0 || (near && (beat === 0 || moved === 0));   // the tell is free; so is a step at beat 0
 // The watch of this action (`beat` is the one it plays, below 0: her tell): marks her record as THE BOND above says.
 function gaze_watch(game, i, world, beat) {
   const place = game_here(game);
   const near = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= GAZE_NEAR && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1;
-  if (bond_steady(near, beat, world.moved) && habit_ease(game, i) === 0) return;
+  if (gaze_steady(near, beat, world.moved) && habit_ease(game, i) === 0) return;
   night_sleep_set(game.night, place.cr_id[i], night_sleep_of(game.night, place.cr_id[i]) | GAZE_BROKEN_BIT);
 }
 
