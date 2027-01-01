@@ -46,7 +46,7 @@ function typeKey(host, state, ch) {
 // NAME_MAX, is refused in words, as a key is.
 const offered = (spec, char) => MARKS.includes(char)
   || Object.values(spec.keys.pages).flat().some((key) => key != null && (key === char.toLowerCase() || key.toUpperCase() === char));
-function typeText(host, state, text) {
+export function typeText(host, state, text) {
   Object.assign(state, { text: "", fs: "empty", shift: false, say: null, sugg: -1 });
   for (const char of [...text.normalize("NFC").replace(/'/g, "’")]) if (offered(host.specs.namer, char)) typeKey(host, state, char);
 }
@@ -63,7 +63,6 @@ export function intent(h, target, verb) {
     return;
   }
   if (verb?.startsWith("type:")) { typeKey(h, n, verb.slice(5)); return; }
-  if (verb?.startsWith("text:")) { typeText(h, n, verb.slice(5)); return; }
   if (verb !== "confirm") return;
   if (target.startsWith("key.")) { const c = gridOf(spec, n)[+target.slice(4)]; if (c != null) type(h, n, c); }
   else if (target === "mod.shift") { if (n.fs === "typed") n.shift = !n.shift; }   // at the start of a name it does nothing

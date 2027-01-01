@@ -8,7 +8,7 @@ import { G, FX, UI, SPECS, IDLE_MS, readStored, stationSeconds, loadSettings, LA
 import * as S from "./state.mjs";
 import { fill } from "./views/words.mjs";
 import { namerOf } from "./views/namer-props.mjs";
-import { intent as namerIntent } from "./intents/namer.mjs";
+import { intent as namerIntent, typeText as namerTypeText } from "./intents/namer.mjs";
 import { lightOf } from "./views/home-props.mjs";
 import { stepOfKey } from "./light-curve.mjs";
 import { useCurve } from "./light-grade.mjs";
@@ -374,10 +374,11 @@ export const namerOpen = () => !!(G.ready && CORE.face && CORE.host && !UI.idle 
 export function namerVerb(event) { return namerOpen() && typedChar(event.key) ? "type:" + event.key : null; }
 // The name field's text on touch (main.mjs nameField): what the phone's keyboard left in the page's input, whole.
 export const namerText = () => (namerOpen() ? namerOf(CORE.host).text : "");
-export function namerSet(text) { if (namerOpen()) namerKey("text:" + text); }
-export function namerKey(verb) {
+export const namerSet = (text) => { if (namerOpen()) namerRun((host, open) => namerTypeText(host, open, text)); };
+export const namerKey = (verb) => namerRun((host, open) => namerIntent(host, open.f, verb));
+function namerRun(run) {
   const host = CORE.host, open = namerOf(host); clock.now = performance.now(); UI.lastInput = clock.now; stamp(); syncProps();
-  namerIntent(host, open.f, verb); syncProps(); pump();
+  run(host, open); syncProps(); pump();
 }
 // The face takes the tap; a picture the screen it opens needs is not in: the tap waits for it, as a key does.
 function faceTap(px, py) {
