@@ -21,6 +21,7 @@ import { MSG_PUT_DOWN } from '../data/codes.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in, game_here } from '../state/game.mjs';
 import { podw_put, podw_put_her, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_sample_put } from '../state/hold.mjs';
 import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
+import { night_met_add } from '../state/night.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand, place_hand_piece, place_hand_pod } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -199,6 +200,31 @@ test('what a record taken up lacks is filled: a pod in the case or a crate witho
   g.trip.turn = 9; g.trip.camps = 0;
   pods_settle(g);
   assert.equal(g.hold.pod_gs[0], had, 'a seed once fixed is never changed');
+});
+
+test('a pod keeps the name she carries when the record is taken up: the land in play names only a pod that carries none', () => {
+  const g = game_new();
+  night_met_add(g.night, 8, 2);   // in this land the Loika of id 8 is the second name of the Loika table
+  const own = 6 * 256 + 5;        // Drum's number: an Azkon's name, from another land, where id 8 is hers
+  hold_pod_put_her(g.hold, 0, { ground: 0, how: HOW_SLAB, day: 1, loika: 8, bx: 0, by: 0 });
+  hold_pod_set_id(g.hold, 0, { sp: 6, idk: IDK_NIGHT, ida: 8, idb: 0, cell: NO_CELL, name: own, gs: GS_NONE });
+  hold_pod_put_her(g.hold, 1, { ground: 0, how: HOW_SLAB, day: 1, loika: 8, bx: 0, by: 0 });
+  hold_pod_set_id(g.hold, 1, { sp: 0, idk: IDK_NIGHT, ida: 8, idb: 0, cell: NO_CELL, name: 0, gs: GS_NONE });
+  pods_settle(g);
+  assert.deepEqual([g.hold.pod_name[0], g.hold.pod_name[1]], [own, 2], 'her own name stays; a pod with none is named from the land in play');
+});
+
+test('a pod put down says who she is by the name she carries, not by her id in the land in play', () => {
+  const { g, lv } = slab_world();
+  g.exp_n = 2;
+  finds_confirm(g, lv);
+  assert.equal(pods_take(g, 0), 1);
+  g.hold.pod_loika[0] = 8;
+  g.hold.pod_sp[0] = 6;
+  g.hold.pod_name[0] = 6 * 256 + 5;
+  game_set_facing(g, DIR_DOWN);
+  assert.equal(pods_put_down(g, lv, 0), 1);
+  assert.equal(g.msg_b, 6 * 65536 + 6 * 256 + 5);
 });
 
 // The slab pod's kind (pushSlab, index.html :3030): the expected kinds were read from the reference's own hash(seed, 'slab', key,
