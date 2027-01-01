@@ -9,7 +9,9 @@ import { tuft_at } from '../state/pieces.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_feat_at, level_walks, level_piece_at, level_kind, level_sheltered } from '../state/level.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
-import { sites_no_stand, sites_rim_refuses, sites_walkable } from './sites.mjs';
+import { sites_no_stand, sites_rim_refuses, sites_walkable, SITE_FIELD } from './sites.mjs';
+import { walk_check } from '../state/edge.mjs';
+import { DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
 
 export const STAND_PIECE = 1;       // a bush
 export const STAND_LOIKA = 2;       // a wild Loika, hiding or not, other than `self`
@@ -158,4 +160,43 @@ export function stand_bare(lv, x, y) {
 // Can tile (x, y) be walked on (the level's own answer: a gap's rocks and the like say no).
 export function stand_walks(lv, x, y) {
   return level_walks(lv, y * lv.grid.width + x);
+}
+
+// Walks the place from (from_x, from_y) as every step he takes is asked (state/edge.mjs walk_check) into SITE_FIELD, the game's walking
+// scratch (rules/sites.mjs): the steps it took to each tile walked, -1 for the rest. Sweeps the tiles once per step of the longest way.
+function walk_flood(lv, from_x, from_y) {
+  const width = lv.grid.width;
+  SITE_FIELD.fill(-1);
+  SITE_FIELD[from_y * width + from_x] = 0;
+  for (let steps = 0, grew = 1; grew === 1; steps++) {
+    grew = 0;
+    for (let tile = 0; tile < width * lv.grid.height; tile++) {
+      if (SITE_FIELD[tile] === steps) grew |= walk_spread(lv, tile, steps + 1);
+    }
+  }
+}
+
+// The tiles one step of the walk leads to from `tile` that it has not been on take `steps`: 1 when there was one.
+function walk_spread(lv, tile, steps) {
+  const width = lv.grid.width;
+  let grew = 0;
+  for (let dir = 0; dir < 4; dir++) {
+    if (walk_check(lv, tile % width, (tile / width) | 0, dir) !== WHY_OPEN) continue;
+    const to = tile + DIR_DY[dir] * width + DIR_DX[dir];
+    if (SITE_FIELD[to] >= 0) continue;
+    SITE_FIELD[to] = steps;
+    grew = 1;
+  }
+  return grew;
+}
+
+// Does a walk from (from_x, from_y) reach a tile beside the tile `tile` (y * 256 + x) of the place `lv`?
+export function stand_walk_reaches(lv, from_x, from_y, tile) {
+  walk_flood(lv, from_x, from_y);
+  for (let dir = 0; dir < 4; dir++) {
+    const beside_x = (tile & 255) + DIR_DX[dir];
+    const beside_y = (tile >> 8) + DIR_DY[dir];
+    if (grid_holds(lv.grid, beside_x, beside_y) && SITE_FIELD[beside_y * lv.grid.width + beside_x] >= 0) return 1;
+  }
+  return 0;
 }
