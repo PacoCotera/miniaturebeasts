@@ -25,9 +25,10 @@ test('the settle: the Data it paid first, or the hold is full', () => {
 });
 
 test('the nap lines: her name once she has one, else the kind or "creature"', () => {
-  const fig = { msg_a: 2, msg_b: 1 | ((2 * 256 + 5) << 1) };   // known, named (the fifth name of the Untuva's table)
+  const fig = { msg_a: 2, msg_b: 1 | 2 | ((2 * 256 + 5) << 2) };   // known, her pod, named (the fifth name of the Untuva's table)
   const name = UNTUVA_NAMES[4];
   assert.equal(nap_line(fig), name + ' eats very well, and naps where she ate. Take her up while she sleeps.');
+  assert.equal(nap_line({ ...fig, msg_b: fig.msg_b & ~2 }), name + ' eats very well, and naps where she ate. Let her sleep.');  // no pod
   assert.equal(nap_pod_line(fig), name + ' wakes and trundles on.');
   assert.equal(nap_woken_line(fig), 'Your step wakes ' + name + '. She trundles off, and leaves no pod.');
   assert.equal(nap_struck_line(fig), 'The strike wakes ' + name + '. She stays put, and leaves no pod.');

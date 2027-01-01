@@ -35,7 +35,7 @@ import { dice_draw_isii } from './dice.mjs';
 import { free_around } from './stand.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { hold_mat_add } from './hold.mjs';
-import { nap_down, nap_tick } from './nap.mjs';
+import { nap_down, nap_has_place, nap_tick } from './nap.mjs';
 import { bed_told } from './bed.mjs';
 import { round_mark, round_places_eats } from './round.mjs';
 
@@ -160,12 +160,13 @@ export function moment_finish(game, level, i) {
   return 1;
 }
 
-// One of the three nap lines. a = the kind, b = 1 when the Station knows it, and her name's number above that bit once she is named: the
-// lines say her name then (ui/moment-lines.mjs).
+// One of the nap lines. a = the kind, b = 1 when the Station knows it, 2 when she becomes her pod (the meal line only: said before nap_pod
+// lays her down; nap_has_place is nap_down's own test), and her name's number above those bits once she is named (ui/moment-lines.mjs).
 function nap_say(game, kind, i) {
   const place = game_here(game);
   const named = night_is_named(game.night, place.cr_id[i]) === 1 ? game.night.name_no[place.cr_id[i]] : 0;
-  game_note_say(game, kind, place.cr_sp[i], kind_told(game, place.cr_sp[i]) | (named << 1), NOTE_PRI_PLAIN);
+  const pod = kind === MSG_NAP && nap_has_place(game, i) === 1 ? 1 : 0;
+  game_note_say(game, kind, place.cr_sp[i], kind_told(game, place.cr_sp[i]) | (pod << 1) | (named << 2), NOTE_PRI_PLAIN);
 }
 
 // Is creature i of a meal kind asleep after its meal (drawn curled).

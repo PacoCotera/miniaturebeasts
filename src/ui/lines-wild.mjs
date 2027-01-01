@@ -115,14 +115,16 @@ export function lines_wild_forms(st, base) {
   return (st.wild >= 0 ? [lines_wild(st)] : ease_forms(st, name)).concat(base);
 }
 
-// The name of the napper once she is named (msg_b's bits above the first, her name's number), else ''.
+// The name of the napper once she is named (msg_b's bits above the first two, her name's number), else ''.
 function nap_name(st) {
-  return st.msg_b > 1 ? loika_name_of(st.msg_b >> 1) : '';
+  return st.msg_b > 3 ? loika_name_of(st.msg_b >> 2) : '';
 }
 
+// A named napper is told to be taken up only when she became her pod (msg_b's second bit); else she is told to sleep, as the unnamed are.
 export function nap_line(st) {
   const name = nap_name(st);
-  return name !== '' ? name + WORD_NAP_NAMED : WORD_NAP[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP[1];
+  if (name === '') return WORD_NAP[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP[1];
+  return name + ((st.msg_b & 2) !== 0 ? WORD_NAP_NAMED : WORD_NAP[1]);
 }
 
 export function round_eat_line(st) {
