@@ -7,6 +7,7 @@
 // (moment_taken); one that has itself settled does not glow again, a later one of the kind still does.
 // The Tuikis also settles outside a cave within SETTLE_HOLE_REACH tiles of a free hole (rules/dive.mjs hole_nearest), and within a tile
 // of her burrow, which her round gives her anywhere (rules/round.mjs).
+// A Tuikis or a Peplos he has not met (not named) counts nothing: a settle that bonds no one would use up her one settle (settle_unmet).
 // Not here, later: the partner's calm (one tile closer), the words of a settle.
 // Writes only through state/ (game_cr_state, game_cr_calm, game_cr_warm).
 import {
@@ -15,13 +16,15 @@ import {
 } from '../data/creatures.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
-import { SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM } from '../data/species.mjs';
+import {
+  SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM, sp_settle_bonds,
+} from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { gaze_to_come } from './night.mjs';
 import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
-import { moment_taken } from './moment.mjs';
+import { moment_taken, moment_met } from './moment.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { hole_nearest } from './dive.mjs';
 import { round_burrow_near, round_grass_is_tall, sway_to_come } from './round.mjs';
@@ -61,18 +64,25 @@ function can_burrow(game, level, i, code) {
   return hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE || round_burrow_near(game, level, i, SETTLE_BURROW_NEAR) === 1 ? 1 : 0;
 }
 
+// Her count starts over instead of counting: she has not been met (a Tuikis or a Peplos, whose settle bonds, does not settle for him
+// until she is named: a settle that bonds no one would use up her one settle of the expedition, pay the Data and give no pod), or it is
+// before midday in the tall grass (a count kept then would hold her still where she is), or she stands where she cannot settle (a count
+// kept from her burrow would hold her still where the rain sent her).
+function settle_barred(game, level, i, code, world) {
+  const place = game_here(game);
+  if (sp_settle_bonds(place.cr_sp[i]) === 1 && moment_met(game, i) === 0) return 1;
+  if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 1) return 1;
+  return settle_can(code, can_burrow(game, level, i, code), world.fog) === 0 ? 1 : 0;
+}
+
 // One quiet action of a creature that settles: counted when he stands far enough off and is not walking, else the count starts over.
 // Returns 1 when the creature has settled long enough to glow.
 function settle_count(game, level, i, world) {
   const place = game_here(game);
   const code = SP_SETTLE[place.cr_sp[i]];
   if (code === SETTLE_NONE || gaze_to_come(game, i) === 1) return 0;
-  if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 1) {
-    game_cr_calm(game, i, 0);   // a count kept before it was midday would hold her still where she is
-    return 0;
-  }
-  if (settle_can(code, can_burrow(game, level, i, code), world.fog) === 0) {
-    game_cr_calm(game, i, 0);   // a count kept from her burrow would hold her still where the rain sent her
+  if (settle_barred(game, level, i, code, world) === 1) {
+    game_cr_calm(game, i, 0);
     return 0;
   }
   const far = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) >= SETTLE_NEAR;

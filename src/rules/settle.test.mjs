@@ -11,7 +11,7 @@ import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.m
 import {
   ST_IDLE, ST_ALERT, ST_GLOW, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_GLOW_AT, MOMENT_ACT_SETTLE,
 } from '../data/creatures.mjs';
-import { SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG } from '../data/species.mjs';
+import { SP_SETTLE, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, sp_settle_bonds } from '../data/species.mjs';
 import { FEAT_STONE, FEAT_HOLE } from '../data/pieces.mjs';
 import { GROUND_CAVE, MAT_D } from '../data/hold.mjs';
 
@@ -21,12 +21,16 @@ const PEPLOS = 11;
 const WICKLE = 16;
 const FAR = 14;
 
-// A place with a creature of kind `sp` standing `apart` tiles to his right, the realm's list holding it.
-function quiet(sp, apart = FAR) {
+// A place with a creature of kind `sp` standing `apart` tiles to his right, the realm's list holding it; named, as one he has met is.
+function quiet(sp, apart = FAR, named = 1) {
   const play = scene(24, 11);
   const i = wild(play, { id: 40, sp, x: play.g.x + apart, y: play.g.y });
   play.g.roster.count = 1;
   play.g.roster.id[0] = 40;
+  if (named === 1) {
+    play.g.night.named[40] = 1;
+    play.g.night.name_no[40] = sp * 256 + 1;
+  }
   return { ...play, i };
 }
 
@@ -135,6 +139,37 @@ test('the Tuikis settles in the open within two tiles of a free hole, and not th
   hole_at(held, held.pl.cr_x[held.i] + 1, held.pl.cr_y[held.i]);
   wait(held, 3);
   assert.equal(held.pl.cr_calm[held.i], 0);
+});
+
+test('the kinds whose settle bonds: the Tuikis and the Peplos, not the Wickle, nor the Rupar, who never settles', () => {
+  const RUPAR = 7;
+  assert.deepEqual([TUIKIS, PEPLOS, WICKLE, RUPAR, TEPOR].map(sp_settle_bonds), [1, 1, 0, 1, 0]);
+  assert.equal(SP_SETTLE[RUPAR], SETTLE_NONE);
+});
+
+test('a Tuikis he has not met does not settle: no count, glow, Data or act; once named, the count starts and she bonds', () => {
+  const unmet = quiet(TUIKIS, FAR, 0);
+  unmet.lv.ground = GROUND_CAVE;
+  wait(unmet, SETTLE_GLOW_AT + 2);
+  assert.equal(unmet.pl.cr_calm[unmet.i], 0, 'no count');
+  assert.equal(unmet.pl.cr_st[unmet.i], ST_IDLE);
+  assert.equal(unmet.g.hold.mat[MAT_D], 0);
+  assert.equal(unmet.g.moment.acts[40] & MOMENT_ACT_SETTLE, 0);
+  assert.equal(unmet.pl.cr_taken, 0, 'her kind keeps its settle of the place');
+  const play = unmet;
+  play.g.night.named[40] = 1;
+  play.g.night.name_no[40] = TUIKIS * 256 + 1;
+  wait(play, SETTLE_GLOW_AT);
+  assert.equal(play.pl.cr_st[play.i], ST_GLOW, 'named after, she settles');
+  wait(play);
+  assert.equal(play.g.hold.mat[MAT_D], 1);
+  assert.equal(play.g.night.fed_n, 1, 'and bonds');
+});
+
+test('a kind whose settle does not bond (the Wickle) settles named or not', () => {
+  const play = quiet(WICKLE, FAR, 0);
+  wait(play, SETTLE_GLOW_AT);
+  assert.equal(play.pl.cr_st[play.i], ST_GLOW);
 });
 
 test('the Peplos does not settle out of the fog', () => {
