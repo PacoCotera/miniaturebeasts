@@ -470,7 +470,7 @@ function game_frame(now) {
   if (tally || moved === 1 || swept === 1) view_redraw();
   pan_frame(now);
   cond_line_blink(now, motion);
-  if (name_timer_tick(name_timer, play.game.msg_kind, now) === 1) {
+  if (name_timer_tick(name_timer, play.game.msg_kind, now, play.game.msg_a) === 1) {
     game_msg_clear(play.game);
     view_redraw();
   }
