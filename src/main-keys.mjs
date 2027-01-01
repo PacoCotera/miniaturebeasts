@@ -67,10 +67,12 @@ function menu_up(game, sealed) {
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
 // rest runs to moves on with the light).
 function menu_waited(game, held, action) {
-  const [tells, beats, stops, naps] = [game.tells_made, game.beats_made, game.stops_made, game.naps_made];
+  const [tells, beats, stops, naps, days] = [game.tells_made, game.beats_made, game.stops_made, game.naps_made, game.days];
   expedition_press(game, held, action);
-  // a tell, a beat or a nap pod in his sight ends the wait: the field, with its line as the field shows it
-  if (game.tells_made !== tells || game.beats_made !== beats || game.stops_made !== stops || game.naps_made !== naps) {
+  // a tell, a beat or a nap pod in his sight, or the night passing, ends the wait: the field, with its line as the field shows it
+  // (the box that says the night passed is not under the menu, and the press that shuts the menu does not clear it)
+  const seen = game.tells_made !== tells || game.beats_made !== beats || game.stops_made !== stops || game.naps_made !== naps;
+  if (seen || game.days !== days) {
     menu_close();
     return;
   }
