@@ -18,9 +18,9 @@ const with_count = (pieces, name, more) => pieces[0] + name + pieces[1] + more +
 check.same('night: offer', WORDS.fruit.offer, NIGHT.WORD_CHECK_OFFER);
 check.same('night: take her up', WORDS.pod.take, NIGHT.WORD_CHECK_TAKE_HER);
 check.same('night: fed', WORDS.habit.fed(''), NIGHT.WORD_FED);
-check.same('night: dusk, one', DAY_TEXT.duskFed(['A']), NIGHT.WORD_DUSK_FED_ONE[0] + 'A' + NIGHT.WORD_DUSK_FED_ONE[1]);
-check.same('night: dusk, two', DAY_TEXT.duskFed(['A', 'B']), with_count(NIGHT.WORD_DUSK_FED_MANY, 'A', 1));
-check.same('night: dusk, three', DAY_TEXT.duskFed(['A', 'B', 'C']), with_count(NIGHT.WORD_DUSK_FED_MANY, 'A', 2));
+// The dusk lines after a feeding are not the reference's on purpose (dusk-fed-words-2; docs/differences.md, "The dusk line after a feeding"): pinned as wanted.
+check.wanted('night: the dusk lines, one and more than one', [NIGHT.WORD_DUSK_FED_ONE, NIGHT.WORD_DUSK_FED_MANY], 'aefdbfeca0a033f4',
+  'the editor, bus 01bd823255 and ce804a9cd0; the lead, bus 7a5dc23efb, dusk-fed-words-2');
 check.same('night: night', DAY_TEXT.nightFed('A'), NIGHT.WORD_NIGHT_FED[0] + 'A' + NIGHT.WORD_NIGHT_FED[1]);
 check.same('night: night, two', DAY_TEXT.nightFedMore('A', 1), with_count(NIGHT.WORD_NIGHT_FED_MANY, 'A', 1));
 check.same('night: night, three', DAY_TEXT.nightFedMore('A', 2), with_count(NIGHT.WORD_NIGHT_FED_MANY, 'A', 2));

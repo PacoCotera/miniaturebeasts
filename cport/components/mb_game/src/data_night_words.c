@@ -12,7 +12,7 @@ const char *const WORD_DUSK_FED_MANY[5] = {
   " and ",
   " other Loika",
   "s",
-  " ate from your hand today. They will sleep in their pods if you do not wake them.",
+  " ate from your hand. Tonight they sleep in their pods. Take them up before dawn.",
 };
 const char *const WORD_NIGHT_FED[2] = {
   "Night. ",
