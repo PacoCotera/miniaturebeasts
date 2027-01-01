@@ -183,6 +183,6 @@ test('her record names her kind for the line under where she keeps only once the
   her_fill(out, g, realm, 9);
   assert.equal(out.how, UNTUVA);
   assert.ok(WORD_HER_HOW.has(out.how));
-  assert.equal(WORD_HER_HOW.has(0), false);   // the Loika's and the Rupar's say nothing yet (their drafts were not true to the code)
-  assert.equal(WORD_HER_HOW.has(7), false);
+  assert.equal(WORD_HER_HOW.has(0), true);   // the Loika's and the Rupar's have words since the editor worded them true to the code
+  assert.equal(WORD_HER_HOW.has(7), true);
 });
