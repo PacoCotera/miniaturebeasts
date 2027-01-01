@@ -178,7 +178,7 @@ export function map_key(game, action) {
 // loaded: the page's files; way: the compass way to the Loika the finder is on (rules/target.mjs finder_way).
 export function map_card_show(loaded, game, way) {
   if (st.pick >= 0) { card.length = 0; card_pieces.length = 0; card.push(WORD_MARK_HERE); card_pieces.push([]); }
-  else if (st.who >= 0) map_card_finder(loaded, game, st.who, way, card);
+  else if (st.who >= 0 && st.note === '') map_card_finder(loaded, game, st.who, way, card);
   else map_card_lines(loaded, game, st.cursor, card, MAPCARD_LINES - (st.note === '' ? 0 : 1));   // the note takes a line of the room
   if (st.note !== '') {
     card.unshift(st.note);
