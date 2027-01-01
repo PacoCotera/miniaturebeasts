@@ -409,6 +409,37 @@ test('the card holds as many lines as it is asked for, the place first', () => {
   assert.deepEqual(card(game, FLAG, loaded, 1), ['Meadow · seen today']);
 });
 
+test('away from the flag the way-back line is never lost to a full card: the last line gives way to it, never the place\'s own', () => {
+  const game = game_new_on(3);
+  game_set_cell(game, FLAG, -1);
+  game_set_entered(game, FLAG);
+  game_fruit_known_put(game, FLAG, 2);
+  game_trod_put(game, FLAG, 2, 2);
+  assert.deepEqual(card(game, FLAG, loaded, 3), ['Meadow · seen today', '2 fruit · seen, not taken', 'Case · way back']);
+  assert.deepEqual(card(game, FLAG, loaded, 1), ['Meadow · seen today']);
+  game.start_cell = FLAG;
+  assert.equal(card(game, FLAG, loaded, MANY).includes('Case · way back'), false, 'none at the flag\'s place');
+});
+
+test('a full card of the target keeps its price line: way back takes the line before it, never the price or the first', () => {
+  const game = game_new_on(3);
+  game.start_cell = FLAG;
+  for (const cell of [FLAG, FLAG + 1, FLAG + 2]) game_set_entered(game, cell);
+  world_hold(game, [FLAG, FLAG + 1, FLAG + 2, FLAG + 3]);
+  game_set_cell(game, FLAG + 2, -1);
+  game.target = FLAG + 1;
+  game_fruit_known_put(game, FLAG + 1, 2);
+  game_trod_put(game, FLAG + 1, 2, 2);
+  assert.deepEqual(card(game, FLAG + 1, loaded, MANY), [
+    'Test Stone · seen today', '1 crossing · 10 light · +10 to the flag', 'a landmark · rest here at night', '2 fruit · seen, not taken',
+    'Trail · the way you walked', 'Case · way back',
+  ]);
+  assert.deepEqual(card(game, FLAG + 1, loaded, 4), [
+    'Test Stone · seen today', '1 crossing · 10 light · +10 to the flag', 'a landmark · rest here at night', 'Case · way back',
+  ]);
+  assert.deepEqual(card(game, FLAG + 1, loaded, 2), ['Test Stone · seen today', '1 crossing · 10 light · +10 to the flag'], 'room for two');
+});
+
 test('the target\'s card says the way: its crossings and light, then what the flag costs; nothing more when it is the flag', () => {
   const game = game_new_on(3);
   game.start_cell = FLAG;
