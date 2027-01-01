@@ -45,7 +45,7 @@ const BIG = { x: 60, y: 116, w: 330, row_h: 62 };   // the sealed screen's box (
 const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a row's words stand 11 px above its middle
 
 const st = {
-  open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', pt_come: 0, wait: MENU_WAIT_NONE,
+  open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', pt_come: 0, wait: MENU_WAIT_NONE, waited: 0,
   box_x: 0, box_y: 0, box_w: 0, box_h: 0,   // where the rows were last drawn (menu_show); box_w 0 while no box stands
   far_end: 0, far_way: 0, far_wait: 0,    // the dimmed rows: End expedition away from the start (and the way there), Wait while docked
   row: new Uint8Array(MENU_ROWS_MAX),
@@ -81,6 +81,7 @@ export function menu_open(game, sealed, her, wait, stay) {
   st.her = her;
   st.her_no = her >= 0 ? game.night.name_no[her] : 0;
   st.wait = wait;
+  st.waited = 0;
   if (sealed) { sealed_rows(game); return; }
   st.far_end = end_can_send(game) ? 0 : 1;
   st.far_way = 0;   // set by menu_end_way_set when he is in a place
@@ -123,9 +124,15 @@ export function menu_back() {
   st.open = 1;
 }
 
-// The Wait row's words after a wait: the light moved on (MENU_WAIT_*).
+// The Wait row's words after a wait: the light moved on (MENU_WAIT_*). A wait pressed under the menu also marks this opening as waited.
 export function menu_wait_set(wait) {
   st.wait = wait;
+  st.waited = 1;
+}
+
+// 1 when a Wait was pressed under the menu since it opened (its line, if quiet, is on the box for ← to leave there).
+export function menu_waited_is() {
+  return st.waited;
 }
 
 // The way to the start (a WAY_ code, 0 none) that the dimmed End row adds to its words, from a place.
