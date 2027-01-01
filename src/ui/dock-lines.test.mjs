@@ -15,6 +15,6 @@ test('the Station has them: pods in the crates, one pod, or the supplies alone',
 });
 
 test('the start map points at the Dock key when a crate waits, and the freeze says why the field is paused', () => {
-  assert.equal(say(MSG_DOCK_TEACH, 0), 'Dock: the key below');
+  assert.equal(say(MSG_DOCK_TEACH, 0), 'Below: Dock the Companion');
   assert.equal(say(MSG_DOCKED, 1), 'Docked · lift to go on');
 });

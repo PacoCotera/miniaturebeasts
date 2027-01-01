@@ -38,6 +38,14 @@ function findTitle(words, find, noun, kind) {
   if (kind) return fill(words.titleKind, { Art: S.art(kind, true), Kind: kind, item: noun });
   return fill(words.titleNone, { item: noun });
 }
+// A find from a mibi he did not feed names her kind in the box: "Damson's whisker · an Untuva". He fed her when her pod came home
+// (a pod of the night keeps her name, state.mjs openCrates, the same fact the pod's own card reads to say "Gale's pod").
+function boxTitle(Sg, st, find, title) {
+  const kind = find.species && frameOf(find.species) ? kindName(find.species) : "";
+  if (!find.name || !kind) return title;
+  if (st.tray.some((pod) => pod.nm === find.name && S.speciesOf(pod) === find.species)) return title;
+  return fill(Sg.find.titleFrom, { title, art: S.art(kind, false), Kind: kind });
+}
 // a find's words: the title, "she kept calm beside you", "In the Library · on the Loika page"; `item` is the short name the foot says
 export function findWords(Sg, find) {
   const words = Sg.find, noun = words.items[find.item] ?? find.item ?? "";
@@ -111,7 +119,7 @@ function cardOfLifted(context, lifted, pods) {
   if (lifted?.kind !== "find") return [];
   const words = findWords(Sg, lifted.find);
   const quiet = words.quiet ? [{ kind: "quiet", text: words.quiet }] : [];
-  return [{ kind: "title", text: words.title }, ...quiet, { kind: "foot", text: words.library }];
+  return [{ kind: "title", text: boxTitle(Sg, st, lifted.find, words.title) }, ...quiet, { kind: "foot", text: words.library }];
 }
 
 // what ✓ says when a crate is done (its receipt, or an empty crate): on to the next crate while one waits; the last goes to the Nursery

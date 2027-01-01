@@ -196,7 +196,7 @@ export const MSG_NOTHING_MOVING = 39; // a wait in which nothing changed in sigh
 export const MSG_DOCKED = 40;         // a field press while docked, refused: a = DOCK_SAY_* (the first of a dock says why and what to do)
 // the Station took crates at the dock: a = the pods in them (0: the supplies alone) — "The Station has them · 2 pods"
 export const MSG_STATION_HAS = 41;
-export const MSG_DOCK_TEACH = 42;     // on the start map with a crate in the Bay and nothing else to say: "Dock: the key below"
+export const MSG_DOCK_TEACH = 42;     // on the start map with a crate in the Bay and nothing else to say: "Below: Dock the Companion"
 export const MSG_BLOCK_WADE = 43;     // "Shallow water · a Tuliko could take you over"
 export const MSG_BLOCK_SCREE = 44;    // "Loose scree · a Tuliko could take you over"
 export const MSG_DIG_LINE = 45;       // a = 0 up or 1 down, b = the last line, 0 to 3 (ui/dig-lines.mjs); the page shows the dig on show's
