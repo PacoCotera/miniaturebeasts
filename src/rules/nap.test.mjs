@@ -6,6 +6,7 @@ import { scene, wild } from './wild-scene.test.mjs';
 import { moment_award, moment_nap_start, moment_naps_tick } from './moment.mjs';
 import { pod_opens } from './night.mjs';
 import { nap_one_mibi } from './nap.mjs';
+import { NAP_POD } from '../data/codes.mjs';
 import { night_asleep } from './night.mjs';
 import { ST_IDLE, NAP_T, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { IDK_MEAL, HOW_GROUND, GS_NONE, NO_CELL } from '../data/hold.mjs';
@@ -69,7 +70,7 @@ test('a nap pod formed in his sight is counted (a hold ends there); a napper wit
   assert.equal(other.g.naps_made, 0);
 });
 
-test('her meal line says she is a pod (note bit 2) only when she became one: not for a second napper on a tile that holds a pod', () => {
+test('her meal line says she is a pod (NAP_POD) only when she became one: not for a second napper on a tile that holds a pod', () => {
   const play = listed(UNTUVA);
   const second = wild(play, { id: 41, sp: UNTUVA, x: 6, y: 4 });
   for (const id of [40, 41]) {
@@ -77,10 +78,10 @@ test('her meal line says she is a pod (note bit 2) only when she became one: not
     play.g.night.named[id] = 1;
   }
   moment_nap_start(play.g, play.lv, play.i, 0);
-  assert.equal(play.g.note_b[play.g.note_n - 1] & 2, 2, 'the first one lies down as a pod');
+  assert.equal(play.g.note_b[play.g.note_n - 1] & NAP_POD, NAP_POD, 'the first one lies down as a pod');
   moment_nap_start(play.g, play.lv, second - 1, 0);   // the first one left the creatures: the second stands one place earlier
   assert.equal(play.pl.pod.count, 1, 'no second pod on the tile');
-  assert.equal(play.g.note_b[play.g.note_n - 1] & 2, 0, 'her line does not promise a pod');
+  assert.equal(play.g.note_b[play.g.note_n - 1] & NAP_POD, 0, 'her line does not promise a pod');
 });
 
 // A record of a game that laid a meal pod beside the napper (the owner's save: Wool and her pod in the case): one mibi, never two.

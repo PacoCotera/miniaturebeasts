@@ -261,7 +261,8 @@ export const MSG_MORNING_FIND = 99;   // the first line of a day that follows a 
 export const MSG_DREW_EATING = 100;   // a = the kind, b = 1 when the Station knows it: "The Tuikis is drinking the dew"
 export const MSG_DREW_AWAY = 101;     // a = where it stands (data/where.mjs): "Something drank the dew by the water", off the screen
 export const MSG_SIGN_PARTNER = 102;   // a sign: "<name> walks at your heel"; the first place a partner walks in
-export const MSG_NAP = 103;         // a = the kind, b = known + 2 her pod + name x 4: "Fig eats very well, and naps where she ate."
+export const MSG_NAP = 103;         // a = the kind, b = known + name x 2 if named + NAP_POD: "Fig eats very well, and naps where she ate."
+export const NAP_POD = 65536;       // added to MSG_NAP's b when she became her pod: a named one is then told to take up
 export const MSG_NAP_POD = 104;     // the same: "The Untuva wakes and trundles on."
 export const MSG_NAP_WOKEN = 105;   // the same: "Your step wakes the Untuva. She trundles off, and leaves no pod."
 export const MSG_NAP_STRUCK = 106; // the same, for a strike: "The strike wakes the Untuva. She stays put, and leaves no pod."
