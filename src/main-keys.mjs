@@ -3,7 +3,7 @@
 // place) and after (effects, the card of the clock, the save and the redraw).
 import {
   ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_WAIT, ACT_REST,
-  MSG_NONE, MSG_KEPT, MSG_WAIT_WORDS, MSG_NOTHING_MOVING,
+  MSG_NONE, MSG_KEPT, MSG_WAIT_WORDS, MSG_NOTHING_MOVING, MSG_EASE_SAY,
 } from './data/codes.mjs';
 import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
@@ -26,7 +26,9 @@ import {
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
-import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set, menu_end_way_set } from './ui/menu.mjs';
+import {
+  menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set, menu_waited_is, menu_end_way_set,
+} from './ui/menu.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
@@ -51,7 +53,10 @@ import { finds_put_ok } from './rules/finds.mjs';
 // The menu's keys: the row on the check button is done, back shuts it, the Case key opens the Case and Call calls. End expedition works
 // where the expedition was set out from; away from it the menu shuts and the message says where the start lies.
 function menu_press(game, held, action) {
-  if (action === ACT_BACK) { menu_close(); return; }   // a line a Wait raised under the menu stays (the menu's opening cleared the old one)
+  if (action === ACT_BACK) {   // after a Wait its line stays on the box; with none pressed the field's old line goes
+    if (menu_waited_is() === 1) menu_close(); else menu_shut(game);
+    return;
+  }
   if (action === ACT_CASE) { menu_shut(game); cargo_open(); return; }   // the Case key opens the Case at once
   if (action === ACT_CALL && game.phase !== PHASE_SEALED) { menu_shut(game); expedition_press(game, held, action); return; }   // Call calls
   if (action === ACT_REST) { menu_waited(game, held, action); return; }   // the rest at camp goes on under the open menu
@@ -62,18 +67,17 @@ function menu_press(game, held, action) {
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
 function menu_up(game, sealed) {
-  game_msg_clear(game);   // the field's line goes as the menu opens; what a Wait raises under it stays when it shuts
   const partner = partner_heel(game) + 2 * partner_away(game) + 3 * partner_waits(game);
   menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner);
   if (game.phase === PHASE_PLACE) menu_end_way_set(end_way(game));
 }
 
-// The lines a Wait raises that are not news: the words of what the wait changed, that nothing is moving, and Kept still. A wait that raised
-// any other line (dusk, night, a new day, her name at dusk or night, her ease, a pod line, a tell, a beat, a turn's news) shuts the menu;
+// The lines a Wait raises that are not news: the words of what the wait changed, that nothing is moving, Kept still and her ease. A wait
+// that raised any other line (dusk, night, a new day, her name at dusk or night, a pod line, a tell, a beat, a turn's news) shuts the menu;
 // the box stays, so the line is on the field, not under the menu. A wait that raised none of them leaves the menu open, and the line it
 // raised shows when he shuts it.
 const WAIT_QUIET = [];
-for (const kind of [MSG_NONE, MSG_WAIT_WORDS, MSG_NOTHING_MOVING, MSG_KEPT]) WAIT_QUIET[kind] = 1;
+for (const kind of [MSG_NONE, MSG_WAIT_WORDS, MSG_NOTHING_MOVING, MSG_KEPT, MSG_EASE_SAY]) WAIT_QUIET[kind] = 1;
 
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
 // rest runs to moves on with the light).
