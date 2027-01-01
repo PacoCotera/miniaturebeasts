@@ -26,6 +26,7 @@ import { loadMasters, ensureRoom, ensureMasters, aheadMasters, screenGroup, setR
 import { setStandSizes } from "./layered-stand.mjs";
 import { bootFace } from "./face-lvgl.mjs";
 import * as frameIntents from "./intents/frame.mjs";
+import * as arrival from "./intents/arrival.mjs";
 import { roomTop } from "./nav.mjs";
 import { createHost, onFaceMessage, screenProps, topValues, frameIds as frameMarkIds, idleMarkIds, pinned, picture, setEnv, setMetrics } from "./host.mjs";
 import { lightIds, shownRoomNow, roomsPending } from "./room-wanted.mjs";
@@ -268,6 +269,8 @@ export function redockEnded() {
   if (wasIdle) wakeIdle(CORE.host);
   frameIntents.dock(CORE.host, wasIdle, false, true);
 }
+// A crate screen the page lost (a reload) comes back at boot, as the dock left it (intents/arrival.mjs resume).
+export function resumeCrate() { if (G.ready && G.st.show && !UI.crate) arrival.resume(CORE.host); }
 export function dockKey() { const H = CORE.host, dockElsewhere = hooks.dockElsewhere(); const wasIdle = UI.idle; if (wasIdle) { wakeIdle(H); } frameIntents.dock(H, wasIdle, dockElsewhere); }
 // Call (the controls scheme): things answer; free, never a screen change. On Idle it only wakes the screen, as any first key does.
 export function callKey() { const H = CORE.host; if (UI.idle) { wakeIdle(H); return; } frameIntents.call(H, clock.now); }
