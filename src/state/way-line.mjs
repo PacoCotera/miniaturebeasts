@@ -9,7 +9,7 @@ import { realm_neighbour } from './realm.mjs';
 import { walk_check, walk_stands, edge_landing } from './edge.mjs';
 import { soft_ask } from './soft.mjs';
 import { map_way_places, shut_new, shut_add, SHUT_NONE } from './map-way.mjs';
-import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_CELLS, PHASE_PLACE } from '../data/expedition.mjs';
 
 const STRIDE = MAPFILE_TILES_W * MAPFILE_TILES_H;
 const REACH_BYTES = (STRIDE + 7) >> 3;
@@ -87,9 +87,18 @@ function reached_inside(search, at, tile) {
   return reached_bit(at, tile) === 1 && tile_x(tile) < lv.grid.width && tile_y(tile) < lv.grid.height;
 }
 
-// Puts the tile of the first place nearest its middle in the queue, if he can stand on any.
+// The tile the way on foot starts on: the tile he stands on when he is on foot in the first place (the middle of a place can lie across
+// water or rock from the side he came in by, and he walked from there to here), else the tile of the first place nearest its middle.
+function first_tile(search) {
+  const game = search.game;
+  const lv = place_lv(search, 0);
+  const own = game.phase === PHASE_PLACE && game.cell === search.way[0] && walk_stands(lv, game.x, game.y, soft_ask(game, game.cell));
+  return own ? game.y * MAPFILE_TILES_W + game.x : middle_nearest(search, 0, 0);
+}
+
+// Puts the first tile in the queue, if he can stand on any.
 function seed_first(search) {
-  const first = middle_nearest(search, 0, 0);
+  const first = first_tile(search);
   if (first >= 0) { entered_from[first] = first; queue[search.seeds++] = first; }
 }
 
@@ -107,7 +116,7 @@ function seed_from(search, at, tile, want) {
   return 0;
 }
 
-// Puts the first tiles of the place `at` in the queue: the tile nearest the middle of the first place, else the tiles the place before
+// Puts the first tiles of the place `at` in the queue: the first tile (first_tile) of the first place, else the tiles the place before
 // reached lands on. With `want` a tile of `at`, instead returns the tile of the place before that lands on it, or -1.
 function seed_place(search, at, want) {
   entered_from.fill(NOT_REACHED);
@@ -168,9 +177,10 @@ function reverse_line(line) {
 }
 
 // Fills `line` (way_line_new's) with the steps of the way on foot over the places `way` (`way_n` of them, his place first and the target's
-// last): from the tile nearest the middle of his place that he can stand on to the tile of the target's place nearest its middle that the
-// steps reach. Returns how many tiles; 0 where there is no way on foot to be asked for again (his place has no ground to stand on, the way
-// has one place, or it is longer than the line holds); minus the number of the place no step of the place before lands in.
+// last): from the tile he stands on (on foot in his place; else the tile nearest the middle of his place that he can stand on) to the tile
+// of the target's place nearest its middle that the steps reach. Returns how many tiles; 0 where there is no way on foot to be asked for
+// again (his place has no ground to stand on, the way has one place, or it is longer than the line holds); minus the number of the place
+// no step of the place before lands in.
 function walk_line(game, way, way_n, line) {
   line.count = 0;
   if (way_n < 2 || way_n > LINE_PLACES) return 0;
