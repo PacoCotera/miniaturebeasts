@@ -340,9 +340,10 @@ function keep_rest_slice(game, lv, places, offered) {
   return why;
 }
 
-// The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays; KEEP_RESTING when it is a rest at camp with slices to run.
+// The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays or while her pod lies here to be taken (one wait, whoever
+// is in view); KEEP_RESTING when it is a rest at camp with slices to run.
 function keep_run(game, lv, places, i, offered) {
-  if (before.watching === 1) {
+  if (before.watching === 1 || (offered === OFFER_NONE && pod_lies_here(game) === 1)) {
     wait_light(game, lv, places, offered);
     return KEEP_BEAT;
   }

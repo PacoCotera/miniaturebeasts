@@ -219,3 +219,19 @@ test('her pod lying in his place at night: the plain button is no rest to the ne
   game_here(day.game).pod.loika[0] = ID;
   assert.equal(keep_runs_to_part(day.game, -1), 1);
 });
+
+test('her pod lying in his place at night: one press of Keep still is one wait, with another Loika held in view or with none', () => {
+  for (const held of [true, false]) {
+    const s = scene(1700);
+    const pod = game_here(s.game).pod;
+    pod.count = 1;
+    pod.loika[0] = ID;
+    pod.hid[0] = 0;
+    keep_still(s.game, s.lv, null, held ? s.i : -1);
+    assert.equal(s.game.spent, 1700 + COST_WAIT);
+    assert.equal(s.game.rest.on, 0);
+    pod.hid[0] = 1;   // no pod to take: the press runs to dawn as before
+    keep_still(s.game, s.lv, null, held ? s.i : -1);
+    assert.ok(s.game.spent > 1700 + COST_WAIT + 1 || s.game.rest.on === 1);
+  }
+});
