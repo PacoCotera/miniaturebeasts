@@ -370,6 +370,23 @@ test('a step of his that does not reach her, one tile too far, or a stir: the ga
   assert.equal(night_fed_of(stirred.g.night, WID), 0, 'stirred: none');
 });
 
+test('his steps after her tell and up to her first beat cost nothing: walking nearer as the tell says keeps her pod', () => {
+  const s = gaze_scene(6);   // six tiles off: the tell is said to a far stand
+  gaze_begin(s);
+  const [ex] = wickle_at(s, PLACE_GRASS_EDGE);
+  const nearer = () => {
+    if (s.g.x - ex > 4) game_set_pos(s.g, s.g.x - 1, s.g.y);
+    gaze_tick(s, 1, step_of(1, GAIT_CREEP));
+  };
+  while (s.pl.cr_hab_n[s.i] + 1 - s.pl.cr_hab_tell[s.i] < 0) nearer();   // each press of the tell, a step nearer
+  nearer();   // the press that plays her first beat
+  assert.equal(s.pl.cr_hab[s.i], HAB_GAZE, 'her gaze plays on');
+  assert.equal(s.g.x - ex <= 5, true, 'he stands within GAZE_NEAR when the beats play');
+  gaze_through(s);
+  assert.equal(night_fed_of(s.g.night, WID), 1, 'her pod is his');
+  assert.equal(night_sleep_of(s.g.night, WID) & GAZE_BROKEN_BIT, 0);
+});
+
 test('his step that reaches her loses the gaze; rain at dusk begins none and rain that falls loses it', () => {
   const s = gaze_scene(2);
   gaze_begin(s);
