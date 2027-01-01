@@ -5,7 +5,7 @@
 
 const char *const WORD_DUSK_FED_ONE[2] = {
   "Dusk. ",
-  " ate from your hand today. She will sleep in her pod if you do not wake her.",
+  " ate from your hand. Tonight she sleeps in her pod. Walk to it and take her up before dawn.",
 };
 const char *const WORD_DUSK_FED_MANY[5] = {
   "Dusk. ",
