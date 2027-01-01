@@ -87,13 +87,15 @@ export function landing_of(game, lv, dir, land, along) {
 }
 
 // The way in from the map (or a first one) toward dir, dir -1 when there was no side: nearest the middle of the side he came by (the foot
-// of the place when there was none). The reference's ensureLive asks entryPoint for it with the place live and nothing guessed, so a tile
+// of the place when there was none, on the place's main ground: the ground of its spawn tile, as the reference's entryPoint asks mainComp).
+// The reference's ensureLive asks entryPoint for it with the place live and nothing guessed, so a tile
 // something stands on is refused, as for a crossing (a guess, asked before the place is live, would not refuse: no caller here guesses).
 // Returns y * 256 + x.
 // With `joined` (the place's array of rules/joined.mjs, or null when none is asked) he keeps to the tiles from which a walk leads back to
 // the flag's place: the middle of the side among them, else the joined tile nearest it on any ground; where no tile joins, as without.
 export function landing_entry(game, lv, dir, joined = null) {
-  const want = dir >= 0 ? lv.grid.comp_side[COMP_SIDE_OF_DIR[dir]] : 0;
+  const grid = lv.grid;
+  const want = dir >= 0 ? grid.comp_side[COMP_SIDE_OF_DIR[dir]] : grid.comp[grid.spawn_y * grid.width + grid.spawn_x];
   let at = entry_joined(game, lv, dir, want, joined);
   if (at < 0) at = entry_search(game, lv, dir, want, null);
   return at >= 0 ? at : lv.grid.spawn_y * 256 + lv.grid.spawn_x;
