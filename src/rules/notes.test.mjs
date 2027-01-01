@@ -89,14 +89,26 @@ test('notes_end: the loudest is shown, the others wait with their age, loudest f
   assert.deepEqual(held_of(g), [[MSG_DUSK, 1, NOTE_PRI_DAY, 0], [MSG_SLAB_BUDGE, 0, NOTE_PRI_PLAIN, 0]]);
 });
 
-test('notes_end: ties keep the order they were made in (a held note first)', () => {
+// Was: "ties keep the order they were made in (a held note first)": a waiting Dusk came before a new Night.
+// The one rule (design 2027-01-01): news raised in this press stands over every other line, older news that waited too: new Night first.
+test('notes_end: news raised in the press stands over news that waited (a new Night before a waiting Dusk)', () => {
   const g = game_new();
   game_held_set(g, { kind: MSG_DUSK, first: 1, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   notes_begin(g);
   game_note_add(g, { kind: MSG_NIGHT, first: 2, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   notes_end(g);
+  assert.equal(g.msg_kind, MSG_NIGHT);
+  assert.deepEqual(held_of(g), [[MSG_DUSK, 1, NOTE_PRI_DAY, 1]]);
+});
+
+test('notes_end: a new dusk stands over a creature line that waited from the press before (same priority, made first)', () => {
+  const g = game_new();
+  game_held_set(g, { kind: MSG_EASE_SAY, first: 9, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  notes_begin(g);
+  game_note_add(g, { kind: MSG_DUSK, first: 150, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  notes_end(g);
   assert.equal(g.msg_kind, MSG_DUSK);
-  assert.deepEqual(held_of(g), [[MSG_NIGHT, 2, NOTE_PRI_DAY, 0]]);
+  assert.deepEqual(held_of(g).map((n) => n[0]), [MSG_EASE_SAY]);
 });
 
 test('notes_end: the news raised in the press stands over every other line of it, one made louder too (the one rule)', () => {

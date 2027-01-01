@@ -34,22 +34,20 @@ export function note_cassette_lies(game, k) {
   game_note_add(game, { kind: MSG_CASSETTE_LIES, first: k, second: 0, pri: NOTE_PRI_DAY, age: 0 });
 }
 
-// A note's priority in a comparison with another raised in this press (`lift` 1): the news is above every other line, whatever priority the
-// other was made at or raised to (the one rule). Against a line that waited from an earlier press, or among those that waited, it is the
+// A note's priority: news raised in THIS press (age 0) is above every other line, whatever priority the other was made at or raised to,
+// and whether that line was made in this press or waited from an earlier one (the one rule). News that waited (age above 0) keeps its
 // priority alone, as a waiting line has always been.
-function up(kind, pri, lift) {
-  return pri + lift * news_is(kind) * NEWS_LIFT;
+function up(kind, pri, age) {
+  return pri + (age === 0 ? 1 : 0) * news_is(kind) * NEWS_LIFT;
 }
 
 function note_louder(game, i, than) {
-  const lift = game.note_age[i] === 0 && game.note_age[than] === 0 ? 1 : 0;
-  return up(game.note_kind[i], game.note_pri[i], lift) > up(game.note_kind[than], game.note_pri[than], lift);
+  return up(game.note_kind[i], game.note_pri[i], game.note_age[i]) > up(game.note_kind[than], game.note_pri[than], game.note_age[than]);
 }
 
-// Is note `i` louder than the sign (raised in this press).
+// Is note `i` louder than the sign (raised in this press, age 0).
 function note_louder_sign(game, i, sign) {
-  const lift = game.note_age[i] === 0 ? 1 : 0;
-  return up(game.note_kind[i], game.note_pri[i], lift) > up(sign.kind, sign.pri, lift);
+  return up(game.note_kind[i], game.note_pri[i], game.note_age[i]) > up(sign.kind, sign.pri, 0);
 }
 
 // The plain notes in the order of the loudest first, ties kept in the order they were made (the held ones first); signs are not among them.
