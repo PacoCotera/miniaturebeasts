@@ -403,8 +403,8 @@ export function probe_show(pr) {
   hold_show(pr);
   lv.obj_set_pos(ui.price_box, PRICE_X, pr.tier_two ? PRICE_Y : SCREEN_H);
   put(
-    ui.price, pr.tier_two ? WORD_TIER_TWO[0] + PRICE_TIER2_ENERGY + WORD_TIER_TWO[1] + PRICE_TIER2_DATA + WORD_TIER_TWO[2] : '', PRICE_TEXT_X,
-    pr.tier_two ? PRICE_TEXT_Y : SCREEN_H
+    ui.price, pr.tier_two ? WORD_TIER_TWO[0] + PRICE_TIER2_ENERGY + WORD_TIER_TWO[1] + PRICE_TIER2_DATA + WORD_TIER_TWO[2] : '',
+    PRICE_TEXT_X, pr.tier_two ? PRICE_TEXT_Y : SCREEN_H
   );
   put(ui.price_where, pr.tier_two ? WORD_TIER_TWO_WHERE : '', PRICE_TEXT_X, pr.tier_two ? PRICE_TEXT_Y + TYPE_H : SCREEN_H);
   const sign = signs_show(pr);

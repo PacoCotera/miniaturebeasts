@@ -10,6 +10,13 @@ import { fill, spell } from "./words.mjs";
 import { req as reqOf, ph as phOf, plateDevice } from "./requests.mjs";
 
 
+// What the Upgrade panel says under its part until it is selected (then the bottom line says it) and once it is fitted (tier 2: nothing):
+// "Probe tier 2 · ⚡12 ◆4".
+const slotPrice = (Sg, settings) => {
+  const energy = S.price(S.PRICE.tier2E, settings), data = S.price(S.PRICE.tier2D, settings);
+  return fill(Sg.slotPrice, { price: [energy ? "⚡" + energy : "", data ? "◆" + data : ""].filter(Boolean).join(" ") || "free" });
+};
+
 export function benchBuild(m, spec, frame) {
   const { st, sv, settings, docked, ui } = m, R = spec.regions, Sg = spec.strings, requests = [], req = reqOf(requests);
   const ph = phOf(req, "its master (bench.json masters)");
@@ -44,11 +51,7 @@ export function benchBuild(m, spec, frame) {
   if ((cur === "plates" || cur === "door" || cur === "lasttrip") && !docked) cur = "switch";
   if (cur === "lasttrip" && !st.lastTrip) cur = "door";
   if (!cur) cur = docked && gone ? "plates" : "switch";
-  // the Upgrade panel names its part and price until it is selected (then the bottom line says it) and once it is fitted (tier 2: nothing)
-  if (tier < 2 && cur !== "slot") {
-    const e = S.price(S.PRICE.tier2E, settings), d = S.price(S.PRICE.tier2D, settings);
-    sl.price = fill(Sg.slotPrice, { price: [e ? "⚡" + e : "", d ? "◆" + d : ""].filter(Boolean).join(" ") || "free" });
-  }
+  if (tier < 2 && cur !== "slot") sl.price = slotPrice(Sg, settings);
 
   // the bottom line, by the focused target (bench.json bottomLine); the price from the rules, the dimmed cap with the short figure `amber` when the price is more than the player has
   const line = { ok: null, subject: "", back: Sg.back, need: null };

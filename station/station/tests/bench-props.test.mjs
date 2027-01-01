@@ -92,8 +92,10 @@ test("the switch: its count is the tier's plates, its whole the dock's floor or 
 test("the slot, in order: fitted at tier 2; dim away; ready when affordable (the first ✓ opens the panel: no armed state); else dim; the lamp off only when dim", () => {
   const sl = (st, ui) => { const { plate, price, ...r } = build(st, ui).props.regions.slot; assert.match(plate, /^plate-device-\d+x248$/); return r; };   // fix 2: the plate follows the module's rect
   const price = (st, ui) => build(st, ui).props.regions.slot.price;
-  assert.equal(price(world({})), "Probe tier 2 · ⚡12 ◆4", "not selected: the part and its price"); assert.equal(price(world({ docked: false })), "Probe tier 2 · ⚡12 ◆4", "away too");
-  assert.equal(price(world({}), { f: "slot", install: false }), undefined, "selected: the bottom line says it"); assert.equal(price(world({ tier: 2, shield: 4 })), undefined, "fitted: none");
+  assert.equal(price(world({})), "Probe tier 2 · ⚡12 ◆4", "not selected: the part and its price");
+  assert.equal(price(world({ docked: false })), "Probe tier 2 · ⚡12 ◆4", "away too");
+  assert.equal(price(world({}), { f: "slot", install: false }), undefined, "selected: the bottom line says it");
+  assert.equal(price(world({ tier: 2, shield: 4 })), undefined, "fitted: none");
   assert.deepEqual(sl(world({ tier: 2, shield: 4 })), { state: "fitted", lamp: "well" }); assert.deepEqual(sl(world({ docked: false, tier: 2, shield: 4 })), { state: "fitted", lamp: "well" });
   assert.deepEqual(sl(world({ docked: false })), { state: "dim", lamp: "off" });
   assert.deepEqual(sl(world({})), { state: "ready", lamp: "well" });

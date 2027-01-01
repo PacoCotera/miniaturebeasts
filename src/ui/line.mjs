@@ -81,13 +81,14 @@ function middle_for(forms, room) {
 // are stone, not bone (the reference's dimmed ✓). plain: the words stand with no check mark before them (they point at another button).
 function line_left(rec, ok, back, dim, plain) {
   let x = PAD;
-  lv.label_set_text(rec.check, ok.length > 0 && !plain ? '✓' : '');
+  const mark = '✓'.repeat(Number(!plain));   // the check mark, or none when the words stand plain
+  lv.label_set_text(rec.check, ok.length > 0 ? mark : '');
   lv.label_set_text(rec.ok, ok);
   label_colour(rec.ok, dim ? COL_STONE : COL_BONE);
   lv.label_set_text(rec.dot, ok.length > 0 && back.length > 0 ? '·' : '');
   if (ok.length > 0) {
     lv.obj_set_pos(rec.check, x, TEXT_Y);
-    if (!plain) x += type_w('✓', 0) + 5;
+    x += mark.length * (type_w(mark, 0) + 5);
     lv.obj_set_pos(rec.ok, x, TEXT_Y);
     x += type_w(ok, 1);
     if (back.length > 0) {

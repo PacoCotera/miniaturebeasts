@@ -28,7 +28,8 @@ check.same('dock: say', [DOCK_TEXT.again, PRESS_TEXT.docked, PRESS_TEXT.broken],
 check.wanted('dock: the first line, said at the Dock press', DOCK.WORD_DOCK_SAY[0], '84295ee7e4c521c5', 'the editor\'s words for a dock in the middle of an expedition (issue 229); the reference says its first line at the next field key');
 check.same('dock: chip', DOCK_TEXT.chip, DOCK.WORD_DOCK_CHIP);
 check.wanted('dock: lift', DOCK.WORD_LIFT_TO_EXPLORE, 'cfd43552b426f3f4',
-  'editor (probe-upgrade-words-1): the check does not lift the Companion, so the foot points below; the reference says ' + JSON.stringify(LINE_OK.lift));
+  'editor (probe-upgrade-words-1): the check does not lift the Companion, so the foot points below; the reference says '
+  + JSON.stringify(LINE_OK.lift));
 check.same('dock: docked lift', LINE_MID.dockedLift, DOCK.WORD_DOCKED_LIFT);
 check.same('dock: broken', LINE_MID.probeBroken, DOCK.WORD_PROBE_BROKEN);
 check.literals('dock: the Station has them', [DOCK.WORD_STATION_HAS, DOCK.WORD_STATION_HAS_PODS, DOCK.WORD_STATION_HAS_SUPPLIES], html);

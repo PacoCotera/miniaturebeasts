@@ -67,7 +67,7 @@
   "slot": {
    "rect": [624, 272, 312, 248], "component": "panel", "build": "module", "word": [16, 12], "lamp": [284, 12, 12, 12],
    "socket": { "at": [16, 48], "size": [160, 160], "slice": "bench-socket-160" },
-   "price": { "at": [16, 216], "note": "props regions.slot.price (strings.slotPrice), drawn under the socket while the module is not the focus and the part is not fitted; ⚡ and ◆ are the run's 16 px pictures" },
+   "price": { "at": [16, 216], "note": "props regions.slot.price, under the socket until the module is the focus or fitted" },
    "part": { "at": [32, 64], "size": [128, 128], "armedAt": [32, 56], "slices": { "dim": "bench-part-t2-dim-128", "ready": "bench-part-t2-ready-128", "fitted": "bench-part-t2-fitted-128" } },
    "adds": {
     "pods": { "icon": [16, 16], "count": 3, "forms": {"row": {"upTo": 3, "first": [824, 336, 16, 16], "pitch": [24, 0], "grid": [3, 1]}}, "new": 1, "slice": "icon-pod-16", "newSlice": "icon-pod-16-new" },
