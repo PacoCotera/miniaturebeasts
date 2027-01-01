@@ -10,7 +10,7 @@ import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_CASE_FULL, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
   MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_POD_OPENED, MSG_TOOK_HER, MSG_NIGHT_CASSETTE, MSG_BLOCK_LOIKA,
-  MSG_POD_SHUT,
+  MSG_POD_SHUT, MSG_NONE,
 } from '../data/codes.mjs';
 import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
@@ -277,6 +277,16 @@ function opens_on_bed(game, pods, at) {
   return pods.x[at] === pods.bx[at] && pods.y[at] === pods.by[at] ? 1 : 0;
 }
 
+// Her pod is open: no line that says she sleeps in it is said, whether it waits or stands in the box's fields (the next slice of a rest
+// would put the box's line back as a new one, so it would come up again in the morning).
+function opened_drop(game) {
+  game_note_drop(game, MSG_NIGHT_FED);
+  game_note_drop(game, MSG_NIGHT_FED_MORE);
+  game_note_drop(game, MSG_NIGHT_KINDS);
+  const kind = game.msg_kind;
+  if (kind === MSG_NIGHT_FED || kind === MSG_NIGHT_FED_MORE || kind === MSG_NIGHT_KINDS) game_set_msg(game, MSG_NONE, 0, 0);
+}
+
 // The one line for the pods that open on their beds now: the first's name and how many others. It stands over the turn's news, so the news
 // that still waits shows on the press after it. Said before they open (their rows go).
 function opened_say(game, pods) {
@@ -288,6 +298,7 @@ function opened_say(game, pods) {
     else others += 1;
   }
   if (first === NO_LOIKA) return;
+  opened_drop(game);
   night_note(game, MSG_POD_OPENED, first, others);
   game_note_top(game, MSG_POD_OPENED);
 }
