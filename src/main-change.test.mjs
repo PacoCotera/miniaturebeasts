@@ -92,6 +92,7 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   expedition_cross_finish(game, cliffs, ask, made);
   assert.equal(game.cell, ACROSS);
   assert.equal(game.msg_kind, MSG_LAND_NAMED, 'the land is named the first time');
+  assert.equal(game.msg_b, 1, 'and its ground is said to be new');
   assert.equal(game.world, cliffs);
   assert.equal(game.phase, PHASE_PLACE);
   assert.equal(game.start_cell, ACROSS, 'the flag of a land new to the expedition is the place he came in by');
@@ -116,7 +117,8 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   assert.equal(game.start_cell, flag, 'the Meadows\' flag is where he set out');
   assert.equal(game.last_start, flag, 'the Meadows keep their own last start');
   assert.equal(rec.land_now, 0);
-  assert.notEqual(game.msg_kind, MSG_LAND_NAMED, 'a land he has walked is not named again');
+  assert.equal(game.msg_kind, MSG_LAND_NAMED, 'a land he has walked is named at every crossing');
+  assert.equal(game.msg_b, 0, 'but not said to be new again');
 });
 
 // The warm stones listed in the places of `cells` (the held ones: a place the world does not hold keeps no list over a change of land).

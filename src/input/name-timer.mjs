@@ -5,17 +5,19 @@ import { PLACE_NAME_MS, LAND_NAME_MS } from '../data/walk.mjs';
 import { MSG_PLACE_NAMED, MSG_LAND_NAMED } from '../data/codes.mjs';
 
 export function name_timer_new() {
-  return { since: -1, kind: 0 };
+  return { since: -1, kind: 0, land: 0 };
 }
 
-// kind: the game's message now. Returns 1 when the name has run its time: the caller clears the message and redraws.
-export function name_timer_tick(timer, kind, now) {
+// kind: the game's message now, land: its first number (the land a land line names), so a line for another land starts its own clock.
+// Returns 1 when the name has run its time: the caller clears the message and redraws.
+export function name_timer_tick(timer, kind, now, land) {
   if (kind !== MSG_PLACE_NAMED && kind !== MSG_LAND_NAMED) {
     timer.since = -1;
     return 0;
   }
-  if (timer.since < 0 || timer.kind !== kind) {
+  if (timer.since < 0 || timer.kind !== kind || timer.land !== land) {
     timer.kind = kind;
+    timer.land = land;
     timer.since = now;
     return 0;
   }
