@@ -2,6 +2,7 @@
 // .pod): what the explorer carries, what has become of each slab, and the pods lying in the place. A note names the setter rules call; the
 // file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Plain
 // numbers in fixed arrays (the reference's cargo, fs() and S.pods).
+import { pod_who_code } from '../data/loika-names.mjs';
 import {
   MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, HOLD_PODS, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS, IDK_GROUND,
 } from '../data/hold.mjs';
@@ -327,6 +328,11 @@ export function podw_set_ground(pods, at, sp, idb) {
 
 export function podw_set_name(pods, at, name) {
   pods.name[at] = name;
+}
+
+// Who the pod at `at` of a place is, for a line that speaks of her (data/loika-names.mjs pod_who_code).
+export function podw_who(pods, at) {
+  return pod_who_code(pods.name[at], pods.sp[at]);
 }
 
 export function podw_remove(pods, at) {

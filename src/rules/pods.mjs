@@ -2,6 +2,7 @@
 // the reference's takePod (a free cradle only: no swap with a full case) and callPlace's `out`. A pod has an id made of a kind
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
 // the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
+import { pod_who_code } from '../data/loika-names.mjs';
 import { EV_TOOK_POD, MSG_TOOK_POD, MSG_CASE_FULL, MSG_PUT_DOWN } from '../data/codes.mjs';
 import {
   HOW_SLAB, HOW_GROUND, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS, WORLD_POD_MAX,
@@ -17,7 +18,7 @@ import { game_emit, game_set_msg, game_here, game_press_start } from '../state/g
 import {
   podw_shown_at, podw_put, podw_put_her, podw_set_id, podw_set_name, podw_remove, podw_set_out,
   hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
-  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_pod_take, podw_set_buried, podw_set_night,
+  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_pod_take, podw_set_buried, podw_set_night, podw_who,
   podw_set_ground,
   hold_sample_set_id, hold_sample_set_whose, podw_show
 } from '../state/hold.mjs';
@@ -56,13 +57,13 @@ export function pods_gs(seed, turn, pod, loika, atlas = LAND_MEADOWS) {
   return dice_end(hash);
 }
 
-// Her pod carries her name's number: the one the game's names give her now (an old record kept none, or the table of the first seed alone),
-// for every pod in the case, the crates and the places that is a Loika's. The tables are those of the land in play: a pod or a sample of
-// another land keeps the number it has.
+// Her pod carries her name's number: a pod that carries none (an old record kept none) gets the one the game's names give her now, for
+// every pod in the case, the crates and the places that is a Loika's. A name the pod carries stays: her id is the id of her own land,
+// and the tables are those of the land in play. A sample of another land keeps the number it has.
 function names_hold(game) {
   const hold = game.hold;
   for (let i = 0; i < hold.pod_n; i++) {
-    if (hold.pod_loika[i] === NO_LOIKA || hold.pod_atlas[i] !== game.trip.atlas) continue;
+    if (hold.pod_loika[i] === NO_LOIKA || hold.pod_name[i] !== 0 || hold.pod_atlas[i] !== game.trip.atlas) continue;
     hold_pod_set_name(hold, i, game.night.name_no[hold.pod_loika[i]]);
   }
   for (let i = 0; i < hold.sample_n; i++) {
@@ -75,7 +76,7 @@ function names_crate(game, crate) {
   const bay = game.bay;
   for (let i = 0; i < bay.pod_n[crate]; i++) {
     const at = crate * POD_MAX + i;
-    if (bay.pod_loika[at] === NO_LOIKA || bay.pod_atlas[at] !== game.trip.atlas) continue;
+    if (bay.pod_loika[at] === NO_LOIKA || bay.pod_name[at] !== 0 || bay.pod_atlas[at] !== game.trip.atlas) continue;
     bay_pod_set_name(bay, at, game.night.name_no[bay.pod_loika[at]]);
   }
   for (let i = 0; i < bay.sample_n[crate]; i++) {
@@ -91,7 +92,7 @@ function pods_settle_names(game) {
   const no = game.night.name_no;
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     const pods = game.place[cell].pod;
-    for (let i = 0; i < pods.count; i++) if (pods.loika[i] !== NO_LOIKA) podw_set_name(pods, i, no[pods.loika[i]]);
+    for (let i = 0; i < pods.count; i++) if (pods.loika[i] !== NO_LOIKA && pods.name[i] === 0) podw_set_name(pods, i, no[pods.loika[i]]);
   }
 }
 
@@ -250,7 +251,8 @@ export function pods_take(game, at) {
 // The check button on a pod with no free cradle: nothing is taken or spent, the line says why (hers by her name, a plain one as it is).
 export function pods_case_full(game, at) {
   game_press_start(game);
-  game_set_msg(game, MSG_CASE_FULL, game_here(game).pod.loika[at], 0);
+  const pods = game_here(game).pod;
+  game_set_msg(game, MSG_CASE_FULL, pods.loika[at], podw_who(pods, at));
 }
 
 // The pod of the case at place `k` lies on tile (x, y) of the place he is in, as it was (the reverse of pods_to_case: kind, ids, name, how,
@@ -310,9 +312,10 @@ export function pods_put_down(game, lv, k) {
   if (tile < 0 || k >= game.hold.pod_n) return 0;
   game_press_start(game);
   const id = game.hold.pod_loika[k];
+  const who = pod_who_code(game.hold.pod_name[k], game.hold.pod_sp[k]);
   pods_to_ground(game, k, tile & 63, tile >> 6);
   hold_pod_take(game.hold, k);
-  game_set_msg(game, MSG_PUT_DOWN, id, 0);
+  game_set_msg(game, MSG_PUT_DOWN, id, who);
   return 1;
 }
 

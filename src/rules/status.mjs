@@ -7,7 +7,7 @@ import { cassette_new } from '../state/cassette.mjs';
 import { cassettes_under } from './cassette.mjs';
 import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
-import { creature_of } from './night.mjs';
+import { creature_of, night_confirm_who } from './night.mjs';
 import { nap_beat_flag } from './nap-offer.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { cold_due, cold_reach } from './cold.mjs';
@@ -483,7 +483,7 @@ export function status_fill(out, game, lv, world = null) {
   const card = game.cassette.card >= 0;   // a cassette's card has the box too, with what it carries
   out.msg_kind = asking ? MSG_TAKE_ASK : card ? MSG_CASSETTE_CARD : game.msg_kind;
   out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : card ? game.cassette.card : game.msg_a;
-  out.msg_b = asking || card ? 0 : game.msg_b | nap_beat_flag(game, out.msg_kind);   // her nap's last beat
+  out.msg_b = asking ? night_confirm_who(game) : card ? 0 : game.msg_b | nap_beat_flag(game, out.msg_kind);   // her nap's last beat
   out.tell_away = follow_tell_away(game, out.msg_kind);
   status_clock(out, game);
   goal_fill(out, game, lv);
