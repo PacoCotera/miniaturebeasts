@@ -68,6 +68,9 @@ export const MOMENT_WARM = 5;
 export const SP_MOMENT = Uint8Array.from([1, 2, 3, 4, 5, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]);
 // A kind whose moment is a meal naps after it, where it stopped, and leaves its own pod (rules/moment.mjs).
 export const sp_naps = (sp) => (SP_MOMENT[sp] === MOMENT_MEAL ? 1 : 0);
+// Does the kind's settle bond her to him: a kind that keeps places (the Tuikis, the Peplos; the Rupar keeps them and never settles), not
+// the Wickle, whose pod comes of her dusk gaze. A bonded settler is her pod at nightfall (rules/night.mjs).
+export const sp_settle_bonds = (sp) => ((SP_FLAGS[sp] & SPF_PLACES) !== 0 && sp !== SP_WICKLE ? 1 : 0);
 // What a wet one does (creatureTick :3697-3711): dries at once, shakes dry in shelter and after the rain, curls up
 // in shelter, airs after the rain.
 export const WET_DRIES = 0;

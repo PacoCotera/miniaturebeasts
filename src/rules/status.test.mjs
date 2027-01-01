@@ -2,7 +2,8 @@
 // the amber mark of the tile the check button acts on, the message (hidden under a waiting confirm), the day's numbers and the goal line. Run: node --test src/rules/status.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { status_new, status_fill, goal_fill, way_to_cell, status_hold_fruit } from './status.mjs';
+import { status_new, status_fill, goal_fill, status_hold_fruit } from './status.mjs';
+import { way_to_cell } from './idle-way.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { idle_way } from './idle.mjs';
@@ -10,7 +11,7 @@ import { press_action } from './press.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { walk_arrive } from './walk.mjs';
 import {
-  game_new, game_set_cell, game_set_phase,
+  game_new, game_set_cell, game_set_phase, game_set_entered,
   game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here, game_place,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_fed_clear, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
@@ -37,6 +38,7 @@ import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_LAST,
   GOAL_HOME, GOAL_TARGET, MSG_NONE, MSG_PUSH_MAT,
 } from '../data/codes.mjs';
+import { world_hold } from '../state/map-world-fixture.test.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
@@ -388,12 +390,12 @@ test('goal: fed before dusk, within two tiles of her bed: "Her bed is near · wa
   assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Her bed is near · wait for dusk');
 });
 
-test('goal: fed, from another place than her bed: the last-seen line as before, never a bare "Be at her bed by dusk"', () => {
+test('goal: fed, far from her bed: the first step toward it, "by dusk" at dusk too, not at night; no known way: last seen', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
   night_met_add(g.night, 8, 2);
   night_fed_add(g.night, 8);
-  const cell = 30;
+  const cell = 17;   // column 1 of row 1: two places east and two south are on the map
   game_set_cell(g, cell, g.slot);
   game_set_phase(g, PHASE_PLACE);
   her_keep_put(g.her, 8, PART_NIGHT, 4 * 256 + 7, HINT_BED);
@@ -401,12 +403,31 @@ test('goal: fed, from another place than her bed: the last-seen line as before, 
   her_seen_put(g.her, 8, cell + 1, g.days, 7 * 256 + 4);
   const out = status_new();
   status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_LAST, 'no way over the map is known: the last-seen line, as it was');
+  assert.match(lines_goal(out), /last seen/);
+  const name = loika_name(out.names, 8);
+  for (const seen of [cell + 1, cell + MAP_W]) game_set_entered(g, seen);   // the places between are known
+  world_hold(g, [cell, cell + 1, cell + 2, cell + MAP_W, cell + 2 * MAP_W]);
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_way], [GOAL_FED, WAY_E]);
+  assert.equal(lines_goal(out), name + ' · Be at her bed by dusk · east');
+  her_keep_place(g.her, 8, cell + 2);   // two places away: the first step
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · Be at her bed by dusk · east');
+  her_keep_place(g.her, 8, cell + 2 * MAP_W);   // and round a corner of the map: the first step of the way, not the compass
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · Be at her bed by dusk · south');
+  game_light_spend(g, PART_FROM[PART_DUSK]);   // dusk has started: "At her bed now" is said in her place only
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · Be at her bed by dusk · south');
+  game_light_spend(g, PART_FROM[PART_NIGHT] - PART_FROM[PART_DUSK]);   // night: "by dusk" is untrue: the last-seen line, as on main
+  status_fill(out, g, lv);
   assert.equal(out.goal, GOAL_LAST);
   assert.match(lines_goal(out), /last seen/);
   her_keep_place(g.her, 8, cell);   // in her bed's place the fed line says where
   status_fill(out, g, lv);
   assert.equal(out.goal, GOAL_FED);
-  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Be at her bed by dusk · east');
+  assert.equal(lines_goal(out), name + ' · At her bed now · east');
 });
 
 test('goal: at night a fed Loika asleep in her pod comes before one still to feed, even one he last faced; two pods: the nearer', () => {
