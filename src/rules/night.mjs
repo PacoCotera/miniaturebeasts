@@ -15,7 +15,7 @@ import {
 import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
 } from '../data/day.mjs';
-import { IDK_NIGHT, GS_NONE, WORLD_POD_MAX } from '../data/hold.mjs';
+import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
@@ -271,28 +271,25 @@ export function pod_opens(game, lv, i, always) {
   wake_here(game, lv, WAKING, always);
 }
 
-const ON_BED = new Int16Array(WORLD_POD_MAX);   // the ids of the pods that opened on their beds in this call
+// Is the pod at `at` one of hers that opens now, on her own bed (the one that lies off it has its own line)?
+function opens_on_bed(game, pods, at) {
+  if (pods.loika[at] === NO_LOIKA || pods.night[at] >= game.days) return 0;
+  return pods.x[at] === pods.bx[at] && pods.y[at] === pods.by[at] ? 1 : 0;
+}
 
-// What the box says of a pod that opened: off her bed, that she woke where it lay (its own line); on it, she joins the `told` the one line
-// speaks of. Returns how many that line speaks of now.
-function wake_tell(game, id, off, told) {
-  if (off === 1) {
-    night_note(game, MSG_WOKE_SET, id, 0);
-    return told;
+// The one line for the pods that open on their beds now: the first's name and how many others. It stands over the turn's news, so the news
+// that still waits shows on the press after it. Said before they open (their rows go).
+function opened_say(game, pods) {
+  let first = NO_LOIKA;
+  let others = 0;
+  for (let at = 0; at < pods.count; at++) {
+    if (opens_on_bed(game, pods, at) === 0) continue;
+    if (first === NO_LOIKA) first = pods.loika[at];
+    else others += 1;
   }
-  ON_BED[told] = id;
-  return told + 1;
-}
-
-// The one line for the `told` pods that opened on their beds: the first's name and how many others. It stands over the turn's news, so the
-// news that still waits shows on the press after it.
-function opened_say(game, told) {
-  night_note(game, MSG_POD_OPENED, ON_BED[0], told - 1);
+  if (first === NO_LOIKA) return;
+  night_note(game, MSG_POD_OPENED, first, others);
   game_note_top(game, MSG_POD_OPENED);
-}
-
-function pod_off_bed(pods, at) {
-  return pods.x[at] !== pods.bx[at] || pods.y[at] !== pods.by[at] ? 1 : 0;
 }
 
 // The start of morning, or his coming into a place after it (rules/turn.mjs): the pods of hers on the ground of the place he stands in
@@ -302,15 +299,14 @@ function pod_off_bed(pods, at) {
 export function night_wake(game, lv, say) {
   if (day_part(game.spent) < PART_MORNING) return;
   const pods = game_here(game).pod;
-  let told = 0;
+  if (say) opened_say(game, pods);
   for (let i = 0; i < pods.count;) {
     if (pods.loika[i] === NO_LOIKA || pods.night[i] >= game.days) { i += 1; continue; }
     const id = pods.loika[i];
-    const off = pod_off_bed(pods, i);
+    const moved = pods.x[i] !== pods.bx[i] || pods.y[i] !== pods.by[i];
     pod_opens(game, lv, i, 0);
-    if (say) told = wake_tell(game, id, off, told);
+    if (moved && say) night_note(game, MSG_WOKE_SET, id, 0);
   }
-  if (told > 0) opened_say(game, told);
 }
 
 // Is it the midday part of the day: 1 or 0.
