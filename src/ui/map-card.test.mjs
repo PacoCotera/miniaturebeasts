@@ -243,6 +243,7 @@ test('the finder\'s card on a Loika: her name, when and the way to her first, th
   game_set_cell(game, FLAG, -1);
   game_set_entered(game, FLAG);
   game_set_entered(game, FLAG - 32);
+  game.start_cell = FLAG + 1;
   game.night.name_no[87] = 34;
   game.night.name_no[88] = 2;
   her_seen_put(game.her, 87, FLAG - 32, 9, 0);
@@ -413,10 +414,14 @@ test('away from the flag the way-back line is never lost to a full card: the las
   const game = game_new_on(3);
   game_set_cell(game, FLAG, -1);
   game_set_entered(game, FLAG);
+  game.start_cell = FLAG + 1;
   game_fruit_known_put(game, FLAG, 2);
   game_trod_put(game, FLAG, 2, 2);
   assert.deepEqual(card(game, FLAG, loaded, 3), ['Meadow · seen today', '2 fruit · seen, not taken', '✓ on the flag · way back']);
   assert.deepEqual(card(game, FLAG, loaded, 1), ['Meadow · seen today']);
+  game.target = game.start_cell;
+  assert.equal(card(game, FLAG, loaded, MANY).includes('✓ on the flag · way back'), false, 'none while the flag is the target: ✓ there clears it');
+  game.target = -1;
   game.start_cell = FLAG;
   assert.equal(card(game, FLAG, loaded, MANY).includes('✓ on the flag · way back'), false, 'none at the flag\'s place');
 });
