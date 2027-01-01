@@ -44,7 +44,7 @@ import { DIR_RIGHT, DIR_DOWN } from '../data/walk.mjs';
 import {
   ACT_LEFT, ACT_RIGHT, ACT_DOWN, ACT_CONFIRM, MSG_POD_SHUT, MSG_CASE_FULL, MSG_BLOCK_POD, CHECK_NONE, CHECK_CASE_FULL,
   CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
-  CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
+  CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET, MSG_POD_OPENED, MSG_TURN_QUIET,
   MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS, MSG_BLOCK_LOIKA, MSG_TOOK_HER, MSG_NONE,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
@@ -356,6 +356,31 @@ test('the start of morning: her pod opens and she stands on its tile; one moved 
   assert.equal(said, 1);
   night_wake(g, lv, 1);                                // nothing left to open
   assert.equal(game_here(g).pod.count, 0);
+});
+
+test('the pods that open on their beds at morning say so once: the first\'s name and how many others, over the news that waits', () => {
+  const opened = (count) => {
+    const { g, lv } = world();
+    const pl = game_here(g);
+    for (let n = 0; n < count; n++) { fed(g, pl.cr_id[n]); game_cr_ease_set(g, n, 0); }
+    night_fall(g, lv, 50);
+    assert.equal(pl.pod.count, count);
+    game_light_spend(g, DAY_LIGHT - g.spent - 1);
+    day_spend(g, lv, 1);                                                    // the night passes: the dawn, her pod shut
+    game_light_spend(g, PART_FROM[PART_MORNING] - 1 - g.spent);
+    game_held_set(g, { kind: MSG_TURN_QUIET, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 1 });   // the turn's news still waits
+    notes_begin(g);
+    day_spend(g, lv, 1);
+    notes_end(g);
+    assert.equal(pl.pod.count, 0);
+    return g;
+  };
+  const one = opened(1);
+  assert.deepEqual([one.msg_kind, one.msg_b], [MSG_POD_OPENED, 0]);
+  const two = opened(2);
+  assert.deepEqual([two.msg_kind, two.msg_b], [MSG_POD_OPENED, 1]);
+  assert.equal(two.held_n, 1, 'the news waits one press behind the line');
+  assert.equal(two.held_kind[0], MSG_TURN_QUIET);
 });
 
 test('a pod that lay in a place through a night he was away opens when he comes back, with no line; the same night it stays shut', () => {
