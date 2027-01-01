@@ -20,12 +20,11 @@ import {
   SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM, sp_settle_bonds,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_is_named } from '../state/night.mjs';
 import { gaze_to_come } from './night.mjs';
 import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
-import { moment_taken } from './moment.mjs';
+import { moment_taken, moment_met } from './moment.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { hole_nearest } from './dive.mjs';
 import { round_burrow_near, round_grass_is_tall, sway_to_come } from './round.mjs';
@@ -71,7 +70,7 @@ function can_burrow(game, level, i, code) {
 // kept from her burrow would hold her still where the rain sent her).
 function settle_barred(game, level, i, code, world) {
   const place = game_here(game);
-  if (sp_settle_bonds(place.cr_sp[i]) === 1 && night_is_named(game.night, place.cr_id[i]) === 0) return 1;
+  if (sp_settle_bonds(place.cr_sp[i]) === 1 && moment_met(game, i) === 0) return 1;
   if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 1) return 1;
   return settle_can(code, can_burrow(game, level, i, code), world.fog) === 0 ? 1 : 0;
 }

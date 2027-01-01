@@ -55,6 +55,11 @@ function shed_ready(game, level, i) {
   return dice_draw_isii(level.cw.seed, 'bond', place.cr_id[i], game.exp_n) < SHED_BOND_BELOW ? 1 : 0;
 }
 
+// Has he met creature i: she is named (rules/feed.mjs names her at first sight).
+export function moment_met(game, i) {
+  return night_is_named(game.night, game_here(game).cr_id[i]);
+}
+
 // The settle of creature i is paid and said. The Data is the place's first settle of the kind, once a place an expedition; a herd's second
 // settles with no Data (the line says so). A settler of a kind that bonds is named (rules/settle.mjs settle_count) and is one of the day's
 // bonded: at nightfall she is her pod (rules/night.mjs), and her line says so, with her name's number as the nap lines have it; not a
@@ -65,7 +70,7 @@ function settle_paid(game, i, known) {
   const id = place.cr_id[i];
   const paid = moment_taken(place, i) === 0 && hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
   const full = paid === 0 && game.hold.mat[MAT_D] >= CAP ? SETTLED_FULL : 0;
-  const bonds = sp_settle_bonds(place.cr_sp[i]) === 1 && night_is_named(game.night, id) === 1;
+  const bonds = sp_settle_bonds(place.cr_sp[i]) === 1 && moment_met(game, i) === 1;
   const name = bonds && place.cr_ease[i] === 0 ? game.night.name_no[id] << SETTLED_NAME : 0;
   game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1) | full | name, NOTE_PRI_PLAIN);
   if (bonds) night_fed_add(game.night, id);
