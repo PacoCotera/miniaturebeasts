@@ -52,7 +52,7 @@ export const WORD_CRATE_HAS = [' pod', ' pods', ' Energy', ' Data', ' Essence'];
 // the bottom line's check words there.
 export const WORD_GOAL_DOCK = 'Dock the Companion · the pod goes home';
 export const WORD_GOAL_DOCK_FINDS = 'Dock the Companion · your finds go home';
-export const WORD_TEACH_DOCK = 'Dock: the key below';
+export const WORD_TEACH_DOCK = 'Below: Dock the Companion';
 export const WORD_NEXT = 'Next expedition';
 export const WORD_MENU = 'menu';
 export const WORD_OPEN = 'Open ';       // the menu's check words for a row that opens a face: "Open Case"
