@@ -39,22 +39,22 @@ function line_ok_cut(ok) {
 // whole; with the stone's words beside them (stone) the way out drops next, and only then a label without a tail is cut with '…'.
 // Returns x_end.
 function line_left_cut(rec, words, sep, stone) {
-  const { ok, dim = false } = words;
+  const { ok, dim = false, plain = false } = words;
   let back = words.back;
   let ok_cut = line_ok_cut(ok);
-  let x_end = line_left(rec, ok_cut, back, dim);
+  let x_end = line_left(rec, ok_cut, back, dim, plain);
   const colon = ok_cut.indexOf(':');
   if (x_end + PAD > sep && colon > 0) {
     ok_cut = ok_cut.slice(0, colon);
-    x_end = line_left(rec, ok_cut, back, dim);
+    x_end = line_left(rec, ok_cut, back, dim, plain);
   }
   if (x_end + PAD > sep && stone && back.length > 0) {
     back = '';
-    x_end = line_left(rec, ok_cut, back, dim);
+    x_end = line_left(rec, ok_cut, back, dim, plain);
   }
   while (x_end + PAD > sep && ok_cut.length > 1) {
     ok_cut = ok_cut.slice(0, ok_cut.length - (ok_cut.endsWith('…') ? 2 : 1)) + '…';
-    x_end = line_left(rec, ok_cut, back, dim);
+    x_end = line_left(rec, ok_cut, back, dim, plain);
   }
   return x_end;
 }
@@ -78,16 +78,16 @@ function middle_for(forms, room) {
 }
 
 // The left part: returns where the divider's side starts. With no words for the check button the arrow stands first. dim: the check words
-// are stone, not bone (the reference's dimmed ✓).
-function line_left(rec, ok, back, dim) {
+// are stone, not bone (the reference's dimmed ✓). plain: the words stand with no check mark before them (they point at another button).
+function line_left(rec, ok, back, dim, plain) {
   let x = PAD;
-  lv.label_set_text(rec.check, ok.length > 0 ? '✓' : '');
+  lv.label_set_text(rec.check, ok.length > 0 && !plain ? '✓' : '');
   lv.label_set_text(rec.ok, ok);
   label_colour(rec.ok, dim ? COL_STONE : COL_BONE);
   lv.label_set_text(rec.dot, ok.length > 0 && back.length > 0 ? '·' : '');
   if (ok.length > 0) {
     lv.obj_set_pos(rec.check, x, TEXT_Y);
-    x += type_w('✓', 0) + 5;
+    if (!plain) x += type_w('✓', 0) + 5;
     lv.obj_set_pos(rec.ok, x, TEXT_Y);
     x += type_w(ok, 1);
     if (back.length > 0) {
@@ -122,14 +122,14 @@ function line_left_placed(rec, words, sep_b) {
 // out gives way to it, the label never (a cut or a shortened label is never the price). Returns the left part's x_end when the middle that
 // fits carries the word, taking the room of the way out only where the way out kept would leave a form that comes after it; else -1.
 function far_placed(rec, words, sep_b) {
-  const { far, far_forms, ok, back, dim = false } = words;
+  const { far, far_forms, ok, back, dim = false, plain = false } = words;
   const whole = line_ok_cut(ok);
   const room = (x_end) => sep_b - PAD - (x_end + PAD + 1 + PAD);
-  const x_back = line_left(rec, whole, back, dim);
+  const x_back = line_left(rec, whole, back, dim, plain);
   const with_back = middle_for(far_forms, room(x_back));
   if (with_back.includes(far)) return x_back;
   if (back.length === 0) return -1;
-  const x_bare = line_left(rec, whole, '', dim);
+  const x_bare = line_left(rec, whole, '', dim, plain);
   const bare = middle_for(far_forms, room(x_bare));
   const rank = (form) => (far_forms.includes(form) ? far_forms.indexOf(form) : far_forms.length);   // a cut form comes last
   return bare.includes(far) && rank(bare) < rank(with_back) ? x_bare : -1;
@@ -148,9 +148,10 @@ function middle_colours(rec, cols) {
   label_colour(rec.mid_b, cols === null ? COL_FOG : cols[1]);
 }
 
-// The whole line. words: { ok, back, forms, dim, head }: ok, back: words ('' for none); forms: the middle's candidates, longest first
-// (empty list: no middle, no divider); dim: the check part is dim; head: the first part of the middle that is mist while the rest is fog
-// ('': the whole middle is mist). The divider is drawn only when the middle has words. The conditions section at the right
+// The whole line. words: { ok, back, forms, dim, plain, head }: ok, back: words ('' for none); forms: the middle's candidates, longest
+// first (empty list: no middle, no divider); dim: the check part is dim; plain: the check words stand with no ✓ before them; head: the
+// first part of the middle that is mist while the rest is fog ('': the whole middle is mist). The divider is drawn only when the middle
+// has words. The conditions section at the right
 // (ui/cond-line.mjs) takes the room from its divider: seps { with_wind, without_wind } is where that divider stands with the wind's
 // words and without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the
 // reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0. cols: [first, second] colours of the
