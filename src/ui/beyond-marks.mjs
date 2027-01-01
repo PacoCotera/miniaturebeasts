@@ -17,6 +17,7 @@ const CHIP_PAD = 6;                 // room left and right of its words
 const EDGE_GAP = 3;                 // the chip stands this far inside the edge of the land
 const SLIDE_STEP = 4;               // the chip slides along its edge this many pixels at a time
 const CLEAR = 6;                    // the room kept round a place it must not cover: the brackets and the cursor's corners
+const BOX_GAP = 4;                  // the south chip stands this far above the message box while one shows
 // The side's arrow and where it stands in the words: off the edge it points past (the sides N, S, W, E of data/land-beside.mjs).
 const ARROW = ['▲', '▼', '◀', '▶'];
 const SIDE_N = 0;
@@ -62,10 +63,10 @@ function chip_words(side, kind, named) {
 
 // Puts the chip's coordinate across its edge (box.y for the north and south edges, box.x for the west and east ones): inside the
 // edge, or at the rim of the view where the map's scroll has taken the edge out of it. land_top: the land's top in the view.
-function edge_put(box, side, land_top) {
+function edge_put(box, side, land_top, floor) {
   const left = map_whole_left();
   if (side === SIDE_N) box.y = Math.max(land_top + EDGE_GAP, EDGE_GAP);
-  else if (side === SIDE_S) box.y = Math.min(land_top + MAP_WHOLE_H - box.h - EDGE_GAP, VIEW_H - box.h - EDGE_GAP);
+  else if (side === SIDE_S) box.y = Math.min(land_top + MAP_WHOLE_H - box.h - EDGE_GAP, floor - box.h);
   else box.x = side === SIDE_W ? left + EDGE_GAP : left + MAP_WHOLE_W - box.w - EDGE_GAP;
 }
 
@@ -93,13 +94,13 @@ function slide_to_clear(box, along_x, range, status) {
 
 // Where the chip of `side` with `words` stands: the middle of the edge, else the nearest place along it that covers the fewest of the
 // cells kept clear. Sets box's size, and says how many it covers there.
-function spot_find(box, side, words, status) {
+function spot_find(box, side, words, status, floor) {
   const along_x = side === SIDE_N || side === SIDE_S;
   const left = map_whole_left();
   const land_top = land_top_of(status);
   box.w = type_w(words, 0) + 2 * CHIP_PAD;
   box.h = CHIP_H;
-  edge_put(box, side, land_top);
+  edge_put(box, side, land_top, floor);
   const range = along_x
     ? { low: left + EDGE_GAP, high: left + MAP_WHOLE_W - box.w - EDGE_GAP }
     : { low: Math.max(land_top, 0) + EDGE_GAP, high: Math.min(land_top + MAP_WHOLE_H, VIEW_H) - box.h - EDGE_GAP };
@@ -108,8 +109,10 @@ function spot_find(box, side, words, status) {
 
 // Shows the chips of status.start_beyond (rules/beyond.mjs: the LANDK_ kind beyond each side, -1 for none), clear of the cells of
 // status.start_clear; every one below the screen when none is due. The map is scrolled to the cursor, which is the status's cell.
-export function beyond_marks_show(status) {
+// message: the message box on the screen ({ x, y, w, h }, h 0 for none): while it shows, the south chip stands above it.
+export function beyond_marks_show(status, message) {
   const beyond = status.start_beyond;
+  const floor = message.h > 0 ? message.y - BOX_GAP - BAR_H : VIEW_H - EDGE_GAP;
   for (let side = 0; side < 4; side++) {
     const mark = marks[side];
     if (beyond[side] < 0) {
@@ -118,9 +121,9 @@ export function beyond_marks_show(status) {
       continue;
     }
     let words = chip_words(side, beyond[side], 1);
-    if (spot_find(rect, side, words, status) > 0) {   // no clear spot along the edge for the name: the arrow alone, at its clearest
+    if (spot_find(rect, side, words, status, floor) > 0) {   // no clear spot along the edge for the name: the arrow alone, at its clearest
       words = chip_words(side, beyond[side], 0);
-      spot_find(rect, side, words, status);
+      spot_find(rect, side, words, status, floor);
     }
     lv.obj_set_size(mark.chip, rect.w, rect.h);
     lv.obj_set_pos(mark.chip, rect.x, BAR_H + rect.y);
