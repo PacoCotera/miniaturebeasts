@@ -24,7 +24,7 @@
   },
   "head": {"rect": [536, 62, 464, 32], "role": "heading"},
   "sub": {"rect": [536, 96, 464, 20], "role": "quiet"},
-  "landHead": {"rect": [556, 144, 444, 20], "role": "eyebrow", "dot": {"at": [536, 150], "d": 10}, "note": "a gold dot before WHERE SHE LANDED"},
+  "landHead": {"rect": [556, 144, 444, 20], "role": "eyebrow", "dot": {"at": [536, 150], "d": 10}, "note": "a gold dot before Where she landed"},
   "rows": {
    "first": 176, "pitch": 92, "max": 2,
    "name": {"x": 536, "dy": 38, "role": "label"},
@@ -70,7 +70,7 @@
   "ofTwo": "a young {kind} · of {first} and {second}",
   "ofOne": "a young {kind} · of {first}",
   "ofNone": "a young {kind}",
-  "landHead": "WHERE SHE LANDED",
+  "landHead": "Where she landed",
   "like": "like {names}",
   "likeBoth": "like both",
   "beyond": "{end} than {name}",
