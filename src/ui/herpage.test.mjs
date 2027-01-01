@@ -2,14 +2,15 @@
 // pod is. Run: node --test src/ui/herpage.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_WICKLE } from '../data/species.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_WICKLE } from '../data/species.mjs';
 import { WORD_HER_KIND_TUIKIS } from '../data/ease-words.mjs';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP } from '../data/codes.mjs';
-import { HER_POD_BED, HER_POD_NONE, HER_HABIT_HELD } from '../data/her.mjs';
+import { HER_POD_BED, HER_POD_NONE, HER_HABIT_HELD, WORD_HER_HOW } from '../data/her.mjs';
 import {
   WORD_HER_KEEPS, WORD_HER_COUNT, WORD_HER_HABIT, WORD_HER_SAMPLE, WORD_HER_SAMPLE_JOIN, WORD_HER_IN_CASE, WORD_HER_ROOMS,
 } from '../data/her-words.mjs';
-import { HAB_SLEEP, HAB_SWAY, HAB_SAMPLE, REC_NOTED, REC_KEPT, HAB_ROW_UNTUVA } from '../data/habit.mjs';
+import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_SWAY, HAB_SAMPLE, REC_NOTED, REC_KEPT, HAB_ROW_UNTUVA } from '../data/habit.mjs';
+import { WORD_HER_HAUNT } from '../data/prints-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { game_new } from '../state/game.mjs';
 import { night_met_add, night_has_page, night_has_her_page } from '../state/night.mjs';
@@ -144,4 +145,28 @@ test("a Wickle's habit and its keepsake, too long for one line, are each said wh
   const row = (text) => log.slice(from).find((call) => call.name === 'label_set_text' && call.args[1] === text).args[0];
   const at = (text) => log.slice(from).filter((call) => call.name === 'obj_set_pos' && call.args[0] === row(text)).pop().args;
   assert.ok(at('tuft of her plume' + WORD_HER_SAMPLE_JOIN + WORD_HER_IN_CASE)[2] > at('swaying with the stems')[2]);
+});
+
+test("a full Loika page keeps every row of where she keeps: the line of how her kind comes gives way, and shows when there is room", () => {
+  const full = her_record_new();
+  full.name_no = 1;
+  full.how = SP_LOIKA;
+  full.young = 1;
+  for (const habit of [HAB_SLEEP, HAB_CALM, HAB_SHAKE]) full.habit[habit] = REC_NOTED | REC_KEPT | HER_HABIT_HELD;
+  full.keep_n = 3;
+  for (let i = 0; i < 3; i++) { full.keep_haunt[i] = i; full.keep_parts[i] = 1 << i; }
+  const from = log.length;
+  herpage_show(full, 0);
+  const said = said_since(log, from);
+  assert.equal(said.includes(WORD_HER_HOW.get(SP_LOIKA)), false, 'no room for the line on a full page');
+  for (let i = 0; i < 3; i++) assert.ok(said.some((words) => words.includes(WORD_HER_HAUNT[full.keep_haunt[i]])), 'row ' + i);
+  const room = her_record_new();
+  room.name_no = 1;
+  room.how = SP_LOIKA;
+  room.keep_n = 1;
+  room.keep_haunt[0] = 0;
+  room.keep_parts[0] = 1;
+  const after = log.length;
+  herpage_show(room, 0);
+  assert.ok(said_since(log, after).includes(WORD_HER_HOW.get(SP_LOIKA)), 'with room the line shows');
 });
