@@ -319,6 +319,7 @@
   "find": {
    "title": "{name}'s {item}",
    "titleKind": "{Art} {Kind}'s {item}",
+   "titleFrom": "{title} \u00b7 {art} {Kind}",
    "titleNone": "A {item}",
    "items": {
     "whisker": "whisker",
