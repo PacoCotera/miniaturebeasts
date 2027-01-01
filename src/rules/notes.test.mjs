@@ -11,7 +11,10 @@ import {
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { NOTE_PRI_QUIET, NOTE_PRI_PLAIN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY, NOTE_HOLD_PRESSES, NOTE_MAX } from '../data/day.mjs';
-import { ACT_UP, ACT_CALL, ACT_CONFIRM, MSG_NONE, MSG_TOOK_FRUIT, MSG_CALL_FRUIT, MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_SLAB_BUDGE } from '../data/codes.mjs';
+import {
+  ACT_UP, ACT_CALL, ACT_CONFIRM, MSG_NONE, MSG_TOOK_FRUIT, MSG_CALL_FRUIT, MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_SLAB_BUDGE, MSG_EASE_SAY,
+  MSG_HAB_TELL, MSG_KEPT, MSG_SIGN_WARN, MSG_PLATE_LOST_FIRST,
+} from '../data/codes.mjs';
 import { DIR_UP, FEAT_BUSH } from '../data/walk.mjs';
 import { day_play } from '../../parity/day-play.mjs';
 import { once_has, once_spend } from '../state/once.mjs';
@@ -86,14 +89,62 @@ test('notes_end: the loudest is shown, the others wait with their age, loudest f
   assert.deepEqual(held_of(g), [[MSG_DUSK, 1, NOTE_PRI_DAY, 0], [MSG_SLAB_BUDGE, 0, NOTE_PRI_PLAIN, 0]]);
 });
 
-test('notes_end: ties keep the order they were made in (a held note first)', () => {
+// Was: "ties keep the order they were made in (a held note first)": a waiting Dusk came before a new Night.
+// The one rule (design 2027-01-01): news raised in this press stands over every other line, older news that waited too: new Night first.
+test('notes_end: news raised in the press stands over news that waited (a new Night before a waiting Dusk)', () => {
   const g = game_new();
   game_held_set(g, { kind: MSG_DUSK, first: 1, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   notes_begin(g);
   game_note_add(g, { kind: MSG_NIGHT, first: 2, second: 0, pri: NOTE_PRI_DAY, age: 0 });
   notes_end(g);
+  assert.equal(g.msg_kind, MSG_NIGHT);
+  assert.deepEqual(held_of(g), [[MSG_DUSK, 1, NOTE_PRI_DAY, 1]]);
+});
+
+test('notes_end: a new dusk stands over a creature line that waited from the press before (same priority, made first)', () => {
+  const g = game_new();
+  game_held_set(g, { kind: MSG_EASE_SAY, first: 9, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  notes_begin(g);
+  game_note_add(g, { kind: MSG_DUSK, first: 150, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  notes_end(g);
   assert.equal(g.msg_kind, MSG_DUSK);
-  assert.deepEqual(held_of(g), [[MSG_NIGHT, 2, NOTE_PRI_DAY, 0]]);
+  assert.deepEqual(held_of(g).map((n) => n[0]), [MSG_EASE_SAY]);
+});
+
+test('notes_end: the news raised in the press stands over every other line of it, one made louder too (the one rule)', () => {
+  const g = game_new();
+  notes_begin(g);
+  game_note_add(g, { kind: MSG_DUSK, first: 150, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_HAB_TELL, first: 9, second: 0, pri: NOTE_PRI_NEW_DAY + 1, age: 0 });   // a tell raised above the day's lines
+  game_note_add(g, { kind: MSG_EASE_SAY, first: 9, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_KEPT, first: 5, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  notes_end(g);
+  assert.equal(g.msg_kind, MSG_DUSK);
+  assert.deepEqual(held_of(g).map((n) => n[0]), [MSG_HAB_TELL, MSG_EASE_SAY, MSG_KEPT]);
+});
+
+test('notes_end: a plate lost stands over the ease line made in the same press', () => {
+  const g = game_new();
+  notes_begin(g);
+  game_note_add(g, { kind: MSG_EASE_SAY, first: 9, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_PLATE_LOST_FIRST, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  notes_end(g);
+  assert.equal(g.msg_kind, MSG_PLATE_LOST_FIRST);
+});
+
+test('notes_end: the lightning warning stays in the box at the next slice of the press that raised it; a later press shows what waited', () => {
+  const g = game_new();
+  notes_begin(g);
+  game_note_add(g, { kind: MSG_SIGN_WARN, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  game_note_add(g, { kind: MSG_EASE_SAY, first: 9, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  notes_end(g);
+  assert.equal(g.msg_kind, MSG_SIGN_WARN);
+  notes_end(g);   // a slice of the rest: the same press, the warning is spent now
+  assert.equal(g.msg_kind, MSG_SIGN_WARN);
+  game_set_msg(g, MSG_NONE, 0, 0);   // the next press says nothing of its own
+  notes_begin(g);
+  notes_end(g);
+  assert.equal(g.msg_kind, MSG_EASE_SAY);
 });
 
 test('notes_end: a note that says the same as the shown one is dropped; a different b is not the same', () => {
