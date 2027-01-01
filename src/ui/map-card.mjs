@@ -304,7 +304,7 @@ function landmark_lines(loaded, game, cell, put) {
 function place_lines(loaded, game, cell, put, skip) {
   const signs = [];
   put(sign_line(game, cell, signs), signs);
-  put(way_line(game, cell));
+  put(way_line(game, cell), undefined, PUT_PRICE);
   landmark_lines(loaded, game, cell, put);
   if (cell === game.start_cell && known_has_landmark(loaded.map, cell) === 0) put(WORD_CARD_REST);   // the camp: the flag's place rests too
   who_gather(game, cell);
@@ -315,17 +315,35 @@ function place_lines(loaded, game, cell, put, skip) {
   put(kinds_line(game, cell));
   if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
-  if (game.cell !== game.start_cell) put(WORD_WAY_BACK);
+  if (game.cell !== game.start_cell) put(WORD_WAY_BACK, undefined, PUT_LAST);
 }
 
 // The map's pieces that stand before each line of the last card made: for each line an array of MAPPIECE_* codes, [] for none.
 export const card_pieces = [];
 
-// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces.
+const PUT_LAST = 1;
+const PUT_PRICE = 2;
+
+// Makes room in a full card for a PUT_LAST line: it takes the place of the card's last line, or of the one before when the last is the
+// PUT_PRICE line (`keep.at`, what the way to the target costs); never of the first (the place's own). 0 when there is no line to give.
+function room_make(lines, kind, keep) {
+  const last = lines.length - 1;
+  const at = last === keep.at ? last - 1 : last;
+  if (kind !== PUT_LAST || at < 1) return 0;
+  lines.splice(at, 1);
+  card_pieces.splice(at, 1);
+  if (at < keep.at) keep.at--;
+  return 1;
+}
+
+// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces. A PUT_LAST line is
+// never lost to a full card (room_make); a PUT_PRICE line is never given up for it.
 function card_put(lines, most) {
   card_pieces.length = 0;
-  return (line, pieces) => {
-    if (line === '' || lines.length >= most) return;
+  const keep = { at: -1 };
+  return (line, pieces, kind) => {
+    if (line === '' || (lines.length >= most && room_make(lines, kind, keep) === 0)) return;
+    if (kind === PUT_PRICE) keep.at = lines.length;
     lines.push(line);
     card_pieces.push(pieces === undefined ? [] : pieces.slice());
   };
