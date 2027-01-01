@@ -49,6 +49,10 @@ test('a band that has left the map: "the storm has passed" only when it was over
   weather_band_gone(g.weather);
   assert.equal(wait_words_diff(g), 1);
   assert.equal(said(g), 'The storm has passed');
+  wait_words_before(g);   // a second wait with the weather still: no part is left over from the first
+  assert.equal(wait_words_diff(g), 0);
+  assert.equal(wait_words_pack(0), 0);
+  assert.equal(wait_words_pack(1), 0);
   const far = game_new();   // the band crossed the map and never came over him: no storm passed him
   game_set_cell(far, 3 * MAP_W + COL, 0);
   weather_band_set(far.weather, 17, 1, 5);

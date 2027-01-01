@@ -77,6 +77,7 @@ function wait_words_add(part) {
 export function wait_words_diff(game) {
   snap_fill(game, after);
   parts_n = 0;
+  parts.fill(0);   // wait_words_pack reads parts whatever parts_n is: an old weather part must not stay for the next line
   wait_words_add(storm_part(game.weather.trip));
   wait_words_add(fog_part());
   return parts_n;
