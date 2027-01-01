@@ -44,6 +44,11 @@ export function benchBuild(m, spec, frame) {
   if ((cur === "plates" || cur === "door" || cur === "lasttrip") && !docked) cur = "switch";
   if (cur === "lasttrip" && !st.lastTrip) cur = "door";
   if (!cur) cur = docked && gone ? "plates" : "switch";
+  // the Upgrade panel names its part and price until it is selected (then the bottom line says it) and once it is fitted (tier 2: nothing)
+  if (tier < 2 && cur !== "slot") {
+    const e = S.price(S.PRICE.tier2E, settings), d = S.price(S.PRICE.tier2D, settings);
+    sl.price = fill(Sg.slotPrice, { price: [e ? "⚡" + e : "", d ? "◆" + d : ""].filter(Boolean).join(" ") || "free" });
+  }
 
   // the bottom line, by the focused target (bench.json bottomLine); the price from the rules, the dimmed cap with the short figure `amber` when the price is more than the player has
   const line = { ok: null, subject: "", back: Sg.back, need: null };
