@@ -12,11 +12,13 @@ import {
   ST_IDLE, ST_ALERT, ST_EAT, RT_MORNING, ALERT_T, ST_FULL, ST_CURL, ST_GLOW,
   MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
-import { MAT_D } from '../data/hold.mjs';
+import { MAT_D, CAP } from '../data/hold.mjs';
 import {
-  SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_UNTUVA, SP_AZKON, SP_WICKLE, MOMENT_CALM, MOMENT_WARM, sp_naps,
+  SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_UNTUVA, SP_AZKON, MOMENT_CALM, MOMENT_WARM, sp_naps, sp_settle_bonds,
 } from '../data/species.mjs';
-import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, NAP_POD, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
+import {
+  MSG_MEAL_ATE, MSG_SETTLED, SETTLED_FULL, SETTLED_NAME, MSG_FED, MSG_NAP, NAP_POD, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK,
+} from '../data/codes.mjs';
 import { HAB_NAP } from '../data/habit.mjs';
 import { NAP_CURL_BEAT } from '../data/nap.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
@@ -53,6 +55,22 @@ function shed_ready(game, level, i) {
   return dice_draw_isii(level.cw.seed, 'bond', place.cr_id[i], game.exp_n) < SHED_BOND_BELOW ? 1 : 0;
 }
 
+// The settle of creature i is paid and said. The Data is the place's first settle of the kind, once a place an expedition; a herd's second
+// settles with no Data (the line says so). A settler of a kind that bonds is named (rules/settle.mjs settle_count) and is one of the day's
+// bonded: at nightfall she is her pod (rules/night.mjs), and her line says so, with her name's number as the nap lines have it; not a
+// Wickle's: her pod comes of her dusk gaze. One with her ease up is not closed into her pod (night_fall): she is bonded as before, but
+// her line is the kind's, for it would not be true.
+function settle_paid(game, i, known) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  const paid = moment_taken(place, i) === 0 && hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
+  const full = paid === 0 && game.hold.mat[MAT_D] >= CAP ? SETTLED_FULL : 0;
+  const bonds = sp_settle_bonds(place.cr_sp[i]) === 1 && night_is_named(game.night, id) === 1;
+  const name = bonds && place.cr_ease[i] === 0 ? game.night.name_no[id] << SETTLED_NAME : 0;
+  game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1) | full | name, NOTE_PRI_PLAIN);
+  if (bonds) night_fed_add(game.night, id);
+}
+
 // A creature that did an act (MOMENT_ACT_EAT or MOMENT_ACT_SETTLE): it counts as a moment of the walk, once an expedition for each act. A
 // settle pays MOMENT_DATA of Data while the hold has room; an eaten fruit pays none. Returns 1 when it was the creature's first of the act.
 export function moment_award(game, i, act) {
@@ -63,13 +81,7 @@ export function moment_award(game, i, act) {
   game_count_moment(game);
   const known = kind_told(game, place.cr_sp[i]);
   if (act === MOMENT_ACT_SETTLE) {
-    // the Data is the place's first settle of the kind, once a place an expedition; a herd's second settles with no Data (the line says so)
-    const paid = moment_taken(place, i) === 0 && hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
-    game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
-    // a named Tuikis that settled for him is one of the day's bonded: at nightfall she is her pod (rules/night.mjs); not a Wickle's:
-    // her pod comes of her dusk gaze
-    const bonds = (SP_FLAGS[place.cr_sp[i]] & SPF_PLACES) !== 0 && place.cr_sp[i] !== SP_WICKLE;
-    if (bonds && night_is_named(game.night, id) === 1) night_fed_add(game.night, id);
+    settle_paid(game, i, known);
   } else if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUTINE | SPF_EATS)) === SPF_EATS && sp_naps(place.cr_sp[i]) === 0) {
     // a Loika that eats is fed instead (her own line, rules/feed.mjs); a kind that naps after her meal says so in her nap line; any
     // other kind that eats ate your fruit (a drinker says its own)
