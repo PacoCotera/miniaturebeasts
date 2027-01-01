@@ -29,6 +29,8 @@ check.same('night: asleep in her pod', WORDS.pod.asleepPage, NIGHT.WORD_ASLEEP_I
 check.same('night: a set-out at night starts at dawn', DAY_TEXT.newDay, NIGHT.WORD_NEW_DAY_SET_OUT);
 check.same('night: woke',WORDS.pod.wokeSet(''), NIGHT.WORD_WOKE_SET);
 check.same('night: took her', JUICE.pod.line(1, 'A'), 'A' + NIGHT.WORD_TOOK_HER[0]);
+check.wanted('night: her pod opened at morning', [NIGHT.WORD_POD_OPENED, NIGHT.WORD_PODS_OPENED], '0b7c1d11490d292d',
+  'the editor, bus 37b3d27111, pod-opens-word-1');
 check.wanted('night: the bed words', [NIGHT.WORD_FED_BED, NIGHT.WORD_BED_AT, NIGHT.WORD_BED_SIDE, NIGHT.WORD_POD_SHUT], '07cbf3297ee8d684',
   'the editor, 12-05, rewrite-night-pod-1');
 
