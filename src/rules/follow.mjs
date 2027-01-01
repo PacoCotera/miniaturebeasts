@@ -2,7 +2,7 @@
 // those, the first he met that has not gone home. A Loika newly seen never takes it.
 import { her_follow_put, her_heard_put, her_prints_put } from '../state/her.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_is_routine, night_rec, day_is_light, at_dawn } from '../state/night.mjs';
+import { night_is_routine, night_is_named, night_rec, day_is_light, at_dawn } from '../state/night.mjs';
 import { front_new, front_find, FRONT_LOIKA } from './front.mjs';
 import { realm_cheb } from '../state/realm.mjs';
 import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
@@ -13,7 +13,8 @@ import { bed_near } from './bed.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { HAB_NONE, GOT_COAT, GOT_FACE, GOT_PLACE, TELL_RANGE } from '../data/habit.mjs';
 import { MSG_HAB_TELL } from '../data/codes.mjs';
-import { GROUND_CAVE } from '../data/hold.mjs';
+import { GROUND_CAVE, LAND_MEADOWS } from '../data/hold.mjs';
+import { HOME_KIND_LANDS } from '../data/home-kinds.mjs';
 import { camera_shown_has } from './camera.mjs';
 import { ID_MAX, NAP_ASLEEP } from '../data/night.mjs';
 import { joined_reaches } from './joined.mjs';
@@ -263,7 +264,7 @@ function follow_on_screen(game, id) {
 }
 
 // The id of the creature of this place that stands nearest to him among those `wanted(game, pl, i)` says 1 for; -1 when none.
-export function follow_nearest(game, wanted) {
+function follow_nearest(game, wanted) {
   const pl = game_here(game);
   let best = -1;
   let best_d = 0;
@@ -378,4 +379,22 @@ export function follow_keep(game, lv = null) {
   const id = follow_best(game, lv);
   if (id >= 0 && !game.told.has(id)) follow_set(game, id);
   if (id >= 0) follow_prints(game, lv, id);
+}
+
+// Is the first rung of the goal ladder (no Loika met) for any creature, not a Loika? In a place of another land than the Meadows whose
+// ground no Loika lives on "Find a Loika" is not true of the place. The Loika's ground is her row of the home kinds (the first; the same
+// lands as land/life-k.mjs LIFE_LOIKA_LANDS: meadow and pond edge). 1 or 0.
+export function follow_any_kind(game) {
+  const world = game.world;
+  if (world === null || world.slot === LAND_MEADOWS || game.cell < 0) return 0;
+  return ((HOME_KIND_LANDS[0] >> world.realm.land[game.cell]) & 1) === 0 ? 1 : 0;
+}
+
+function named_is(game, pl, i) {
+  return night_is_named(game.night, pl.cr_id[i]);
+}
+
+// The nearest creature of his place that is named, or -1.
+export function follow_named_near(game) {
+  return follow_nearest(game, named_is);
 }

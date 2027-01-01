@@ -33,4 +33,8 @@ export const TEACH_LONG_MAX = 44;
 // The top line while his hand is empty, a Loika is met and not fed, by day: it leads to the fruit ("Fruit north · feed Mallow by hand",
 // the editor's words, bus 8b6b20; the longest, "Fruit south-west · feed Dunnock by hand", is 39 letters; at the bush it says what to press).
 export const WORD_GOAL_FRUIT = ['Fruit ', ' · feed ', ' by hand'];
+// The first rung in a rock or wood place of another land, where no Loika lives (rules/follow.mjs follow_any_kind): "Find a creature · keep
+// still", or the nearest named one's name and the second.
+export const WORD_GOAL_CREATURE = 'Find a creature · keep still';
+export const WORD_GOAL_CREATURE_NEAR = ' · keep still near her';
 export const WORD_GOAL_FRUIT_HERE = ['Fruit here · press ✓ on the bush', 'Fruit here · press ✓ to pick it up'];   // a bush, the ground

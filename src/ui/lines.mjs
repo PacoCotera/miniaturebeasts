@@ -21,14 +21,13 @@ import {
 import { WORD_CHECK_TAKE_ENERGY } from '../data/pieces-words.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_GOAL_HOME_AT } from '../data/words.mjs';
-import { WORD_GOAL_CREATURE, WORD_GOAL_CREATURE_NEAR } from '../data/words.mjs';
 import { WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import {
   WORD_CHECK_TAKE_HER, WORD_BED_BY_DUSK, WORD_BED_NOW, WORD_BED_HERE, WORD_BED_WAIT, WORD_BED_KEEP,
   WORD_STONE_LINE, WORD_STONE_THEN,
 } from '../data/night-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_HERE } from '../data/diet-words.mjs';
+import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_HERE, WORD_GOAL_CREATURE, WORD_GOAL_CREATURE_NEAR } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 import { WORD_PARTNER_COME } from '../data/partner-words.mjs';
 import { WORD_LEAVE_TO } from '../data/ease-words.mjs';
