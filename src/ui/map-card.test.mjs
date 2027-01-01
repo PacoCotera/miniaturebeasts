@@ -234,7 +234,7 @@ test('who was seen here: a Loika by her name, today\'s first and then the latest
   her_seen_put(game.her, 89, FLAG + 1, 9, 0);
   const lines = card(game, FLAG);
   assert.deepEqual(lines, [
-    'Meadow · seen today', `${loika_name_of(2)} · seen T9`, `${loika_name_of(1)} · seen before`,
+    'Meadow · seen today', `${loika_name_of(2)} · seen T10`, `${loika_name_of(1)} · seen before`,
   ]);
 });
 

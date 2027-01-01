@@ -155,7 +155,8 @@ function sighting_before(game, prior, id) {
 
 function who_line(game, id) {
   const name = loika_name(game.night.name_no, id);
-  return known_sighting_today(game, id) === 1 ? name + WORD_CARD_WHO_TODAY + game.her.seen_turn[id] : name + WORD_CARD_SEEN_BEFORE;
+  if (known_sighting_today(game, id) === 0) return name + WORD_CARD_SEEN_BEFORE;
+  return name + WORD_CARD_WHO_TODAY + (game.her.seen_turn[id] + 1);   // her page's T: the turns are counted from T1 (rules/her.mjs)
 }
 
 function fruit_line(game, cell) {
