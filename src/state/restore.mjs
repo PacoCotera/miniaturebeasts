@@ -44,11 +44,11 @@ function load_screen(rec, game, world, phase) {
   game.last_dir = rec.play_last_dir;
   const slot = world_slot(world, rec.exp_cell);
   game.slot = slot;   // on the reach view too: the place he stands on is the one a night's turn reaches
+  game.facing = rec.exp_facing;   // on the reach view too: the way he stepped, which the foot's "Ahead" reads (rules/map-ahead.mjs)
   if (phase === PHASE_MAP) return SAVE_OK;
   if (slot < 0) return SAVE_ERR_FIELD;
   game.x = rec.exp_x;
   game.y = rec.exp_y;
-  game.facing = rec.exp_facing;
   return SAVE_OK;
 }
 
