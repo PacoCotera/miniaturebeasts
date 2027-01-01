@@ -44,13 +44,23 @@ function air_due(game, i, world) {
   return habit_may_start(game, i) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
 
+// Is he within GAZE_NEAR tiles of her, in clear sight from her.
+function air_near(game, i) {
+  const place = game_here(game);
+  return cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= GAZE_NEAR && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1;
+}
+
+// Does the watch hold at this beat (below 0: her tell and her steps out; at her first beat he need not stand still; after it he must).
+function air_steady(beat, near, world) {
+  return beat < 0 || (near && (beat === 0 || world.moved === 0));
+}
+
 // The watch of this action (`beat` is the beat it plays: below 0 for her tell and her steps out of the cover): marks her record when she
 // is stirred, or from her first beat on when he is more than GAZE_NEAR tiles off or out of her sight, or after the press of her first
 // beat when he stepped. Before that his steps and his place are free: the tell told him to walk nearer.
 function air_watch(game, i, world, beat) {
   const place = game_here(game);
-  const near = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= GAZE_NEAR && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1;
-  const steady = beat < 0 || (near && (beat === 0 || world.moved === 0));
+  const steady = air_steady(beat, air_near(game, i), world);
   if (steady && habit_ease(game, i) === 0) return;
   night_scene_mark(game, place.cr_id[i], AIR_BROKEN_BIT, 1);
 }
@@ -81,16 +91,20 @@ function air_end(game, i, shown) {
   air_none_wet(game, i);
 }
 
+// One beat of the airing plays (`next_beat` is read after it played): the press that shows her last line ends it.
+function air_beat(game, level, i, next_beat) {
+  const has = habit_play(game, level, i);
+  air_end(game, i, has === 1 && next_beat() >= BEATS);
+  return has;
+}
+
 // One action of an airing that plays: she steps out to open ground while the tell lasts (its count held), then the beats play.
 function air_play(game, level, i, world) {
   const place = game_here(game);
   const next_beat = () => place.cr_hab_n[i] + 1 - place.cr_hab_tell[i];   // the beat this action would play, from 0 (below 0: the tell)
   const out = next_beat() <= 0 && shelter_step_out(game, level, i) === 1;
   if (next_beat() < BEATS) air_watch(game, i, world, out ? -1 : next_beat());   // once he has seen it all, a press may be anything
-  if (out) return 1;
-  const has = habit_play(game, level, i);
-  air_end(game, i, has === 1 && next_beat() >= BEATS);   // the press that shows her last line
-  return has;
+  return out ? 1 : air_beat(game, level, i, next_beat);
 }
 
 // One action of a Tuliko's airing (by_day: 1 before dusk): it starts when it is due, plays once started, and a whole watch bonds her.
