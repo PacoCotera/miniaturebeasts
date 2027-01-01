@@ -72,6 +72,10 @@ export const WORD_MORNING_FIND = 'Morning · something has been round the camp';
 
 // First light, and her pod taken up.
 export const WORD_WOKE_SET = ' woke where her pod lay';
+// Her pod opened at morning on its own bed while he stood in that place (the editor's, bus 37b3d27111): the name first; with others, the
+// count of the others between the halves.
+export const WORD_POD_OPENED = ' woke · her pod opened';
+export const WORD_PODS_OPENED = [' and ', ' more woke · their pods opened'];
 // The confirm of taking her up (the reference's WORDS.pod.head and .leave): the name between the halves, then what ← does.
 export const WORD_TAKE_ASK = ['Take ', ' up?'];
 export const WORD_TAKE_LEAVE = '← Leave her asleep';
