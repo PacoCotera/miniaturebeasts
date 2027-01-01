@@ -2,7 +2,8 @@
 // the amber mark of the tile the check button acts on, the message (hidden under a waiting confirm), the day's numbers and the goal line. Run: node --test src/rules/status.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { status_new, status_fill, goal_fill, way_to_cell, status_hold_fruit } from './status.mjs';
+import { status_new, status_fill, goal_fill, status_hold_fruit } from './status.mjs';
+import { way_to_cell } from './idle-way.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { idle_way } from './idle.mjs';

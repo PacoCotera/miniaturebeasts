@@ -36,7 +36,6 @@ import { bed_kept, bed_near, bed_way, bed_far_fill } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of, way_to_cell } from './idle-way.mjs';
-export { way_to_cell };   // the compass way to a place (idle-way.mjs), named here for the screens that read the status
 import { fed_keeps, follow_fed, follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';

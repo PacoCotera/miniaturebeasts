@@ -24,7 +24,7 @@ import { calm_told } from './rules/ease.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
-import { status_new, status_is_teach, way_to_cell } from './rules/status.mjs';
+import { status_new, status_is_teach } from './rules/status.mjs'; import { way_to_cell } from './rules/idle-way.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
 import { side_take, side_drop } from './main-side.mjs';
 import { seed_pick, record_new } from './main-seed.mjs';
