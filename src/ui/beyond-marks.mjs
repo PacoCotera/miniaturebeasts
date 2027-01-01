@@ -109,7 +109,7 @@ function spot_find(box, side, words, status) {
 
 // Shows the chips of status.start_beyond (rules/beyond.mjs: the LANDK_ kind beyond each side, -1 for none), clear of the cells of
 // status.start_clear; every one below the screen when none is due. The map is scrolled to the cursor, which is the status's cell.
-// message: the message box on the screen ({ x, y, w, h }, h 0 for none): the south chip, on the box's own edge, stands above it while it shows.
+// message: the message box on the screen ({ x, y, w, h }, h 0 for none): while it shows, the south chip stands above it.
 export function beyond_marks_show(status, message) {
   const beyond = status.start_beyond;
   for (let side = 0; side < 4; side++) {
