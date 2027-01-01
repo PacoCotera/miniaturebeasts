@@ -20,7 +20,7 @@ import { SLOT_N, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { game_note_drop, game_note_top, game_notes_quiet } from '../state/note-say.mjs';
-import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
+import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at, podw_who } from '../state/hold.mjs';
 import {
   night_woke_set, night_set_confirm, night_kind_settles, night_kind_airs, day_part, night_has_page, night_sleep_of, night_sleep_set,
   night_fed_add,
@@ -77,6 +77,7 @@ export function night_her_confirm(game, at) {
     return 0;
   }
   const id = pl.pod.loika[at];
+  const who = podw_who(pl.pod, at);
   game_press_start(game);
   game_note_drop(game, MSG_BLOCK_LOIKA);   // the step before's bump lines give way: the take says its own
   game_note_drop(game, MSG_POD_SHUT);
@@ -84,8 +85,13 @@ export function night_her_confirm(game, at) {
   pods_to_case(game, at);
   night_set_confirm(game.night, -1);
   game_emit(game, EV_TOOK_HER, id, 0);
-  game_set_msg(game, MSG_TOOK_HER, id, 0);
+  game_set_msg(game, MSG_TOOK_HER, id, who);
   return 1;
+}
+
+// Who the pod is that the take-her-up confirm asks about (her name, for the line).
+export function night_confirm_who(game) {
+  return podw_who(game_here(game).pod, game.night.confirm);
 }
 
 // ← while the confirm is open (the Case's key does nothing): she is left asleep, nothing spent.
