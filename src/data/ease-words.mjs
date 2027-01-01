@@ -29,8 +29,10 @@ export const WORD_MEAL_EATING = ['The ', ' is eating the fruit'];
 export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
 // A meal off the screen (the reference's seek case, :3742): the first word, then where, by WHERE_* (data/where.mjs; the reference's
 // whereWord, logic/creatures.mjs :16-24). The nine sides name a side of him, "to the side" when it is none.
-// [copy: editor] bus 52faff, design's note 16:07 (the editor's words, exactly)
-export const WORD_NAP = ['The ', ' eats very well, and naps right here. Let her sleep.'];
+// [copy: editor] bus b556d2e688 and 62fe9a44d4 (the editor's words, exactly)
+export const WORD_NAP = ['The ', ' eats very well, and naps where she ate. Let her sleep.'];
+// A named napper is her pod where she lies, and can be taken up until she wakes: her name goes before it.
+export const WORD_NAP_NAMED = ' eats very well, and naps where she ate. Take her up while she sleeps.';
 // The verb of her going is her kind's own (the editor, design 12-22): by kind, "trundles" for the Untuva and the kinds with no word of
 // their own yet, "plods" for the Azkon, "ambles" for the Rupar. It follows her kind whether or not the Station knows it.
 export const WORD_NAP_POD = ['The ', ' wakes and ', ' on.'];
