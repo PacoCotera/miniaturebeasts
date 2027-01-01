@@ -5,8 +5,11 @@
 import { SLOT_BED, SLOT_N, NO_SITE } from '../data/creatures.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { DAY_PART_N, PART_NIGHT, PART_FROM } from '../data/day.mjs';
-import { WAY_N, WAY_S, WAY_W, WAY_E } from '../data/walk.mjs';
+import { WAY_N, WAY_S, WAY_W, WAY_E, DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
+import { walk_check } from '../state/edge.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { cheb } from './cheb.mjs';
+import { SITE_FIELD } from './sites.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { way_to_cell } from './idle-way.mjs';
@@ -66,11 +69,57 @@ export function bed_way(tile, from_x, from_y) {
   return BED_WAY[bed_side(tile, from_x, from_y)];
 }
 
-// She is fed: her bed goes on her page, and the number the fed line says it with is returned (0 when she keeps no bed).
-// `i`: her place in the place's creatures; the side is told from where he stands.
+// Walks the place from (from_x, from_y) as every step he takes is asked (state/edge.mjs walk_check) into SITE_FIELD, the game's walking
+// scratch (rules/sites.mjs): the steps it took to each tile walked, -1 for the rest. Sweeps the tiles once per step of the longest way.
+function walk_flood(lv, from_x, from_y) {
+  const width = lv.grid.width;
+  SITE_FIELD.fill(-1);
+  SITE_FIELD[from_y * width + from_x] = 0;
+  for (let steps = 0, grew = 1; grew === 1; steps++) {
+    grew = 0;
+    for (let tile = 0; tile < width * lv.grid.height; tile++) {
+      if (SITE_FIELD[tile] === steps) grew |= walk_spread(lv, tile, steps + 1);
+    }
+  }
+}
+
+// The tiles one step of the walk leads to from `tile` that it has not been on take `steps`: 1 when there was one.
+function walk_spread(lv, tile, steps) {
+  const width = lv.grid.width;
+  let grew = 0;
+  for (let dir = 0; dir < 4; dir++) {
+    if (walk_check(lv, tile % width, (tile / width) | 0, dir) !== WHY_OPEN) continue;
+    const to = tile + DIR_DY[dir] * width + DIR_DX[dir];
+    if (SITE_FIELD[to] >= 0) continue;
+    SITE_FIELD[to] = steps;
+    grew = 1;
+  }
+  return grew;
+}
+
+// Does a walk from (from_x, from_y) reach a tile beside the tile `tile` (y * 256 + x) of the place `lv`?
+function bed_walk_reaches(lv, from_x, from_y, tile) {
+  walk_flood(lv, from_x, from_y);
+  for (let dir = 0; dir < 4; dir++) {
+    const beside_x = (tile & 255) + DIR_DX[dir];
+    const beside_y = (tile >> 8) + DIR_DY[dir];
+    if (grid_holds(lv.grid, beside_x, beside_y) && SITE_FIELD[beside_y * lv.grid.width + beside_x] >= 0) return 1;
+  }
+  return 0;
+}
+
+// She is fed: her bed goes on her page, and the number the fed line says it with is returned (0 when she keeps no bed). `i`: her place in
+// the place's creatures; the side is told from where he stands. A bed no walk from where he stands reaches (a rim line or steep rock lies
+// between: the drop onto a low foot) is not hers to sleep on: the page keeps the tile she stands on, where her pod will lie, and the line
+// tells no bed. Her page holds it so the top line, the Log's row and the map's mark all point at the pod's place.
 export function bed_told(game, lv, pl, i) {
   const tile = bed_tile(lv, pl, i);
   if (tile < 0) return 0;
+  if (bed_walk_reaches(lv, game.x, game.y, tile) === 0) {
+    her_keep_put(game.her, pl.cr_id[i], PART_NIGHT, pl.cr_y[i] * 256 + pl.cr_x[i], HINT_BED);
+    her_keep_place(game.her, pl.cr_id[i], game.cell);
+    return 0;
+  }
   her_keep_put(game.her, pl.cr_id[i], PART_NIGHT, tile, HINT_BED);
   her_keep_place(game.her, pl.cr_id[i], game.cell);
   return bed_say(lv.cw.sites.kind[pl.cr_hs[i * SLOT_N + SLOT_BED]], tile, game.x, game.y);
