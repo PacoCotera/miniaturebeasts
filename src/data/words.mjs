@@ -72,6 +72,9 @@ export const WORD_SHORE = 'Wide water · no way across';
 export const WORD_NO_WAY_BACK = 'No way back to the flag · can’t go in here';
 export const WORD_NEXT_DOOR = ['The Call lifted the land next door · ', 'no finds', ' find', ' finds'];
 export const WORD_GOAL_FIND = 'Find a Loika · feed her';
+// a rock or wood place of another land, where no Loika lives: the first rung says what may be met there
+export const WORD_GOAL_CREATURE = 'Find a creature · keep still';
+export const WORD_GOAL_CREATURE_NEAR = ' · keep still near her';
 export const WORD_GOAL_FEED = ' · feed her';
 export const WORD_GOAL_HOME = 'Bring it home';   // then MID and the side of the start
 export const WORD_GOAL_HOME_AT = 'Home · ← menu, End expedition';   // in the start's own place: the pod goes in a crate by End expedition

@@ -263,7 +263,7 @@ function follow_on_screen(game, id) {
 }
 
 // The id of the creature of this place that stands nearest to him among those `wanted(game, pl, i)` says 1 for; -1 when none.
-function follow_nearest(game, wanted) {
+export function follow_nearest(game, wanted) {
   const pl = game_here(game);
   let best = -1;
   let best_d = 0;
