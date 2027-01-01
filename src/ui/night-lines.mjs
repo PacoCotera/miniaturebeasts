@@ -3,7 +3,7 @@
 import {
   WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_DUSK_SETTLED, WORD_NIGHT_FED,
   WORD_NIGHT_FED_MANY, WORD_DUSK_KINDS, WORD_DUSK_KIND_ONE, WORD_NIGHT_KINDS,
-  WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER, WORD_POD_SHUT, WORD_TAKE_ASK, WORD_TAKE_LEAVE,
+  WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_POD_OPENED, WORD_PODS_OPENED, WORD_TOOK_HER, WORD_POD_SHUT, WORD_TAKE_ASK, WORD_TAKE_LEAVE,
   WORD_CASE_FULL, WORD_CASE_FULL_HER, WORD_CASE_FULL_PLAIN,
 } from '../data/night-words.mjs';
 import { WORD_PUT_DONE, WORD_PUT_DONE_PLAIN } from '../data/hold-words.mjs';
@@ -63,6 +63,11 @@ export function night_night_woken(st) {
 
 export function night_woke_set(st) {
   return loika_name(st.names, st.msg_a) + WORD_WOKE_SET;
+}
+
+export function night_pod_opened(st) {
+  const name = loika_name(st.names, st.msg_a);
+  return st.msg_b === 0 ? name + WORD_POD_OPENED : name + WORD_PODS_OPENED[0] + st.msg_b + WORD_PODS_OPENED[1];
 }
 
 export function night_pod_shut(st) {
