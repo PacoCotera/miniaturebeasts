@@ -209,7 +209,7 @@ test('the Watch Stone and the Great Root: picture and name only, no gift line; "
   }
 });
 
-test('a Reedpool says "full cups every dawn" only where its place holds a dew cup; else the plain card', () => {
+test('a Reedpool says "dew cups every dawn" only where its place holds a dew cup; else the plain card', () => {
   const map = gift_map(3);
   const game = game_new_on(1);
   game.world.lv = new Array(320).fill(null);
@@ -220,7 +220,7 @@ test('a Reedpool says "full cups every dawn" only where its place holds a dew cu
   assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night'], 'held, no cup');
   bare.feat_n = 1;
   bare.feat_kind[0] = FEAT_CUP;
-  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night', 'full cups every dawn']);
+  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night', 'dew cups every dawn']);
 });
 
 test('who was seen here: a Loika by her name, today\'s first and then the latest turn; one seen elsewhere is not on it', () => {

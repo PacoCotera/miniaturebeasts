@@ -64,7 +64,7 @@ export const WORD_CARD_WARM = 'a warm stone';
 export const WORD_SWEEP = ['', 'charged stone', 'slow beat', 'warm stone'];
 // The arrival line (editorial 12-24): the Probe reads it once on coming into the place; the way follows, "close by" within two tiles.
 export const WORD_SWEEP_SAYS = [
-  '', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat · ', 'The Probe reads a warm stone · ',
+  '', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat, a pod · ', 'The Probe reads a warm stone · ',
 ];
 // The short forms of the bottom line, tried where the middle has no room for the long one ("stone north").
 export const WORD_SWEEP_SHORT = ['', 'stone', 'beat', 'warm stone'];
@@ -89,7 +89,7 @@ export const WORD_CARD_REST = 'rest here at night';             // the card's pr
 export const WORD_CARD_REST_TOLD = 'rest here once found';      // the same under a landmark not found
 export const WORD_CARD_LANDMARK_REST = 'a landmark · rest here at night';   // a found, named landmark's line
 // A found landmark's gift, a line of its own, by the landmark's kind (land/landmarks-k.mjs LM_*); the Hollow Tree keeps none.
-export const WORD_CARD_GIFT = ['', 'the Probe reads farther here', 'charged by every storm', 'full cups every dawn', '', ''];
+export const WORD_CARD_GIFT = ['', 'the Probe reads farther here', 'charged by every storm', 'dew cups every dawn', '', ''];
 // The line a landmark's first finding pays with (state of rules/signs-marks.mjs): "<Name> · found · +3 Data", or the count of them.
 export const WORD_LM_NO_NAME = 'A landmark';
 export const WORD_LM_WAITS = ' · found\n';                  // "<Name> · found", then "3 Data when there is room" on a line of its own
