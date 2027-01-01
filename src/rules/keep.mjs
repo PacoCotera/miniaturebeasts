@@ -36,6 +36,8 @@ import { wait_light } from './wait.mjs';
 import { feed_takes, feed_give } from './feed.mjs';
 import { follow_take, follow_bed_near } from './follow.mjs';
 import { day_spend } from './day.mjs';
+import { hold_pod_room } from './hold.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 // The ids of the creatures in a tell or a habit before a wait, in the place's order (the reference joins them into a text and compares).
 const tell_ids = new Int16Array(CR_MAX);
@@ -302,10 +304,20 @@ export function keep_rest_left(game) {
   return camp_can_rest(game) === 1 ? keep_part_left(game) : 0;
 }
 
+// Does a Loika's pod lie on the ground of his place, at night or dawn, that he could take up (a cradle free, not hidden)? Then the foot's
+// check button never skips the night: he is to go to her (the top line says "Take her up"); only the menu's Wait row passes it.
+export function pod_lies_here(game) {
+  if (!night_or_dawn(game) || hold_pod_room(game) === 0) return 0;
+  const pods = game_here(game).pod;
+  for (let i = 0; i < pods.count; i++) if (pods.loika[i] !== NO_LOIKA && pods.hid[i] === 0) return 1;
+  return 0;
+}
+
 // Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp, day or
-// night, and her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
+// night, and her habit is not playing (it makes the press one beat, and the bar keeps its plain words then), and no pod of hers lies here
+// to be taken (pod_lies_here: the press is plain "Keep still", one wait).
 export function keep_runs_to_part(game, i) {
-  return keep_rest_left(game) > 0 && habit_to_watch(game, i) === 0 ? 1 : 0;
+  return keep_rest_left(game) > 0 && habit_to_watch(game, i) === 0 && pod_lies_here(game) === 0 ? 1 : 0;
 }
 
 // The light to the next part's first light, from dawn through dusk; at night, anywhere, to the new day's first light (dawn).

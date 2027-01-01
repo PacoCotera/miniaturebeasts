@@ -4,13 +4,13 @@
 // Run: node --test src/rules/keep-rest.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keep_still, keep_menu_wait, keep_rest_left, keep_rest_next, keep_wait_row } from './keep.mjs';
+import { keep_still, keep_menu_wait, keep_rest_left, keep_rest_next, keep_wait_row, keep_runs_to_part } from './keep.mjs';
 import { day_part } from '../state/night.mjs';
 import { MENU_WAIT_NONE } from '../data/end.mjs';
 import { COST_WAIT } from '../data/day.mjs';
 import { press_rest_slice } from './press.mjs';
 import {
-  game_new, game_set_pos, game_set_cell, game_set_phase, game_set_out, game_light_spend, game_notes_reset,
+  game_here, game_new, game_set_pos, game_set_cell, game_set_phase, game_set_out, game_light_spend, game_notes_reset,
 } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { sites_new } from '../state/sites.mjs';
@@ -29,7 +29,7 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 import { keep_line } from '../ui/keep-lines.mjs';
 import { lines_check } from '../ui/lines.mjs';
 import { status_new } from './status.mjs';
-import { CHECK_KEEP_TO, GOAL_POD } from '../data/codes.mjs';
+import { CHECK_KEEP_TO } from '../data/codes.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 const ID = 8;
@@ -199,8 +199,23 @@ test('each slice settles the box: the hold\'s line is the message when the rest 
 test('the check button reads "Keep still · until <part>" at camp', () => {
   const st = { ...status_new(), check: CHECK_KEEP_TO, part: 2 };
   assert.equal(lines_check(st), 'Keep still · until afternoon');
-  assert.equal(lines_check({ ...st, goal: GOAL_POD, part: 2 }), 'Keep still · until afternoon');   // a pod lying by day: as today
-  assert.equal(lines_check({ ...st, goal: GOAL_POD, part: 5 }), 'Leave her until dawn');   // at night the press leaves her
-  assert.equal(lines_check({ ...st, goal: GOAL_POD, part: 0 }), 'Leave her until morning');   // at dawn her pod still lies
   assert.equal(lines_check({ ...st, part: 5 }), 'Keep still · until dawn');
+});
+
+test('her pod lying in his place at night: the plain button is no rest to the next part; the menu\'s Wait row still is', () => {
+  const s = scene(1700);
+  assert.equal(keep_runs_to_part(s.game, -1), 1);
+  const pod = game_here(s.game).pod;
+  pod.count = 1;
+  pod.loika[0] = ID;
+  pod.hid[0] = 0;
+  assert.equal(keep_runs_to_part(s.game, -1), 0);
+  assert.equal(keep_runs_to_part(s.game, s.i), 0);
+  assert.ok(keep_rest_left(s.game) > 0);   // the menu's Wait row runs on keep_rest_left: it is not touched
+  pod.hid[0] = 1;
+  assert.equal(keep_runs_to_part(s.game, -1), 1);
+  const day = scene(300);   // by day no pod lies: the press is as it was
+  game_here(day.game).pod.count = 1;
+  game_here(day.game).pod.loika[0] = ID;
+  assert.equal(keep_runs_to_part(day.game, -1), 1);
 });
