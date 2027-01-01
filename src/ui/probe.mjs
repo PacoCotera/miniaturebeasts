@@ -13,14 +13,14 @@ import {
   PLATE_H, SLOT_X, SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
   TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_ROWS, TILE_SIZE, MARK_N, MARK_TILES, GUIDE_Y, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA,
   GUIDE_SHOWN, GUIDE_STEP, GUIDE_PIC_DX, GUIDE_PIC_DY,
-  PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
+  PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H, PRICE_TEXT_X, PRICE_TEXT_Y,
 } from '../data/probe.mjs';
 import { WORD_RING_CARD } from '../data/partner-words.mjs';
 import { TILE_NAME, TILE_SHORT } from '../data/probe-tiles.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
-  WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_LANDMARKS, WORD_TIER_TWO, WORD_MARKS, WORD_SIGNS,
-  WORD_SIGNS_NONE, WORD_GUIDE,
+  WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_LANDMARKS, WORD_TIER_TWO, WORD_TIER_TWO_WHERE, WORD_MARKS,
+  WORD_SIGNS, WORD_SIGNS_NONE, WORD_GUIDE,
   WORD_GUIDE_NONE,
 } from '../data/probe-words.mjs';
 import { screen_root, screen_hide_message, screen_note_hide } from './screen.mjs';
@@ -30,7 +30,7 @@ import {
 } from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
-import { type_clean, type_w } from './type.mjs';
+import { type_clean, type_w, TYPE_H } from './type.mjs';
 
 const COL_VOID = 0x0c0a12;       // the reference's void: the plates' outline
 const COL_MINT = 0xadf6e0;       // an explored cell of the reach grid
@@ -46,7 +46,7 @@ const MARK_ROWS = Math.ceil(MARK_N / TILE_COLS);
 const state = { open: 0, focus: 0, top: 0, at_y: 0 };
 const ui = {
   root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, lm: 0,
-  ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
+  ring: 0, energy_n: 0, energy: 0, price: 0, price_where: 0, price_box: 0, signs: 0,
   signs_head: 0, signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
   plate_out: [], plate_face: [], plate_edge: [],
   dot_frame: 0, dot_face: [],
@@ -125,6 +125,7 @@ function hold_make(root, art) {
   ui.price_box = rect_make(root, { x: PRICE_X, y: SCREEN_H, w: PRICE_W, h: PRICE_H }, COL_NIGHT);
   lv.obj_set_style_radius(ui.price_box, 2, 0);
   ui.price = type_label_make(root, COL_AMBER, TYPE_NORMAL);
+  ui.price_where = type_label_make(root, COL_AMBER, TYPE_NORMAL);
 }
 
 // The signs met with their brackets and name, and the field guide.
@@ -402,9 +403,10 @@ export function probe_show(pr) {
   hold_show(pr);
   lv.obj_set_pos(ui.price_box, PRICE_X, pr.tier_two ? PRICE_Y : SCREEN_H);
   put(
-    ui.price, pr.tier_two ? WORD_TIER_TWO[0] + PRICE_TIER2_ENERGY + WORD_TIER_TWO[1] + PRICE_TIER2_DATA + WORD_TIER_TWO[2] : '', 26,
-    pr.tier_two ? 175 : SCREEN_H
+    ui.price, pr.tier_two ? WORD_TIER_TWO[0] + PRICE_TIER2_ENERGY + WORD_TIER_TWO[1] + PRICE_TIER2_DATA + WORD_TIER_TWO[2] : '', PRICE_TEXT_X,
+    pr.tier_two ? PRICE_TEXT_Y : SCREEN_H
   );
+  put(ui.price_where, pr.tier_two ? WORD_TIER_TWO_WHERE : '', PRICE_TEXT_X, pr.tier_two ? PRICE_TEXT_Y + TYPE_H : SCREEN_H);
   const sign = signs_show(pr);
   guide_show(pr);
   // the bottom line: read-only, one way out; the focused sign's name, then its short form

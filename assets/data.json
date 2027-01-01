@@ -233,7 +233,7 @@
   {
    "name": "words/probe-words",
    "file": "src/data/probe-words.mjs",
-   "sha256": "3f4400de3077599dd27ff546aa622f9cda926194fb0c8aade646ca9cd255c935",
+   "sha256": "faee64f703a88c0919014ae851b9998866299d925c0234afb8b731d92c307f72",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
