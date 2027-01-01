@@ -383,6 +383,28 @@ test('the pods that open on their beds at morning say so once: the first\'s name
   assert.equal(two.held_kind[0], MSG_TURN_QUIET);
 });
 
+test('the night line about her pod is not said once her pod opened: not waiting, not in the box, not on the press after', () => {
+  const { g, lv } = world();
+  const pl = game_here(g);
+  fed(g, pl.cr_id[0]);
+  game_cr_ease_set(g, 0, 0);
+  night_fall(g, lv, 50);
+  game_light_spend(g, DAY_LIGHT - g.spent - 1);
+  day_spend(g, lv, 1);
+  game_light_spend(g, PART_FROM[PART_MORNING] - 1 - g.spent);
+  game_held_set(g, { kind: MSG_NIGHT_FED, first: 8, second: 0, pri: NOTE_PRI_DAY, age: 0 });   // it waited through the night, new at every slice of the rest
+  game_set_msg(g, MSG_NIGHT_FED, 8, 0);                                                        // and stands in the box's fields from the slice before
+  notes_begin(g);
+  day_spend(g, lv, 1);
+  notes_end(g);
+  assert.equal(g.msg_kind, MSG_POD_OPENED);
+  assert.equal(g.held_n, 0);
+  game_set_msg(g, MSG_NONE, 0, 0);   // the next press makes no line of its own
+  notes_begin(g);
+  notes_end(g);
+  assert.equal(g.msg_kind, MSG_NONE);
+});
+
 test('a pod that lay in a place through a night he was away opens when he comes back, with no line; the same night it stays shut', () => {
   const { g, lv } = world();
   game_here(g).cr_n = 0;                                          // arrives in an empty place: nobody of hers is in its list
