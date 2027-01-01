@@ -23,7 +23,7 @@ import { level_kind } from '../state/level.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { day_spend } from './day.mjs';
-import { hold_pods_full } from '../state/hold.mjs';
+import { hold_pods_full, podw_who } from '../state/hold.mjs';
 import { teach_stone_line } from './teach.mjs';
 import { stand_loika_out, stand_out_kind } from './stand.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
@@ -119,10 +119,12 @@ function msg_names(game, msg, tx, ty) {
   return msg === MSG_BLOCK_CREATURE || msg === MSG_BLOCK_LOIKA ? stand_out_kind(game, tx, ty) : 0;
 }
 
-// The refusal's words with what they name; a creature's kind (a Loika's too) carries its diet code in b (none while the kind is not known).
+// The refusal's words with what they name; a creature's kind (a Loika's too) carries its diet code in b (none while the kind is not known),
+// a pod no cradle can take carries who she is (podw_who).
 function refused_say(game, msg, named) {
   const creature = msg === MSG_BLOCK_CREATURE || msg === MSG_BLOCK_LOIKA;
-  game_set_msg(game, msg, named, creature ? diet_code(dock_known_has(game.dock, named), named, 0) : 0);
+  const full = msg === MSG_CASE_FULL ? podw_who(game_here(game).pod, front.slot) : 0;
+  game_set_msg(game, msg, named, creature ? diet_code(dock_known_has(game.dock, named), named, 0) : full);
 }
 
 // A step that is refused: the event, and the words for what stopped it (a rim line says rock).
