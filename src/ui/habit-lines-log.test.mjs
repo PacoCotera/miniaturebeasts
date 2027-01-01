@@ -38,7 +38,7 @@ test('under the partner\'s calm: the wild one only lifts her ears; the first tim
 
 test('her nap\'s fourth beat says his press takes her up only when the note says so; no other beat or habit does', () => {
   const beat = (n, row) => habit_beat_line({ msg_a: n | (5 << 3), msg_b: row | BEAT_TAKES_HER });
-  assert.equal(beat(3, ROW_NAP), 'she is asleep \u00b7 \u2713 takes her up before she wakes');
+  assert.equal(beat(3, ROW_NAP), 'she is asleep \u00b7 keep still, then \u2713 takes her up');
   assert.equal(habit_beat_line({ msg_a: 3 | (5 << 3), msg_b: ROW_NAP }), 'she is asleep');
   assert.equal(beat(2, ROW_NAP), 'her nose goes under her fleece');
   assert.equal(beat(3, ROW_SUN), habit_beat_line({ msg_a: 3 | (5 << 3), msg_b: ROW_SUN }));
