@@ -125,6 +125,23 @@ test('a step of his, a stir or a far stand bonds nothing, and his step that reac
   assert.equal(lost.g.night.fed[ID], 0);
 });
 
+test('his steps after the tell and up to her first beat cost nothing: walking nearer as the tell says keeps the bond', () => {
+  const s = aired(6);   // six tiles off: the tell is said to a far stand
+  begin(s);
+  const walk = () => {
+    game_set_pos(s.g, s.g.x + 1, ROW);
+    tick(s, 1, step_of(1, GAIT_CREEP));
+  };
+  const first_beat_next = () => s.pl.cr_hab_n[s.i] + 1 - s.pl.cr_hab_tell[s.i] >= 0 && s.pl.cr_x[s.i] === COVER_X - 1;
+  walk();   // the press after the tell: she steps out or the tell goes on
+  while (!first_beat_next()) walk();   // each of the tell's presses, a step nearer
+  walk();   // the press that plays her first beat
+  assert.equal(COVER_X - 1 - s.g.x <= 5, true, 'he stands within GAZE_NEAR when the beats play');
+  through(s);
+  assert.equal(s.g.night.fed[ID], 1, 'the pod is his');
+  assert.equal(s.g.night.sleep[ID] & AIR_BROKEN_BIT, 0);
+});
+
 test('in a lull of the rain she steps out and airs as well; rain coming back loses it and she is out in it again', () => {
   const s = aired(2);
   weather_band_set(s.g.weather, (s.g.cell % MAP_W) - 1, 1, 0);
