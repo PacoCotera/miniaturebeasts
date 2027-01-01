@@ -94,7 +94,7 @@ test('the arrival line says a stone, and both on two lines with the nearer first
   assert.equal(lines_message(st, 'meadow'), 'The Probe reads a charged stone · north');
   st.msg_a = 2 * 16 + WAY_NE; st.msg_b = 1 * 16 + WAY_SW;
   assert.equal(lines_message(st, 'meadow'),
-    'The Probe reads a slow beat, often a pod · north-east\nThe Probe reads a charged stone · south-west');
+    'The Probe reads a slow beat, a pod · north-east\nThe Probe reads a charged stone · south-west');
 });
 
 test('the arrival line stands in an empty box once, and again after an arrival', () => {

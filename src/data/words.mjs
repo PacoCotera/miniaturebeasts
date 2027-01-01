@@ -54,8 +54,8 @@ export const WORD_WAY = ['close by', 'north', 'north-east', 'east', 'south-east'
 
 // ---- the day. The editor's words from the reference (DAY_TEXT, DAY.parts); none are new. ----
 export const WORD_PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
-export const WORD_DUSK_NEWS = ['Dusk. Night in ', ' light.'];
-export const WORD_NIGHT_NEWS = ['Night. Dawn in ', ' light.'];
+export const WORD_DUSK_NEWS = ['Dusk. Night in ', '.'];
+export const WORD_NIGHT_NEWS = ['Night. Dawn in ', '.'];
 export const WORD_NIGHT_PASSED = ['Night passed. A new day: ', '.'];
 
 // ---- the map and the edge. The editor words from the reference (data/words.mjs WORDS.edgeStep, START_TEXT, LINE_OK, NOT_ON_COMPANION,
