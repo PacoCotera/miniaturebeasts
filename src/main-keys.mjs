@@ -1,7 +1,10 @@
 // One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page,
 // the menu, Riding, the Log, the Case from End expedition, the Case, the field). main.mjs does what comes before (the wait, a card, a held
 // place) and after (effects, the card of the clock, the save and the redraw).
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_WAIT, ACT_REST, MSG_POD_OPENED } from './data/codes.mjs';
+import {
+  ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_WAIT, ACT_REST,
+  MSG_NONE, MSG_KEPT, MSG_WAIT_WORDS, MSG_NOTHING_MOVING,
+} from './data/codes.mjs';
 import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
 } from './data/end.mjs';
@@ -48,7 +51,7 @@ import { finds_put_ok } from './rules/finds.mjs';
 // The menu's keys: the row on the check button is done, back shuts it, the Case key opens the Case and Call calls. End expedition works
 // where the expedition was set out from; away from it the menu shuts and the message says where the start lies.
 function menu_press(game, held, action) {
-  if (action === ACT_BACK) { menu_shut(game); return; }
+  if (action === ACT_BACK) { menu_close(); return; }   // a line a Wait raised under the menu stays (the menu's opening cleared the old one)
   if (action === ACT_CASE) { menu_shut(game); cargo_open(); return; }   // the Case key opens the Case at once
   if (action === ACT_CALL && game.phase !== PHASE_SEALED) { menu_shut(game); expedition_press(game, held, action); return; }   // Call calls
   if (action === ACT_REST) { menu_waited(game, held, action); return; }   // the rest at camp goes on under the open menu
@@ -59,20 +62,24 @@ function menu_press(game, held, action) {
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
 function menu_up(game, sealed) {
+  game_msg_clear(game);   // the field's line goes as the menu opens; what a Wait raises under it stays when it shuts
   const partner = partner_heel(game) + 2 * partner_away(game) + 3 * partner_waits(game);
   menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner);
   if (game.phase === PHASE_PLACE) menu_end_way_set(end_way(game));
 }
 
+// The lines a Wait raises that are not news: the words of what the wait changed, that nothing is moving, and Kept still. A wait that raised
+// any other line (dusk, night, a new day, her name at dusk or night, her ease, a pod line, a tell, a beat, a turn's news) shuts the menu;
+// the box stays, so the line is on the field, not under the menu. A wait that raised none of them leaves the menu open, and the line it
+// raised shows when he shuts it.
+const WAIT_QUIET = [];
+for (const kind of [MSG_NONE, MSG_WAIT_WORDS, MSG_NOTHING_MOVING, MSG_KEPT]) WAIT_QUIET[kind] = 1;
+
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
 // rest runs to moves on with the light).
 function menu_waited(game, held, action) {
-  const [tells, beats, stops, naps, days] = [game.tells_made, game.beats_made, game.stops_made, game.naps_made, game.days];
   expedition_press(game, held, action);
-  // a tell, a beat or a nap pod in his sight, the night passing or her pod opening at morning ends the wait: the field, with its line
-  // as the field shows it (the box that says so is not under the menu, and the press that shuts the menu does not clear it)
-  const seen = game.tells_made !== tells || game.beats_made !== beats || game.stops_made !== stops || game.naps_made !== naps;
-  if (seen || game.days !== days || game.msg_kind === MSG_POD_OPENED) {
+  if (WAIT_QUIET[game.msg_kind] !== 1) {
     menu_close();
     return;
   }
