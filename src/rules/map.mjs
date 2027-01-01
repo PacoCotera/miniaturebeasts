@@ -19,6 +19,7 @@ import { realm_neighbour, realm_cell_across, realm_cell_by, realm_start_index, r
 import { realm_in_range } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { weather_in_bank } from '../state/weather.mjs';
+import { dock_fitted } from './dock.mjs';
 
 // The map shows the cells within r of `cell`, as a square. Returns how many were new.
 export function map_reveal_square(game, cell, radius) {
@@ -100,7 +101,7 @@ export function map_step(game, world, dir) {
   const to = near < 0 ? realm_cell_across(game.cell, dir) : near;
   if (there === null) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
   if (there === world && !realm_in_range(game, to)) {
-    game_set_msg(game, MSG_RANGE, 0, 0);
+    game_set_msg(game, MSG_RANGE, dock_fitted(game), 0);
     game_emit(game, EV_REFUSED, WHY_LINE, dir);
     return;
   }

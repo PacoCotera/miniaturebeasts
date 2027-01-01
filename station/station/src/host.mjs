@@ -354,7 +354,7 @@ export function goalNow() {
   const out = statusWords(G.sv, docked(), SPECS.frame, UI.homeSaid);
   if (out) return { aim: "expOut", step: "expOut", text: out.text, icons: "", companion: null }; if (UI.crate?.queue?.length) return null;   // another crate of this dock is still to open (its receipt's ✓ says "To the next crate"): the foot's middle sends him nowhere yet
   const now = Date.now(), near = nearestWords(G.st, G.settings, now, readyPortraitName(G.st, G.settings, now), SPECS.frame);
-  const g = S.goalKey(G.st, G.sv, G.settings), w = g && goalWords(g, docked(), SPECS.frame);
+  const g = S.goalKey(G.st, G.sv, G.settings), w = g && goalWords(g, docked(), SPECS.frame, UI.screen === "bench");
   if (near && g?.step.key !== "openBay") return { aim: "near", step: "near", text: near.text, plain: near.plain, icons: "", companion: g ? companionWords(g, SPECS.frame) : null };
   return w ? { aim: g.key, step: g.step.key, text: w.text, plain: w.plain, icons: w.icons || "", companion: companionWords(g, SPECS.frame) } : null;   // companion: the Companion's own line, or null for a Station step (the Station decides, so the two devices never disagree)
 }
