@@ -123,7 +123,7 @@ export const WORD_WAY_TO_FLAG = ' to the flag';
 // Stand-ins for the editor's words, as the file's other lines are.
 export const WORD_GO_THERE = '✓ Go there · ';
 export const WORD_WAY_NONE = 'No way known yet';
-export const WORD_WAY_BACK = 'Case · way back';           // the card's last line, the Case key's hint, away from the flag
+export const WORD_WAY_BACK = '✓ on the flag · way back';   // the card's last line, away from the flag (the Case key does it too, unnamed)
 
 // His own marks (docs/map.md). Stand-ins for the editor, who rules on them: the builder wrote them, short enough for the bottom
 // line (18 characters, the long form first) and the card.
