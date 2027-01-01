@@ -560,7 +560,6 @@
   },
   "unknownSubject": "sealed until identified",
   "backTo": "Back to the {place}",
-  "goOut": ": go out",
   "glintHere": "something new here",
   "glintPod": "something new waits",
   "openChapter": "Turn to {chapter}",
@@ -577,7 +576,7 @@
   "unknownPodNote": "only for a pod whose species is not in knownIds (GB1; decisions 2026-10-05)"
  },
  "bottomLine": {
-  "need": "Pods' own line, the first that holds: the shortfall (state.mjs shortText, 'Needs ⚡8 · you have 0', then goOut where only Energy is short), a blocked reason, the pre-spend warning (frame.json goalWarn), glintHere, glintPod, Compare's three, the empty rack's three. None: empty (\"\"), no text and no lamp. The frame's station-wide notice (state.mjs need()) is never shown on Pods (fix 5 P8; station-layouts.md Words on Pods)"
+  "need": "Pods' own line, the first that holds: the shortfall (state.mjs shortText, 'Needs ⚡8 · you have 0', ending ' · go out' where only Energy is short), a blocked reason, the pre-spend warning (frame.json goalWarn), glintHere, glintPod, Compare's three, the empty rack's three. None: empty (\"\"), no text and no lamp. The frame's station-wide notice (state.mjs need()) is never shown on Pods (fix 5 P8; station-layouts.md Words on Pods)"
  },
  "states": ["page"],
  "initial": "nursery",

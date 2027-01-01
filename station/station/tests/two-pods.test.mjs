@@ -70,7 +70,7 @@ test("one pod stays as it was: one pod, 1 Essence, both rest", () => {
 test("two pods refused when short of Essence: nothing taken, no pod, no rest; one pod is still within reach", () => {
   const { st, first, second } = world(31); st.s = 2;
   const kept = [st.e, st.s, st.d], refused = S.pairPod(st, sv, first, second, settings, NOW, Math.random, 2);
-  assert.equal(refused.ok, false); assert.match(refused.msg, /Needs/);
+  assert.equal(refused.ok, false); assert.match(refused.msg, /^Pair them · needs ❀\d+ · you have \d+$/);
   assert.deepEqual([st.e, st.s, st.d], kept); assert.equal(st.tray.length, 0); assert.ok(!first.rests && !second.rests, "no rest");
   assert.ok(S.pairPod(st, sv, first, second, settings, NOW).ok);
 });
