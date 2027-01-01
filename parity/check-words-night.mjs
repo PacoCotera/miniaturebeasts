@@ -53,6 +53,9 @@ check.same('stone: first plate lost', SIGN_LINE.shield, PIECES.WORD_PLATE_LOST_F
 check.literals('stone: struck again', PIECES.WORD_STRUCK_AGAIN, html);
 check.same('stone: keeps the rest', WORDS.full('A', CAP, WORDS.stoneKeeps), PIECES.WORD_STONE_KEEPS[0] + 'A' + PIECES.WORD_STONE_KEEPS[1]);
 check.same('stone: left, strike marks', WORDS.strike.left, PIECES.WORD_LEFT_STRIKE);
-check.literals('stone: left, typed in index.html', [PIECES.WORD_LEFT_CHARGE, PIECES.WORD_LEFT_WARM, PIECES.WORD_LEFT_DEW, PIECES.WORD_LEFT_TUFT], html);
+// The editor's 'a dew cup' / 'dew cups' for the reference's 'a full cup' / 'full cups' (foot-words-1, bus e75c3b9b93).
+check.literals('stone: left, typed in index.html',
+  [PIECES.WORD_LEFT_CHARGE, PIECES.WORD_LEFT_WARM, PIECES.WORD_LEFT_DEW, PIECES.WORD_LEFT_TUFT], html,
+  { 'a dew cup': 'the editor, foot-words-1', 'dew cups': 'the editor, foot-words-1' });
 
 check.finish('the night and stone words are the reference\'s');
