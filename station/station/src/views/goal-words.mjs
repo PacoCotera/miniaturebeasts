@@ -44,8 +44,8 @@ export function podPlateWords(st, sv, settings, docked, frame) {
   const g = S.goalKey(st, sv, settings), w = g && goalWords(g, docked, frame);
   return w ? capLine(w.text) : null;
 }
-// goal: goalKey's result (not null); docked: whether the Companion is docked; frame: frame.json.
-export function goalWords(goal, docked, frame) {
+// goal: goalKey's result (not null); docked: whether the Companion is docked; frame: frame.json; onBench: the bench is the screen.
+export function goalWords(goal, docked, frame, onBench = false) {
   const G = frame.strings.goal, st = goal.step, name = goal.names ? goal.names[0] : goal.name ?? st.name, vals = { name, species: speciesWord(goal.species ?? st.species), a: article(speciesWord(goal.species ?? st.species)), Art: S.art(speciesWord(goal.species ?? st.species), true), when: growIn(goal.leftMs ?? S.GROW_UP_MS) };
   const out = (text, plain = "", icons = "") => ({ text, icons, plain });
   // away, a goOut step reads the aim: what the Companion is out for
@@ -71,6 +71,8 @@ export function goalWords(goal, docked, frame) {
   }
   if (st.key === "bud") return budWords(st, G.step.bud);
   if (st.key === "openBay" && st.crates === 1) return out(G.step.openBayOne);   // one crate: the signed one-crate words
+  // the act's place: the Home key away from the bench, the Upgrade slot on it; the plain words when the foot has no room
+  if (st.key === "fit") return out(onBench ? G.step.fitHere : G.step.fit, G.step.fitPlain);
   const t = G.step[st.key]; if (typeof t !== "string") return null;
   return out(fill(t, { ...vals, species: speciesWord(st.species ?? goal.species), a: article(speciesWord(st.species ?? goal.species)) }));
 }

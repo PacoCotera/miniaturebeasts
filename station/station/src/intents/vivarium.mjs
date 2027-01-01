@@ -52,8 +52,9 @@ function heldSay(h, p, m) {
   if (p.act === "warm") { viv(h).warmed = null; h.say(S.shortText(h.st, S.WARM_ENERGY, 0, 0)); return; }   // short of Energy: the need and the stock
   const H = Sg(h).msg.held, lines = H[p.plate];
   if (!lines) { if (p.why) h.say(p.why); return; }
-  const when = m && p.plate === "young" ? youngWhen(h.st, m, h.settings) ?? "" : "";   // a young mibi's plate counts its turns to grow up (the card's own count)
-  say(h, lines, { name: m?.name ?? "", when });
+  const young = m && p.plate === "young" ? youngWhen(h.st, m, h.settings) ?? "" : "";   // a young mibi's plate counts her own time
+  const own = { name: m?.name ?? "", when: young };
+  say(h, lines, p.by ?? own);   // a plate held by young partners names the one who grows up first (breedBlock)
 }
 // the ring after a mibi left the room view's field (tucked away, returned): the nearest mibi in the room, else its chip
 function ringAfterLeaving(h) { const v = viv(h); v.f = null; const b = build(h), first = b.props.focus.targets.find((t) => idOf(t.id) != null && t.group !== "plate"); v.f = first ? first.id : "room." + String(h.st.face?.room ?? 0); }

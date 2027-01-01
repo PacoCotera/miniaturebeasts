@@ -64,6 +64,7 @@ export const WORD_EDGE_COST = ' light to the next place';
 export const WORD_CHECK_START = 'Start here';
 export const WORD_CHECK_GO_IN = 'Go in';
 export const WORD_RANGE = 'The Probe’s reach ends here · the Probe upgrade goes further';
+export const WORD_RANGE_FITTED = 'The Probe’s reach ends here';   // the upgrade is fitted: there is nothing further to point at
 export const WORD_NOT_ABOARD = 'This land is not on the Companion yet';
 export const WORD_CROSS_STEEP = 'Cliff · too steep · no stairs this way';
 export const WORD_SHORE = 'Wide water · no way across';
