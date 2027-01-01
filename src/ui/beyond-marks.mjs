@@ -17,6 +17,7 @@ const CHIP_PAD = 6;                 // room left and right of its words
 const EDGE_GAP = 3;                 // the chip stands this far inside the edge of the land
 const SLIDE_STEP = 4;               // the chip slides along its edge this many pixels at a time
 const CLEAR = 6;                    // the room kept round a place it must not cover: the brackets and the cursor's corners
+const BOX_GAP = 4;                  // the south chip stands this far above the message box while one shows
 // The side's arrow and where it stands in the words: off the edge it points past (the sides N, S, W, E of data/land-beside.mjs).
 const ARROW = ['▲', '▼', '◀', '▶'];
 const SIDE_N = 0;
@@ -108,7 +109,8 @@ function spot_find(box, side, words, status) {
 
 // Shows the chips of status.start_beyond (rules/beyond.mjs: the LANDK_ kind beyond each side, -1 for none), clear of the cells of
 // status.start_clear; every one below the screen when none is due. The map is scrolled to the cursor, which is the status's cell.
-export function beyond_marks_show(status) {
+// message: the message box on the screen ({ x, y, w, h }, h 0 for none): the south chip, on the box's own edge, stands above it while it shows.
+export function beyond_marks_show(status, message) {
   const beyond = status.start_beyond;
   for (let side = 0; side < 4; side++) {
     const mark = marks[side];
@@ -122,6 +124,7 @@ export function beyond_marks_show(status) {
       words = chip_words(side, beyond[side], 0);
       spot_find(rect, side, words, status);
     }
+    if (side === SIDE_S && message.h > 0) rect.y = message.y - BOX_GAP - rect.h - BAR_H;
     lv.obj_set_size(mark.chip, rect.w, rect.h);
     lv.obj_set_pos(mark.chip, rect.x, BAR_H + rect.y);
     lv.label_set_text(mark.label, words);

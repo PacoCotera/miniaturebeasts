@@ -414,7 +414,6 @@ export function screen_show(st, land, foot, goal_on, her = -1) {
   daystrip_show(st);
   partner_bar_show(st, ui.pt_name);
   title_show(st);
-  beyond_marks_show(st);
   const band = band_show(st, goal_on);
   line_set(st, land);
   const words = type_clean(lines_message(st, land));
@@ -424,6 +423,7 @@ export function screen_show(st, land, foot, goal_on, her = -1) {
   }
   else if (piece >= 0) message_sign_show(words, piece, foot, band);
   else message_show(words, foot, band, her);
+  beyond_marks_show(st, ui.msg_rect);   // after the box: the south chip stands above it
 }
 
 // The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the
