@@ -37,8 +37,9 @@ export const WORD_BEAT = [
   ['she lifts her head', 'she lumbers across', 'her shoulders roll', 'she is on her way to the fruit'],
 ];
 
-// The tail of her nap's fourth beat when his next press takes her up from where he stands (beside the line it extends: 'she is asleep').
-export const WORD_BEAT_TAKES_HER = ' · ✓ takes her up before she wakes';
+// The tail of her nap's fourth beat when he stands facing her: the foot reads Keep still there, and that press makes her his pod; the press
+// after it reads Take her up (beside the line it extends: 'she is asleep').
+export const WORD_BEAT_TAKES_HER = ' · keep still, then ✓ takes her up';
 
 // The same tells when the one who tells has a name he knows: her name stands before these, in place of "she".
 export const WORD_TELL_NAMED = [
