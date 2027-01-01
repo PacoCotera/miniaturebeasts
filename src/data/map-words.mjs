@@ -64,7 +64,7 @@ export const WORD_CARD_WARM = 'a warm stone';
 export const WORD_SWEEP = ['', 'charged stone', 'slow beat', 'warm stone'];
 // The arrival line (editorial 12-24): the Probe reads it once on coming into the place; the way follows, "close by" within two tiles.
 export const WORD_SWEEP_SAYS = [
-  '', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat · ', 'The Probe reads a warm stone · ',
+  '', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat, often a pod · ', 'The Probe reads a warm stone · ',
 ];
 // The short forms of the bottom line, tried where the middle has no room for the long one ("stone north").
 export const WORD_SWEEP_SHORT = ['', 'stone', 'beat', 'warm stone'];
