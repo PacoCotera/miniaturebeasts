@@ -4,10 +4,12 @@
 // Writes only through state/.
 import { SLOT_BED, SLOT_N, NO_SITE } from '../data/creatures.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
-import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
+import { DAY_PART_N, PART_NIGHT, PART_FROM } from '../data/day.mjs';
 import { WAY_N, WAY_S, WAY_W, WAY_E } from '../data/walk.mjs';
 import { cheb } from './cheb.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
+import { map_way_next } from '../state/map-way.mjs';
+import { way_to_cell } from './idle-way.mjs';
 
 // The bed's side of him, as the fed line says it: the way of the longer of the two distances (south or east on a tie, as book_from).
 const BED_NORTH = 0;
@@ -72,4 +74,17 @@ export function bed_told(game, lv, pl, i) {
   her_keep_put(game.her, pl.cr_id[i], PART_NIGHT, tile, HINT_BED);
   her_keep_place(game.her, pl.cr_id[i], game.cell);
   return bed_say(lv.cw.sites.kind[pl.cr_hs[i * SLOT_N + SLOT_BED]], tile, game.x, game.y);
+}
+
+// Her bed lies in another place than his: by day and at dusk the fed line stays hers, its way the map's first step toward that place, and
+// "by dusk" ("At her bed now" is said in her place only). Once dusk has ended it is not true: 0, and the ladder goes on as on main.
+// Returns 1, or 0 at night or where no way to that place is known (the last-seen line, as it was).
+export function bed_far_fill(out, game, id) {
+  if (game.spent >= PART_FROM[PART_NIGHT]) return 0;
+  const cell = game.her.keep_cell[id];
+  const next = cell >= 0 ? map_way_next(game, game.cell, cell) : -1;
+  if (next < 0) return 0;
+  out.goal_dusk = 0;
+  out.goal_way = way_to_cell(game, next);
+  return 1;
 }
