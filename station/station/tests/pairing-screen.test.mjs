@@ -73,7 +73,7 @@ test("the pairing screen names its price in the top bar's signs, from crossCost,
   assert.ok(!/Needs/.test(line().text), "no Energy held: a pairing needs none");
   st.e = 9;
   st.s = c.s - 1;
-  assert.equal(line().text, "Needs 1 Essence more", "short: the line says so before the press")
+  assert.equal(line().text, "Needs 1 Essence · you have 0", "short: the line says so before the press")
 });
 
 test("item 6: a refused Pair them reads on the screen's line, with no plate and nothing spent (short of Essence)", () => {
@@ -84,7 +84,7 @@ test("item 6: a refused Pair them reads on the screen's line, with no plate and 
   assert.deepEqual([st.e, st.d, st.s, st.tray.length], was, "nothing spent, no pod"); assert.equal(said.length, 0, "no message plate over a page screen"); assert.equal(ui.pods.view, "pair");
   const shown = podsBuild(model(st, ui.pods), pods).page.scale.texts.map((t) => t.text);
   const says = shown.filter((t) => /Needs|Pair/.test(t)).join(" | ");
-  assert.ok(shown.includes("Needs 1 Essence more") && !shown.some((t) => /⚡/.test(t)), "the page says why on the takes line: " + says)
+  assert.ok(shown.includes("Needs 1 Essence · you have 0") && !shown.some((t) => /⚡/.test(t)), "the page says why on the takes line: " + says)
   assert.ok(shown.includes("Pair them"), "the word stays where it was");
   const after = podsBuild(model(st, ui.pods), pods).line; assert.match(after.need, /\S/, "the reason is on the line"); pairIntent(h, "rail.0", "step:right"); assert.ok(!podsBuild(model(st, ui.pods), pods).line.need, "a new pick clears it"); console.log("refusal line: " + after.need);
 });

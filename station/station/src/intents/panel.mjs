@@ -52,7 +52,7 @@ export function intent(h, target, verb, first) {
   if (verb === "back") { closePanel(h); return; }
   if (verb !== "confirm") return;
   const cards = cardsOf(model(h), h.specs.panel, h.specs.frame, []), card = cards.find((c) => "card." + c.id === target); if (!card) return;
-  if (card.dim) { h.say(fill(h.specs.pods.strings.needMore, { icons: card.short })); return; }   // short of materials: the warn words, nothing spent
+  if (card.dim) { h.say(card.need); return; }   // short of materials: the warn words, nothing spent
   if (card.act === "return") { h.say(h.specs.panel.strings.holdReturn); return; }   // a release is a held ✓ (the face's hold ring, `held` below): a short or a double ✓ never lets the mibi go
   S.logEv(h.st, "Decision panel · " + h.specs.panel.strings[ui.id].title + " · " + card.name);   // the card pressed, for the owner's own play to be read back
   closePanel(h);
