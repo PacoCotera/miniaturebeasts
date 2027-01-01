@@ -25,7 +25,7 @@ import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { shelter_step_out } from './shelter.mjs';
 import { drop_lip, drop_foot_free, drop_go, drop_step } from './drop.mjs';
 import {
-  habit_tell, habit_start, habit_play, habit_free, habit_ease, habit_lose, habit_may_start, habit_at_spot, habit_end,
+  habit_tell, habit_start, habit_play, habit_free, habit_ease, habit_lose, habit_may_start, habit_at_spot, habit_end, bond_steady,
 } from './habit.mjs';
 
 // Is she before his eyes: not hiding, in clear sight and in the picture.
@@ -50,8 +50,7 @@ function air_due(game, i, world) {
 function air_watch(game, i, world, beat) {
   const place = game_here(game);
   const near = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= GAZE_NEAR && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1;
-  const steady = beat < 0 || (near && (beat === 0 || world.moved === 0));
-  if (steady && habit_ease(game, i) === 0) return;
+  if (bond_steady(near, beat, world.moved) && habit_ease(game, i) === 0) return;
   night_scene_mark(game, place.cr_id[i], AIR_BROKEN_BIT, 1);
 }
 
