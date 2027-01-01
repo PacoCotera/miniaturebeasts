@@ -162,10 +162,12 @@ export function watching(ui, frame, now) {
 }
 // Only a plain room goes idle (the UI desk, bus 05d7362b04): the Vivarium's room with nothing over it. Every other screen is a card or a
 // panel (a pod's page, a species' page, a mibi up close, the crate, the bench), and so are the decision panel, the namer, the placer and
-// the hatch card. The picture never covers one, so the wake press never has to lift it first.
+// the hatch card, and inside the Vivarium the pick (Pick several), the partner pick, the room list (Move to) and the spot choice
+// (Add a feature). The picture never covers one, so the wake press never has to lift it first.
 function coverOpen(host) {
-  const { screen, panel, hab, pods } = host.ui;
-  return screen !== "vivarium" || !!(panel || hab.namer || pods.namer || hab.placer || hab.hatchcard);
+  const { screen, panel, hab, pods, viv = {} } = host.ui;
+  return screen !== "vivarium" || !!(panel || hab.namer || pods.namer || hab.placer || hab.hatchcard
+    || viv.move || viv.pair || viv.feat || viv.pick);
 }
 // A hold the idle timer waits for: the rest, the dither in, an arrival, a hold, a care ring (it counts as a hold), or a card or panel open.
 const inHold = (host) => host.ui.resting || host.ui.entering || host.arriving() || host.holding()
