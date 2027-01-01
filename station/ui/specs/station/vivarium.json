@@ -1556,7 +1556,8 @@
      "She grows up {when}"
     ],
     "resting": [
-     "{name} is resting after a pair"
+     "An expedition counts",
+     "when you walk {places} places or more"
     ],
     "one": [
      "None of its kind at home yet",

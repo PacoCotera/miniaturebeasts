@@ -301,6 +301,16 @@ test("Breed on the card: held only for what pairing refuses, never for a rest, a
   INTENTS.vivarium.intent(h, v.f, "back"); assert.deepEqual([v.pair, v.f, v.last], [null, "plate.4", fen.id], "Cancel: the Wall, the ring on Breed, the card on Fen");
 });
 
+test("✓ on a resting mibi's Breed: the first says what counts as an expedition, a second while that box stands opens the partner pick, and once the box is gone the next ✓ says it again", () => {
+  const { st, fen, moss } = pairWorld(); rests(fen); const h = hostFor(st), v = hv(h); h.ui.msgWas = "";   // the host's press keeps the box that stood in ui.msgWas (core.mjs clearedBy)
+  v.last = fen.id; v.f = "plate.4"; INTENTS.vivarium.intent(h, "plate.4", "confirm");
+  assert.match(h.said.at(-1), /^An expedition counts\nwhen you walk 3 places or more$/); assert.equal(v.pair, null, "the first ✓ opens nothing");
+  h.ui.msgWas = h.said.at(-1); INTENTS.vivarium.intent(h, "plate.4", "confirm");
+  assert.deepEqual([h.said.length, v.pair, v.f], [1, { a: fen.id }, "cell." + moss.id], "the second ✓ with the box standing: the partner pick, nothing said");
+  INTENTS.vivarium.intent(h, v.f, "back"); h.ui.msgWas = ""; INTENTS.vivarium.intent(h, "plate.4", "confirm");
+  assert.deepEqual([h.said.length, v.pair], [2, null], "the box gone: a ✓ shows the box again");
+});
+
 test("the crumb: the top bar reads Vivarium | Mibis on the Wall", () => {
   const st = world(1); fillRooms(st, [3]); assert.deepEqual(build(st).top, { readout: { text: "| Mibis", mark: null } });
 });

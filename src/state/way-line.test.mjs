@@ -8,7 +8,7 @@ import { walk_check } from './edge.mjs';
 import { world_hold } from './map-world-fixture.test.mjs';
 import { map_way_crossings } from './map-way.mjs';
 import { game_new, game_set_entered } from './game.mjs';
-import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_W, MAP_CELLS, PHASE_PLACE } from '../data/expedition.mjs';
 import { WHY_OPEN, DIR_DX, DIR_DY } from '../data/walk.mjs';
 
 const cell_of = (col, row) => row * MAP_W + col;
@@ -82,4 +82,22 @@ test('the target in his own place needs no line', () => {
   const way = new Int16Array(MAP_CELLS);
   assert.equal(way_drawn_places(game, cell_of(3, 3), cell_of(3, 3), way, line), 1);
   assert.equal(line.count, 0);
+});
+
+test('on foot the way starts on the tile he stands on: a rock across his place between its middle and the side he came in by does not end it', () => {
+  const game = game_on_row();
+  const here = game.world.lv[row[0]];
+  const wall = here.grid.width - 2;
+  for (let y = 0; y < here.grid.height; y++) here.line[y * here.grid.width + wall] = 1;
+  const way = new Int16Array(MAP_CELLS);
+  assert.equal(way_drawn_places(game, row[0], row[1], way, line), 0, 'from the middle, behind the rock, there are no steps across the side');
+  game.phase = PHASE_PLACE;
+  game.cell = row[0];
+  game.x = wall + 1;
+  game.y = 2;
+  assert.equal(way_drawn_places(game, row[0], row[1], way, line), 2);
+  assert.equal(line.place[0], 0);
+  assert.equal(line.x[0], game.x, 'it starts on his own tile');
+  assert.equal(line.y[0], game.y);
+  for (let k = 0; k + 1 < line.count; k++) assert.ok(can_step(game, way, k, k + 1), 'step ' + k);
 });

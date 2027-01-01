@@ -26,7 +26,7 @@ import * as Takeover from "./takeover.mjs";
 
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
 export const FX = { msg: "", msgAt: -1e9, arr: null, id: null, read: null, mend: null, moment: null, crateIn: -1e9, wake: 0, transAt: -1e9, restAt: 0, stamp: null, hatch: null, meetId: null };
-export const UI = { screen: "home", bar: null, prev: [], home: { f: "room" }, pods: { view: null, cur: null, ci: 0, cmp: null, sort: "use", chips: [], word: null, first: 0, recent: [], focus: createFocus({}, null), get f() { return this.focus.cur; }, set f(id) { this.focus.set(id); } },
+export const UI = { screen: "home", msgWas: "", bar: null, prev: [], home: { f: "room" }, pods: { view: null, cur: null, ci: 0, cmp: null, sort: "use", chips: [], word: null, first: 0, recent: [], focus: createFocus({}, null), get f() { return this.focus.cur; }, set f(id) { this.focus.set(id); } },
   carry: null, flight: null, teach: null, answer: false, answerAt: 0, panel: null, arrival: null, inc: {},
     lib: { l1: null, pending: null, l2: {}, species: null, state: "board", open: null, cur: null, l3: {}, l3last: null }, sit: null,
     hab: { id: null, f: "resident", noted: null, namer: null, placer: null, hatchcard: null, prev: null, prevRoom: null },

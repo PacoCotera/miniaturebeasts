@@ -11,7 +11,7 @@ import { map_draw, map_reach_level, map_whole_top } from './map.mjs';
 import { mapweather_new } from './mapweather.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
-import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
+import { PHASE_MAP, PHASE_PLACE, PHASE_START } from '../data/expedition.mjs';
 import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM, MAP_SHOW, MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20, WAY_BEARING_E,
 } from '../data/map.mjs';
@@ -277,6 +277,33 @@ test('the way is the dot piece every 12 pixels with an arrow mid-stretch, and th
   assert.equal(view[(top + 83) * VIEW_W + left], CORNER + 2);
   assert.equal(view[(top + 83) * VIEW_W + left + 71], CORNER + 3);
   assert.notEqual(view[top * VIEW_W + left + 30], CORNER, 'corner marks, not a frame');
+});
+
+test('on foot in the way\'s first place the line is drawn from the pawn, not from the tile he stands on', () => {
+  const DOT = 60;
+  const pixels = loaded.mapart.pixels.slice();
+  pixels[MAPPIECE_DOT_WAY_20] = new Uint16Array(400).fill(DOT);
+  const art = { ...loaded, mapart: { ...loaded.mapart, pixels } };
+  const line = way_line_new();
+  for (let x = 0; x < 24; x++) tile_add(line, 0, x);      // found from his tile, x 0 (the left of the place); the pawn is drawn mid-place
+  for (let x = 0; x <= 12; x++) tile_add(line, 1, x);
+  const way = Int16Array.of(FLAG, FLAG + 1);
+  const drawn = (phase) => {
+    const g = game_at(2, FLAG);
+    game_set_phase(g, phase);
+    const view = new Uint8Array(VIEW_W * VIEW_H);
+    map_draw(view, art, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0], way, way_n: 2, line });
+    return view;
+  };
+  const left = REACH_X + 2 * 72;
+  const y = REACH_Y + 2 * 84 + 43;
+  assert.equal(drawn(PHASE_MAP)[y * VIEW_W + left + 1], DOT, 'not on foot: the line begins at its first tile');
+  const foot = drawn(PHASE_PLACE);
+  assert.notEqual(foot[y * VIEW_W + left + 1], DOT, 'on foot: no dot where the way was found from, far from the pawn');
+  assert.equal(foot[y * VIEW_W + left + 109], DOT, 'the dots go on past the pawn');
+  const behind = (view) => { for (let row = y - 10; row <= y + 10; row++) for (let x = left; x < left + 19; x++) if (view[row * VIEW_W + x] === DOT) return true; return false; };
+  assert.equal(behind(drawn(PHASE_MAP)), true, 'not on foot: dots stand between the first tile and the middle');
+  assert.equal(behind(foot), false, 'on foot: none between his tile and the pawn');
 });
 
 test('the cursor on the target has no frame of its own, and the way is drawn above the cursor\'s frame elsewhere', () => {
