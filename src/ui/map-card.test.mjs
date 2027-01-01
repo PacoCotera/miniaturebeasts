@@ -81,7 +81,7 @@ test('in the Hills the open ground is the heath; the Meadows keep the meadow', (
   const game = game_new_on(5);
   game_set_entered(game, FLAG);
   game.world = { realm: { seed: SET_SEEDS[0], land: loaded.realm.land }, slot: LAND_BESIDE[0] - LAND_BAKED };
-  assert.deepEqual(card(game, FLAG), ['Heath · seen today']);
+  assert.deepEqual(card(game, FLAG), ['Heath · the Hills · seen today']);
   assert.equal(land_word(game, LAND_OPEN), 'heath');
   assert.equal(land_word(game, 1), 'pond edge', 'only open ground is renamed');
   game.world.slot = LAND_MEADOWS;
