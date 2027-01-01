@@ -111,8 +111,9 @@ test('the start map\'s middle: the place and the storm, the storm alone, the pla
   assert.deepEqual(lines_middle(st, 'meadow'), ['meadow']);
 });
 
-test('the first time he stands in a land, the line says he walks into it', () => {
+test('the first time he stands in a land, the line says he walks into it and that it is new; every later crossing, only that', () => {
   const st = status_new();
+  st.msg_b = 1;
   st.msg_a = LANDK_MEADOWS;
   assert.equal(lines_map_land_named(st), 'You walk into the Meadows. It is all new ground here.');
   st.msg_a = LANDK_CLIFFS;
@@ -121,6 +122,12 @@ test('the first time he stands in a land, the line says he walks into it', () =>
   assert.equal(lines_map_land_named(st), 'You walk into the Hills. It is all new ground here.');
   st.msg_a = LANDK_TALLWOOD;
   assert.equal(lines_map_land_named(st), 'You walk into the Tallwood. It is all new ground here.');
+  st.msg_b = 0;
+  assert.equal(lines_map_land_named(st), 'You walk into the Tallwood.');
+  st.msg_a = LANDK_HILLS;
+  assert.equal(lines_map_land_named(st), 'You walk into the Hills.');
+  st.msg_a = LANDK_MEADOWS;
+  assert.equal(lines_map_land_named(st), 'You walk into the Meadows.');
 });
 
 test('the start map foot says a start has no warm stone today, after the first expedition, beside the storm words', () => {

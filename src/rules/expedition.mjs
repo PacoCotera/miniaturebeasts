@@ -6,7 +6,7 @@ import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_NO_WAY_BACK, MSG_DOCK_TEACH, MSG_TEACH_GO,
   MSG_TEACH_END, MSG_DOCKED,
-  MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
+  MSG_SET_OUT_DAWN,
 } from '../data/codes.mjs';
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
@@ -42,7 +42,7 @@ import { first_walk } from './first-walk.mjs';
 import { dug_set_out, dug_sync } from '../state/dug.mjs';
 import { strike_set_out, strike_tick_map, strike_roll, strike_cross } from './strike.mjs';
 import { stones_set_out, stones_cross_in, stones_start_signs } from './stones.mjs';
-import { beyond_fill } from './beyond.mjs';
+import { beyond_fill, beyond_land_named } from './beyond.mjs';
 import { beyond_words_fill } from './beyond-words.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
@@ -351,11 +351,11 @@ function cross_step(game, world, ask, from_land) {
   game_emit(game, EV_CROSSED, ask.from, game.cell);
 }
 
-// The land has been changed (main-change.mjs): `game` stands in the land beyond, in the cell across, its fields as the
-// save keeps them. The step is finished as any crossing, the cost in the light of the place he comes to. A land new to the
-// expedition (`fresh` 1) has its reach named from where he came in; one that joined the list of open lands (`opened` 1) is
-// named; the land was away for `missed` world turns (`made` is what land_change in main-change.mjs returned). `ask` is game.cross as the
-// rules made it, copied before the change.
+// The land has been changed (main-change.mjs): `game` stands in the land beyond, in the cell across, its fields as the save keeps them. The
+// step is finished as any crossing, the cost in the light of the place he comes to. A land new to the expedition (`fresh` 1) has its
+// reach named from where he came in; the land crossed into is named, and one that joined the list of open lands (`opened` 1) as new
+// ground; the land was away for `missed` world turns (`made` is what land_change in main-change.mjs returned). `ask` is game.cross as
+// the rules made it, copied before the change. The land's line never covers one the arrival said (the pods lost here).
 export function expedition_cross_finish(game, world, ask, made) {
   const { fresh, opened, missed } = made;
   game_cross_clear(game);
@@ -371,8 +371,7 @@ export function expedition_cross_finish(game, world, ask, made) {
   strike_cross(game);   // a strike that waited for him is made none
   if (ask.tile < 0) map_cross_finish(game, world, ask);
   else cross_step(game, world, ask, 1);
-  // the land is named the first time he stands in it
-  if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), 0);
+  beyond_land_named(game, world, opened);
 }
 
 // The start map's marks of the set-out from the cursor's place, and whether its foot says no warm stone comes there: one answer for both.
@@ -380,7 +379,7 @@ function start_fill(out, game, world) {
   const turn = game.trip.turn + (night_passes(game) ? 1 : 0);   // the world turn the set-out is made in
   if (game.phase === PHASE_START) stones_start_signs(game, world, game.cursor, turn, out.start_signs);
   out.start_cold = cold_start(game, out.start_signs, game.cursor);
-  beyond_fill(out, game, world.realm);
+  beyond_fill(out, game, world.realm, world.slot);
   beyond_words_fill(out, game, world);
 }
 
