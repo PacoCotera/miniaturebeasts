@@ -52,9 +52,10 @@ function level_part(level_before, level_after, dir) {
   return part_way(WAIT_STORM_CREEPS, dir);
 }
 
-// The storm's part: gone, or said in a place only when the level was or is above 0.
-function storm_part() {
-  if (before[S_BAND] !== 0 && after[S_BAND] === 0) return WAIT_STORM_PASSED;
+// The storm's part: gone, or said in a place only when the level was or is above 0. "Has passed" is said only of a band that was over his
+// column this trip: the level reads 1 behind a band too, so it cannot tell a storm that crossed him from one that never came near.
+function storm_part(trip) {
+  if (before[S_BAND] !== 0 && after[S_BAND] === 0) return trip !== 0 ? WAIT_STORM_PASSED : 0;
   if (after[S_BAND] === 0 || (before[S_LEVEL] === 0 && after[S_LEVEL] === 0)) return 0;
   return level_part(before[S_LEVEL], after[S_LEVEL], after[S_DIR]);
 }
@@ -76,7 +77,7 @@ function wait_words_add(part) {
 export function wait_words_diff(game) {
   snap_fill(game, after);
   parts_n = 0;
-  wait_words_add(storm_part());
+  wait_words_add(storm_part(game.weather.trip));
   wait_words_add(fog_part());
   return parts_n;
 }
