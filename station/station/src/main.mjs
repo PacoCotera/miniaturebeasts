@@ -31,7 +31,7 @@ import { ensureMasters } from "./masters.mjs";
 import { SEALED_PICTURES } from "./views/crate-props.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
 import { namerOf } from "./views/namer-props.mjs";
-import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, namerOpen, namerText, namerSet, typedChar, keepBehindConfirm, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
+import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, namerOpen, namerText, namerSelected, namerSet, typedChar, keepBehindConfirm, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
 const vis = $("screen");   // the page's screen: the face copies what it redrew onto it (face.display)
@@ -156,7 +156,7 @@ nameField = mountKeyField({
   parent: EMBED ? document.body : stWindow, embed: EMBED, rect: () => namerSpec.regions.field.rect,
   id: "nameField", label: "A name", autocapitalize: "words", focus: false,
   wanted: () => window.matchMedia("(pointer: coarse)").matches && namerOpen(),
-  get: namerText, set: namerSet, act, release,
+  get: namerText, set: namerSet, act, release, selecting: namerSelected,
 });
 if (EMBED) delete KEYMAP.KeyD;   // on the play page no device key docks: the shell owns Shift+D
 window.addEventListener("keydown", (e) => {

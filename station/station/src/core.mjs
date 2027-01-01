@@ -374,6 +374,8 @@ export const namerOpen = () => !!(G.ready && CORE.face && CORE.host && !UI.idle 
 export function namerVerb(event) { return namerOpen() && typedChar(event.key) ? "type:" + event.key : null; }
 // The name field's text on touch (main.mjs nameField): what the phone's keyboard left in the page's input, whole.
 export const namerText = () => (namerOpen() ? namerOf(CORE.host).text : "");
+// The name as the face shows it selected, not one a Suggest put there: a tap takes it all, so the first letter typed replaces it (as a key does)
+export const namerSelected = () => { const n = namerOpen() && namerOf(CORE.host); return !!n && n.fs === "selected" && n.sugg < 0; };
 export const namerSet = (text) => { if (namerOpen()) namerRun((host, open) => namerTypeText(host, open, text)); };
 export const namerKey = (verb) => namerRun((host, open) => namerIntent(host, open.f, verb));
 function namerRun(run) {

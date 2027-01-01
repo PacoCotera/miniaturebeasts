@@ -18,8 +18,13 @@ function made(parent, { id, label, autocapitalize }) {
   return input;
 }
 
-function wired(input, { set, act, release }) {
+// `composing`: the phone's keyboard is mid-word (the text in the input is the word being composed); `selecting`: whether the tap that
+// focuses the input takes the whole text as selected, so the first letter typed replaces it
+function wired(input, { set, act, release, selecting }, composing) {
   input.addEventListener("input", () => set(input.value));
+  input.addEventListener("compositionstart", () => { composing.on = true; });
+  input.addEventListener("compositionend", () => { composing.on = false; });
+  input.addEventListener("click", () => { if (selecting()) input.select(); });
   input.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const call = { Enter: "confirm", Escape: "back" }[event.key];
@@ -51,12 +56,12 @@ function focused(input, tries) {
 // `focus`: the field takes the focus when it comes up (the key field); not the name field, so the phone's keyboard
 // does not cover the namer until a finger taps the name
 export function mountKeyField({
-  parent, embed, rect, wanted, get, set, act, release,
+  parent, embed, rect, wanted, get, set, act, release, selecting = () => false,
   id = "keyField", label = "Your recovery key", autocapitalize = "characters", focus = true,
 }) {
   const input = made(parent, { id, label, autocapitalize });
-  wired(input, { set, act, release });
-  const now = { shown: false, tries: 0 };
+  const now = { shown: false, tries: 0 }, composing = { on: false };
+  wired(input, { set, act, release, selecting }, composing);
   // it comes up or goes away
   const toggled = (up) => {
     now.shown = up;
@@ -73,7 +78,7 @@ export function mountKeyField({
       if (!up) return;
       now.tries = focused(input, now.tries);
       Object.assign(input.style, laid(screen, embed, rect()));
-      if (input.value !== get()) input.value = get();
+      if (!composing.on && input.value !== get()) input.value = get();   // never mid-word: the keyboard would put the word back
     },
   };
 }
