@@ -59,6 +59,11 @@ function refusal(game, action) {
   return -1;
 }
 
+// 1 once the Probe's upgrade is fitted (msg_a of MSG_RANGE: its words then name nothing further), else 0.
+export function dock_fitted(game) {
+  return game.dock.tier >= TIER_MAX ? 1 : 0;
+}
+
 // A field press while docked is refused: nothing is spent and nothing is written but the line (the reference's refuseFrozen). Returns 1
 // when it was refused; the caller then goes no further.
 export function dock_refuses(game, action) {

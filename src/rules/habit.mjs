@@ -457,9 +457,9 @@ export function sun_due(game, level, i, rt, world) {
 }
 
 // A Wickle's gaze (data/habit.mjs HAB_GAZE): a tell, then four beats, once a day at dusk at the edge of her grass, in clear air. Its
-// bit of her day's record (night.sleep) is set when it begins. THE BOND (hers alone): he stays within GAZE_NEAR tiles in clear sight,
-// does not step from the tell to the last beat, and she is not stirred; then she is one of the day's bonded and closes into her pod
-// that night (rules/night.mjs). A step, a lost sight, a stir or a far stand marks her record (GAZE_BROKEN_BIT): no bond, the gaze plays on.
+// bit of her day's record (night.sleep) is set when it begins. THE BOND (hers alone): from her first beat to her last he stays within
+// GAZE_NEAR tiles in clear sight, steps not after the press of her first beat (his steps before are free: the tell says "walk nearer"),
+// and she is not stirred; then she closes into her pod that night (rules/night.mjs). Else GAZE_BROKEN_BIT: no bond, the gaze plays on.
 
 // Is her gaze due: her gaze is still to come (night.mjs gaze_to_come), she is idle and at her edge, and no other scene of the place plays.
 function gaze_due(game, i, rt) {
@@ -468,11 +468,12 @@ function gaze_due(game, i, rt) {
   return gaze_to_come(game, i) === 1 && habit_at_spot(game, i, rt) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
 
-// The watch of this action: marks her record when he stepped, is more than GAZE_NEAR tiles off or out of her sight, or she is stirred.
-function gaze_watch(game, i, world) {
+const gaze_steady = (near, beat, moved) => beat < 0 || (near && (beat === 0 || moved === 0));   // the tell is free; so is a step at beat 0
+// The watch of this action (`beat` is the one it plays, below 0: her tell): marks her record as THE BOND above says.
+function gaze_watch(game, i, world, beat) {
   const place = game_here(game);
   const near = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= GAZE_NEAR && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1;
-  if (world.moved === 0 && near && habit_ease(game, i) === 0) return;
+  if (gaze_steady(near, beat, world.moved) && habit_ease(game, i) === 0) return;
   night_sleep_set(game.night, place.cr_id[i], night_sleep_of(game.night, place.cr_id[i]) | GAZE_BROKEN_BIT);
 }
 
@@ -485,11 +486,12 @@ export function gaze_tick(game, level, i, rt, world) {
     if (gaze_due(game, i, rt) === 0) return 0;
     night_sleep_set(game.night, id, night_sleep_of(game.night, id) | GAZE_DAY_BIT);
     habit_start(game, level, i, HAB_GAZE);
-    gaze_watch(game, i, world);
+    gaze_watch(game, i, world, -1);
     return 1;
   }
-  const seen = () => place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS;   // her fourth beat is played: her last line is shown
-  if (seen() === false) gaze_watch(game, i, world);   // once he has seen it all, a press may be anything
+  const next_beat = () => place.cr_hab_n[i] + 1 - place.cr_hab_tell[i];   // the beat this action would play, from 0 (below 0: the tell)
+  const seen = () => next_beat() >= BEATS;   // her fourth beat is played: her last line is shown
+  if (seen() === false) gaze_watch(game, i, world, next_beat());   // once he has seen it all, a press may be anything
   const has = habit_play(game, level, i);
   const shown = has === 1 && seen();   // her pod is his on the press that shows her last line
   if (shown && (night_sleep_of(game.night, id) & GAZE_BROKEN_BIT) === 0) night_fed_add(game.night, id);
