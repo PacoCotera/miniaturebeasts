@@ -41,9 +41,7 @@ import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from '.
 
 import { PHASE_SEALED } from '../data/end.mjs';
 import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // a sealed crate's label
-import { loika_name_of } from '../data/loika-names.mjs';
-import { WORD_SPECIES } from '../data/species-words.mjs';
-import { a_kind } from './wait-lines.mjs';
+import { pod_who } from './night-lines.mjs';
 import { WORD_ASLEEP_IN_POD } from '../data/night-words.mjs';
 
 const BIG = 3;   // the headlines and counts are the reference's type at 3x
@@ -332,8 +330,7 @@ function pod_land_word(game, ground, atlas) {
 
 // Who the pod at cradle `at` is: the name the pod carries (the land in play's table names only its own mibi), else her kind ("an Azkon").
 export function case_pod_who(hold, at) {
-  const no = hold.pod_name[at];
-  return no > 0 ? loika_name_of(no) : a_kind(WORD_SPECIES[hold.pod_sp[at]]);
+  return pod_who(hold.pod_name[at], hold.pod_sp[at]);
 }
 
 // A pod in its cradle (a sleeper's pod is hers, by her name), else a free cradle.
