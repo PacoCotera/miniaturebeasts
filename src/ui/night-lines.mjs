@@ -11,7 +11,19 @@ import { NO_LOIKA } from '../data/night.mjs';
 import { HOLD_PODS } from '../data/hold.mjs';
 import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { MID } from './text.mjs';
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name, loika_name_of } from '../data/loika-names.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
+import { a_kind } from './wait-lines.mjs';
+
+// Who a pod is: the name she carries (`no`, 0 for none), else her kind (`sp`): "an Azkon".
+export function pod_who(no, sp) {
+  return no > 0 ? loika_name_of(no) : a_kind(WORD_SPECIES[sp]);
+}
+
+// The pod a line speaks of (pod_who_code in the message's b): not looked up in the land in play, a pod may come from another.
+function msg_who(st) {
+  return pod_who(st.msg_b & 0xffff, st.msg_b >>> 16);
+}
 
 // The fruit teaching line: the long form while it is at most TEACH_LONG_MAX letters, else the short one.
 export function night_teach_fruit(st) {
@@ -75,20 +87,20 @@ export function night_pod_shut(st) {
 }
 
 export function night_take_ask(st) {
-  return WORD_TAKE_ASK[0] + loika_name(st.names, st.msg_a) + WORD_TAKE_ASK[1] + MID + WORD_TAKE_LEAVE;
+  return WORD_TAKE_ASK[0] + msg_who(st) + WORD_TAKE_ASK[1] + MID + WORD_TAKE_LEAVE;
 }
 
 export function night_took_her(st) {
-  return loika_name(st.names, st.msg_a) + WORD_TOOK_HER[0];
+  return msg_who(st) + WORD_TOOK_HER[0];
 }
 
 // A pod in front and no free cradle (so every cradle is taken): hers names her (msg_a), a plain one (NO_LOIKA) stays where it is.
 export function night_case_full(st) {
   const full = WORD_CASE_FULL[0] + HOLD_PODS + WORD_CASE_FULL[1] + HOLD_PODS + WORD_CASE_FULL[2];
-  return full + MID + (st.msg_a === NO_LOIKA ? WORD_CASE_FULL_PLAIN : loika_name(st.names, st.msg_a) + WORD_CASE_FULL_HER);
+  return full + MID + (st.msg_a === NO_LOIKA ? WORD_CASE_FULL_PLAIN : msg_who(st) + WORD_CASE_FULL_HER);
 }
 
 // A pod of the Case put down in front.
 export function night_put_down(st) {
-  return st.msg_a === NO_LOIKA ? WORD_PUT_DONE_PLAIN : loika_name(st.names, st.msg_a) + WORD_PUT_DONE[0];
+  return st.msg_a === NO_LOIKA ? WORD_PUT_DONE_PLAIN : msg_who(st) + WORD_PUT_DONE[0];
 }
