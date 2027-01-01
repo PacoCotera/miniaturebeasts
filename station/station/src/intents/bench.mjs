@@ -6,7 +6,6 @@ import { open as openMap } from "./map.mjs";
 import { startCrate, toReceipt } from "../crate.mjs";
 import { holdCounters } from "./crate.mjs";
 
-const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
 const play = (h, name, over = {}) => { const e = h.specs.bench.events[name]; h.play({ kind: e.kind, target: e.target, ms: e.ms, hold: h.motion() ? e.hold : 0, ...over }); };
 
 // The ring moved to a target of the bench (the face says `plates`, `switch` or `slot`): the bench keeps it.
@@ -14,7 +13,7 @@ export function focus(h, target) { h.ui.bench.f = target; }
 
 // `target`: plates | switch | door | lasttrip | slot.
 export function intent(h, target, verb) {
-  const b = h.ui.bench, Sg = h.specs.bench.strings;
+  const b = h.ui.bench;
   if (verb === "back") { h.ui.home.f = "companion"; h.goto("home"); return; }
   if (verb !== "confirm") return;
   b.f = target;
@@ -24,7 +23,7 @@ export function intent(h, target, verb) {
     if (!docked || !h.st.probe || pr.shield >= pr.smax) return;   // every plate whole (or away): nothing to mend
     const r = S.mendPlate(h.st, h.settings);
     if (r.ok) { play(h, "mend", { from: before, to: before + 1 }); h.save(); }
-    else h.say(fill(Sg.short, { icons: S.shortIcons(h.st, S.price(S.PRICE.mend, h.settings), 0, 0) }));   // short: the message plate, nothing spent
+    else h.say(S.shortText(h.st, S.price(S.PRICE.mend, h.settings), 0, 0));   // short: the message plate, nothing spent
   } else if (target === "switch") {
     const was = !!h.st.mendFull; S.setMendFull(h.st, !was);
     play(h, "switch", { from: was ? 1 : 0, to: was ? 0 : 1 }); h.save();

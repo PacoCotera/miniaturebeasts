@@ -313,16 +313,14 @@ function growAct(host, pod, armed) {
   if (pod.cassette) {
     if (S.capsuleFree(host.st, state.chosenCap) < 0) { host.say(Sg.noCapsule); return; }
     if (!S.canPay(host.st, 0, 0, price)) {
-      host.say(fill(strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, price) }));
+      host.say(S.shortText(host.st, 0, 0, price));
       return;
     }
     if (!armed) { state.armGrow = true; return; }
   }
   const result = growPod(host.st, pod, host.settings, host.now(), state.chosenCap);
   if (!result.ok) {
-    host.say(result.why === "short" ? fill(
-      strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, price) }
-    ) : Sg.noCapsule);
+    host.say(result.why === "short" ? S.shortText(host.st, 0, 0, price) : Sg.noCapsule);
     return;
   }
   host.save(); state.view = "nursery"; state.askGo = false; state.chosenCap = null; state.first = 0;

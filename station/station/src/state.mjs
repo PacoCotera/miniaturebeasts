@@ -99,6 +99,7 @@ export const aAn =(w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
 // The article alone ("an" before a vowel); up: capital.
 export const art = (word, capital) => (capital ? cap(aAn(word).split(" ")[0]) : aAn(word).split(" ")[0]);
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const lowerFirst = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);   // a refusal after "Pair them · " reads on from the dot
 
 // --- the record ------------------------------------------------------------------------------------
 export const START = { e: 4, d: 6, s: 6 };   // fresh-save-amounts-1 (greybox, the owner's to tune): the first pairing and growing; a brand-new save only
@@ -637,9 +638,13 @@ export const price = (base, settings = DEFAULT_SETTINGS) => (settings.economy ==
 export const canPay = (st, e, d, s) => st.e >= (e || 0) && st.d >= (d || 0) && st.s >= (s || 0);
 // The materials a price is short of, as icons in the order of shortText, space-separated (the form of needKey's icons): "⚡ ◆", "◆"; "" when none is short.
 export const shortIcons = (st, e, d, s) => [e > st.e ? "⚡" : "", d > st.d ? "◆" : "", s > st.s ? "❀" : ""].filter(Boolean).join(" ");
+// What a refused spend says: the price and what she holds of it, "Needs ⚡8 · you have 0" (the Move to list's addShort form).
+// With more than one material short each figure carries its icon: "Needs ⚡5 ◆2 · you have ⚡1 ◆0".
+// Short of Energy alone, which a walk brings, it ends " · go out".
 export function shortText(st, e, d, s) {
-  const p = []; if (e > st.e) p.push("⚡ " + (e - st.e)); if (d > st.d) p.push("◆ " + (d - st.d)); if (s > st.s) p.push("❀ " + (s - st.s));   // the icon before its figure
-  return "needs " + p.join(" ") + " more";
+  const p = [["⚡", e, st.e], ["◆", d, st.d], ["❀", s, st.s]].filter(([, need, have]) => (need || 0) > have), many = p.length > 1;
+  const asked = p.map(([icon, need]) => icon + need), held = p.map(([icon, , have]) => (many ? icon : "") + have);
+  return "Needs " + asked.join(" ") + " · you have " + held.join(" ") + (p.length === 1 && p[0][0] === "⚡" ? " · go out" : "");
 }
 // The two forms of a log line or a button: what is gained and what is spent. One place, so the answer on the wording is a one-line change (forms PLACEHOLDER until the UI designer and copywriter answer).
 export const gainText = (s) => "❀ +" + s;
@@ -1603,7 +1608,7 @@ export function pairPod(st, sv, first, second, settings = DEFAULT_SETTINGS, now 
   const block = pairBlock(st, sv, first, second, settings); if (block) return { ok: false, msg: "Pair them · " + block };
   const resting = restingLine(st, first, second); if (resting) return { ok: false, msg: resting };
   const count = pods === 2 ? 2 : 1, cost = crossCost(settings, count);
-  if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + shortText(st, cost.e, cost.d, cost.s) };
+  if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + lowerFirst(shortText(st, cost.e, cost.d, cost.s)) };
   const drawn = drawPods(st, first, second, count, rng);
   if (!drawn) return { ok: false, msg: "This pairing would not build · nothing spent" };
   st.e -= cost.e; st.s -= cost.s;

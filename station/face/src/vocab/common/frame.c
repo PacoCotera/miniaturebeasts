@@ -321,12 +321,18 @@ void word_bottomLine(void) {
       for (int q = kn - 1; q >= 0 && right - total < grow; q--) if (use[q]) { use[q] = 0; total = cue_span(use, w, kn, gap, &cn); }
     }
   }
-  /* a notice wider than its zone (bug #12: "Five Loika chapters read while you were out" ran into the step's words) takes the subject's room: the context is not drawn while the notice reaches it, as with the cues */
+  /* the one rule of the foot: a right line (the notice) within regions.need.clear px of the middle line's own width takes its
+     room, and the middle line is not drawn on that screen, as with the cues. kn is -1 when the props carry no keys, so the
+     test is kn <= 0: with == 0 this rule never ran. */
   char need_s[V_STR]; need_s[0] = 0;
-  if (kn == 0 && !hide_mid && spec_str(P, "frame.line.need", need_s, sizeof need_s) > 0 && spec_str(P, "frame.line.subject", s, sizeof s) > 0) {
+  if (kn <= 0 && !hide_mid && spec_str(P, "frame.line.need", need_s, sizeof need_s) > 0 && spec_str(P, "frame.line.subject", s, sizeof s) > 0) {
     int sr0[4]; v_srect(F, "regions.subject.rect", sr0); char nrole[24]; snprintf(nrole, sizeof nrole, "%s", v_sstr(F, "regions.subject.role"));
+    char kp0[V_STR], kk0[24], kq0[V_STR];
+    /* a line with a key's cap is taken at its whole zone */
+    int mw = v_keytok(s, kp0, sizeof kp0, kk0, sizeof kk0, kq0, sizeof kq0) ? sr0[2] : v_role_width(s, nrole);
+    if (mw > sr0[2]) mw = sr0[2];   /* the middle line is clipped to its zone */
     int nright = v_si(F, "regions.need.right", 0) - back_extra, nleft = nright - v_role_width(need_s, nrole);
-    if (nleft < sr0[0] + sr0[2] + v_si(F, "regions.cues.gap", 12)) hide_mid = 1;
+    if (nleft < v_si(F, "regions.subject.centre", 0) + (mw + 1) / 2 + v_si(F, "regions.need.clear", 8)) hide_mid = 1;
   }
   /* the context, centred on 512, clipped with an ellipsis to its zone; not drawn while the cues have grown into it */
   int sub_w = 0;   /* the middle line's own width, for the two thin dividers */

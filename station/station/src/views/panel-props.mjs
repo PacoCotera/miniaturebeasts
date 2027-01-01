@@ -50,7 +50,7 @@ export function fitCards(m, spec, frame, requests) {
   const e = S.price(S.PRICE.tier2E, settings), d = S.price(S.PRICE.tier2D, settings), short = S.canPay(st, e, d, 0) ? "" : S.shortIcons(st, e, d, 0);
   const part = (id) => slotOf(req, "the Probe's upgrade part (bench.json regions.slot.part)")(id, PART);
   return [
-    { id: "fit", act: "fit", room: null, picture: part("bench-part-t2-fitted-128"), pictureSize: PART, mark: "", name: Sg.cards.fit.name, cost: S.priceText(e, d, 0), gain: false, short, line: Sg.cards.fit.line, loss: false, dim: !S.tier2Ready(st, settings) },
+    { id: "fit", act: "fit", room: null, picture: part("bench-part-t2-fitted-128"), pictureSize: PART, mark: "", name: Sg.cards.fit.name, cost: S.priceText(e, d, 0), gain: false, short, need: short && S.shortText(st, e, d, 0), line: Sg.cards.fit.line, loss: false, dim: !S.tier2Ready(st, settings) },
     { id: "later", act: "notNow", room: null, picture: part("bench-part-t2-dim-128"), pictureSize: PART, mark: "", name: Sg.cards.later.name, cost: "", gain: false, short: "", line: "", loss: false, dim: false },
   ];
 }
@@ -68,7 +68,7 @@ export function addRoomCards(m, spec, frame, requests) {
     pv = ti >= 0 ? roomData(ti).preview : null; // { from: the room's Idle painting, rect: the cut }
   const short = S.canPay(st, p, 0, 0) ? "" : S.shortIcons(st, p, 0, 0);
   return [
-    { id: "add", act: "addRoom", room: null, picture: pv ? previewOf(req, pv, m.light ?? "day", roomName(ti)) : "", pictureSize: ROOM_PREVIEW, bare: true, mark: "", name: Sg.cards.add.name, cost: p === 0 ? Sg.cards.add.free : S.priceText(p, 0, 0), gain: false, short, line: p === 0 ? Sg.cards.add.free : "", loss: false, dim: !!short },
+    { id: "add", act: "addRoom", room: null, picture: pv ? previewOf(req, pv, m.light ?? "day", roomName(ti)) : "", pictureSize: ROOM_PREVIEW, bare: true, mark: "", name: Sg.cards.add.name, cost: p === 0 ? Sg.cards.add.free : S.priceText(p, 0, 0), gain: false, short, need: short && S.shortText(st, p, 0, 0), line: p === 0 ? Sg.cards.add.free : "", loss: false, dim: !!short },
     { id: "keep", act: "keep", room: null, picture: "", pictureSize: ROOM_PREVIEW, mark: "", name: Sg.cards.keep.name, cost: "", gain: false, short: "", line: Sg.cards.keep.line, loss: false, dim: false },
   ];
 }
@@ -88,7 +88,7 @@ export function growNowCards(m, spec) {
   const { st, settings } = m, Sg = spec.strings.growNow, now = m.now ?? Date.now();
   const c = S.instantGrowCost(st, settings, now), short = S.canPay(st, c.e, c.d, c.s) ? "" : S.shortIcons(st, c.e, c.d, c.s);
   return [
-    { id: "grow", act: "growNow", room: null, mark: "", name: Sg.cards.grow.name, cost: S.priceText(c.e, c.d, c.s), gain: false, short, line: Sg.cards.grow.line, loss: false, dim: !!short },
+    { id: "grow", act: "growNow", room: null, mark: "", name: Sg.cards.grow.name, cost: S.priceText(c.e, c.d, c.s), gain: false, short, need: short && S.shortText(st, c.e, c.d, c.s), line: Sg.cards.grow.line, loss: false, dim: !!short },
     { id: "wait", act: "wait", room: null, mark: "", name: Sg.cards.wait.name, cost: "", gain: false, short: "", line: waitLine(Sg.cards.wait, S.budMinutesLeft(st, settings, now)), loss: false, dim: false },
   ];
 }
@@ -112,7 +112,7 @@ export function hatchNowBuild(m, spec, frame, pods) {
     left: { room, interior: L["interior-day"], shell: L.shell, door, bar: L["bar-lit"], layerSize: sz, opened, openedSize: area.size, openedAnchor: area.anchor, juvenile: juv.picture, juvenileSize: juv.size, juvenileAnchor: juv.anchor },
     right: { room, interior: L["interior-day"], shell: L.shell, glass: L["glass-closed"], bar: L["bar-lit"], layerSize: sz, pod: sealed, podSize: sealedArea.size, podAnchor: sealedArea.anchor } };
   const ui = m.ui.panel, cur = ui.focus === "card.wait" || ui.focus === "card.grow" ? ui.focus : initialFocus(cards), card = cur === "card.wait" ? cards[1] : cards[0];
-  const line = { ok: card.name, subject: "", need: card.dim ? fill(pods.strings.needMore, { icons: card.short }) : "", back: spec.strings.back ?? "Back" };
+  const line = { ok: card.name, subject: "", need: card.dim ? card.need : "", back: spec.strings.back ?? "Back" };
   return { overlay: { id: "panel", state: "open", form: "hatchnow", regions, focus: { cur, targets: [{ id: "card.grow", enabled: true }, { id: "card.wait", enabled: true }] } }, line, requests, cards };
 }
 // The release's one-time notice (panel.json strings.reset; words OWED to the copywriter): one card with no picture, the one way on is its button.
@@ -146,12 +146,12 @@ export function panelBuild(m, spec, frame, pods) {
   const cur = cards.some((c) => "card." + c.id === ui.focus) ? ui.focus : initialFocus(cards), card = cards.find((c) => "card." + c.id === cur);
   const art = artOf(frame, cards.length, requests, cards.some((c) => c.outcome === "wild")),
     regions = { title: titleOf(m, spec), art: { housing: art.housing, veil: art.veil, shadow: art.shadow, chip: art.chip },
-    cards: cards.map(({ act, room, art: _own, bare, ...c }) => ({ ...c, line: capLine(c.line),
+    cards: cards.map(({ act, room, art: _own, bare, need: _need, ...c }) => ({ ...c, line: capLine(c.line),
     art: c.outcome === "wild" ? { ...art.card, glow: "", scene: art.scene } : bare ? { ...art.card, stage: "", glow: "",
     light: "" } : art.card })) };
   // the Return card is a held ✓: the line says so // "" (not null): no notice under an open panel (host.mjs fills a null need)
   const line = { ok: card.act === "return" && !card.dim ? Sg.holdReturn : card.name, ...(card.cost ? { price: card.cost } : {}),
-    subject: "", back: Sg.back, need: card.short ? fill(pods.strings.needMore, { icons: card.short }) : "" };
+    subject: "", back: Sg.back, need: card.short ? card.need : "" };
   if (card.dim) { line.dim = true; line.short = card.short; }
   return { overlay: { id: "panel", state: "open", regions, focus: { cur, targets: cards.map((c) => ({ id: "card." + c.id, enabled: true })) } }, line, requests, cards };
 }
