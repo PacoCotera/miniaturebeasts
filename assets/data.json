@@ -132,7 +132,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "f3edcf93506765bcfe199f8111f0b23511d25c1255e9633bc79df82fede563d8",
+   "sha256": "3dcbc4cb07c31e41e986389eee9a71e20f00ef5b6c08b653904c59fd43063068",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -190,7 +190,7 @@
   {
    "name": "words/map-words",
    "file": "src/data/map-words.mjs",
-   "sha256": "38213a3e06a6cdaedc640e0804d2ca6ca4e3e4cc77a891ffb547a3c540477702",
+   "sha256": "8c933bbd5384002573651c3388a3f54f8e0a72d9f03b86c8e2e5492c3d454ad1",
    "origin": "ours",
    "given_by": "the editor's, internal repo bus 0958ef6e0e, 2026-12-02 (the header); the reach view's words are the reference's MAP_TEXT",
    "made": "typed",

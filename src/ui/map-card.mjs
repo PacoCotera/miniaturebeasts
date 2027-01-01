@@ -315,7 +315,7 @@ function place_lines(loaded, game, cell, put, skip) {
   put(kinds_line(game, cell));
   if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
-  if (game.cell !== game.start_cell) put(WORD_WAY_BACK, undefined, PUT_LAST);
+  if (game.cell !== game.start_cell && game.target !== game.start_cell) put(WORD_WAY_BACK, undefined, PUT_LAST);
 }
 
 // The map's pieces that stand before each line of the last card made: for each line an array of MAPPIECE_* codes, [] for none.
