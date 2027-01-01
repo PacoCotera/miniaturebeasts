@@ -43,7 +43,7 @@ import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
 import { once_met } from '../data/once-met.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_has } from '../state/once.mjs';
-import { WORD_RANGE } from '../data/words.mjs';
+import { WORD_RANGE, WORD_RANGE_FITTED } from '../data/words.mjs';
 import { weather_band_preview } from './weather.mjs';
 import { BAND_W, BAND_SPEED, GAP_IN, GAP_BEHIND, GAP_NONE } from '../data/weather.mjs';
 
@@ -308,6 +308,8 @@ test('a step on the reach view past the Probe\'s range is refused with the range
   assert.equal(g.spent, 0);
   assert.equal(realm_in_range(g, 8), 0);
   assert.equal(lines_message({ ...status_new(), msg_kind: g.msg_kind }, 'meadow'), WORD_RANGE);   // review 1, item 1: the box said "A Loika is there"
+  const fitted = { ...status_new(), msg_kind: MSG_RANGE, msg_a: 1 };   // the upgrade is fitted: the edge names nothing further
+  assert.equal(lines_message(fitted, 'meadow'), WORD_RANGE_FITTED);
 });
 
 test('a step off the place\'s edge crosses into the next place on the same row for the map step\'s light, and back', () => {

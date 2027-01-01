@@ -1,7 +1,7 @@
 // One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page,
 // the menu, Riding, the Log, the Case from End expedition, the Case, the field). main.mjs does what comes before (the wait, a card, a held
 // place) and after (effects, the card of the clock, the save and the redraw).
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_WAIT, ACT_REST } from './data/codes.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_WAIT, ACT_REST, MSG_POD_OPENED } from './data/codes.mjs';
 import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
 } from './data/end.mjs';
@@ -69,10 +69,10 @@ function menu_up(game, sealed) {
 function menu_waited(game, held, action) {
   const [tells, beats, stops, naps, days] = [game.tells_made, game.beats_made, game.stops_made, game.naps_made, game.days];
   expedition_press(game, held, action);
-  // a tell, a beat or a nap pod in his sight, or the night passing, ends the wait: the field, with its line as the field shows it
-  // (the box that says the night passed is not under the menu, and the press that shuts the menu does not clear it)
+  // a tell, a beat or a nap pod in his sight, the night passing or her pod opening at morning ends the wait: the field, with its line
+  // as the field shows it (the box that says so is not under the menu, and the press that shuts the menu does not clear it)
   const seen = game.tells_made !== tells || game.beats_made !== beats || game.stops_made !== stops || game.naps_made !== naps;
-  if (seen || game.days !== days) {
+  if (seen || game.days !== days || game.msg_kind === MSG_POD_OPENED) {
     menu_close();
     return;
   }

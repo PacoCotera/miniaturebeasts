@@ -49,7 +49,7 @@ import { sight_call_reach, day_part } from '../state/night.mjs';
 import { moment_clear } from '../state/moment.mjs';
 import { game_cr_storms_clear } from '../state/creature-turn.mjs';
 import { press_action, press_put_down, press_rest_slice } from './press.mjs';
-import { dock_refuses, dock_expedition_out } from './dock.mjs';
+import { dock_refuses, dock_expedition_out, dock_fitted } from './dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, status_clock, goal_fill, status_hold_fruit } from './status.mjs';
@@ -315,7 +315,7 @@ function cross_edge(game, world, dir) {
   cross_verdict(game, world, dir);
   if (verdict.why !== 0) {
     if (verdict.why !== MSG_RANGE && verdict.to >= 0 && verdict.far === null) map_reveal_square(game, verdict.to, 0);
-    game_set_msg(game, verdict.why, 0, 0);
+    game_set_msg(game, verdict.why, verdict.why === MSG_RANGE ? dock_fitted(game) : 0, 0);   // msg_a 1: nothing further to name
     game_emit(game, EV_REFUSED, WHY_EDGE, dir);
     return;
   }

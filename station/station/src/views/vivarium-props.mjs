@@ -83,6 +83,26 @@ export function pickHeld(st, sv, m, settings, Sg, docked) {
   if (w === "carried") return { held: true, why: W.onboard, plate: "onboard" };
   return null;
 }
+// A held plate of the words `why` under the plate key (the same as platesOf's, for the functions that stand outside it).
+const heldPlate = (st, why, plate) => ({ held: true, why: landWord(st, why), plate });
+// Why Pair is held when she is grown and at home: no other of her kind, only family, or the others of her kind not pickable now.
+// When every one of them is young the notes name the one who grows up first ({ plate: "young", by: { name, when } });
+// the pill keeps "None of her kind can pair now". null: a partner can be picked.
+function breedBlock(st, sv, mibi, settings, W) {
+  const { all, ranked } = partnersOf(st, sv, mibi, settings), mates = all.filter((partner) => partner.why !== "kind");
+  if (!mates.length) return heldPlate(st, W.breedOne, "one");
+  if (ranked.length) return null;
+  if (all.every((partner) => partner.why === "kind" || partner.why === "family")) return heldPlate(st, W.breedFamily, "family");
+  const by = mates.every((partner) => partner.why === "young") ? firstToGrow(st, mates, settings) : null;
+  return { ...heldPlate(st, W.breedNone, "none"), ...(by ? { plate: "young", by } : {}) };
+}
+// The young partner who grows up first, { name, when } (the clock's time, else turns); null when none of them grows up
+function firstToGrow(st, mates, settings) {
+  const left = (kid) => (kid.growAt > 0 ? kid.growAt - Date.now() : Infinity);
+  const sooner = (first, second) => left(first) - left(second) || youngTurns(st, first, settings) - youngTurns(st, second, settings);
+  const kids = mates.map((partner) => partner.m).filter((kid) => youngWhen(st, kid, settings) != null).sort(sooner);
+  return kids.length ? { name: kids[0].name, when: youngWhen(st, kids[0], settings) } : null;
+}
 // The card's five plates (§2 with the build's sign-off: Look · Take along / Bring home · Tuck away / Bring out · Breed · Return; manager-props plates as built): { id, act, verb, price, held, why, plate (the message plate's key when held) }
 export function platesOf(st, sv, m, settings, Sg, docked) {
   const W = Sg.why, P = Sg.plate, w = whereOf(st, sv, m), stage = S.mibiStage(st, m, settings), Room = m.room != null ? S.roomName(st, m.room) : "";
@@ -106,8 +126,7 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
   { let h = null; const nY = youngWhen(st, m, settings);
     if (w === "carried") h = held(Sg.why.partnerOut, "onboard"); else if (w === "store") h = tucked;
     else if (stage === "juvenile") h = held(nY == null ? W.breedYoung.split(" · ")[0] : fill(W.breedYoung, { when: nY }), "young");
-    else if (!partnersOf(st, sv, m, settings).all.some((p) => p.why !== "kind")) h = held(W.breedOne, "one");
-    else if (!partnersOf(st, sv, m, settings).ranked.length) h = partnersOf(st, sv, m, settings).all.every((p) => p.why === "kind" || p.why === "family") ? held(W.breedFamily, "family") : held(W.breedNone, "none");
+    else h = breedBlock(st, sv, m, settings, W);
     out.push({ act: "breed", verb: P.breed, price: restWords(st, W, m), ...(h ?? { held: false, why: "" }) }); }   // a rest is shown on the plate, never held: pairing says it again at Pair them
   { const b = S.returnMibiBlock(st, sv, m); let h = null;
     if (w === "store") h = tucked; else if (b === "a bonded mibi stays") h = held(W.returnBond, "bond"); else if (b === "your last mibi at home stays") h = held(W.last, "last"); else if (b) h = onboard;
