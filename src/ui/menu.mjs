@@ -33,8 +33,7 @@ import { FIND_NONE, FIND_EMPTY as FIND_EMPTY_CODE, FIND_SHORT as FIND_SHORT_CODE
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { WORD_FAR_LAND } from '../data/map-words.mjs';
 import { MAT_D } from '../data/hold.mjs';
-import { CREATURE_MINI_SIZE, creature_row_get, CREATURE_ROW_MINI } from '../data/creatures.mjs';
-import { find_kinds, find_out_new, find_in_land } from '../rules/find-kind.mjs';
+import { find_kinds, find_out_new, find_in_land } from '../state/find-kind.mjs';
 import { realm_land_kind } from '../state/realm.mjs';
 import { WORD_PARTNER_ROW, WORD_PARTNER_COME, WORD_PARTNER_COME_ROW } from '../data/partner-words.mjs';
 import { name_out } from '../state/restore-dock.mjs';
@@ -54,7 +53,7 @@ const LINES_MAX = 3;          // a long row (a long name) wraps inside the box a
 const LINE_STEP = 16;
 const BIG = { x: 60, y: 116, w: 330, row_h: 62 };   // the sealed screen's box (the reference's off-the-field menu: 3x type, rows 62 px)
 const FIND_HEAD_H = 26;       // the band of Find a kind's list for its heading
-const ICON_W = 28;            // a row's icon column: a picture this wide and high
+const ICON_W = 28;            // a row's icon column: a picture this wide and high (the Data glyph is centred in it)
 const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a row's words stand 11 px above its middle
 
 const st = {
@@ -64,16 +63,11 @@ const st = {
   row: new Uint8Array(MENU_ROWS_MAX),
   // Find a kind (rules/find-kind.mjs): the menu's second level, the list of the kinds he knows. level 1 while it is up; the rows are then
   // the kinds (kind[i], found[i] 1 where the land holds it today) and the first level's are kept in `up`.
-  level: 0, find: FIND_NONE, known: 0, head: 0, up_rows: 0, up_sel: 0, say: '', land: '', data: 0,
-  kinds: find_out_new(), found: new Uint8Array(MENU_ROWS_MAX),
+  level: 0, find: FIND_NONE, head: 0, up_rows: 0, up_sel: 0, say: '', land: '', data: 0,
+  glyph: null, glyph_w: 0, glyph_h: 0,   // the Data glyph of the top bar (an LVGL image), laid over the Find a kind row's empty icon column
+  kinds: find_out_new(), found: 0,   // found: one bit a listed kind, 1 where the land holds it today
 };
-const KIND_ICONS = [];        // by kind: its mini at twice the size in an icon's picture, made when the list is first shown
-const BLANK_ICON = { pixels: new Uint8Array(ICON_W * ICON_W), width: ICON_W, height: ICON_W, flip: false, rim: null };
-let data_glyph = null;        // the Data glyph of the top bar (an LVGL image), laid over the Find a kind row's blank icon
-const glyph_size = { width: 0, height: 0 };
-
 const label = [];             // LINES_MAX labels for each row
-let head_label = null;        // Find a kind's list heading
 const big_label = [];         // one label for each row of the large box
 let cover = null;             // the picture the box is painted on: { pixels() } (main-load.mjs's cover_image)
 
@@ -81,12 +75,12 @@ let cover = null;             // the picture the box is painted on: { pixels() }
 export function menu_build(picture, hud) {
   cover = picture;
   const root = screen_cover_words();
-  data_glyph = hud ? image_make(root, hud[HUD_DATA].dsc, 0, SCREEN_H) : null;
-  glyph_size.width = hud ? hud[HUD_DATA].width : 0;
-  glyph_size.height = hud ? hud[HUD_DATA].height : 0;
+  st.glyph = hud ? image_make(root, hud[HUD_DATA].dsc, 0, SCREEN_H) : null;
+  st.glyph_w = hud ? hud[HUD_DATA].width : 0;
+  st.glyph_h = hud ? hud[HUD_DATA].height : 0;
   for (let i = 0; i < MENU_ROWS_MAX * LINES_MAX; i++) label.push(type_label_make(root, COL_INK, TYPE_NORMAL));
   for (let i = 0; i < MENU_ROWS_MAX; i++) big_label.push(type_label_make(root, COL_INK, TYPE_BIG));
-  head_label = type_label_make(root, COL_INK, TYPE_NORMAL);
+  st.head_label = type_label_make(root, COL_INK, TYPE_NORMAL);   // Find a kind's list heading
   menu_hide();
 }
 
@@ -170,8 +164,9 @@ export function menu_find_open(game) {
   st.rows = st.kinds.count;
   st.head = FIND_HEAD_H;
   st.sel = 0;
+  st.found = 0;
   for (let i = 0; i < st.rows; i++) {
-    st.found[i] = find_in_land(game, st.kinds.kind[i]);
+    st.found |= find_in_land(game, st.kinds.kind[i]) << i;
     if (st.kinds.kind[i] === st.find) st.sel = i;
   }
   st.say = '';
@@ -270,8 +265,8 @@ export function menu_far(row) {
 function labels_hide() {
   for (let i = 0; i < label.length; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
   for (let i = 0; i < big_label.length; i++) lv.obj_set_pos(big_label[i], 0, SCREEN_H);
-  lv.obj_set_pos(head_label, 0, SCREEN_H);
-  if (data_glyph !== null) lv.obj_set_pos(data_glyph, 0, SCREEN_H);
+  lv.obj_set_pos(st.head_label, 0, SCREEN_H);
+  if (st.glyph !== null) lv.obj_set_pos(st.glyph, 0, SCREEN_H);
 }
 
 // The menu is not shown: its words and the cover are off the screen.
@@ -339,23 +334,7 @@ ICON_OF[ROW_CASE] = 'icon_cargo';
 ICON_OF[ROW_WAIT] = 'icon_wait';
 
 function row_icon(hart, row) {
-  return row === ROW_FIND ? BLANK_ICON : hart[ICON_OF[row]];
-}
-
-// Kind `kind`'s mini at twice its size, centred in an icon's picture; blank where the page has no creature art or the kind has no mini.
-function kind_icon(creature, kind) {
-  if (KIND_ICONS[kind] !== undefined) return KIND_ICONS[kind];
-  const at = creature === null ? 0 : creature_row_get(creature.creature_rows, kind, CREATURE_ROW_MINI);
-  if (at === 0) return BLANK_ICON;   // not kept: the art may load later
-  const pixels = new Uint8Array(ICON_W * ICON_W);
-  const size = CREATURE_MINI_SIZE * 2;
-  const mini = creature.creature_minis[at - 1];
-  const edge = (ICON_W - size) >> 1;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) pixels[(edge + y) * ICON_W + edge + x] = mini[(y >> 1) * CREATURE_MINI_SIZE + (x >> 1)];
-  }
-  KIND_ICONS[kind] = { pixels, width: ICON_W, height: ICON_W, flip: false, rim: null };
-  return KIND_ICONS[kind];
+  return row === ROW_FIND ? null : hart[ICON_OF[row]];   // Find a kind's is the Data glyph, laid over the box
 }
 
 // What the check button says on the chosen row.
@@ -386,7 +365,7 @@ function parts_at(i) {
 
 // 1 when row i is dimmed: a far row of the menu, a kind the land does not hold today.
 function dim_at(i) {
-  return st.level === 1 ? 1 - st.found[i] : menu_far(st.row[i]);
+  return st.level === 1 ? 1 - ((st.found >> i) & 1) : menu_far(st.row[i]);
 }
 
 // Row i's words from x, wrapped to the room: one line on the row's middle, more centred on it 16 px apart (as the reference does).
@@ -419,7 +398,7 @@ function big_show(hart) {
 // Paints the box on the cover, puts the cover over the screen and the rows' words on it. left: the box stands on the left (the explorer is
 // on the right half); hart: the pictures (store/holdart.mjs). The sealed screen's bottom line is its own (ui/end.mjs, with menu_ok), so the
 // large box does not set one.
-export function menu_show(left, hart, creature) {
+export function menu_show(left, hart, creature, kind_pic) {
   cover_clear(cover.pixels());
   if (st.big === 1) {
     big_show(hart);
@@ -436,7 +415,7 @@ export function menu_show(left, hart, creature) {
   const width = Math.max(Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest), TEXT_X + TEXT_PAD + reason);
   const x = left ? MENU_X_GAP : SCREEN_W - width - MENU_X_GAP;
   const icons = [];
-  for (let i = 0; i < st.rows; i++) icons.push(st.level === 1 ? kind_icon(creature, st.kinds.kind[i]) : row_icon(hart, st.row[i]));
+  for (let i = 0; i < st.rows; i++) icons.push(st.level === 1 ? kind_pic(creature, st.kinds.kind[i]) : row_icon(hart, st.row[i]));
   box_set(x, MENU_Y, width, MENU_ROW_H);
   menu_draw(cover.pixels(), { x, y: MENU_Y, w: width, row_h: MENU_ROW_H, head: st.head }, st.sel, icons);
   labels_hide();
@@ -451,19 +430,19 @@ export function menu_show(left, hart, creature) {
 // The Data glyph on the Find a kind row's icon column, centred in the 28 x 28 the icon has.
 function glyph_put(x) {
   for (let i = 0; i < st.rows; i++) {
-    if (st.row[i] !== ROW_FIND || data_glyph === null) continue;
-    const left = x + 24 + ((ICON_W - glyph_size.width) >> 1);
-    const top = MENU_Y + 10 + i * MENU_ROW_H + ((MENU_ROW_H - glyph_size.height) >> 1);
-    lv.obj_set_pos(data_glyph, left, top);
+    if (st.row[i] !== ROW_FIND || st.glyph === null) continue;
+    const left = x + 24 + ((ICON_W - st.glyph_w) >> 1);
+    const top = MENU_Y + 10 + i * MENU_ROW_H + ((MENU_ROW_H - st.glyph_h) >> 1);
+    lv.obj_set_pos(st.glyph, left, top);
   }
 }
 
 // Find a kind's list: its heading, and the bottom line: what ✓ does on the kind, the way back, and either what the press said or, on a
 // kind the land does not hold today, why ✓ takes nothing.
 function find_show(x) {
-  put(head_label, WORD_FIND_HEAD, x + 24, MENU_Y + 10);
+  put(st.head_label, WORD_FIND_HEAD, x + 24, MENU_Y + 10);
   const name = WORD_SPECIES[menu_kind()];
-  const none = st.found[st.sel] === 0;
+  const none = ((st.found >> st.sel) & 1) === 0;
   const forms = st.say !== '' ? [st.say] : (none ? [none_words(name)] : []);
   screen_line_set(name, WORD_FIND_BACK, none, forms);   // the row already says the price: the room of the middle is short
 }

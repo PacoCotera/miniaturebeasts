@@ -4,8 +4,11 @@
 // out (a docked upgrade applies from the next expedition). The rewrite's reach and hold are tier 1's whatever the tier (the range is the
 // tier's, set at set-out: g.range; the hold has two places): the screen shows what the rewrite plays, and the tier word is the Station's.
 import { MAP_W } from '../data/expedition.mjs';
+import { FIND_PRICE, FIND_DONE, FIND_EMPTY, FIND_SHORT } from '../data/find.mjs';
+import { find_in_land, find_set } from '../state/find-kind.mjs';
+import { hold_set_mat } from '../state/hold.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
-import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';
+import { HOLD_PODS, MAT_E, MAT_D, POD_MAX } from '../data/hold.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN, MARK_TILES,
   TILE_HIDDEN } from '../data/probe.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
@@ -146,4 +149,14 @@ export function probe_fill(out, game, realm) {
   signs_fill(out, game);
   kinds_fill(out, dock);
   out.tier_two = dock.tier < TIER_MAX ? 1 : 0;
+}
+
+// Find a kind (data-1): picks `kind` for this expedition, for FIND_PRICE Data (as Sharpen takes its price, rules/sharpen.mjs). Returns FIND_*;
+// a kind with no place in the land today, or too little Data, takes nothing. A second pick replaces the first and takes the price again.
+export function find_pick(game, kind) {
+  if (find_in_land(game, kind) === 0) return FIND_EMPTY;
+  if (game.hold.mat[MAT_D] < FIND_PRICE) return FIND_SHORT;
+  hold_set_mat(game.hold, MAT_D, game.hold.mat[MAT_D] - FIND_PRICE);
+  find_set(game, kind);
+  return FIND_DONE;
 }

@@ -23,7 +23,7 @@ import {
 import { strike_skull_at } from '../state/strike.mjs';
 import { known_signs } from '../state/map-signs.mjs';
 import { flag_place, flag_clear, note_kept, taken, aside, stand } from './mapflag.mjs';
-import { find_in_cell } from '../rules/find-kind.mjs';
+import { find_in_cell } from '../state/find-kind.mjs';
 import { FIND_FRAME_RGB } from '../data/find.mjs';
 
 // The palette number nearest the Probe's teal (data/find.mjs), found once for the palette the page loaded.

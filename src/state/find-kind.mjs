@@ -1,10 +1,7 @@
-// Find a kind (data-1): for FIND_PRICE Data the Map marks, for this expedition, every place of the land that holds a kind he knows. The
-// places are read live off the land's list of creatures (state/roster.mjs), so a night moves the marks and nothing about where the kind
-// stands is saved; only the kind picked is (the expedition's, game.find_kind). A creature in its cave is in no place.
-import { MAT_D } from '../data/hold.mjs';
+// Find a kind (data-1): what the game knows of where a kind he knows stands today in the land in play, read live off the land's list of
+// creatures (state/roster.mjs), so a night moves it and nothing about where the kind stands is saved; only the kind picked is (the
+// expedition's, game.find_kind). A creature in its cave is in no place. The price and the pick are rules/probe.mjs find_pick.
 import { MENU_ROWS_MAX } from '../data/end.mjs';
-import { FIND_PRICE, FIND_NONE, FIND_DONE, FIND_EMPTY, FIND_SHORT } from '../data/find.mjs';
-import { hold_set_mat } from '../state/hold.mjs';
 
 // Does the land's list hold a creature of `kind` out of its cave in the place at `cell`?
 export function find_in_cell(game, kind, cell) {
@@ -41,16 +38,7 @@ export function find_out_new() {
   return { count: 0, kind: new Uint8Array(MENU_ROWS_MAX) };
 }
 
-// Picks `kind` for this expedition. Returns FIND_*; a refusal takes nothing. A second pick replaces the first and takes the price again.
-export function find_pick(game, kind) {
-  if (find_in_land(game, kind) === 0) return FIND_EMPTY;
-  if (game.hold.mat[MAT_D] < FIND_PRICE) return FIND_SHORT;
-  hold_set_mat(game.hold, MAT_D, game.hold.mat[MAT_D] - FIND_PRICE);
+// The kind the Map marks (FIND_NONE for none): the expedition's.
+export function find_set(game, kind) {
   game.find_kind = kind;
-  return FIND_DONE;
-}
-
-// The pick ends with the expedition.
-export function find_clear(game) {
-  game.find_kind = FIND_NONE;
 }

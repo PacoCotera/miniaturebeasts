@@ -2,7 +2,7 @@
 // guide. The realm is a small made one (one start, range 2, the 25 cells round it). Run: node --test src/rules/probe.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { probe_new, probe_fill } from './probe.mjs';
+import { probe_new, probe_fill, find_pick } from './probe.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, MARK_TILES, MARK_N } from '../data/probe.mjs';
 import { TILE_FLAG, TILE_STORM, TILE_FRUIT, TILE_TUFT, TILE_DEW, TILE_BOLT, TILE_LANDMARK, TILE_DOTS,
   TILE_HOLLOW, TILE_GATE, TILE_BEACON } from '../data/probe-tiles.mjs';
@@ -14,7 +14,7 @@ import { MAT_E, MAT_D } from '../data/hold.mjs';
 import { game_new, game_set_out } from '../state/game.mjs';
 import { SP_TULIKO, SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
 import { FIND_NONE, FIND_DONE, FIND_EMPTY, FIND_SHORT } from '../data/find.mjs';
-import { find_kinds, find_out_new, find_pick, find_in_cell, find_clear } from './find-kind.mjs';
+import { find_kinds, find_out_new, find_in_cell, find_set } from '../state/find-kind.mjs';
 import { roster_add } from '../state/roster.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { ring_range } from '../state/ring.mjs';
@@ -293,6 +293,6 @@ test('Find a kind: the pick takes 3 Data; none here and too little take nothing;
   assert.equal(g.hold.mat[MAT_D], 1);
   g.roster.cell[0] = START + 1;   // a night: the list is read live, so the mark moved
   assert.deepEqual([find_in_cell(g, SP_TULIKO, START), find_in_cell(g, SP_TULIKO, START + 1)], [0, 1]);
-  find_clear(g);
+  find_set(g, FIND_NONE);
   assert.equal(g.find_kind, FIND_NONE);
 });

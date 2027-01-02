@@ -31,7 +31,7 @@ import {
   menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set, menu_waited_is, menu_end_way_set,
   menu_find_open, menu_find_said, menu_level, menu_level_back, menu_kind,
 } from './ui/menu.mjs';
-import { find_pick } from './rules/find-kind.mjs';
+import { find_pick } from './rules/probe.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {

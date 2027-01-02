@@ -29,8 +29,8 @@ export function cover_clear(cover) {
 }
 
 // The menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
-// 28 x 28 picture). box: the corner (x, y) in page coordinates, w wide, rows row_h high; one row for each icon; head: a band of that
-// height above the rows, for a list's heading (0 when absent).
+// 28 x 28 picture, or null for none). box: the corner (x, y) in page coordinates, w wide, rows row_h high; one row for each icon; head: a
+// band of that height above the rows, for a list's heading (0 when absent).
 export function menu_draw(view, box, sel, icons) {
   const row_count = icons.length;
   const head = box.head ?? 0;
@@ -45,7 +45,7 @@ export function menu_draw(view, box, sel, icons) {
   for (let i = 0; i < row_count; i++) {   // each row's icon (28 x 28) in the column before its words
     const icon = icons[i];
     const icon_y = box.y + 10 + head + i * box.row_h + ((box.row_h - 28) >> 1);
-    blit_raw(view, box.x + 24, icon_y - BAR_H, icon, null);
+    if (icon !== null) blit_raw(view, box.x + 24, icon_y - BAR_H, icon, null);
   }
 }
 

@@ -72,6 +72,25 @@ export function mini_images(module, art) {
   return images;
 }
 
+// A kind's mini as a row icon of the menu's list (Find a kind): the mini at twice its size, centred in a 28 x 28 picture of palette numbers
+// (0 clear); null where the page has no creature art or the kind has no mini. Made on first use and kept by kind.
+const ICON_SIDE = 28;
+const kind_icons = [];
+export function faces_kind_icon(art, kind) {
+  if (kind_icons[kind] !== undefined) return kind_icons[kind];
+  const at = art === null ? 0 : creature_row_get(art.creature_rows, kind, CREATURE_ROW_MINI);
+  if (at === 0) return null;   // not kept: the art may load later
+  const mini = art.creature_minis[at - 1];
+  const size = CREATURE_MINI_SIZE * 2;
+  const edge = (ICON_SIDE - size) >> 1;
+  const pixels = new Uint8Array(ICON_SIDE * ICON_SIDE);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) pixels[(edge + y) * ICON_SIDE + edge + x] = mini[(y >> 1) * CREATURE_MINI_SIZE + (x >> 1)];
+  }
+  kind_icons[kind] = pic_of(pixels, ICON_SIDE, ICON_SIDE, false);
+  return kind_icons[kind];
+}
+
 // The pack's piece that holds the picture of a tile: its own number, but the dotted ring's, which comes after the day's pieces.
 function piece_of(tile) {
   return tile === TILE_KEEPS ? PIECE_KEEPS : tile;
