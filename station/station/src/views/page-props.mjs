@@ -229,7 +229,7 @@ function boardScreen(view, m, spec, req, mibi, fr) {
   text(S.cap(mibi.name), Bd.who.x, Bd.who.nameBase, Bd.who.nameRole, "l");
   text(S.cap(S.spName(mibi)), Bd.who.x, Bd.who.kindBase, Bd.who.kindRole, "l");
   const label = [0, 1].map((c) => Math.max(Bd.label, ...fr.chapters.filter((x) => colOf.get(x.id) === c).flatMap((x) => x.traits.map((t) => Math.ceil(t.name.length * Bd.namePerChar) + Bd.nameGap))));   // a column's label width: no name clipped or touching its row's shape (the longest name sets it)
-  const alone = [];   // what only she has among your mibis (the accepted "HERS ALONE"): a scale she stands at an end of with none of yours near, a look she shows or carries that none of yours has
+  const alone = [];   // what only she has among your mibis (the accepted "Hers alone"): a scale she stands at an end of with none of yours near, a look she shows or carries that none of yours has
   fr.chapters.forEach((ch) => {
     const col = colOf.get(ch.id), C = Bd.cols[col], barW = C.w - label[col] - Bd.barGap, y0 = colY[col], looked = S.pageRead(mibi).includes(ch.id), doing = isDoings(ch), shutChapter = !looked && !doing;
     const others = st.mibis.filter((x) => !x.released && x.id !== mibi.id && S.speciesOf(x) === sid && x.genome && S.pageRead(x).includes(ch.id)).map((x) => x.genome);

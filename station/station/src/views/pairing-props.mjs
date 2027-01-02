@@ -76,7 +76,7 @@ export function pairView(view, m, spec, req) {
     if (pressable) names.push([fx, N.baseline - N.up, N.w, N.h, N.radius]);
     text(S.cap(mb.name), fx, N.baseline, N.role, "c", N.w);   // the first parent's name is a plain label
     // station step 8-6 (AD 14:28): the copies lines sit below the pill, a line apart, on a dark plate of their own (the pale backdrop gave them no contrast); the rest is not on the plate
-    // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the YOUNG THEY COULD HAVE line); the rest is said in the foot's middle, with the mibi's name
+    // round 2 (item 4): "resting · n min" no longer rides on this plate (three lines ran into the Young they could have line); the rest is said in the foot's middle, with the mibi's name
     const C = Z.copies, lines = f.chips;
     if (lines.length && pressable) plates.push([fx, N.baseline - N.up + N.h + C.plate.dy, N.w, plateHeight(C, lines), C.plate.radius]);
     lines.forEach((tx, i) => text(tx, fx, C.baseline + i * C.pitch, C.role, "c", N.w)); };   // one line a trait, under the name

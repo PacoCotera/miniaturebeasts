@@ -15,6 +15,7 @@ import { game_cr_move } from '../state/creature-turn.mjs';
 import { day_spend } from './day.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
 import { sight_reaches } from './sight.mjs';
+import { settle_counting } from './settle.mjs';
 import { feed_note_stepped } from './feed.mjs';
 import { stand_on, stand_ground, STAND_LOIKA } from './stand.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
@@ -36,9 +37,11 @@ function seen_moved(game, place) {
   return 0;
 }
 
-// A creature a routine step may take: in sight before and now, not hiding, idle, and not drawn curled.
+// A creature a routine step may take: in sight before and now, not hiding, idle, not drawn curled, and not counting toward a settle (a step
+// off her burrow would start her count over, and she would never settle in his sight).
 function idle_one(game, place, i) {
   if (place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || wild_curled(game, i) === 1 || wait_seen_has(place.cr_id[i]) === 0) return 0;
+  if (settle_counting(game, i) === 1) return 0;
   return sight_reaches(game, place.cr_x[i], place.cr_y[i]);
 }
 

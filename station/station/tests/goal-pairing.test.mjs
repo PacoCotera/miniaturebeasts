@@ -39,7 +39,7 @@ test("seed 1657, the saddle as the goal: Tita + Kenya say 1 in 4 and every young
   const st = household(), [tita, kenya] = st.mibis; setGoal(st, "S01", "markings", "saddle");
   const { texts, cards, built } = view(st, tita, kenya), pair = pods.regions.page.pair;
   for (const line of ["YOUR AIM", "A YOUNG WEARS YOUR AIM", "the saddle", "the saddle: 1 in 4", `carries it: every young, from ${S.cap(kenya.name)}`, "saddle 0 of 2", "saddle 2 of 2"]) assert.ok(texts.includes(line), `${line} in ${texts.join("|")}`);
-  assert.ok(!texts.some((line) => /both aims|THE LINE'S AIM|^marking \d|^eyes/.test(line)), "the game's aim is off the screen while the goal is set");
+  assert.ok(!texts.some((line) => /both aims|The line's aim|^marking \d|^eyes/.test(line)), "the game's aim is off the screen while the goal is set");
   const marked = cards.filter((card) => card.goal);
   assert.equal(marked.length, 1, "one mark"); assert.equal(marked[0].word, "saddle"); assert.equal(marked[0].dim, false);
   assert.deepEqual(marked[0].goal, { id: pair.land.cards.goal.id, x: marked[0].x + pair.land.cards.goal.dx, y: marked[0].y + pair.land.cards.goal.dy });

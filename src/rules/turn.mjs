@@ -20,6 +20,7 @@ import { weather_marks_clear, weather_trail_spent } from '../state/weather.mjs';
 import { turn_stream_run } from './turn-stream.mjs';
 import { news_new, news_notes } from './turn-news.mjs';
 import { camp_find_arrive } from './prints.mjs';
+import { sweep_read } from './sweep.mjs';
 
 // The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with
 // the line where she woke off her bed). Returns how many of its bushes were bare.
@@ -102,6 +103,7 @@ export function turn_pass(game, lv) {
   night_fed_clear(game.night);
   her_prints_clear(game.her);   // a new day starts without the prints flag
   turn_place(game, lv, game.slot, 1);
+  sweep_read(game, game.cell);   // the new day's stones give again: his own place is read again for the Map
   game_note_add(game, { kind: MSG_NEW_DAY, first: PART_DAWN, second: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
   news_notes(game, news, borne);   // the turn's lines: what changed, or that nothing did
   game_emit(game, EV_DAY_TURNED, game.days, 0);

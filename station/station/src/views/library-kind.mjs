@@ -118,7 +118,7 @@ function sideColumn(kind, writer) {
   out.goal = goalPins(kind, writer, out.pins);
   return out;
 }
-// "From the walk": what he brought home from the walk of this kind, newest first, on one line ("Truffle's whisker · she kept calm beside you"; more than one: "Truffle's whisker and 2 more").
+// "From the expedition": what he brought home from the walk of this kind, newest first, on one line ("Truffle's whisker · she kept calm beside you"; more than one: "Truffle's whisker and 2 more").
 // A kind with no find writes nothing. -> the top the next block starts at.
 function walkOf(kind, writer, top) {
   const { spec, ctx: { st, metrics }, sid } = kind, W = spec.l2.board.side.walk, Sg = spec.l2.strings.walk;
@@ -128,7 +128,7 @@ function walkOf(kind, writer, top) {
   const measure = measureRole(metrics, kind.frame, W.role), fits = (line) => measure(line) <= W.w;
   const lines = rest.length ? [fill(Sg.more, { title: first.title, count: rest.length })]
     : [first.quiet ? fill(Sg.one, { title: first.title, quiet: first.quiet }) : first.title, first.title];
-  writer.text(Sg.head.toUpperCase(), W.x, top + W.headDy, W.headRole);
+  writer.text(Sg.head, W.x, top + W.headDy, W.headRole);
   writer.text(lines.find(fits) ?? lines[lines.length - 1], W.x, top + W.lineDy, W.role);
   return top + W.block;
 }
