@@ -332,6 +332,15 @@ test('with a target set, a full card keeps one order: the top line, what ✓ doe
   game.target = FLAG + 3;
   game_set_entered(game, FLAG + 3);
   assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), [top, here, sign, back], 'not the target: way back, as before');
+  game_set_entered(game, FLAG + 5);
+  game_sweep_put(game, FLAG + 5, 0, SWEEP_BOLT, 3);
+  game.roster.cell[0] = FLAG + 5;
+  game.target = FLAG + 5;
+  assert.deepEqual(card(game, FLAG + 5, loaded, MAPCARD_LINES), ['Meadow · seen today', here, 'No way known yet', back],
+    'a target with no way known and a sign: "No way known yet" stays on the full card, the sign gives way');
+  assert.deepEqual(card(game, FLAG + 5, loaded, 3), ['Meadow · seen today', 'No way known yet', back],
+    'room for three: "Here today" gives way, never "No way known yet"');
+  game.roster.cell[0] = FLAG + 1;
   her_seen_put(game.her, 87, FLAG + 1, 3, 0);
   game.night.name_no[87] = 34;
   game_set_target_who(game, 87);
