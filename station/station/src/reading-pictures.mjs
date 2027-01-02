@@ -212,7 +212,7 @@ export function pageStagePicture(r) {
         if (d > R + 26) return null; if (d <= R - 3) return null; if (d <= R) return [PAGE_ORANGE, clamp01(R + 0.5 - d)]; if (d <= R + 4) return [PAGE_ORANGE, 0.25]; const g = clamp01(1 - (d - R - 4) / 22); return [PAGE_ORANGE, 0.4 * g * g * 0.8]; });
       pageRing(out, cx, cy, 70, s.ring.split(","), s.chapter); }
     else { paintPage(out, cx - 16, cy - 16, cx + 16, cy + 16, (x, y) => { const d = Math.hypot(x - cx, y - cy); return d <= 15.5 ? (d >= 13 ? [PAGE_CREAM, 0.8 * clamp01(15.5 - d)] : [PAGE_INK, 0.78]) : null; }); pageEmblem(out, s.chapter, cx, cy, 18); } }
-  { const [x, y, w, h] = r.tag; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r.radius))])
+  if (r.tag) { const [x, y, w, h] = r.tag; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r.radius))])
     paintKeys(out, { blue: r.tagKey }); }   // the blue key's sign before "All of her": it is the key that opens it
   if (r.onHand) paintOnHand(out, r.onHand);
   const Q = r.rows;   // the chapters' rows: a fill, the chapter's ring at the left, the chapter in hand framed (an orange 2.5 px border, 12 % orange fill)

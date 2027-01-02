@@ -31,7 +31,7 @@ import { ensureMasters } from "./masters.mjs";
 import { SEALED_PICTURES } from "./views/crate-props.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
 import { namerOf } from "./views/namer-props.mjs";
-import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, namerOpen, namerText, namerSelected, namerSet, typedChar, keepBehindConfirm, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
+import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, namerOpen, namerText, namerSelected, namerSet, typedChar, keepBehindConfirm, tap, drag, release, careTouch, dockKey, redockEnded, resumeCrate, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
 const vis = $("screen");   // the page's screen: the face copies what it redrew onto it (face.display)
@@ -292,7 +292,7 @@ const ready = Promise.all([loadFrames(), bootAssets({ test: TEST, onProgress: (d
   await faceBoot();
   loadSettings(); await restoreSnapshot(); load(); probeStorage();
   // a page that cannot write says so at once (NOTICE_WORDS.saveFailed), not at the first dock; a realm brought back says so on the plate
-  UI.lastInput = performance.now(); G.ready = true;
+  UI.lastInput = performance.now(); G.ready = true; resumeCrate();
   keepPortraitScenes();   // the scenes of the portraits already delivered (made again from the save; no server)
   loadRoomsInBackground();   // the other rooms, now that the first screen can draw (the room after the shown one first; 16 in flight)
   // the sealed crate's two pictures (half a megabyte placed): a dock that brings a crate draws it first, not the room that was up
