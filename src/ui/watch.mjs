@@ -7,7 +7,7 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { BEATS, GOT_COAT, GOT_FACE, NOTE_B_FIRST, NOTE_B_SIGHTING } from '../data/habit.mjs';
-import { WORD_NAME, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_CARD_JOIN } from '../data/habit-words.mjs';
+import { WORD_NAME, WORD_NOTE_RANGE, WORD_CARD_JOIN } from '../data/habit-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
   WATCH_PIC, WATCH_POSES, WATCH_MASK,
@@ -16,8 +16,9 @@ import {
   NOTE_TEXT_W, NOTE_LINES_PER_ROW, NOTE_FRAME, NOTE_SAMPLE, SAMPLE_NONE,
 } from '../data/watch.mjs';
 import {
-  WORD_WATCH_TITLE, WORD_WATCH_TILES, WORD_WATCH_SHAPE, WORD_WATCH_STAY, WORD_WATCH_TELL, WORD_WATCH_BEAT, WORD_WATCH_NOTE,
-  WORD_WATCH_NOTED, WORD_WATCH_LEAVE, WORD_WATCH_MOVES, WORD_FIELD_TITLE, WORD_FIELD_DATA, WORD_FIELD_KEEP, WORD_FIELD_WATCH,
+  WORD_WATCH_TITLE, WORD_WATCH_TILES, WORD_WATCH_RANGE, WORD_WATCH_GIVES, WORD_WATCH_SHAPE, WORD_WATCH_HINT, WORD_WATCH_STAY,
+  WORD_WATCH_TELL, WORD_WATCH_BEAT, WORD_WATCH_NOTE, WORD_WATCH_NOTED, WORD_WATCH_LEAVE, WORD_WATCH_MOVES, WORD_FIELD_TITLE,
+  WORD_FIELD_DATA, WORD_FIELD_KEEP, WORD_FIELD_WATCH,
   WORD_FIELD_SAMPLE,
 } from '../data/watch-words.mjs';
 import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
@@ -171,7 +172,7 @@ export function watch_hide() {
 // What a note from this range gives, in words: the one thing its range gives now, else the shape only.
 function gives_word(gives) {
   if (gives === 0) return WORD_WATCH_SHAPE;
-  return WORD_NOTE_GAVE[gives === GOT_COAT ? 0 : gives === GOT_FACE ? 1 : 2];
+  return WORD_WATCH_GIVES[gives === GOT_COAT ? 0 : gives === GOT_FACE ? 1 : 2];
 }
 
 // A chip: a slate box as wide as its word, the word on it. Returns where the next chip may start.
@@ -225,11 +226,11 @@ function view_show(view, game, read) {
   pic_show(read);
   topbar_title(labels[L_TOP], WORD_WATCH_TITLE + loika_name(game.night.name_no, read.id), [], game.days + 1);
   const tiles = read.tiles + WORD_WATCH_TILES[read.tiles === 1 ? 0 : 1];
-  const next = chip(view, labels[L_CHIP_RANGE], WORD_NOTE_RANGE[read.range] + WORD_CARD_JOIN + tiles, 12);
+  const next = chip(view, labels[L_CHIP_RANGE], WORD_WATCH_RANGE[read.range] + WORD_CARD_JOIN + tiles, 12);
   chip(view, labels[L_CHIP_GIVES], gives_word(read.gives), next);
-  // the Note key is dimmed: the words say why, on the row below the chips; the stay moves down a row
-  if (read.noted === 1) plate_line(plates[0], labels[L_NOTED], WORD_WATCH_NOTED, WATCH_STAY_Y);
-  if (read.stay >= 0) plate_line(plates[1], labels[L_STAY], WORD_WATCH_STAY + read.stay, read.noted === 1 ? WATCH_NOTED_Y : WATCH_STAY_Y);
+  // the row below the chips says what ✓ does from here, or once this range is noted (Note dimmed) why it does not; the stay is below
+  plate_line(plates[0], labels[L_NOTED], read.noted === 1 ? WORD_WATCH_NOTED : WORD_WATCH_HINT, WATCH_STAY_Y);
+  if (read.stay >= 0) plate_line(plates[1], labels[L_STAY], WORD_WATCH_STAY[0] + read.stay + WORD_WATCH_STAY[1], WATCH_NOTED_Y);
   strip_show(view, read);
   line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, dim: read.noted === 1, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean),
     ...moves_dim(read) });
