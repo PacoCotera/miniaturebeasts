@@ -41,6 +41,17 @@ function typeKey(host, state, ch) {
   type(host, state, ch === "'" ? "’" : state.fs === "typed" && !state.shift ? ch : ch.toUpperCase());
 }
 
+// The phone's keyboard (main.mjs nameField): the input's whole text replaces the field, typed from an empty one a character at a
+// time, so each follows the keys' rules: a letter the grid does not offer is dropped; a mark first or twice, or a letter past
+// NAME_MAX, is refused in words, as a key is.
+const offered = (spec, char) => MARKS.includes(char)
+  || Object.values(spec.keys.pages).flat().some((key) => key != null && (key === char.toLowerCase() || key.toUpperCase() === char));
+export function typeText(host, state, text) {
+  Object.assign(state, { text: "", fs: "empty", shift: false, say: null, sugg: -1 });
+  state.f = "act.done";   // the phone's Done (Enter) keeps the typed name
+  for (const char of [...text.normalize("NFC").replace(/'/g, "’")]) if (offered(host.specs.namer, char)) typeKey(host, state, char);
+}
+
 // `target`: key.<i> | mod.shift | mod.space | mod.page | act.done | act.suggest.
 export function intent(h, target, verb) {
   const n = namerOf(h); if (!n) return;

@@ -23,7 +23,7 @@ import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
 import { game_note_top } from '../state/note-say.mjs';
 import { strike_is_waiting } from '../state/strike.mjs';
 import { strike_stray_waits_on_him } from './strike.mjs';
-import { rest_begin, rest_end } from '../state/rest.mjs';
+import { rest_begin, rest_end, rest_menu_set } from '../state/rest.mjs';
 import { landmark_camp } from './signs-marks.mjs';
 import { day_part, at_night, at_dawn } from '../state/night.mjs';
 import { end_can_send } from '../state/hold.mjs';
@@ -36,6 +36,8 @@ import { wait_light } from './wait.mjs';
 import { feed_takes, feed_give } from './feed.mjs';
 import { follow_take, follow_bed_near } from './follow.mjs';
 import { day_spend } from './day.mjs';
+import { hold_pod_room } from './hold.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 // The ids of the creatures in a tell or a habit before a wait, in the place's order (the reference joins them into a text and compares).
 const tell_ids = new Int16Array(CR_MAX);
@@ -115,9 +117,15 @@ export function habit_to_watch(game, i) {
   return habit_playing(game, i) === 1 && note_pending(game, i) === 1 ? 1 : 0;
 }
 
-// Is this the menu's Wait, a rest on nobody? It goes on through rain starting or stopping and through strikes that cannot land on him.
+// Is this a rest on nobody (the menu's Wait, or the foot's Keep still with none to hold on)? It goes on through rain starting or stopping
+// and through strikes that cannot land on him.
 function waiting_on_nobody(game) {
   return game.rest.on === 1 && game.rest.slot < 0;
+}
+
+// Is this the menu's Wait? It runs to the part it names: only the foot's Keep still watches the tells, beats and naps of the place.
+function menu_wait_on(game) {
+  return game.rest.on === 1 && game.rest.menu === 1;
 }
 
 // The stops of a hold at camp only, after the part's: a strike waits to land (the place's, the map's or a stray), a plate was lost.
@@ -209,14 +217,27 @@ function line_shown(game) {
   return game.stops_made !== before.stops || (before.bed < 0 && game.beats_made !== before.beats);
 }
 
+// A creature's tell began or ended, or a habit's tell line was shown (at a bed line only hers).
+function tell_stop(game) {
+  if (tells_changed(game) === 0 && !tell_line_shown(game)) return -1;
+  before.told = tell_who(game);
+  return KEEP_TELL;
+}
+
+// The stops of a hold that watches: a tell, else a line of its own standing. The menu's Wait runs to the part it names, so it has none
+// (the foot's Keep still watches); beside a bed line it waits for her, and stops for her tell (her ease is the stop before this one).
+function watch_stop(game) {
+  if (menu_wait_on(game)) return before.bed >= 0 ? tell_stop(game) : -1;
+  const told = tell_stop(game);
+  if (told >= 0) return told;
+  return line_shown(game) ? KEEP_SHOWN : -1;
+}
+
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
 function keep_stop(game, lv, i) {
   if (ease_changed(game, i)) return KEEP_EASE;
-  if (tells_changed(game) === 1 || tell_line_shown(game)) {
-    before.told = tell_who(game);
-    return KEEP_TELL;
-  }   // a creature's tell, or a habit's tell line shown
-  if (line_shown(game)) return KEEP_SHOWN;
+  const seen = watch_stop(game);
+  if (seen >= 0) return seen;
   if (before.bed < 0 && !waiting_on_nobody(game) && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
   if (day_part(game.spent) !== before.part) return KEEP_PART;
   return game.rest.on === 1 ? camp_stop(game, lv) : -1;
@@ -267,8 +288,8 @@ function keep_waits(game, lv, places, i, offered) {
   for (let count = 0; count < max; count++) {
     const why = keep_wait_once(game, lv, places, i, offered);
     if (why >= 0) return why;
-    // Keep still and the camp's rest end on a nap pod formed in his sight; an offer and a partner's help go on
-    if (offered === OFFER_NONE && game.naps_made !== before.naps) return KEEP_SHOWN;
+    // Keep still and the camp's rest end on a nap pod formed in his sight (not the menu's Wait); an offer and a partner's help go on
+    if (offered === OFFER_NONE && !menu_wait_on(game) && game.naps_made !== before.naps) return KEEP_SHOWN;
   }
   return KEEP_TEN;
 }
@@ -302,10 +323,20 @@ export function keep_rest_left(game) {
   return camp_can_rest(game) === 1 ? keep_part_left(game) : 0;
 }
 
+// Does a Loika's pod lie on the ground of his place, at night or dawn, that he could take up (a cradle free, not hidden)? Then the foot's
+// check button never skips the night: he is to go to her (the top line says "Take her up"); only the menu's Wait row passes it.
+export function pod_lies_here(game) {
+  if (!night_or_dawn(game) || hold_pod_room(game) === 0) return 0;
+  const pods = game_here(game).pod;
+  for (let i = 0; i < pods.count; i++) if (pods.loika[i] !== NO_LOIKA && pods.hid[i] === 0) return 1;
+  return 0;
+}
+
 // Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp, day or
-// night, and her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
+// night, and her habit is not playing (it makes the press one beat, and the bar keeps its plain words then), and no pod of hers lies here
+// to be taken (pod_lies_here: the press is plain "Keep still", one wait).
 export function keep_runs_to_part(game, i) {
-  return keep_rest_left(game) > 0 && habit_to_watch(game, i) === 0 ? 1 : 0;
+  return keep_rest_left(game) > 0 && habit_to_watch(game, i) === 0 && pod_lies_here(game) === 0 ? 1 : 0;
 }
 
 // The light to the next part's first light, from dawn through dusk; at night, anywhere, to the new day's first light (dawn).
@@ -328,9 +359,10 @@ function keep_rest_slice(game, lv, places, offered) {
   return why;
 }
 
-// The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays; KEEP_RESTING when it is a rest at camp with slices to run.
+// The hold: why it ended (KEEP_*); KEEP_BEAT for one beat while a habit plays or while her pod lies here to be taken (one wait, whoever
+// is in view); KEEP_RESTING when it is a rest at camp with slices to run.
 function keep_run(game, lv, places, i, offered) {
-  if (before.watching === 1) {
+  if (before.watching === 1 || (offered === OFFER_NONE && pod_lies_here(game) === 1)) {
     wait_light(game, lv, places, offered);
     return KEEP_BEAT;
   }
@@ -356,8 +388,20 @@ export function keep_rest_next(game, lv, places) {
 // next part's first light with no creature to hold on and no habit's beat (the slices go on as keep_rest_next), stopped at the first of the
 // hold's stops. At night it runs to dawn anywhere with the same stops; only at camp (camp_can_rest) does it give the rest's dawn card.
 export function keep_menu_wait(game, lv, places) {
+  keep_nobody_run(game, lv, places, 1);
+}
+
+// The foot's Keep still with nobody to hold on: the same rest to the next part, but it watches: every stop of a hold holds it.
+export function keep_still_nobody(game, lv, places) {
+  keep_nobody_run(game, lv, places, 0);
+}
+
+// The rest to the next part's first light on nobody; `menu` 1 for the menu's Wait, which does not stop for the tells, beats and naps of
+// creatures in sight (rules/keep.mjs menu_wait_on), 0 for the foot's Keep still.
+function keep_nobody_run(game, lv, places, menu) {
   game_press_start(game);
   rest_begin(game.rest, game.spent, -1, keep_part_left(game), camp_can_rest(game));
+  if (menu === 1) rest_menu_set(game.rest);
   keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
 }
 

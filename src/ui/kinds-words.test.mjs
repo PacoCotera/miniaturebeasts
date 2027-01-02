@@ -42,9 +42,9 @@ test('dusk and night with bonded ones of more than one kind: "others", never "Lo
   names[1] = 2 * 256 + 1;
   const a = UNTUVA_NAMES[0];
   assert.equal(night_dusk_kinds({ names, msg_a: 1, msg_b: 3 }),
-    'Dusk. ' + a + ' and 2 others took to you today. They will sleep in their pods if you do not wake them.');
+    'Dusk. ' + a + ' and 2 others took to you today. Tonight they sleep in their pods. Take them up before dawn.');
   assert.equal(night_dusk_kinds({ names, msg_a: 1, msg_b: 2 }),
-    'Dusk. ' + a + ' and 1 other took to you today. They will sleep in their pods if you do not wake them.');
+    'Dusk. ' + a + ' and 1 other took to you today. Tonight they sleep in their pods. Take them up before dawn.');
   assert.equal(night_night_kinds({ names, msg_a: 1, msg_b: 2 }), 'Night. ' + a + ' and 2 others sleep in their pods');
   assert.equal(night_night_kinds({ names, msg_a: 1, msg_b: 1 }), 'Night. ' + a + ' and 1 other sleep in their pods');
 });
@@ -68,7 +68,7 @@ test('two or three Peplos bonded say the kinds lines with their names', () => {
   const name = PEPLOS_NAMES[0];
   const st = { names: [(SP_PEPLOS << 8) | 1], msg_a: 0, msg_b: 3 };
   assert.equal(night_dusk_kinds(st),
-    'Dusk. ' + name + ' and 2 others took to you today. They will sleep in their pods if you do not wake them.');
+    'Dusk. ' + name + ' and 2 others took to you today. Tonight they sleep in their pods. Take them up before dawn.');
   assert.equal(night_night_kinds({ ...st, msg_b: 2 }), 'Night. ' + name + ' and 2 others sleep in their pods');
   assert.equal(night_night_kinds({ ...st, msg_b: 1 }), 'Night. ' + name + ' and 1 other sleep in their pods');
 });
