@@ -204,10 +204,11 @@ ASKS[MAPMARK_KEEPS] = {
   },
 };
 // The kind the k-th try of the row of kinds at `cell` asks about: each in turn, the kind found last where it is found today, so it is drawn
-// last in its place and no other kind's mini lies over its frame.
+// last in its place and no other kind's mini lies over its frame. The flag's place keeps the plain order: its row has only four slots
+// beside the flag (kinds_blit), and a kind asked last there would be left out.
 function kind_asked(cell, k) {
   const find = scene.game.find_kind;
-  if (find < 0 || find >= SP_N || find_in_cell(scene.game, find, cell) === 0) return k;
+  if (find < 0 || find >= SP_N || cell === scene.game.start_cell || find_in_cell(scene.game, find, cell) === 0) return k;
   if (k === SP_N - 1) return find;
   return k < find ? k : k + 1;
 }

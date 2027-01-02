@@ -145,4 +145,8 @@ test('Find a kind frames only the kind found, on the middle of its place: an ear
   assert.deepEqual([1, 2, 3, 4].map((out) => at(view, mid_x + size - 1 + out, mid_y + 6)), [EDGE, CREAM, CREAM, EDGE], 'on every side');
   assert.notEqual(at(view, x - 7 + 3, y - 7), CREAM, 'the earlier sighting of kind 1 has no frame');
   assert.notEqual(at(view, x - 7 + 3, y - 7), EDGE, 'the earlier sighting of kind 1 has no frame');
+  game.place[FLAG].kinds = (1 << 1) | (1 << 6);   // a kind of a higher number seen there too: its mini lies over the middle
+  const whole = draw(loaded, game, MAP_SIZE_WHOLE);
+  const win_x = LEFT + ((MAPFILE_TILES_W - size) >> 1), win_y = TOP + ((MAPFILE_TILES_H - size) >> 1);
+  assert.equal(at(whole, win_x + 10, win_y + 2), fade[MINI_COLOUR + 1], 'the kind found is drawn last: no other mini lies over it');
 });
