@@ -10,9 +10,13 @@ import { ONCE_FRUIT, ONCE_TEACH_EATS } from '../data/once.mjs';
 import { once_met } from '../data/once-met.mjs';
 import { once_spend } from '../state/once.mjs';
 import { MAP_W, REACH_MAX, PHASE_MAP } from '../data/expedition.mjs';
-import { MAT_E } from '../data/hold.mjs';
+import { MAT_E, MAT_D } from '../data/hold.mjs';
 import { game_new, game_set_out } from '../state/game.mjs';
-import { SP_TULIKO, SP_LOIKA } from '../data/species.mjs';
+import { SP_TULIKO, SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
+import { FIND_NONE, FIND_DONE, FIND_EMPTY, FIND_SHORT } from '../data/find.mjs';
+import { find_kinds, find_out_new, find_pick, find_in_cell, find_clear } from './find-kind.mjs';
+import { roster_add } from '../state/roster.mjs';
+import { dock_known_add } from '../state/dock.mjs';
 import { ring_range } from '../state/ring.mjs';
 
 const START = 5 * MAP_W + 5;
@@ -265,4 +269,30 @@ test('under way with the second Probe the grid has no hole: every place past the
   assert.equal(out.dot[0], DOT_SHOWN | DOT_RING);
   assert.equal(out.dot[1 * 11 + 1], DOT_SHOWN);
   assert.equal(out.dot[5 * 11 + 8], DOT_SHOWN | DOT_HERE);
+});
+
+test('Find a kind: the pick takes 3 Data; none here and too little take nothing; a night moves the marks; End clears the pick', () => {
+  const g = game_new();
+  dock_known_add(g.dock, SP_TULIKO);
+  dock_known_add(g.dock, SP_TUIKIS);
+  roster_add(g.roster, 1, SP_TULIKO, START, 0);
+  roster_add(g.roster, 2, SP_TUIKIS, START + 1, 0);
+  g.roster.cv[1] = 1;   // the Tuikis is in its cave: in no place
+  const list = find_out_new();
+  find_kinds(list, g);
+  assert.deepEqual([list.count, list.kind[0], list.kind[1]], [2, SP_TULIKO, SP_TUIKIS]);
+  g.hold.mat[MAT_D] = 2;
+  assert.equal(find_pick(g, SP_TULIKO), FIND_SHORT);   // too little: nothing is taken, nothing picked
+  assert.deepEqual([g.hold.mat[MAT_D], g.find_kind], [2, FIND_NONE]);
+  g.hold.mat[MAT_D] = 7;
+  assert.equal(find_pick(g, SP_TUIKIS), FIND_EMPTY);   // none in this land today: nothing is taken
+  assert.deepEqual([g.hold.mat[MAT_D], g.find_kind], [7, FIND_NONE]);
+  assert.equal(find_pick(g, SP_TULIKO), FIND_DONE);
+  assert.deepEqual([g.hold.mat[MAT_D], g.find_kind, find_in_cell(g, SP_TULIKO, START)], [4, SP_TULIKO, 1]);
+  assert.equal(find_pick(g, SP_TULIKO), FIND_DONE);   // a second pick takes 3 more
+  assert.equal(g.hold.mat[MAT_D], 1);
+  g.roster.cell[0] = START + 1;   // a night: the list is read live, so the mark moved
+  assert.deepEqual([find_in_cell(g, SP_TULIKO, START), find_in_cell(g, SP_TULIKO, START + 1)], [0, 1]);
+  find_clear(g);
+  assert.equal(g.find_kind, FIND_NONE);
 });

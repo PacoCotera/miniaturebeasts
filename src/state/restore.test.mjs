@@ -230,6 +230,7 @@ test('fields a played game leaves at 0 read back with their own values: a day, t
   expedition_press(g, w, ACT_CONFIRM);
   g.days = 3;
   g.out_day = 2;
+  g.find_kind = 19;
   once_spend(g.once, ONCE_FRUIT);
   g.held_n = 1;
   g.held_kind[0] = 2;
@@ -243,7 +244,7 @@ test('fields a played game leaves at 0 read back with their own values: a day, t
   g.bay.mat[2] = 6;
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
-  assert.deepEqual([back.g.days, back.g.out_day, once_has(back.g.once, ONCE_FRUIT)], [3, 2, 1]);
+  assert.deepEqual([back.g.days, back.g.out_day, back.g.find_kind, once_has(back.g.once, ONCE_FRUIT)], [3, 2, 19, 1]);
   assert.deepEqual([back.g.held_a[0], back.g.held_b[0], back.g.held_age[0]], [7, 11, 4]);
   assert.deepEqual([back.g.bay.mat[0], back.g.bay.mat[1], back.g.bay.mat[2]], [4, 5, 6]);
 });

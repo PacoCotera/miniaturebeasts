@@ -14,6 +14,9 @@ import {
   WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_WARM, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
 } from '../data/map-words.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
+import { WORD_CARD_HERE } from '../data/find-words.mjs';
+import { FIND_NONE } from '../data/find.mjs';
+import { find_in_cell } from '../rules/find-kind.mjs';
 import { SP_N } from '../data/species.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
@@ -244,6 +247,12 @@ function keeps_line(game, cell) {
   return names_line(WORD_CARD_KEEPS, names);
 }
 
+// The kind the Map was paid to mark, where the land's list holds it in the place at `cell` today (rules/find-kind.mjs).
+function here_line(game, cell) {
+  const kind = game.find_kind;
+  return kind !== FIND_NONE && find_in_cell(game, kind, cell) === 1 ? names_line(WORD_CARD_HERE, [WORD_SPECIES[kind]]) : '';
+}
+
 // The kinds seen in the place at `cell`, in the kinds' order, as the game names them.
 function kinds_line(game, cell) {
   const names = [];
@@ -320,6 +329,7 @@ function place_lines(loaded, game, cell, put, skip) {
   put(pod_line(game, cell));
   put(fruit_line(game, cell));
   put(keeps_line(game, cell));
+  put(here_line(game, cell));
   put(kinds_line(game, cell));
   if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);

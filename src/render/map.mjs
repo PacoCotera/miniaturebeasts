@@ -35,7 +35,8 @@ const DASH_REACH = { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF };
 const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
 const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 // The start map shows his own marks and nothing else of what the marks' table draws: where he means to go next expedition.
-const START_MARKS = { size: MAP_SIZE_WHOLE, layers: 0, own_only: 1 };
+// The kind he paid to find (Find a kind) is the one other mark it draws.
+const START_MARKS = { size: MAP_SIZE_WHOLE, layers: 0, own_only: 1, find_only: 1 };
 // The pass that draws his own marks and no other row, after the rest (the map room's own_on_top).
 const own_pass = { size: 0, layers: 0, own_only: 1, own_scale: 1 };
 const slot = { x: 0, y: 0, w: MARKPICK_SLOT, h: MARKPICK_SLOT };   // the frame of the chosen shape in the row of shapes

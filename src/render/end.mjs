@@ -29,20 +29,22 @@ export function cover_clear(cover) {
 }
 
 // The menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
-// 28 x 28 picture). box: the corner (x, y) in page coordinates, w wide, rows row_h high; one row for each icon.
+// 28 x 28 picture). box: the corner (x, y) in page coordinates, w wide, rows row_h high; one row for each icon; head: a band of that
+// height above the rows, for a list's heading (0 when absent).
 export function menu_draw(view, box, sel, icons) {
   const row_count = icons.length;
-  const height = row_count * box.row_h + 20;
+  const head = box.head ?? 0;
+  const height = row_count * box.row_h + 20 + head;
   panel(view, rect(box.x, box.y + 4, box.w, height), VOID, -1);
   panel(view, rect(box.x, box.y, box.w, height), PAPER, INK);
   if (sel >= 0 && sel < row_count) {
-    const row = box.y + 10 + sel * box.row_h;
+    const row = box.y + 10 + head + sel * box.row_h;
     panel(view, rect(box.x + 10, row + 3, box.w - 20, box.row_h - 6), BLUSH, -1);
     fill(view, rect(box.x + 10, row + 7, 5, box.row_h - 14), ORANGE);
   }
   for (let i = 0; i < row_count; i++) {   // each row's icon (28 x 28) in the column before its words
     const icon = icons[i];
-    const icon_y = box.y + 10 + i * box.row_h + ((box.row_h - 28) >> 1);
+    const icon_y = box.y + 10 + head + i * box.row_h + ((box.row_h - 28) >> 1);
     blit_raw(view, box.x + 24, icon_y - BAR_H, icon, null);
   }
 }

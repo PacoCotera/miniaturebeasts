@@ -30,6 +30,7 @@ import { CASSETTE_CRATE_MAX, CASSETTE_CARRIED } from '../data/cassette.mjs';
 import { bay_seal, report_set, trip_camp, trip_walk_clear } from '../state/bay.mjs';
 import { world_slot } from '../state/world.mjs';
 import { reach_of, REACH_CELLS } from '../state/reach.mjs';
+import { find_clear } from './find-kind.mjs';
 
 // End was pressed away from the start: the message says where the start lies, by the way in a place and by the count
 // of cells on the reach view.
@@ -193,6 +194,7 @@ export function end_run(game, world) {
   game_events_clear(game);
   game_msg_clear(game);
   end_clear(game);
+  find_clear(game);   // the kind the Map marked was for this expedition
   const expedition_count = game.exp_n;
   const trip = game.trip.camps;   // which end of the day this is, said before this end counts (the reference's tripOfDay)
   trip_camp(game.trip);

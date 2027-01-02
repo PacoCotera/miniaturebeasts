@@ -7,6 +7,7 @@ import {
 } from './data/codes.mjs';
 import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
+  ROW_FIND, ROW_KIND,
 } from './data/end.mjs';
 import { game_msg_clear } from './state/game.mjs';
 import { expedition_press, expedition_put_down, expedition_next } from './rules/expedition.mjs';
@@ -28,7 +29,9 @@ import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
 import {
   menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set, menu_waited_is, menu_end_way_set,
+  menu_find_open, menu_find_said, menu_level, menu_level_back, menu_kind,
 } from './ui/menu.mjs';
+import { find_pick } from './rules/find-kind.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
@@ -50,13 +53,18 @@ import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
 import { finds_put_ok } from './rules/finds.mjs';
 
+// ← in the menu: Find a kind's list goes back to the menu; after a Wait the menu's line stays on the box (the menu only closes); with
+// none pressed the field's old line goes.
+function menu_back_press(game) {
+  if (menu_level() === 1) menu_level_back();
+  else if (menu_waited_is() === 1) menu_close();
+  else menu_shut(game);
+}
+
 // The menu's keys: the row on the check button is done, back shuts it, the Case key opens the Case and Call calls. End expedition works
 // where the expedition was set out from; away from it the menu shuts and the message says where the start lies.
 function menu_press(game, held, action) {
-  if (action === ACT_BACK) {   // after a Wait its line stays on the box; with none pressed the field's old line goes
-    if (menu_waited_is() === 1) menu_close(); else menu_shut(game);
-    return;
-  }
+  if (action === ACT_BACK) { menu_back_press(game); return; }
   if (action === ACT_CASE) { menu_shut(game); cargo_open(); return; }   // the Case key opens the Case at once
   if (action === ACT_CALL && game.phase !== PHASE_SEALED) { menu_shut(game); expedition_press(game, held, action); return; }   // Call calls
   if (action === ACT_REST) { menu_waited(game, held, action); return; }   // the rest at camp goes on under the open menu
@@ -95,6 +103,9 @@ function menu_waited(game, held, action) {
 const ROW_ACTS = [];
 ROW_ACTS[ROW_END] = (game) => menu_end(game);
 ROW_ACTS[ROW_WAIT] = (game, held) => menu_waited(game, held, ACT_WAIT);
+// Find a kind: its row opens the list of the kinds he knows; ✓ on a kind picks it (the price is taken) or says why not
+ROW_ACTS[ROW_FIND] = (game) => menu_find_open(game);
+ROW_ACTS[ROW_KIND] = (game) => menu_find_said(find_pick(game, menu_kind()), game);
 // her partner waits where she is (or, on the pod she smelled, comes to his heel): the menu shuts
 ROW_ACTS[ROW_STAY] = (game) => { if (partner_heel(game) === 1) partner_stay(game); else partner_come(game); menu_shut(game); };
 
