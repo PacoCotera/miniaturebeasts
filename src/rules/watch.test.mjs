@@ -16,6 +16,7 @@ import { level_make } from '../store/level.mjs';
 import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT } from '../data/codes.mjs';
 import { HAB_SHAKE, NOTE_B_ITEM, HAB_SLEEP, HAB_NONE, RANGE_FAR, RANGE_MID, RANGE_NEAR, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
 import { STAY_NEAR } from '../data/ease.mjs';
+import { SP_UNTUVA } from '../data/species.mjs';
 import { COST_WAIT } from '../data/day.mjs';
 import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
 
@@ -65,6 +66,13 @@ test('the view reads her range, the tiles, what a note gives, the beat and the s
   game_cr_hab_step(s.g, s.i);
   out = watch_read(s.g, s.lv, s.i);
   assert.equal(out.beat, 1, 'three actions in, one past the tell of 2: the second beat, counted from 0');
+});
+
+test('no stay is said of a kind without a routine: her count never runs', () => {
+  const s = scene(9);   // 1 tile, in the range where a Loika's stay counts
+  assert.ok(watch_read(s.g, s.lv, s.i).stay >= 0, 'a kind that keeps a routine says its stay');
+  game_here(s.g).cr_sp[s.i] = SP_UNTUVA;
+  assert.equal(watch_read(s.g, s.lv, s.i).stay, -1);
 });
 
 test('the card says the sample taken, to come for, or nothing', () => {
