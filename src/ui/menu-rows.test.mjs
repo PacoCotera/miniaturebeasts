@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_WAIT, ROW_STAY, MENU_WAIT_NONE } from '../data/end.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_WAIT, ROW_STAY, ROW_FIND, MENU_WAIT_NONE } from '../data/end.mjs';
+import { dock_known_add } from '../state/dock.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { menu_open, menu_key, menu_row_words, menu_ok, row_parts } from './menu.mjs';
@@ -35,6 +36,21 @@ test('on the reach view the rows keep the same places', () => {
 
 test('on the start map there is no Map row, and End expedition is the last row', () => {
   assert.deepEqual(rows_of(PHASE_START), [ROW_PROBE, ROW_CASE, ROW_LOG, ROW_END]);
+});
+
+test('on the start map the Find a kind row stands under the Probe once he knows a kind, and on no other screen', () => {
+  const game = game_new();
+  game_set_phase(game, PHASE_START);
+  dock_known_add(game.dock, 19);
+  menu_open(game, 0, -1, MENU_WAIT_NONE);
+  const rows = [];
+  for (let i = 0; i < 5; i++) { rows.push(menu_key(0, true)); menu_key(ACT_DOWN, false); }
+  assert.deepEqual(rows, [ROW_PROBE, ROW_FIND, ROW_CASE, ROW_LOG, ROW_END]);
+  assert.equal(menu_row_words(ROW_FIND), 'Find a kind \u00b7 3 Data');
+  assert.deepEqual(row_parts(ROW_FIND), ['Find a kind \u00b7', '3 Data']);   // breaks at the dot, never between 3 and Data
+  game_set_phase(game, PHASE_PLACE);
+  menu_open(game, 0, -1, MENU_WAIT_NONE);
+  assert.ok(![...Array(5).keys()].some(() => { const row = menu_key(0, true); menu_key(ACT_DOWN, false); return row === ROW_FIND; }));
 });
 
 test('in a place the Wait row stands right after End expedition, the same whether it is plain or runs to a part of day', () => {

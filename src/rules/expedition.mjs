@@ -6,7 +6,7 @@ import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_NO_WAY_BACK, MSG_DOCK_TEACH, MSG_TEACH_GO,
   MSG_TEACH_END, MSG_DOCKED,
-  MSG_SET_OUT_DAWN,
+  MSG_SET_OUT_DAWN, MSG_FIND_PICKED,
 } from '../data/codes.mjs';
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
@@ -466,8 +466,9 @@ function map_other(game, world, action) {
 
 function screen_press(game, world, action) {
   if (game.phase === PHASE_START) {
+    const paid = game.msg_kind === MSG_FIND_PICKED ? 1 : 0;   // the paid pick's line stands: ✓ only closes it; the next ✓ sets out
     game_press_start(game);
-    if (action === ACT_CONFIRM) set_out(game, world);
+    if (action === ACT_CONFIRM) { if (paid === 0) set_out(game, world); }
     else if (walk_dir_of(action) >= 0) map_cursor_move(game, world.realm, walk_dir_of(action));
     return;
   }

@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
+import { SP_N } from '../../data/species.mjs';
 import { SAVE_OK, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 
 // The text of a record with one field changed after the write.
@@ -22,6 +23,9 @@ test('a value over the width of its list is refused: 300 in a byte list would re
   assert.equal(codec_read(text_with('pl_cr_n', [255])).err, SAVE_OK);
   assert.equal(codec_read(text_with('cr_id', [2147483648])).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_with('hold_pod_gs', [4294967295])).err, SAVE_OK);
+  assert.equal(codec_read(text_with('exp_find', SP_N)).err, SAVE_ERR_FIELD);   // one number, not a list: a kind that does not exist
+  assert.equal(codec_read(text_with('exp_find', -2)).err, SAVE_ERR_FIELD);
+  assert.equal(codec_read(text_with('exp_find', SP_N - 1)).err, SAVE_OK);
 });
 
 test('a count over the list it counts is refused', () => {

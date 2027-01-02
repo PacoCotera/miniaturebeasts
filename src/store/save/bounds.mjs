@@ -115,7 +115,7 @@ export function bounds_codes(rec) {
   for (const [list, least] of LEAST) {
     for (let i = 0; i < rec[list].length; i++) if (rec[list][i] < least) return false;
   }
-  return true;
+  return rec.exp_find >= -1 && rec.exp_find < SP_N;   // the kind Find a kind marks: one number, -1 for none, else a kind that exists
 }
 
 // Is every count of the record no more than the list it counts (and not below 0)?

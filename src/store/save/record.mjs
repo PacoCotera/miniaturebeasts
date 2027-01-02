@@ -207,6 +207,7 @@ function live_new() {
 function play_new() {
   return {
     exp_out_day: -1,              // format 59: the day (exp_nights) the expedition set out on; -1 when not known
+    exp_find: -1,                 // format 63: the kind the Map marks for this expedition (Find a kind, game.find_kind); -1 none
     exp_nights: 0,                // the nights that have passed in the expedition (state `days`)
     play_on: 0,                   // 1 when the page wrote this record (the block below is its own)
     play_phase: 0,                // the screen: the start map, the reach view or a place (an old save's is told by exp_on and afoot)
