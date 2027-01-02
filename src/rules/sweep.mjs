@@ -40,10 +40,22 @@ function sweep_beat(game, cell) {
 // The SWEEP_* bits of the cell: that it was read (kept if a Call set it; a sweep never sets it), its slow beat, its charged stone, or
 // (none charged) its warm stone: the bolt wins where a place has both.
 function sweep_signs(game, cell) {
-  const charged = game.world !== null && stones_charged(game, game.world, cell) === 1;
-  const warm = !charged && game.world !== null && stones_warm(game, game.world, cell) === 1;
   const read = game_place(game, cell).signs & SWEEP_READ;
-  return read | (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | (charged ? SWEEP_BOLT : 0) | (warm ? SWEEP_WARM : 0);
+  return read | (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | sweep_stone_bits(game, cell);
+}
+
+// The SWEEP_* bits of the stones of the cell: SWEEP_BOLT for a charged one, else SWEEP_WARM for a warm one, none when none gives.
+function sweep_stone_bits(game, cell) {
+  if (game.world === null) return 0;
+  if (stones_charged(game, game.world, cell) === 1) return SWEEP_BOLT;
+  return stones_warm(game, game.world, cell) === 1 ? SWEEP_WARM : 0;
+}
+
+// He took a stone in the place of the cell: its reading of the stones is made again, so the map marks only what is still to take
+// (a stone drawn this turn gives nothing). The rest of the reading and the turn it was made on stand.
+export function sweep_stones_again(game, cell) {
+  const place = game_place(game, cell);
+  game_sweep_put(game, cell, place.tracks, (place.signs & ~(SWEEP_BOLT | SWEEP_WARM)) | sweep_stone_bits(game, cell), place.sweep_turn);
 }
 
 // The Probe reads the cell's signs now.
