@@ -145,6 +145,14 @@ export const COLOUR_CREAM = 43;      // the map's pale (realm 'cream'): the reac
 export const REACH_DASH_ON = 12;      // the reach's dashed line in the field: a dash and a gap, in pixels (the map's is 6 and 6)
 export const REACH_DASH_OFF = 12;
 export const REACH_LINE = 2;          // and how thick it is
+export const COLOUR_WATER = 22;       // core 22 (3084d8): the ripple along a side the walk is refused for water
+export const COLOUR_CREST = 24;       // core 24 (a9e6ff): its crest
+export const RIPPLE_BLOCK = 3;        // the ripple's wave: blocks 3 px along, rising 0, 1, 2, 1 px (so its period is 12 px), 2 px thick
+export const RIPPLE_RISE = [0, 1, 2, 1];
+export const RIPPLE_PEAK = 2;         // the highest rise: the one-pixel crest sits on it
+export const RIPPLE_THICK = 2;
+export const RIPPLE_IN = 6;           // the first row starts 6 px inside the place's edge (the reach's line keeps the edge itself)
+export const RIPPLE_GAP = 7;          // the second row 7 px further in, in the same phase: the two rows run parallel and never touch
 export const BUSH_SORT = 1;           // a bush sorts among the props 1 px below its tile's top
 
 // Tile kinds the block words need (the reference's T, the walk table of baked/pack/tiles.pack), and grid.press values.
