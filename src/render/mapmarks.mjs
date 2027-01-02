@@ -34,7 +34,7 @@ const scene = {
   place_left: 0, place_right: 0, place_top: 0, place_bottom: 0,   // the place being drawn and the flag in it (flag_place)
   flag_left: 0, flag_top: 0, flag_wide: 0, flag_high: 0,
   noting: 0,   // 1 while the flag's place's marks are only noted (note_start_place), not drawn
-  find_only: 0, find_colour: -1, find_edge: -1,   // find_only 1: only the kind found stands; find_colour, find_edge: the frame's numbers
+  find_only: 0, find_frame: null,   // find_only 1: only the kind found stands; find_frame: the frame's palette numbers
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
 const spot = { x: 0, y: 0, mini: 0, faded: 0, framed: 0 };   // faded: 1 for a sign the sweep read a turn ago; framed: 1 for the kind found
@@ -258,7 +258,7 @@ const middle = { x: 0, y: 0 };
 // A kind's mini with its middle on the middle of the tile: its own colours (0 is clear) through the set's fade table, which dims what
 // the map has not seen today the way the soft edge of the land is dimmed (a dark piece does not read: runs/rewrite-map-layers-1).
 function mini_blit(x, y) {
-  if (spot.framed === 1 && scene.find_colour >= 0) findframe_draw(scene.view, x, y, scene.find_colour, scene.find_edge);
+  if (spot.framed === 1 && scene.find_frame !== null) findframe_draw(scene.view, x, y, CREATURE_MINI_SIZE, scene.find_frame);
   const pixels = scene.creature.minis[spot.mini];
   for (let j = Math.max(0, -y); j < Math.min(CREATURE_MINI_SIZE, VIEW_H - y); j++) {
     for (let i = Math.max(0, -x); i < Math.min(CREATURE_MINI_SIZE, VIEW_W - x); i++) {
@@ -288,10 +288,20 @@ function row_blit(piece, cell, left, top) {
 
 // The mini asked about stands in the next free slot of the place's rows of kinds, from its top left corner: as many to a row as the place
 // is wide, none under the flag or a mark that stepped aside (its own slot where none is free), and none past the place's bottom edge.
+// The kind found stands on the middle of its place instead (no slot used), unless the flag covers it: then in a slot like the rest.
 function kinds_blit(cell, left, top) {
   const size = CREATURE_MINI_SIZE;
-  const across = Math.max(1, ((MAPFILE_TILES_W * scene.win.scale) / size) | 0);
-  const bottom = top + MAPFILE_TILES_H * scene.win.scale;
+  const wide = MAPFILE_TILES_W * scene.win.scale;
+  const high = MAPFILE_TILES_H * scene.win.scale;
+  const mid_x = left + ((wide - size) >> 1);
+  const mid_y = top + ((high - size) >> 1);
+  if (spot.framed === 1 && !taken(scene, mid_x, mid_y, size, size)) {
+    if (scene.noting === 1) note_kept(scene, mid_x, mid_y, size, size);
+    else mini_blit(mid_x, mid_y);
+    return;
+  }
+  const across = Math.max(1, (wide / size) | 0);
+  const bottom = top + high;
   const slot_y = (slot) => top + ((slot / across) | 0) * size;
   const slot_x = (slot) => left + (slot % across) * size;
   const first = kinds_used[cell];
@@ -416,10 +426,7 @@ function scene_take(view, loaded, game, win, show) {
 // The kind he paid to find: whether the draw stands only for it (the start map) and the palette number of its frame.
 function find_take(loaded, show, minis_loaded) {
   scene.find_only = show.find_only ?? 0;
-  const framed = minis_loaded && scene.game.find_kind >= 0;
-  const frame = framed ? findframe_colours(loaded.art.palette) : null;
-  scene.find_colour = framed ? frame.cream : -1;
-  scene.find_edge = framed ? frame.edge : -1;
+  scene.find_frame = minis_loaded && scene.game.find_kind >= 0 ? findframe_colours(loaded.art.palette) : null;
 }
 
 // Notes the tile marks of the flag's place, when the window holds it and it has a flag, before anything is drawn.

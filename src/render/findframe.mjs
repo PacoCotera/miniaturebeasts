@@ -1,7 +1,6 @@
 // The frame the map draws round the mini of the kind he paid to find: outwards from the mini a 1 px dark edge, 2 px of cream, a 1 px dark
 // edge. Its colours are the palette numbers nearest the two of data/find.mjs. Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
-import { CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { FIND_FRAME_RGB, FIND_EDGE_RGB } from '../data/find.mjs';
 
 const RINGS = 4;   // edge, cream, cream, edge
@@ -29,13 +28,14 @@ export function findframe_colours(palette) {
   return colours;
 }
 
-// The frame into `view` (VIEW_W by VIEW_H palette numbers) round the mini whose top left is (x, y).
-export function findframe_draw(view, x, y, cream, edge) {
+// The frame into `view` (VIEW_W by VIEW_H palette numbers) round the mini, `size` square, with its top left at (x, y);
+// `frame` is what findframe_colours gave.
+export function findframe_draw(view, x, y, size, frame) {
   for (let ring = 1; ring <= RINGS; ring++) {
-    const side = CREATURE_MINI_SIZE + 2 * ring;
+    const side = size + 2 * ring;
     const left = x - ring;
     const top = y - ring;
-    const colour = ring === 1 || ring === RINGS ? edge : cream;
+    const colour = ring === 1 || ring === RINGS ? frame.edge : frame.cream;
     for (let k = 0; k < side; k++) {
       for (const [px, py] of [[left + k, top], [left + k, top + side - 1], [left, top + k], [left + side - 1, top + k]]) {
         if (px >= 0 && py >= 0 && px < VIEW_W && py < VIEW_H) view[py * VIEW_W + px] = colour;
