@@ -51,6 +51,6 @@ check.same('prints: place', ['', ...places.map((kind) => WORDS.prints.place[kind
 check.same('prints: the Log', WORDS.book.prints('A', 'B'), PRINTS.WORD_LOG_PRINTS[0] + 'A' + PRINTS.WORD_PRINTS_WAS_HERE + 'B' + PRINTS.WORD_LOG_PRINTS[1]);
 check.same('prints: her page rows', ['', ...places.map((kind) => WORDS.haunt[kind]), WORDS.her.bed], PRINTS.WORD_HER_HAUNT.slice(0, 7));
 check.wanted('prints: her page rows, released since', PRINTS.WORD_HER_HAUNT.slice(7),
-  'e71f682f5137daf2', 'editorial YES 12-26 (bus 3f880f)');
+  '57c59daa0fa92a95', 'editorial YES 12-26 (bus 3f880f)');
 
 check.finish('the habit and prints words are the reference\'s');
