@@ -323,7 +323,7 @@ function place_lines(loaded, game, cell, put, skip) {
   const way = way_line(game, cell);
   put(here_line(game, cell), undefined, KEEP_HERE);
   put(sign_line(game, cell, signs), signs, KEEP_SIGN);
-  put(way, undefined, way === WORD_WAY_NONE ? KEEP_NONE : KEEP_PRICE);   // "no way known" has no price: it gives way
+  put(way, undefined, KEEP_PRICE);
   landmark_lines(loaded, game, cell, put);
   if (cell === game.start_cell && known_has_landmark(loaded.map, cell) === 0) put(WORD_CARD_REST);   // the camp: the flag's place rests too
   who_gather(game, cell);
@@ -341,8 +341,8 @@ function place_lines(loaded, game, cell, put, skip) {
 export const card_pieces = [];
 
 // The card's four places, in the one order a full card keeps them (a lower number is kept over a higher): the top line (the place; on the
-// finder's card her line only), what ✓ does and what it costs (the way with its price, and the '✓ ...' line), "Here today" on a framed
-// place, a sign. Every other line is given up first, the last one first.
+// finder's card her line only), what ✓ does and what it costs (the way with its price or "No way known yet", and the '✓ ...' line),
+// "Here today" on a framed place, a sign. Every other line is given up first, the last one first.
 const KEEP_TOP = 1;
 const KEEP_PRICE = 2;
 const KEEP_HERE = 3;
