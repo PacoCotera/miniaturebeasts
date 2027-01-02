@@ -120,7 +120,7 @@ function ground_under_draw(port, world, set, sc) {
 export function world_ground_draw(port, world, set, sc) {
   ground_under_draw(port, world, set, sc);
   const tint = ground_tint(sc, port);
-  reach_edge_draw(port, sc.game, sc.lv, world.realm, (x, y, colour) => veil_pixel(sc.veil, tint, x, y, colour));
+  reach_edge_draw(port, sc.game, sc.lv, sc.realm, (x, y, colour) => veil_pixel(sc.veil, tint, x, y, colour));
 }
 
 // The watch view's land is the place behind her, not a map to read: the view's panel colour (NIGHT) laid over the ground through a dither,

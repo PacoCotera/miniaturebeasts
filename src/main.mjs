@@ -113,6 +113,7 @@ function place_redraw() {
   const lv = play.held.lv[play.game.slot];
   const world = world_get(play.game.slot);
   scene.lv = lv;
+  scene.realm = loaded.realm;
   light_set(scene.light, status.level, status.part);   // the clock's light for this picture
   seen_far_fill(play.game, lv, far);
   fx_veil(play.game, far, lv.grid.width, lv.grid.height, platform_now());   // the Call's ring lifts the veil behind itself

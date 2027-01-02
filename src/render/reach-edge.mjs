@@ -24,8 +24,9 @@ export function reach_edge_on(game, dir) {
 }
 
 // Does this side of the place refuse the move for water: the cell beyond it is on the map and not crossable (the words' "Wide water",
-// rules/expedition.mjs cross_verdict). `realm`: the realm the place is in (world.realm).
+// rules/expedition.mjs cross_verdict). `realm`: the realm the place is in (the scene's), or null: no side is water then.
 export function water_edge_on(game, realm, dir) {
+  if (!realm) return 0;
   const beside = realm_neighbour(game.cell, dir);
   return beside >= 0 && realm_crossable(realm, beside) === 0 ? 1 : 0;
 }
