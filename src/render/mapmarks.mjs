@@ -204,11 +204,10 @@ ASKS[MAPMARK_KEEPS] = {
   },
 };
 // The kind the k-th try of the row of kinds at `cell` asks about: each in turn, the kind found last where it is found today, so it is drawn
-// last in its place and no other kind's mini lies over its frame. The flag's place keeps the plain order: its row has only four slots
-// beside the flag (kinds_blit), and a kind asked last there would be left out.
+// last in its place and no other kind's mini lies over its frame.
 function kind_asked(cell, k) {
   const find = scene.game.find_kind;
-  if (find < 0 || find >= SP_N || cell === scene.game.start_cell || find_in_cell(scene.game, find, cell) === 0) return k;
+  if (find < 0 || find >= SP_N || find_in_cell(scene.game, find, cell) === 0) return k;
   if (k === SP_N - 1) return find;
   return k < find ? k : k + 1;
 }
@@ -299,7 +298,8 @@ function row_blit(piece, cell, left, top) {
 
 // The mini asked about stands in the next free slot of the place's rows of kinds, from its top left corner: as many to a row as the place
 // is wide, none under the flag or a mark that stepped aside (its own slot where none is free), and none past the place's bottom edge.
-// The kind found stands on the middle of its place instead (no slot used), unless the flag covers it: then in a slot like the rest.
+// The kind found stands on the middle of its place instead (no slot used), unless the flag covers it: then in a slot like the rest, the
+// last one when none is left (over one other kind's mini), so it is always drawn.
 function kinds_blit(cell, left, top) {
   const size = CREATURE_MINI_SIZE;
   const wide = MAPFILE_TILES_W * scene.win.scale;
@@ -318,7 +318,7 @@ function kinds_blit(cell, left, top) {
   const first = kinds_used[cell];
   let slot = first;
   while (slot_y(slot) + size <= bottom && taken(scene, slot_x(slot), slot_y(slot), size, size)) slot += 1;
-  if (slot_y(slot) + size > bottom) slot = first;
+  if (slot_y(slot) + size > bottom) slot = spot.framed === 1 ? Math.min(first, across * ((high / size) | 0) - 1) : first;
   if (scene.noting === 1) note_kept(scene, slot_x(slot), slot_y(slot), size, size);
   else if (slot_y(slot) + size <= bottom) mini_blit(slot_x(slot), slot_y(slot));
   kinds_used[cell] = slot + 1;

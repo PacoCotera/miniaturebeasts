@@ -149,4 +149,25 @@ test('Find a kind frames only the kind found, on the middle of its place: an ear
   const whole = draw(loaded, game, MAP_SIZE_WHOLE);
   const win_x = LEFT + ((MAPFILE_TILES_W - size) >> 1), win_y = TOP + ((MAPFILE_TILES_H - size) >> 1);
   assert.equal(at(whole, win_x + 10, win_y + 2), fade[MINI_COLOUR + 1], 'the kind found is drawn last: no other mini lies over it');
+  // In the flag's place at the whole land (2 minis across, 2 down; a flag over the middle and the last slot): the kind found takes the next
+  // free slot like the rest, and the last slot when none is left, over one other kind's mini, so it is always drawn with its frame.
+  const more = rows.slice();
+  more[3 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 4;
+  more[4 * CREATURE_ROW_N + CREATURE_ROW_MINI] = 5;
+  const small_flag = { widths: mapart.widths.slice(), heights: mapart.heights.slice(), pixels: mapart.pixels.slice() };
+  small_flag.widths[0] = 6; small_flag.heights[0] = 6; small_flag.pixels[0] = new Uint16Array(36).fill(201);
+  const minis = [mini, second, third, ...[3, 4].map((k) => new Uint8Array(size ** 2).fill(MINI_COLOUR + k))];
+  const flagged = { map: land_make(), mapart: small_flag, art: { creature_rows: more, creature_minis: minis, palette }, set: { fade } };
+  flagged.map.flag_x[FLAG] = 17;
+  flagged.map.flag_y[FLAG] = 19;
+  game.start_cell = FLAG;
+  const at_slot = (slot_kinds, x, y) => {   // the kind found (2) where the place's slot at (x, y) is, with other kinds seen as given
+    game.place[FLAG].kinds = slot_kinds;
+    const view = draw(flagged, game, MAP_SIZE_WHOLE);
+    assert.equal(at(view, LEFT + x + 1, TOP + y + 1), fade[MINI_COLOUR + 1], 'the kind found is drawn in the flag\'s place');
+    const below = [1, 2, 3, 4].map((out) => at(view, LEFT + x + 6, TOP + y + size - 1 + out));
+    assert.deepEqual(below, [EDGE, CREAM, CREAM, EDGE], 'with its frame');
+  };
+  at_slot(1 << 1, 12, 0);                                     // one other kind seen: the found kind takes the next free slot, as on main
+  at_slot((1 << 1) | (1 << 3) | (1 << 4) | (1 << 6), 12, 12);   // four others: none left, it takes the last slot, over one other mini
 });
