@@ -16,7 +16,7 @@ import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, KEEP_SHOWN, OFFER_NONE,
   KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT, KEEP_SAY_ASLEEP, KEEP_SAY_CURL, KEEP_SAY_GLOW, KEEP_SAY_ENDED,
 } from '../data/ease.mjs';
-import { HAB_NONE, HAB_DEW, BEATS, habit_kind, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SLEEP, HAB_DEW, BEATS, habit_kind, habit_row } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PEPLOS } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
@@ -48,7 +48,7 @@ let tell_count = 0;
 // it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays;
 // `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): no new tell at its end.
 const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, stops: 0, bed: -1, bed_ease: 0, bed_told: 0,
-  naps: 0, told: 0 };
+  bed_hab: HAB_NONE, naps: 0, told: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
 function tell_counts(game, place, i) {
@@ -224,10 +224,18 @@ function tell_stop(game) {
   return KEEP_TELL;
 }
 
+// Did the bed line's Loika begin her sleep habit ("curling up to sleep") in the wait: the one tell the menu's Wait beside her bed
+// waits for. Her other habits (calming a wary one, shaking dry) and the end of any are her day, not her going to bed.
+function bed_sleep_began(game) {
+  const her = before.bed >= 0 ? slot_of(game_here(game), before.bed) : -1;
+  return her >= 0 && before.bed_hab !== HAB_SLEEP && game_here(game).cr_hab[her] === HAB_SLEEP;
+}
+
 // The stops of a hold that watches: a tell, else a line of its own standing. The menu's Wait runs to the part it names, so it has none
-// (the foot's Keep still watches); beside a bed line it waits for her, and stops for her tell (her ease is the stop before this one).
+// (the foot's Keep still watches); beside a bed line it waits for her going to bed, and stops for her curling up to sleep only (her ease
+// is the stop before this one).
 function watch_stop(game) {
-  if (menu_wait_on(game)) return before.bed >= 0 ? tell_stop(game) : -1;
+  if (menu_wait_on(game)) return bed_sleep_began(game) ? tell_stop(game) : -1;
   const told = tell_stop(game);
   if (told >= 0) return told;
   return line_shown(game) ? KEEP_SHOWN : -1;
@@ -273,6 +281,8 @@ function keep_wait_once(game, lv, places, i, offered) {
   before.stops = game.stops_made;
   before.naps = game.naps_made;
   before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
+  const her = before.bed >= 0 ? slot_of(game_here(game), before.bed) : -1;
+  before.bed_hab = her >= 0 ? game_here(game).cr_hab[her] : HAB_NONE;
   tells_take(game);
   wait_light(game, lv, places, offered);
   const why = keep_stop(game, lv, i);
