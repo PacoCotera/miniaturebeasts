@@ -29,7 +29,7 @@ import {
   WORD_FIND_ROW, WORD_FIND_HEAD, WORD_FIND_PICKED, WORD_FIND_NONE, WORD_FIND_SHORT, WORD_FIND_SET, WORD_FIND_SET_SHORT, WORD_FIND_BACK,
 } from '../data/find-words.mjs';
 import { HUD_DATA } from '../data/hud.mjs';
-import { FIND_PRICE, FIND_NONE, FIND_EMPTY as FIND_EMPTY_CODE, FIND_SHORT as FIND_SHORT_CODE } from '../data/find.mjs';
+import { FIND_NONE, FIND_EMPTY as FIND_EMPTY_CODE, FIND_SHORT as FIND_SHORT_CODE } from '../data/find.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { WORD_FAR_LAND } from '../data/map-words.mjs';
 import { MAT_D } from '../data/hold.mjs';
@@ -465,5 +465,5 @@ function find_show(x) {
   const name = WORD_SPECIES[menu_kind()];
   const none = st.found[st.sel] === 0;
   const forms = st.say !== '' ? [st.say] : (none ? [none_words(name)] : []);
-  screen_line_set(name + ' · ' + FIND_PRICE + ' Data', WORD_FIND_BACK, none, forms);
+  screen_line_set(name, WORD_FIND_BACK, none, forms);   // the row already says the price: the room of the middle is short
 }
