@@ -59,7 +59,8 @@ function ripple_rise(pos, row) {
   return RIPPLE_RISE[Math.floor(((pos + row * PERIOD / 2) % PERIOD) / RIPPLE_BLOCK)];
 }
 
-function ripple_draw(port, side, ink) {
+function ripple_draw(port, lv, dir, ink) {
+  const side = { dir, left: APRON * TILE, top: APRON * TILE, width: lv.grid.width * TILE, height: lv.grid.height * TILE };
   const cell = { pos: 0, inset: 0, colour: COLOUR_WATER };
   const first = side.dir < 2 ? side.left : side.top, length = side.dir < 2 ? side.width : side.height;
   for (cell.pos = first; cell.pos < first + length; cell.pos++) {
@@ -81,10 +82,8 @@ function ripple_draw(port, side, ink) {
 // Draws the ripple along each water side of the place, then the reach's line along each side that ends the reach, the line over the
 // ripple where a side has both: the ripple's own light is `ink` (as veil_pixel gives it).
 export function reach_edge_draw(port, game, lv, realm, ink) {
-  const left = APRON * TILE, top = APRON * TILE;
-  const width = lv.grid.width * TILE, height = lv.grid.height * TILE;
   for (let dir = 0; dir < DIR_COUNT; dir++) {
-    if (water_edge_on(game, realm, dir) === 1) ripple_draw(port, { dir, left, top, width, height }, ink);
+    if (water_edge_on(game, realm, dir) === 1) ripple_draw(port, lv, dir, ink);
   }
   reach_line_draw(port, game, lv);
 }
