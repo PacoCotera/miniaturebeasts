@@ -165,6 +165,9 @@
         "off",
         "well"
        ]
+      },
+      "price": {
+       "type": "string"
       }
      }
     }

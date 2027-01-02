@@ -30,7 +30,7 @@ export const WORD_HER_HAUNT = [
   '', 'at the reeds', 'at the water', 'in the tall grass', 'in the shade', 'on the lookout', 'her bed', 'at a fruit bush',
   'where the dew is', 'at her flowers', 'asleep at her flowers', 'by her rocks', 'asleep at her rock', 'out among the rocks',
   'in her grass', 'where her grass ends', 'asleep in her grass', 'out in the wood', 'out in the open', 'asleep in the wood',
-  'among the stones',
+  'among the stones', 'at her hole', 'in the sun', 'at her bank', 'asleep at her burrow', 'by her stones',
 ];
 // The morning find's words (working words; editorial's table, release-b-words-morning-find): her prints by the camp, in the night. Her
 // way at first light reads as the plain print's words.

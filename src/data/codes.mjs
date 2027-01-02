@@ -92,7 +92,7 @@ export const CHECK_FACE_POD = 13;     // "Face the pod": turns him toward the ne
 // "Turn north": toward where a Call's lead points (the status record's check_a is the way); nothing is spent
 export const CHECK_TURN = 14;
 export const CHECK_WAY_BACK = 15;     // "Way back: north": toward the start, when he is away from it (check_a is the way); nothing is spent
-// "Lift to explore": the start map while docked, where the set-out is refused until the Companion is lifted
+// "Below: Lift the Companion": the start map while docked, where the set-out is refused until the Companion is lifted
 export const CHECK_LIFT = 16;
 export const CHECK_NEEDS_TULIKO = 17; // mud or scree in front, no Tuliko at his heel, not his own path: "Needs a Tuliko"; nothing is spent
 export const CHECK_DIG_UP = 18;       // his Rupar can dig a way up from the foot: "Earth bank · dig a way up" (rules/partner-dig.mjs)
