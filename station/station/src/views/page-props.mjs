@@ -449,7 +449,7 @@ const shownOrigin = (model, Wd, mibi, Sg, chipLeft) => {
 // What the stage picture depends on: her coat, the marks, the rows' state, the chapter in hand, her hand, the care pose, the button in hand and the ring on her picture
 function stageKey(part) {
   const marks = part.spots.map((spot) => `${spot.chapter}:${spot.ring}`).join("|"), rowKey = part.cells.map((cell) => `${cell.id}:${cell.petals}:${+!!cell.hand}`).join("|");
-  return hash(`${part.cp.coat ?? ""}|${marks}|${rowKey}|${part.ch?.id ?? "-"}${JSON.stringify(part.onHand.picture)}|${part.bare ? "bare" : ""}|${part.sleep ?? ""}|${part.buttons.map((b) => +!!b.ring).join("")}|${+!!part.ringPic}`);
+  return hash(`${part.cp.coat ?? ""}|${marks}|${rowKey}|${part.ch?.id ?? "-"}${JSON.stringify(part.onHand.picture)}|${part.bare ? "bare" : ""}|${part.sleep ?? ""}|${part.buttons.map((b) => +!!b.ring).join("")}|${+!!part.ringPic}|${+!!part.naming}`);
 }
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
 function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: pic | rail | btn.<id>), bare (her care moment: her picture is the care pose) }
@@ -458,12 +458,12 @@ function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: 
   const cells = railCells(model, mibi, chs, spec.strings.read, Wd).map((cell, i) => ({ ...cell, hand: (o.ring ?? "rail") === "rail" && i === hand }));
   const cp = coatProp(sid, mibi, fr), onHand = handOf(model, Wd.hand, mibi), buttons = buttonsOf(Wd, cells, o.ring, o.bare);
   const ringPic = !o.bare && o.ring === "pic" ? { rect: Wd.left, ...Wd.ringPic } : null;
-  const key = stageKey({ cp, spots, cells, ch, onHand, bare: o.bare, sleep: night?.key, buttons, ringPic });
+  const key = stageKey({ cp, spots, cells, ch, onHand, bare: o.bare, sleep: night?.key, buttons, ringPic, naming: o.naming });
   const rows = rowsOf(Rw, cells, o.bare, rowFit(Wd, chs.length).rowH);
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, ...(night ? { sleep: night } : {}), size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "", bare: !!o.bare,
-    tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows, buttons, buttonFill: Rw.fill, buttonRadius: Rw.radius, frame: Rw.frame, ringPic });
+    tag: o.naming ? null : Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows, buttons, buttonFill: Rw.fill, buttonRadius: Rw.radius, frame: Rw.frame, ringPic });
   const origin = shownOrigin(model, Wd, mibi, spec.strings.read, onHand.picture.rect[0]);
-  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin, buttons, spots, chs };
+  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin, buttons, spots, chs, naming: !!o.naming };
 }
 // The page's targets (the rows, then the two buttons; her picture alone in her care moment) and where a finger lands: a row sets the lane then ✓, her picture or a button is ✓ there, the pill opens her board
 function targetsOf(careK, { cells, buttons, Wd, Rw, spots, chs }) {
@@ -491,7 +491,7 @@ export function pageView(view, m, spec, req) {
   const sub = subScreen(view, m, spec, req, mibi); if (sub) return sub;
   const carried = S.isCarried(st, m.sv, mibi), careK = !carried && m.care && C.hasCare(mibi) && String(m.care.id) === String(mibi.id) ? C.kindOf(mibi) : null;
   const ring = careK ? "pic" : ui.ring ?? "rail";
-  const sleep = !carried && !careK && asleepNow(m, mibi), r = { ...railStage(m, spec, req, mibi, { lane: ui.lane, ring, bare: !!careK, sleep }), carried, careK, ring, sleep, watch: !!ui.watch }, { cells, Wd, Rw, hand, buttons } = r;
+  const sleep = !carried && !careK && asleepNow(m, mibi), r = { ...railStage(m, spec, req, mibi, { lane: ui.lane, ring, bare: !!careK, sleep, naming: !!ui.namer }), carried, careK, ring, sleep, watch: !!ui.watch }, { cells, Wd, Rw, hand, buttons } = r;
   view.page = pageBody(m, spec, req, mibi, r); view.line = pageLine(m, spec, mibi, r);
   Object.assign(view, targetsOf(careK, r));
   view.cur = ring === "rail" ? (hand < cells.length ? "rail." + hand : null) : ring; view.resolve = {};
