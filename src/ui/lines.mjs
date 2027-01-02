@@ -18,7 +18,7 @@ import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
   CHECK_HER_NAME, CHECK_COME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_TAKE_FIND, CHECK_TAKE_MAT,
-  CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_TUFT, MSG_SWAP_ASK,
+  CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_TUFT, MSG_SWAP_ASK, CHECK_UNKNOWN, CHECK_LIFT,
 } from '../data/codes.mjs';
 import { WORD_CHECK_TAKE_ENERGY } from '../data/pieces-words.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
@@ -73,10 +73,13 @@ export function lines_goal(st) {
   return '';
 }
 
-// The foot's two parts: the check label and the way out's word (back: the menu's, or the box's while the swap question is open). While that
-// question is open both follow its row (night_swap_foot).
+// The foot's two parts: the check label and the way out's word (back: the menu's, or the box's while the swap question is open).
+// While that question is open both follow its row (night_swap_foot). A label with no act (a creature's name, "Unknown creature") stands
+// in stone with no ✓ before it: ✓ does nothing on it, so nothing tells him to press. The lift words stand plain (another button).
 export function lines_foot(st, back) {
-  return st.msg_kind === MSG_SWAP_ASK ? night_swap_foot(st) : { ok: lines_check(st), back };
+  if (st.msg_kind === MSG_SWAP_ASK) return night_swap_foot(st);
+  const label = st.check === CHECK_HER_NAME || st.check === CHECK_UNKNOWN;
+  return { ok: lines_check(st), back, dim: label, plain: label || st.check === CHECK_LIFT };
 }
 
 // The check button's label ("✓ Pick up the fruit"), or empty when it does nothing.
