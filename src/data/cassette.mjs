@@ -15,5 +15,5 @@ export const CASSETTE_SEALED = 4;   // it was sealed into a crate at an End and 
 export const CASSETTE_CRATE_MAX = 8;   // the most one crate carries: the satchel's places (data/hold.mjs SATCHEL)
 export const CASSETTE_CARD_LINES = 2 + CASSETTE_LOOKS_MAX + 1;   // the card: title, whose bed, a line a look, what ✓ does
 export const CASSETTE_NONE = -1;          // no cassette: no card is open, no cassette in front
-export const CASSETTE_PIC_W = 18;         // the Case slot's cassette picture, 18 x 24 (the HUD pack's cassette_card_24 and the rare one)
-export const CASSETTE_PIC_H = 24;
+export const CASSETTE_PIC_W = 32;         // the Case slot's cassette picture, 32 x 32: the signed amber drop (HUD pack, cassette_card_24 and the rare)
+export const CASSETTE_PIC_H = 32;
