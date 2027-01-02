@@ -330,7 +330,7 @@ async function game_begin(seed, record) {
   scene.game = play.game;
   play.held = set.world;
   play.rec = record;
-  loaded.realm = play.held.realm;
+  loaded.realm = scene.realm = play.held.realm;
   loaded.places = set.places;
   loaded.map = set.map;
   world_slot = -1;
