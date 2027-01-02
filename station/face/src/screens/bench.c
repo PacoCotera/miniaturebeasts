@@ -126,6 +126,12 @@ static void build_slot(const char *cur) {
   char sk[96], pt[96]; snprintf(sk, 96, "%s", v_sstr(S, "regions.slot.socket.slice"));
   snprintf(pt, 96, "%s", v_sstr(S, fitted ? "regions.slot.part.slices.fitted" : dim ? "regions.slot.part.slices.dim" : "regions.slot.part.slices.ready"));
   v_name("slot"); v_slot("slot.socket", sk, sk, mx + v_sk(S, "regions.slot.socket.at", 0), my + v_sk(S, "regions.slot.socket.at", 1), v_sk(S, "regions.slot.socket.size", 0), v_sk(S, "regions.slot.socket.size", 1), 1);
+  /* the part and its price under the socket: the props carry the words until the module is the focus (the bottom line says it) or fitted */
+  char price[96]; ps("regions.slot.price", price);
+  if (*price) {
+    int wx = mx + v_sk(S, "regions.slot.price.at", 0), wy = my + v_sk(S, "regions.slot.price.at", 1);
+    v_region("slot.price", LAYER_TYPE); v_run("slot.price", price, wx, wy, 16, v_scol(S, "colours.module.price"), V_ALIGN_LEFT);
+  }
   int py = armed ? v_sk(S, "regions.slot.part.armedAt", 1) + drop : v_sk(S, "regions.slot.part.at", 1);   /* armed: 8 px out of the socket; fitted and the rest: seated */
   v_name("slot"); v_slot("slot.part", pt, pt, mx + v_sk(S, "regions.slot.part.at", 0), my + py, v_sk(S, "regions.slot.part.size", 0), v_sk(S, "regions.slot.part.size", 1), 1);
   /* what it adds: the plain slices, the one each adds over tier 1 in its `-new` slice until it is fitted (the adds are never dimmed) */

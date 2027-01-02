@@ -18,6 +18,7 @@ import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game
 import { level_walks, level_kind, level_piece_at, level_feat_at } from '../state/level.mjs';
 import { piece_set_ch, piece_set_wt, piece_set_wseen, stone_charge, stone_warm, stone_pull } from '../state/pieces.mjs';
 import { seen_is_seen } from './seen.mjs';
+import { sweep_stones_again } from './sweep.mjs';
 import { marks_on_screen } from './marks.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { warm_new, warm_choose, warm_ensure, warm_pick, warm_sun, warm_reach_new, stones_charged } from './stones-warm.mjs';
@@ -103,6 +104,7 @@ export function stones_confirm(game, lv, slot) {
   const got = hold_mat_add(game, MAT_E, pull);
   if (storm > 0) piece_set_ch(piece, slot, pull - got);
   piece_set_wt(piece, slot, game.trip.turn);
+  sweep_stones_again(game, game.cell);
   game_emit(game, EV_TOOK_CHARGE, MAT_E, got);
   if (got < pull) game_set_msg(game, MSG_STONE_KEEPS, MAT_E, 0);
   else game_set_msg(game, MSG_TOOK_CHARGE, got, 0);

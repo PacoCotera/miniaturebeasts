@@ -72,15 +72,6 @@ export function game_note_top(game, kind) {
   for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] === kind && game.note_pri[i] <= loudest) game.note_pri[i] = loudest + 1;
 }
 
-// The notes of kind `kind` become louder than every note of kind `under` in the list (one above the loudest of them), so the box shows them
-// and the others wait. Notes of other kinds are left as they are.
-export function game_note_over(game, kind, under) {
-  let loudest = -1;
-  for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] === under && game.note_pri[i] > loudest) loudest = game.note_pri[i];
-  if (loudest < 0) return;
-  for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] === kind && game.note_pri[i] <= loudest) game.note_pri[i] = loudest + 1;
-}
-
 // The notes that wait become the quietest, so the press's own line shows first and they follow it (age is kept: they still run out).
 export function game_notes_quiet(game) {
   for (let i = 0; i < game.note_n; i++) game.note_pri[i] = Math.min(game.note_pri[i], NOTE_PRI_QUIET);

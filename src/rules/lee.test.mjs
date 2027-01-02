@@ -21,7 +21,7 @@ import { level_make } from '../store/level.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { SCOPE_PLACE } from '../data/strike.mjs';
-import { MSG_LEE, MSG_SIGN_SHELTER, MSG_SIGN_WARN, MSG_CASSETTE_LIES, MSG_PLATE_LOST_FIRST, MSG_DARK_REFUSE } from '../data/codes.mjs';
+import { MSG_LEE, MSG_SIGN_SHELTER, MSG_SIGN_WARN, MSG_CASSETTE_LIES, MSG_SLAB_BUDGE, MSG_DARK_REFUSE } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { notes_end } from './notes.mjs';
 import { SIGN_PRI_HAZARD } from '../data/signs.mjs';
@@ -93,7 +93,7 @@ test('a grown Azkon beside him in rain, he stopped: the lee holds; the strike ta
   g.rest.on = 0;
   // weather's line and a wild one's line (plain notes) are not louder: her line is said, spent, and is the one shown
   g.note_n = 0;
-  game_note_say(g, MSG_PLATE_LOST_FIRST, 0, 0, NOTE_PRI_PLAIN);
+  game_note_say(g, MSG_SLAB_BUDGE, 0, 0, NOTE_PRI_PLAIN);
   game_note_say(g, MSG_DARK_REFUSE, 0, 0, NOTE_PRI_PLAIN);
   signs_lee_line(g);
   assert.ok(Array.from(g.note_kind.slice(0, g.note_n)).includes(MSG_LEE), 'her line, over the plain ones');

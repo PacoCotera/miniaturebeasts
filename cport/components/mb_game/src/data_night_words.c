@@ -5,14 +5,14 @@
 
 const char *const WORD_DUSK_FED_ONE[2] = {
   "Dusk. ",
-  " ate from your hand today. She will sleep in her pod if you do not wake her.",
+  " ate from your hand. Tonight she sleeps in her pod. Walk to it and take her up before dawn.",
 };
 const char *const WORD_DUSK_FED_MANY[5] = {
   "Dusk. ",
   " and ",
   " other Loika",
   "s",
-  " ate from your hand today. They will sleep in their pods if you do not wake them.",
+  " ate from your hand. Tonight they sleep in their pods. Take them up before dawn.",
 };
 const char *const WORD_NIGHT_FED[2] = {
   "Night. ",

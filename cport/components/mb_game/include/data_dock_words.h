@@ -12,7 +12,7 @@ extern const char *const WORD_DOCK_SAY[3];
 extern const char *const WORD_STATION_HAS_PODS[2];
 #define WORD_STATION_HAS_SUPPLIES "the supplies"
 #define WORD_DOCK_CHIP "Docked"
-#define WORD_LIFT_TO_EXPLORE "Lift to explore"
+#define WORD_LIFT_TO_EXPLORE "Below: Lift the Companion"
 #define WORD_DOCKED_LIFT "docked \302\267 lift to explore"
 
 

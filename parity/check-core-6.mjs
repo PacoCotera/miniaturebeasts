@@ -12,6 +12,7 @@ import { RT_AFTERNOON, RT_DUSK } from '../src/data/creatures.mjs';
 import { creatures_rt_part } from '../src/rules/night.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
+import { WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY } from '../src/data/night-words.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { HOW_NIGHT } from '../src/data/night.mjs';
 import { CHECK_OFFER, CHECK_TAKE_HER } from '../src/data/codes.mjs';
@@ -36,6 +37,22 @@ const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, cal
 const LABELS = { 'Offer fruit': CHECK_OFFER, 'Take her up': CHECK_TAKE_HER };
 const OURS = [CHECK_OFFER, CHECK_TAKE_HER];
 // The reference's lines this step makes: a ref line that matches one of them must be ours too; any other (a habit, an idle act, a young creature that appeared) is not made here.
+// Presses (1 based) where the dusk line after a feeding is the rewrite's own, not the reference's (dusk-fed-words-2; docs/differences.md, "The dusk line after a feeding").
+// Only the message field, only these presses of these replays, and only that line's tail: the name and the count are still the reference's, and any other field, press or text still fails.
+const DUSK_FED = {
+  'end-night-s1-c196-full.json': [60], 'end-night-s1-c196-left.json': [60], 'end-night-s1-c196-second.json': [60],
+  'end-night-s1-c196-takeup-supplies.json': [60], 'end-night-s1-c196-takeup.json': [60], 'end-night-s1-c29-takeup.json': [101],
+  'night-s1-c196-leave.json': [60], 'night-s1-c196-takeup.json': [60], 'night-s1-c29-takeup.json': [101], 'night-s1-c196-two.json': [120],
+};
+const REF_DUSK_ONE = /^Dusk\. (.+) ate from your hand today\. She will sleep in her pod if you do not wake her\.$/;
+const REF_DUSK_MANY = /^Dusk\. (.+) and (\d+) other Loikas? ate from your hand today\. They will sleep in their pods if you do not wake them\.$/;
+function dusk_own(ref, press, path) {
+  const one = REF_DUSK_ONE.exec(ref);
+  if (one) return WORD_DUSK_FED_ONE[0] + one[1] + WORD_DUSK_FED_ONE[1];
+  const many = REF_DUSK_MANY.exec(ref);
+  if (many) return WORD_DUSK_FED_MANY[0] + many[1] + WORD_DUSK_FED_MANY[1] + many[2] + WORD_DUSK_FED_MANY[2] + (many[2] > 1 ? WORD_DUSK_FED_MANY[3] : '') + WORD_DUSK_FED_MANY[4];
+  throw new Error(`DUSK_FED press ${press} of ${path}: the reference says ${JSON.stringify(ref)}, not its dusk line after a feeding`);
+}
 const MODELLED = /^(Dusk\. .* ate from your hand|Night\. |.* takes the fruit from your hand|.* woke where her pod lay|.*'s pod · it goes home|Night passed|Fruit is back|A quiet turn)/;
 
 const [file, ...replays] = process.argv.slice(2);
@@ -112,7 +129,9 @@ for (const path of replays) {
     // the message box
     // the fed line names her bed (issue 202); the reference's says her pod
     const msg = lines_message(st, START_LAND).replace(/Tonight she sleeps (?:on|in|at) (?!her pod)[^.]*\./, 'Tonight she sleeps in her pod, if she is left in peace.');
-    if (MODELLED.test(s.msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else say('message', n, s.key, s.msg, msg); }
+    const dusk = (DUSK_FED[path.split('/').pop()] || []).includes(n + 1);   // the dusk line after a feeding at this press (DUSK_FED)
+    const want_msg = dusk ? dusk_own(s.msg, n + 1, path) : s.msg;
+    if (MODELLED.test(s.msg)) { tally.message_n += 1; if (msg === want_msg) tally.message += 1; else say('message', n, s.key, want_msg, msg); }
     else if (msg !== '' && !MODELLED.test(msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else if (s.msg === '') tally.skipped += 0; else tally.skipped += 1; }
     else if (msg !== '') say('message the reference does not say', n, s.key, s.msg, msg);
     else if (s.msg !== '') tally.skipped += 1;
