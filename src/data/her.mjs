@@ -73,9 +73,10 @@ export const HER_BLOCK_GAP = 18;
 export const HER_KEEP_X = 22;
 export const HER_KEEP_ROW_X = 58;
 export const HER_KEEP_ROW_ROOM = 330;
-// One line under the header once her kind is known at the Station: how her kind comes to him (the editor's words, bus aedaa91c2a). A kind
-// with no word has no line. The Loika sleeps at her bed, a haunt of her own (rules/bed.mjs, rules/night.mjs close_into_pod); the Rupar's
-// morning meal at her bush ends with no nap (round.mjs round_meal_end), she naps where she ate a fruit he put down (seek.mjs seek_eat_act).
+// One line under the header from the first meeting (as soon as she has a page): how her kind comes to him (the editor's words,
+// bus aedaa91c2a). A kind with no word has no line. The Loika sleeps at her bed, a haunt of her own
+// (rules/bed.mjs, rules/night.mjs close_into_pod); the Rupar's morning meal at her bush ends with no nap (round.mjs round_meal_end),
+// she naps where she ate a fruit he put down (seek.mjs seek_eat_act).
 // The Tuliko and the Wickle take to him, for a whole airing or
 // gaze watched makes her a pod that night (rules/air.mjs night_scene_bond); the Tuliko never settles (SP_SETTLE is 0).
 export const WORD_HER_HOW = new Map([
