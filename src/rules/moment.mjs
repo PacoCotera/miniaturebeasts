@@ -26,7 +26,8 @@ import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { ROUND_NAPPING, ROUND_EAT_T } from '../data/round.mjs';
 import { kind_told } from './told.mjs';
 import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
-import { night_fed_add, night_is_named, night_round_of, night_round_set } from '../state/night.mjs';
+import { EARNED_SETTLED } from '../data/night.mjs';
+import { night_fed_add, night_earned_add, night_is_named, night_round_of, night_round_set } from '../state/night.mjs';
 import { once_spend } from '../state/once.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.mjs';
@@ -74,7 +75,9 @@ function settle_paid(game, i, known) {
   const name = bonds && place.cr_ease[i] === 0 ? game.night.name_no[id] << SETTLED_NAME : 0;
   game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1) | full | name, NOTE_PRI_PLAIN);
   if (name !== 0) game.named_settles += 1;
-  if (bonds) night_fed_add(game.night, id);
+  if (!bonds) return;
+  night_fed_add(game.night, id);
+  night_earned_add(game.night, id, EARNED_SETTLED);
 }
 
 // A creature that did an act (MOMENT_ACT_EAT or MOMENT_ACT_SETTLE): it counts as a moment of the walk, once an expedition for each act. A

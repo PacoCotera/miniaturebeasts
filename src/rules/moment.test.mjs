@@ -13,9 +13,11 @@ import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { CAP, MAT_D } from '../data/hold.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { dock_known_add } from '../state/dock.mjs';
-import { night_fed_of } from '../state/night.mjs';
+import { night_fed_of, night_met_add } from '../state/night.mjs';
+import { EARNED_SETTLED } from '../data/night.mjs';
 
 const UNTUVA = 2;
+const TUIKIS = 1;   // her settle bonds her when she is named
 const AZKON = 6;   // her moment is a meal too (parity/bake-species.mjs)
 const RUPAR = 7;   // a meal too, since she takes the Meadows' fourth place
 // her settle is a calm: once a place an expedition, as the Tuikis's, and it never bonds her, named or not (her pod comes of her dusk gaze)
@@ -59,6 +61,20 @@ test('the meal and the settle are said once each, the Data when the hold has roo
   dock_known_add(full.g.dock, UNTUVA);
   moment_award(full.g, full.i, MOMENT_ACT_SETTLE);
   assert.deepEqual(notes(full.g), [[MSG_SETTLED, UNTUVA, 2 | SETTLED_FULL, NOTE_PRI_PLAIN]], 'hold full, kind known');
+});
+
+test('a named one that settles is kept for good; an unnamed one, or a Wickle whose settle never bonds, is not', () => {
+  const named = listed(TUIKIS);
+  night_met_add(named.g.night, 40, (TUIKIS << 8) + 1);
+  moment_award(named.g, named.i, MOMENT_ACT_SETTLE);
+  assert.equal(named.g.night.earned[40], EARNED_SETTLED);
+  const plain = listed(TUIKIS);
+  moment_award(plain.g, plain.i, MOMENT_ACT_SETTLE);
+  assert.equal(plain.g.night.earned[40], 0);
+  const wickle = listed(WICKLE);
+  night_met_add(wickle.g.night, 40, (WICKLE << 8) + 1);
+  moment_award(wickle.g, wickle.i, MOMENT_ACT_SETTLE);
+  assert.equal(wickle.g.night.earned[40], 0);
 });
 
 test('a creature that is neither ready nor has done an act does not shed', () => {

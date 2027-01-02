@@ -2,12 +2,11 @@
 // tellSeen :1461-1464, src/logic/habits.mjs tellOf and rainEndsIn). At dusk or night, standing at her bed (within 1 of the
 // tile her routine has her at, and that part's haunt her bed), she curls up to sleep. Wet, in the last actions of the rain over her
 // column or after it, she shakes dry wherever she stands. Standing at her spot with the wary creature drawn to her haunt come within four
-// tiles (rules/calm.mjs), she calms it. After her tell she plays four beats, each said
-// when she is in sight, and then the day's record of the habit says "played". Gone, or her
-// ease at 2 or more, or (calm) the wary one startled or gone, while it plays: the record says "lost". Her tell, when she is named and
-// within ten tiles, lifts the veil on the line from him to her.
+// tiles (rules/calm.mjs), she calms it. After her tell she plays four beats, each said when she is in sight, and then the day's record of
+// the habit says "played". Gone, or her ease at 2 or more, or (calm) the wary one startled or gone, while it plays: the record says
+// "lost". Her tell, when she is named and within ten tiles, lifts the veil on the line from him to her.
 // Writes only through state/ (game_cr_hab_*, game_cr_face, game_cr_wet, game_cr_visitor_clear, game_note_add, night_sleep_set,
-// night_shake_set, night_calmed_set, her_bed_seen_put, game_count_page, game_seen_lift through rules/seen.mjs). Not here: her ease.
+// night_shake_set, calm_record, her_bed_seen_put, game_count_page, game_seen_lift through rules/seen.mjs). Not here: her ease.
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE,
   TELL_WARY_PLUS, TELL_WARY_AT, TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE,
@@ -29,7 +28,7 @@ import { game_here, game_note_add, game_count_page, game_emit } from '../state/g
 import { game_note_drop } from '../state/note-say.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
-  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_has_page, night_is_named, night_fed_of,
+  night_sleep_set, night_sleep_of, night_shake_set, night_rec, day_part, night_has_page, night_is_named, night_fed_of,
   night_fed_add, dew_lies,
 } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
@@ -48,7 +47,7 @@ import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_tell_lift } from './seen.mjs';
 import { game_cr_face, game_cr_wet } from '../state/creature-turn.mjs';
 import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_visitor_clear, game_told_put } from '../state/creature-routine.mjs';
-import { calm_due, calm_lost, calm_beat } from './calm.mjs';
+import { calm_due, calm_lost, calm_beat, calm_record } from './calm.mjs';
 import { flutter_off } from './flight.mjs';
 import { round_azkon_stop } from './round.mjs';
 
@@ -182,7 +181,7 @@ export function habit_end(game, i, state) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
   } else if (pl.cr_hab[i] === HAB_CALM) {
-    night_calmed_set(game.night, pl.cr_id[i], state);
+    calm_record(game, pl.cr_id[i], state);
     game_cr_visitor_clear(game, i);
   } else {
     night_sleep_set(game.night, pl.cr_id[i], state);

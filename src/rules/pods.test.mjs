@@ -25,7 +25,7 @@ import { night_met_add } from '../state/night.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand, place_hand_piece, place_hand_pod } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { NO_LOIKA } from '../data/night.mjs';
+import { NO_LOIKA, EARNED_FOLLOWED } from '../data/night.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const PIN = new URL('../../.scratch/refx/prototypes/exploration/src/logic/world.mjs', import.meta.url).pathname;
@@ -83,6 +83,22 @@ test('a slab shows its pod with the id of its cell and feature; taking it fixes 
   assert.deepEqual([h.pod_n, h.pod_how[0], h.pod_idk[0], h.pod_ida[0], h.pod_idb[0], h.pod_cell[0], h.pod_day[0], h.pod_sp[0]], [1, HOW_SLAB, IDK_SLAB, 211, 0, 211, 2, LOIKA_KIND]);
   assert.equal(h.pod_gs[0], pods_gs(1, 3, { sp: LOIKA_KIND, idk: IDK_SLAB, ida: 211, idb: 0 }, NO_LOIKA));
   assert.notEqual(h.pod_gs[0], GS_NONE);
+});
+
+test('taking up her night pod is kept for good as followed; a slab pod that holds no one earns nothing', () => {
+  const { g, lv } = slab_world();
+  g.exp_n = 2;
+  finds_confirm(g, lv);
+  const taken = game_here(g).pod;
+  taken.loika[0] = 5;
+  assert.equal(pods_take(g, 0), 1);
+  assert.equal(g.night.earned[5], EARNED_FOLLOWED);
+  assert.ok(g.night.earned.every((bits, id) => id === 5 || bits === 0));
+  const again = slab_world();
+  again.g.exp_n = 2;
+  finds_confirm(again.g, again.lv);
+  assert.equal(pods_take(again.g, 0), 1);
+  assert.ok(again.g.night.earned.every((bits) => bits === 0));
 });
 
 test('a pod of the case is put down in front as it was taken: every field back, and it can be taken up again', () => {

@@ -4,14 +4,14 @@
 // (tonight she sleeps in her pod: rules/night.mjs). Writes only through
 // state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here.
 import { EV_FED, MSG_FED, MSG_BRING_FRUIT } from '../data/codes.mjs';
-import { EAT_ACTIONS } from '../data/night.mjs';
+import { EAT_ACTIONS, EARNED_FED } from '../data/night.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_SUNS, SPF_NAMED } from '../data/species.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
   game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here, game_seen_at, game_set_msg, game_kinds_put,
   game_press_start,
 } from '../state/game.mjs';
-import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
+import { night_met_add, night_fed_add, night_eat_set, night_earned_add } from '../state/night.mjs';
 import { trip_met_add } from '../state/bay.mjs';
 import { once_spend } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
@@ -170,6 +170,7 @@ export function feed_give(game, lv, i) {
   game_set_carry(game, 0);
   night_eat_set(game.night, id, EAT_ACTIONS);
   night_fed_add(game.night, id);
+  night_earned_add(game.night, id, EARNED_FED);
   game_count_moment(game);   // a hand-fed Loika is a moment of the walk, which the end's yield line counts
   once_spend(game.once, ONCE_TEACH_EATS);   // the fruit teaching line is said no more (awardMoment :3117)
   game_emit(game, EV_FED, id, 0);

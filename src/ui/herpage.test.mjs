@@ -13,18 +13,24 @@ import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_SWAY, HAB_SAMPLE, REC_NOTED, REC_KE
 import { WORD_HER_HAUNT } from '../data/prints-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { game_new } from '../state/game.mjs';
-import { night_met_add, night_has_page, night_has_her_page } from '../state/night.mjs';
-import { her_record_new } from '../rules/her.mjs';
-import { herpage_build, herpage_open, herpage_close, herpage_is_open, herpage_id, herpage_key, herpage_show } from './herpage.mjs';
+import { night_met_add, night_has_page, night_has_her_page, night_earned_add } from '../state/night.mjs';
+import { EARNED_FED } from '../data/night.mjs';
+import { her_record_new, her_kind_fill } from '../rules/her.mjs';
+import { WORD_SPECIES_PLURAL } from '../data/species-words.mjs';
+import { WORD_FIND_HER } from '../data/map-words.mjs';
+import {
+  herpage_build, herpage_open, herpage_close, herpage_is_open, herpage_id, herpage_key, herpage_kind, herpage_show,
+} from './herpage.mjs';
 import { screens_fixture, said_since, hud_pieces, page_art } from './screens-fixture.mjs';
 
 const log = screens_fixture();
 herpage_build(page_art, hud_pieces);
 
-// A game that has met the Loikas with these realm ids, in this order, named by the numbers 1, 2, 3.
+// A game that has met the Loikas with these realm ids, in this order, named by the numbers 1, 2, 3, and fed each by hand: all are listed.
 function game_met(ids) {
   const game = game_new();
   ids.forEach((id, k) => night_met_add(game.night, id, k + 1));
+  ids.forEach((id) => night_earned_add(game.night, id, EARNED_FED));
   return game;
 }
 
@@ -46,6 +52,54 @@ test('◀ and ▶ turn to the Loika met before and after, round, and the other k
   assert.equal(herpage_key(game, ACT_LEFT), 1);
   assert.equal(herpage_id(), 9, 'before the first, the last');
   assert.equal(herpage_key(game, ACT_UP), 0);
+});
+
+// A Tuikis is named by her kind's number shifted up a byte (data/loika-names.mjs), the first of the kind 1.
+const tuikis = (k) => (SP_TUIKIS << 8) + k;
+
+test('a kind that has named ones not listed is a page after the listed ones; ◀ ▶ turn round through both', () => {
+  const game = game_met([4, 7]);
+  [10, 11, 12].forEach((id, k) => night_met_add(game.night, id, tuikis(k + 1)));   // three Tuikis met and never fed: counted
+  herpage_open(4);
+  assert.equal(herpage_kind(), -1);
+  assert.equal(herpage_key(game, ACT_RIGHT), 1);
+  assert.equal(herpage_id(), 7);
+  assert.equal(herpage_key(game, ACT_RIGHT), 1);
+  assert.equal(herpage_kind(), SP_TUIKIS, 'after the last listed one, the kind');
+  assert.equal(herpage_key(game, ACT_RIGHT), 1);
+  assert.equal(herpage_kind(), -1);
+  assert.equal(herpage_id(), 4, 'round to the first');
+  assert.equal(herpage_key(game, ACT_LEFT), 1);
+  assert.equal(herpage_kind(), SP_TUIKIS, 'before the first, the last: the kind');
+  assert.equal(herpage_key(game, ACT_LEFT), 1);
+  assert.equal(herpage_id(), 7);
+});
+
+test('a kind page says the kind, how many are counted and where, and its count of the kinds; it has no Find her', () => {
+  const game = game_met([4]);
+  [10, 11].forEach((id, k) => { night_met_add(game.night, id, tuikis(k + 1)); game.her.land[id] = 2; });
+  const rec = her_record_new();
+  her_kind_fill(rec, game, SP_TUIKIS);
+  herpage_open(4);
+  herpage_key(game, ACT_RIGHT);
+  const from = log.length;
+  herpage_show(rec, 0);
+  const said = said_since(log, from);
+  assert.ok(said.includes(WORD_SPECIES_PLURAL[SP_TUIKIS]));
+  assert.ok(said.some((words) => words.includes('2 seen') && words.includes('the rock field')), said.join('|'));
+  assert.ok(said.includes('kind 1 of 1'));
+  assert.equal(said.includes(WORD_FIND_HER), false);
+});
+
+test('a page opened on one who is not listed turns to the first listed page (▶) or the last page (◀)', () => {
+  const game = game_met([4, 7]);
+  night_met_add(game.night, 9, 3);   // met, not fed: not listed
+  herpage_open(9);
+  assert.equal(herpage_key(game, ACT_RIGHT), 1);
+  assert.equal(herpage_id(), 4);
+  herpage_open(9);
+  assert.equal(herpage_key(game, ACT_LEFT), 1);
+  assert.equal(herpage_kind(), SP_LOIKA, 'the last page is her kind, the Loika');
 });
 
 test('with only one Loika met there is nowhere to turn', () => {

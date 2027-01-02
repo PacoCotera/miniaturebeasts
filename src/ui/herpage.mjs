@@ -2,18 +2,21 @@
 // paper page the faces share (ui/topbar.mjs, ui/case-tabs.mjs, data/log.mjs), her name and kind, her picture, when and where
 // she was met, her state and her pod. It lies over the whole screen. The screen's own state (open, which Loika) and its objects
 // are here; it reads the record rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
-import { night_has_her_page } from '../state/night.mjs';
+import { her_pages, her_pages_new } from '../state/her-list.mjs';
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
-import { WORD_PARTS } from '../data/words.mjs';
+import { WORD_PARTS, word_of_land } from '../data/words.mjs';
 import { FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H } from '../data/log.mjs';
 import { WORD_HER_HAUNT } from '../data/prints-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
+import { WORD_SPECIES_PLURAL } from '../data/species-words.mjs';
+import { WORD_KIND_SEEN, WORD_KIND_COUNT } from '../data/her-kind-words.mjs';
 import {
   HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
   HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY,
+  HER_KIND_PAGE_ROOM,
   HER_POD_MIN_Y, HER_POD_GAP, HER_KEEP_X, HER_KEEP_ROW_X, HER_KEEP_ROW_ROOM, HER_KEEP_PAW_X, HER_KEEP_LINE_H, HER_KEEP_END_Y,
   HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X, YOUNG_HEAD_GAP, YOUNG_H, YOUNG_X, YOUNG_BAR_RIGHT, YOUNG_BAR_Y, YOUNG_BAR_STEP,
   HER_KEEP_HOW_ROOM, WORD_HER_HOW, HER_FOCUS_FIND, HER_FOCUS_TINT, HER_FOCUS_EYES, SHARPEN_PRICE, SHARP_DONE, SHARP_SHORT,
@@ -43,14 +46,13 @@ import { her_young_build, her_young_show } from './her-young.mjs';
 import { type_clean, type_clip, type_w, type_wrap, MSG_ROOM } from './type.mjs';
 
 const POD_DOT = 14;
-// What one Loika met and several differ in: her name's room, the room her kind may take beside it, where the count "2 of 3"
-// stands (below the screen's edge, so none, when she is alone).
-const ROOM_ONE = { name: HER_NAME_ROOM, kind: HER_KIND_ROOM, count_y: SCREEN_H };
-const ROOM_MANY = { name: HER_NAME_ROOM_MANY, kind: HER_KIND_ROOM_MANY, count_y: HER_COUNT_Y };
+// What one page and several differ in: the name's room and the room her kind may take beside it (the count "2 of 3" takes the right).
+const ROOM_ONE = { name: HER_NAME_ROOM, kind: HER_KIND_ROOM };
+const ROOM_MANY = { name: HER_NAME_ROOM_MANY, kind: HER_KIND_ROOM_MANY };
 
 const BRACKET_PAD = 8;     // the brackets stand this far left of the bars' name and 7 above the bar
 const BRACKET_H = 44;      // a bar with its end words
-const state = { open: 0, id: -1, focus: HER_FOCUS_FIND, young_on: 0, said: [] };   // said: the message's lines, [] for none
+const state = { open: 0, id: -1, kind: -1, focus: HER_FOCUS_FIND, young_on: 0, said: [] };   // said: the message's lines, [] for none
 const keep_at = { first: -1 };   // the first part of the haunt row keep_words last made
 const ui = {
   root: 0, top: null, day: null, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, how: 0, keep_row: [],
@@ -146,6 +148,7 @@ export function herpage_is_open() {
 export function herpage_open(id) {
   state.open = 1;
   state.id = id;
+  state.kind = -1;
   state.focus = HER_FOCUS_FIND;
   state.said = [];
 }
@@ -159,25 +162,39 @@ export function herpage_id() {
   return state.id;
 }
 
-// The named one met after (dir 1) or before (dir -1) this one, round (kinds with a routine or a round have a page); herself when alone.
-function other(game, id, dir) {
-  const night = game.night;
-  const met = [];
-  for (let i = 0; i < night.met_n; i++) if (night_has_her_page(night, night.met_id[i]) === 1) met.push(night.met_id[i]);
-  const at = Math.max(0, met.indexOf(id));
-  if (met.length < 2) return id;
-  return met[(at + (dir > 0 ? 1 : met.length - 1)) % met.length];
+const PAGES = her_pages_new();
+
+// The page turned to from the one shown, round, in the list of the listed ones and then the kinds: the ones met
+// that are listed (state/her-list.mjs), then a page for each kind with named ones that are not. A page of one who is not listed turns to
+// the first (dir 1) or the last (dir -1). Returns the page's number in the list, -1 when there is none to turn to.
+function other(game, dir) {
+  her_pages(game, PAGES);
+  const listed = PAGES.ids.length;
+  const total = listed + PAGES.kinds.length;
+  const row = state.kind >= 0 ? PAGES.kinds.findIndex((kind) => kind.sp === state.kind) : -1;
+  const at = state.kind >= 0 ? (row < 0 ? -1 : listed + row) : PAGES.ids.indexOf(state.id);
+  if (total === 0 || (at >= 0 && total < 2)) return -1;
+  if (at < 0) return dir > 0 ? 0 : total - 1;
+  return (at + (dir > 0 ? 1 : total - 1)) % total;
 }
 
-// The pad on her page: ◀ ▶ turn to the other named ones met (when more than one is). Returns 1 when the page turned.
+// The pad on her page: ◀ ▶ turn to the other pages (the named ones he knows, then the kinds) when there is more than one.
+// Returns 1 when the page turned.
 export function herpage_key(game, action) {
   if (action !== ACT_LEFT && action !== ACT_RIGHT) return 0;
-  const to = other(game, state.id, action === ACT_RIGHT ? 1 : -1);
-  if (to === state.id) return 0;
-  state.id = to;
+  const to = other(game, action === ACT_RIGHT ? 1 : -1);
+  if (to < 0) return 0;
+  const listed = PAGES.ids.length;
+  state.kind = to >= listed ? PAGES.kinds[to - listed].sp : -1;
+  if (to < listed) state.id = PAGES.ids[to];
   state.focus = HER_FOCUS_FIND;
   state.said = [];
   return 1;
+}
+
+// The kind whose page is shown (the kind's number), -1 when a named one's is.
+export function herpage_kind() {
+  return state.kind;
 }
 
 // The pad's ▲ ▼ on her page: down from "Find her" to the tint bar and the eyes bar, up again; only while the bars are
@@ -248,13 +265,17 @@ export function her_picture_key(sp) {
   if (sp === SP_UNTUVA) return PAGE_KIND_UNTUVA.picture;
   return sp === SP_LOIKA ? null : (PAGE_KIND.get(sp)?.picture ?? null);
 }
+const kind_name = (rec) => type_clean(WORD_SPECIES_PLURAL[rec.kind_sp]);
+// What follows a kind's name on its page: "· 14 seen · the rock field".
+const kind_seen_words = (rec) => WORD_KIND_SEEN[0].trimStart() + rec.kind_n + WORD_KIND_SEEN[1] + word_of_land(rec.kind_land);
 const picture_of = (rec) => ui.art[page_kind(rec).picture].dsc;
 
-// Her kind beside her name, or under it where the name is long. Returns where the text column starts.
+// Her kind beside her name, or under it where the name is long; on a kind's own page the words after the kind's name take its place.
+// Returns where the text column starts.
 function kind_show(rec, name, room) {
-  const kind = type_clean(kind_word(rec));
+  const kind = type_clean(rec.is_kind === 1 ? kind_seen_words(rec) : kind_word(rec));
   const kx = HER_NAME_X + type_w(name, 0, 3) + HER_KIND_GAP;
-  const beside = kx + type_w(kind, 0) <= room;
+  const beside = kx + type_w(kind, 0) <= (rec.is_kind === 1 ? Math.min(room, HER_KIND_PAGE_ROOM) : room);
   put(ui.kind, kind, beside ? kx : HER_TEXT_X, beside ? HER_KIND_Y : HER_TEXT_Y);
   return beside ? HER_TEXT_Y : HER_TEXT_Y + HER_LINE_H;
 }
@@ -369,12 +390,16 @@ export function herpage_show(rec, part) {
   lv.obj_set_pos(ui.root, 0, 0);
   screen_hide_message();   // her page shows no message box (nor does the reference's)
   bar_show(part);
-  const many = rec.met_count > 1;
+  const many = rec.pages > 1;
+  const counted = rec.is_kind === 1 ? rec.kind_at > 0 : rec.at > 0 && rec.met_count > 1;
   const room = many ? ROOM_MANY : ROOM_ONE;
-  const name = type_clean(loika_name_of(rec.name_no));
+  const name = rec.is_kind === 1 ? kind_name(rec) : type_clean(loika_name_of(rec.name_no));
+  const count = rec.is_kind === 1
+    ? WORD_KIND_COUNT[0] + rec.kind_at + WORD_KIND_COUNT[1] + rec.kind_of
+    : rec.at + WORD_HER_COUNT + rec.met_count;
   lv.image_set_src(ui.cut, picture_of(rec));
   put(ui.name, type_clip(name, room.name, 3), HER_NAME_X, HER_NAME_Y);
-  put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.met_count : '', HER_COUNT_X, room.count_y);
+  put_right(ui.count, counted ? count : '', HER_COUNT_X, HER_COUNT_Y);
   const y = text_show(rec, kind_show(rec, name, room.kind));
   const below = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);   // never above y 214, under her picture
   keeps_show(rec, young_show(rec, pod_show(rec, her_block_show(rec, below))));

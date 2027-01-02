@@ -9,11 +9,11 @@ import {
 import { ACT_BACK, ACT_CONFIRM, ACT_UP, ACT_DOWN } from './data/codes.mjs';
 import { WORD_PARTS } from './data/words.mjs';
 import { probe_new, probe_fill } from './rules/probe.mjs';
-import { her_record_new, her_fill, her_can_find } from './rules/her.mjs';
+import { her_record_new, her_fill, her_kind_fill, her_can_find } from './rules/her.mjs';
 import { sharpen_bar } from './rules/sharpen.mjs';
 import { probe_build, probe_is_open, probe_open, probe_close, probe_key, probe_show, probe_hide } from './ui/probe.mjs';
 import {
-  herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide,
+  herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_kind, herpage_show, herpage_hide,
   herpage_move, herpage_bar, herpage_said, herpage_unsay, her_picture_key,
 } from './ui/herpage.mjs';
 import { menu_hide } from './ui/menu.mjs';
@@ -278,6 +278,14 @@ function sharpen_press(game, realm, bar) {
   herpage_said(her_rec, code, bar);
 }
 
+// ✓ on her page: a bar is sharpened, or "Find her" opens the map (a kind's page has none). -1 when it does nothing.
+function confirm_press(game, realm) {
+  const bar = herpage_bar();
+  if (bar >= 0) { sharpen_press(game, realm, bar); return FACE_STAYS; }
+  if (herpage_kind() < 0 && her_can_find(game, herpage_id()) === 1) { herpage_close(); return FACE_TO_MAP; }
+  return -1;
+}
+
 // One press while a face is open. Back shuts it (the Probe to the menu it came from, her page to what is under it: the field, or the Log it
 // was opened from); the pad moves the Probe's brackets and turns her page to the others met.
 export function faces_press(game, realm, action) {
@@ -290,9 +298,8 @@ export function faces_press(game, realm, action) {
   if (action === ACT_BACK) { herpage_close(); return FACE_TO_FIELD; }
   herpage_unsay();
   if (action === ACT_UP || action === ACT_DOWN) { herpage_move(action); return FACE_STAYS; }
-  const bar = herpage_bar();
-  if (action === ACT_CONFIRM && bar >= 0) { sharpen_press(game, realm, bar); return FACE_STAYS; }
-  if (action === ACT_CONFIRM && her_can_find(game, herpage_id()) === 1) { herpage_close(); return FACE_TO_MAP; }
+  const done = action === ACT_CONFIRM ? confirm_press(game, realm) : -1;
+  if (done >= 0) return done;
   herpage_key(game, action);
   return FACE_STAYS;
 }
@@ -310,7 +317,8 @@ export function faces_show(game, realm, part, docked) {
   }
   probe_hide();
   if (herpage_is_open() === 1) {
-    her_fill(her_rec, game, realm, herpage_id());
+    if (herpage_kind() >= 0) her_kind_fill(her_rec, game, herpage_kind());
+    else her_fill(her_rec, game, realm, herpage_id());
     herpage_show(her_rec, part);
     return 1;
   }

@@ -1,8 +1,10 @@
 // Unit tests of her page's rules (step 11a): where a cell lies from the flag, a Loika met and written, which Loika her page names, and the facts the page says. Run: node --test src/rules/her.test.mjs
 import test from 'node:test';
 import { night_met_add } from '../state/night.mjs';
+import { EARNED_FED, EARNED_SETTLED } from '../data/night.mjs';
 import assert from 'node:assert/strict';
-import { her_met, her_record_new, her_fill, her_can_find } from './her.mjs';
+import { her_met, her_record_new, her_fill, her_kind_fill, her_can_find } from './her.mjs';
+import { her_pages, her_pages_new } from '../state/her-list.mjs';
 import { her_screen } from './her-screen.mjs';
 import { book_from } from '../state/book.mjs';
 import { FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM_WEST } from '../data/log.mjs';
@@ -54,6 +56,9 @@ test('her page fills the facts of her meeting and her place among those met', ()
   g.exp_n = 1;
   night_met_add(g.night, 4, 1);
   night_met_add(g.night, 9, 2);
+  night_met_add(g.night, 12, 3);   // met, not listed: not counted
+  g.night.earned[4] = EARNED_FED;
+  g.night.earned[9] = EARNED_SETTLED;
   her_met(g, realm, 9);
   const out = her_record_new();
   her_fill(out, g, realm, 9);
@@ -185,4 +190,30 @@ test('her record names her kind for the line under where she keeps from the firs
   assert.ok(WORD_HER_HOW.has(out.how));
   assert.equal(WORD_HER_HOW.has(0), true);   // the Loika's and the Rupar's have words since the editor worded them true to the code
   assert.equal(WORD_HER_HOW.has(7), true);
+});
+
+test('her pages list the named ones he fed, settled, followed, watched, saw at her bed or who went home; the rest count by kind', () => {
+  const g = game_new();
+  const SP = (sp, k) => (sp << 8) + k;
+  const ids = [10, 11, 12, 13, 14, 15, 16, 17];
+  ids.forEach((id, k) => night_met_add(g.night, id, SP(id < 15 ? 1 : 2, k + 1)));   // 10 to 14 Tuikis, 15 to 17 Untuva
+  g.night.earned[10] = EARNED_FED;
+  night_rec_set(g.night, 11, HAB_SLEEP, REC_NOTED);
+  g.her.bed_seen[12] = 1;
+  g.night.home[13] = 2;
+  g.night.earned[15] = EARNED_SETTLED;
+  const pages = her_pages(g, her_pages_new());
+  assert.deepEqual(pages.ids, [10, 11, 12, 13, 15]);
+  assert.deepEqual(pages.kinds.map((kind) => [kind.sp, kind.count]), [[1, 1], [2, 2]]);
+  g.her.land[14] = 2;
+  g.her.land[16] = 2;
+  g.her.land[17] = 3;
+  assert.deepEqual(her_pages(g, her_pages_new()).kinds.map((kind) => kind.land), [2, 2]);
+  const out = her_record_new();
+  her_fill(out, g, realm, 11);
+  assert.deepEqual([out.met_count, out.at, out.pages], [5, 2, 7]);
+  her_fill(out, g, realm, 14);
+  assert.deepEqual([out.met_count, out.at], [5, 0], 'a page of one not listed is no number of the list');
+  her_kind_fill(out, g, 2);
+  assert.deepEqual([out.is_kind, out.kind_sp, out.kind_n, out.kind_land, out.kind_at, out.kind_of], [1, 2, 2, 2, 2, 2]);
 });

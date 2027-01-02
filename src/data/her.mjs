@@ -44,6 +44,7 @@ export const HER_KIND_Y = 80;
 export const HER_KIND_GAP = 16;        // between her name and her kind
 export const HER_KIND_ROOM = 430;      // the room for the kind beside the name; 340 when several are met (the count takes the right)
 export const HER_KIND_ROOM_MANY = 340;
+export const HER_KIND_PAGE_ROOM = 320;   // a kind's page: its words beside the name end here, the count "kind 1 of 4" takes the right
 export const HER_POD_MIN_Y = 214;
 export const HER_POD_GAP = 2;
 export const HER_POD_DOT_X = 30;

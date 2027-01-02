@@ -1,5 +1,5 @@
 {
- "total": 2868588,
+ "total": 2869613,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -11,7 +11,7 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "store/heather.mjs Float64Array(HEATHER_MAX)": 67584,
-  "the tables by creature id (the night's record and her pages)": 56495,
+  "the tables by creature id (the night's record and her pages)": 57520,
   "the creatures' walking-distance fields, 40 at most": 53760
  },
  "internal": 170477,
@@ -729,6 +729,16 @@
    ],
    "why": "+1 byte: ui/menu.mjs Uint8Array(MENU_ROWS_MAX) 8 to 9, the field menu's ninth row (Find a kind beside her page, her partner, Wait); lead's ruling 2027-01-02 01:55 (decisions.md dfcd9de270): raise the floor by 1 byte, cut no row",
    "commit": "56170c8a00"
+  },
+  {
+   "before": 2868588,
+   "after": 2869613,
+   "rows": [
+    "the total: 2868588 -> 2869613",
+    "the tables by creature id (the night's record and her pages): 56495 -> 57520"
+   ],
+   "why": "lead's ruling 2027-01-02 12:09 (decisions.md d620c32a64): \"The row 'the tables by creature id' goes up by 1025 bytes, 56495 to 57520, and the total with it; nothing else rises. One byte with one meaning is worth it.\" (save format 64: night_earned, one byte per realm id: fed, settled, followed)",
+   "commit": "1df007ac19"
   }
  ]
 }

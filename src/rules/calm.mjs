@@ -4,8 +4,8 @@
 // one (her visitor) walks to within CALM_STAY tiles of her and stays while it is calm. The day's record says how each window went
 // (night.calm_win). The calm habit's own play (her tell and four beats with the visitor near, rules/habit.mjs) asks this module whether it
 // is due or lost and for its beats. The Loika partner's calm (the reference's calmedBy) is state/partner-lights.mjs.
-// Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*); the
-// visitor's step is rules/cr-step.mjs's, which writes through state/ too.
+// Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*,
+// night_calmed_set); the visitor's step is rules/cr-step.mjs's, which writes through state/ too.
 import {
   SLOT_BED, SLOT_N, NO_SITE, NO_VISITOR, BOLD_CURIOUS, TILE_KEY, ST_QUIET, ST_ALERT, ST_FLEE, ST_DIVE, ST_HIDDEN,
 } from '../data/creatures.mjs';
@@ -15,16 +15,16 @@ import { realm_neighbour } from '../state/realm.mjs';
 import {
   HAB_NONE, HAB_CALM, CALM_OPENS, CALM_SHUTS, CALM_SPAN, CALM_ARRIVE, CALM_PART_MIN, CALM_STAY, CALM_CAME, CALM_FAR,
   CALM_TURN_BEAT, CALM_COME_BEAT, CALM_COME_APART,
-  CW_NONE, CW_DRAWN, CW_BUSY, CW_ALONE, CW_OFF,
+  CW_NONE, CW_DRAWN, CW_BUSY, CW_ALONE, CW_OFF, DAY_PLAYED,
 } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
-import { VISITOR_ID_BASE } from '../data/night.mjs';
+import { VISITOR_ID_BASE, EARNED_SETTLED } from '../data/night.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { creature_spec_new, game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_visit, game_cr_visit_end, game_cr_visitor_clear } from '../state/creature-routine.mjs';
 import { game_cr_face } from '../state/creature-turn.mjs';
-import { night_calm_of, night_calm_set, night_calm_came } from '../state/night.mjs';
+import { night_calm_of, night_calm_set, night_calm_came, night_calmed_set, night_earned_add } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_is_wary } from './haunts.mjs';
@@ -222,6 +222,12 @@ export function calm_world(game, level) {
   if (level.ground === GROUND_CAVE) return;
   const place = game_here(game);
   for (let i = 0; i < place.cr_n; i++) if (has_individual(place, i) === 1) calm_one(game, level, i);
+}
+
+// The day's record of her calm habit says how it went (DAY_*); when it played, she took to him while he kept still: kept for good.
+export function calm_record(game, id, state) {
+  night_calmed_set(game.night, id, state);
+  if (state === DAY_PLAYED) night_earned_add(game.night, id, EARNED_SETTLED);
 }
 
 // The place in the creature list of the one drawn to her haunt for her window, or -1 when she has none or it is no longer in the place.

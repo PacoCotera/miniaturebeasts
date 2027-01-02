@@ -255,6 +255,7 @@ export function night_new() {
     night_eat: new Uint8Array(ID_MAX),
     night_woke: new Uint8Array(ID_MAX),
     night_home: new Uint8Array(ID_MAX),                                  // format 62: the expedition her pod went home in, 0 before
+    night_earned: new Uint8Array(ID_MAX),                                // format 64: what he did with her, for good (EARNED_*), 0 before
     night_confirm: -1,
     hold_pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),
     hold_pod_bx: new Uint8Array(POD_MAX),

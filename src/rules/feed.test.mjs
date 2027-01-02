@@ -17,7 +17,7 @@ import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { LOIKA_NAME_COUNT, TUIKIS_NAMES, loika_name_of } from '../data/loika-names.mjs';
 import { SP_N } from '../data/species.mjs';
-import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
+import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS, EARNED_FED } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { BOOK_KIND, BOOK_MET } from '../data/log.mjs';
 import { PART_FROM, PART_NIGHT, COST_TAKE } from '../data/day.mjs';
@@ -192,6 +192,7 @@ test('feed_offer: the fruit leaves his hand, she stands eating EAT_ACTIONS and i
   assert.equal(g.carry, 0);
   assert.equal(g.night.fed[9], 1);
   assert.equal(g.night.fed[8], 0);
+  assert.deepEqual([g.night.earned[9], g.night.earned[8]], [EARNED_FED, 0], 'fed by hand is kept for good');
   assert.equal(g.night.eat[9], EAT_ACTIONS);
   assert.equal(g.night.fed_n, 1);
   assert.equal(g.presses, presses + 1);

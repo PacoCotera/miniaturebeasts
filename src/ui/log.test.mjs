@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_BACK, ACT_CONFIRM, ACT_LEFT } from '../data/codes.mjs';
 import { BOOK_MET, BOOK_FED, FROM_FLAG } from '../data/log.mjs';
 import { WORD_LOG_DAY, WORD_LOG_EMPTY } from '../data/log-words.mjs';
+import { WORD_LOG_NOBODY } from '../data/her-kind-words.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { book_add } from '../state/book.mjs';
@@ -124,8 +125,18 @@ test('a book with no entry shows the empty page', () => {
   log_open(game);
   const from = log.length;
   log_show(view, game);
-  assert.ok(said_since(log, from).includes(WORD_LOG_EMPTY));
+  assert.ok(said_since(log, from).includes(WORD_LOG_NOBODY), 'a new game: nobody listed');
   assert.equal(log_key(game, ACT_DOWN), 0);
+});
+
+test('a book with no entry still says "Nothing written yet" when someone is listed', () => {
+  const game = game_new();
+  night_met_add(game.night, 4, 1);
+  game.night.earned[4] = 1;   // she ate from his hand
+  log_open(game);
+  const from = log.length;
+  log_show(view, game);
+  assert.ok(said_since(log, from).includes(WORD_LOG_EMPTY));
 });
 
 test('the head line counts the record the mark is on among all the Log’s records, and nothing when the Log is empty', () => {

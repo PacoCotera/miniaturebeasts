@@ -245,6 +245,7 @@ const ADDED = {
   61: ['bay_cass_n', 'bay_cass', 'rep_cass'],   // no cassette sealed in a crate or the report
   62: ['night_home'],   // no Loika's pod is marked home
   63: ['exp_find'],   // no kind is marked on the Map: -1
+  64: ['night_earned'],   // he did nothing with any named one yet: 0
 };
 
 export function state_apply(rec, format, written) {

@@ -1,6 +1,7 @@
 // Unit tests of the calm habit's own play (rules/habit.mjs with rules/calm.mjs's calm_due, calm_lost and calm_beat): when it is due, its
 // tell and four beats with their words, the turn to the wary one and its step closer, how it ends, and its record of the day. Made-up
 // open places. Run: node --test src/rules/calm-play.test.mjs
+import { EARNED_SETTLED } from '../data/night.mjs';
 import { WORD_TELL_KEEP } from '../data/habit-words.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -125,6 +126,7 @@ test('the first beat turns her to the wary one; the last brings it a step closer
   assert.equal(tick(s), 0, 'the fourth beat is over: her routine has the action');
   const ended = [pl.cr_hab[s.her], pl.cr_st[s.her], s.g.night.calmed[ID], pl.cr_visitor[s.her]];
   assert.deepEqual(ended, [HAB_NONE, ST_IDLE, DAY_PLAYED, NO_VISITOR]);
+  assert.equal(s.g.night.earned[ID], EARNED_SETTLED, 'it played: she took to him, kept for good');
   assert.equal(tick(s), 0, 'it plays once a day');
 });
 
@@ -150,6 +152,7 @@ test('the wary one startled, hiding or gone while it plays: the record says lost
     upset(s);
     assert.equal(tick(s), 0, name);
     assert.equal(s.g.night.calmed[ID], DAY_LOST, name);
+    assert.equal(s.g.night.earned[ID], 0, name + ': a lost calm earns nothing');
     assert.equal(game_here(s.g).cr_hab[s.her], HAB_NONE, name);
     assert.equal(game_here(s.g).cr_visitor[s.her], NO_VISITOR, name);
     assert.deepEqual(notes(s.g), [[MSG_HAB_LOST, 0, PRI_LOST]], name);
