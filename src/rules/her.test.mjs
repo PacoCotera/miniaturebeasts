@@ -168,7 +168,7 @@ test('the screen names no one when no one is in sight', () => {
   assert.equal(her_screen(g), -1);
 });
 
-test('her record names her kind for the line under where she keeps only once the Station knows the kind', () => {
+test('her record names her kind for the line under where she keeps from the first meeting, known at the Station or not', () => {
   const g = game_new();
   g.start_cell = START;
   g.cell = START;
@@ -178,7 +178,7 @@ test('her record names her kind for the line under where she keeps only once the
   her_met(g, realm, 9);
   const out = her_record_new();
   her_fill(out, g, realm, 9);
-  assert.equal(out.how, -1);
+  assert.equal(out.how, UNTUVA);
   dock_known_add(g.dock, UNTUVA);
   her_fill(out, g, realm, 9);
   assert.equal(out.how, UNTUVA);
