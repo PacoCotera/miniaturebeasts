@@ -1,5 +1,6 @@
 // Her page: where each piece stands (the reference's drawHer and faceFrame, commit f901589, on its 450 x 600 screen) and the codes of
 // what she says. Plain numbers only.
+import { HINT_FRUIT } from './diet.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_RUPAR, SP_TULIKO } from './species.mjs';
 
 // The state line (the reference's herState): none, fed today, asleep in her pod, her pod in the Case.
@@ -73,15 +74,16 @@ export const HER_BLOCK_GAP = 18;
 export const HER_KEEP_X = 22;
 export const HER_KEEP_ROW_X = 58;
 export const HER_KEEP_ROW_ROOM = 330;
-// One line under the header once her kind is known at the Station: how her kind comes to him (the editor's words, bus aedaa91c2a). A kind
-// with no word has no line. The Loika sleeps at her bed, a haunt of her own (rules/bed.mjs, rules/night.mjs close_into_pod); the Rupar's
-// morning meal at her bush ends with no nap (round.mjs round_meal_end), she naps where she ate a fruit he put down (seek.mjs seek_eat_act).
+// One line under the header from the first meeting (as soon as she has a page): how her kind comes to him (the editor's words,
+// bus aedaa91c2a). A kind with no word has no line. The Loika sleeps at her bed, a haunt of her own
+// (rules/bed.mjs, rules/night.mjs close_into_pod); the Rupar's morning meal at her bush ends with no nap (round.mjs round_meal_end),
+// she naps where she ate a fruit he put down (seek.mjs seek_eat_act).
 // The Tuliko and the Wickle take to him, for a whole airing or
 // gaze watched makes her a pod that night (rules/air.mjs night_scene_bond); the Tuliko never settles (SP_SETTLE is 0).
 export const WORD_HER_HOW = new Map([
   [SP_LOIKA, 'Eats from the hand · sleeps at her bed'],
   [SP_UNTUVA, 'Naps after her own meal · a short nap'],
-  [SP_TUIKIS, 'Shy · settles at dusk if you keep back'],
+  [SP_TUIKIS, 'Shy · at dusk keep still, 3 steps off'],
   [SP_AZKON, 'Eats fruit left beside her · then naps'],
   [SP_RUPAR, 'Eats fruit left beside her · then naps'],
   [SP_PEPLOS, 'Settles in fog when you keep still'],
@@ -140,9 +142,20 @@ export const HAUNT_GRASS_ROOST = 16;
 export const HAUNT_LEAVES = 17;
 export const HAUNT_OPEN = 18;
 export const HAUNT_TRUNK = 19;
+// The Rupar (her day: rules/sites-rupar.mjs): at her hole at dawn, dusk and night, at a fruit bush in the morning, in the sun at midday
+// (her slats), at her bank in the afternoon. The Tuikis: where the dew is (her cup) at dawn and in the morning, by her stones by day,
+// and asleep at her burrow from dusk.
+// The words already in the table serve the rest: the fruit bush (HINT_FRUIT) and the cup (HAUNT_CUP).
+export const HAUNT_HOLE = 21;
+export const HAUNT_SUN = 22;
+export const HAUNT_BANK = 23;
+export const HAUNT_BURROW_SLEEP = 24;
+export const HAUNT_HER_STONES = 25;   // 'among the stones' (HINT_STONES) is 332 wide, 2 over the row's room
 export const HER_PLACES_OF_KIND = new Map([
   [SP_PEPLOS, [HAUNT_CUP, HAUNT_CUP, HAUNT_FLOWERS, HAUNT_FLOWERS, HAUNT_ROOST, HAUNT_ROOST]],
   [SP_AZKON, [HAUNT_AMONG_ROCKS, HAUNT_AMONG_ROCKS, HAUNT_ROCKS, HAUNT_ROCKS, HAUNT_SLEEP_ROCK, HAUNT_SLEEP_ROCK]],
   [SP_WICKLE, [HAUNT_CUP, HAUNT_CUP, HAUNT_GRASS, HAUNT_GRASS, HAUNT_EDGE, HAUNT_GRASS_ROOST]],
   [SP_TULIKO, [HAUNT_LEAVES, HAUNT_OPEN, HAUNT_LEAVES, HAUNT_OPEN, HAUNT_TRUNK, HAUNT_TRUNK]],
+  [SP_RUPAR, [HAUNT_HOLE, HINT_FRUIT, HAUNT_SUN, HAUNT_BANK, HAUNT_HOLE, HAUNT_HOLE]],
+  [SP_TUIKIS, [HAUNT_CUP, HAUNT_CUP, HAUNT_HER_STONES, HAUNT_HER_STONES, HAUNT_BURROW_SLEEP, HAUNT_BURROW_SLEEP]],
 ]);

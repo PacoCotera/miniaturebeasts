@@ -128,6 +128,16 @@ function parts_pick() {
   return said_n;
 }
 
+// What the creature that was in sight (place `at` of the snapshot) did to leave it: WCR_HOLE when it hides now, WCR_GONE when it left its
+// tile or the place, -1 for none (it is in sight still, or it stands where it stood and his sight shrank, at night or in a bank).
+function gone_verb(game, place, at) {
+  const i = index_of(place, before_id[at]);
+  if (i < 0) return WCR_GONE;
+  if (in_view(game, place, i) === 1) return -1;
+  if (place.cr_hide[i] !== 0) return WCR_HOLE;
+  return before_x[at] !== place.cr_x[i] || before_y[at] !== place.cr_y[i] ? WCR_GONE : -1;
+}
+
 // Read the creatures in sight after the wait and make the parts of what they did; returns how many (0 to 2).
 export function wait_creatures_diff(game) {
   const place = game_here(game);
@@ -138,10 +148,8 @@ export function wait_creatures_diff(game) {
     if (verb >= 0) group_add(verb, place.cr_sp[i]);
   }
   for (let at = 0; at < count[BEFORE]; at++) {
-    const i = index_of(place, before_id[at]);
-    if (i >= 0 && in_view(game, place, i) === 1) continue;
-    const verb = i >= 0 && place.cr_hide[i] !== 0 ? WCR_HOLE : WCR_GONE;   // into a hole when it hides now
-    group_add(verb, before_sp[at]);
+    const verb = gone_verb(game, place, at);
+    if (verb >= 0) group_add(verb, before_sp[at]);
   }
   return parts_pick();
 }

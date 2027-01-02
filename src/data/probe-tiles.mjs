@@ -57,7 +57,7 @@ export const TILE_ID = [
 ];
 export const TILE_NAME = [
   "Tracks · creatures here",
-  "Slow beat · often a pod",
+  "Slow beat · a pod",
   "Strike mark · Data",
   "Bolt · a charged stone",
   "Hollow bolt · warm stone",
