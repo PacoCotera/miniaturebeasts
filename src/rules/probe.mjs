@@ -152,7 +152,8 @@ export function probe_fill(out, game, realm) {
 }
 
 // Find a kind (data-1): picks `kind` for this expedition, for FIND_PRICE Data (as Sharpen takes its price, rules/sharpen.mjs). Returns
-// FIND_*; a kind with no place in the land today, or too little Data, takes nothing. A second pick replaces the first and takes the price again.
+// FIND_*; a kind with no place in the land today, or too little Data, takes nothing. A second pick replaces the first and takes the
+// price again.
 export function find_pick(game, kind) {
   if (find_in_land(game, kind) === 0) return FIND_EMPTY;
   if (game.hold.mat[MAT_D] < FIND_PRICE) return FIND_SHORT;
