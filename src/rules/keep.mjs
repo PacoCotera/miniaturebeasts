@@ -7,7 +7,9 @@
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
 // The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
 // stop is not made: no wait can end the walk.
-import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_ROUND_BURIED } from '../data/codes.mjs';
+import {
+  MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_ROUND_BURIED, MSG_SETTLED,
+} from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_NIGHT, PART_FROM, DAY_PART_N, DAY_LIGHT, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { MENU_WAIT_NONE } from '../data/end.mjs';
@@ -260,9 +262,11 @@ function rest_left(game) {
   return game.rest.left - (game.spent - game.rest.from);
 }
 
-// The line the box shows after a wait: a tell line shown in it, else the beat's that stopped the hold.
+// The line the box shows after a wait: the settle line the menu's Wait stopped at, else a tell line shown in it, else the beat's that
+// stopped the hold (only the settle line, for the menu's Wait: see watch_stop).
 function wait_line_top(game, why) {
-  if (game.stops_made !== before.stops) game_note_top(game, MSG_ROUND_BURIED);
+  if (menu_wait_on(game) && game.named_settles !== before.settles) game_note_top(game, MSG_SETTLED);
+  else if (game.stops_made !== before.stops) game_note_top(game, MSG_ROUND_BURIED);
   else if (game.tells_made !== before.tells) game_note_top(game, MSG_HAB_TELL);
   else if (game.beats_made !== before.beats) game_note_top(game, MSG_HAB_BEAT);
 }
