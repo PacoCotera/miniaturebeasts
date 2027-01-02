@@ -47,12 +47,12 @@ export const ROW_MAP = 5;   // the map (rewrite-map-1): the first row of a place
 export const ROW_NEXT = 6;   // the sealed screen's menu (rewrite-screens-menus-2): Next expedition on top, and Riding
 export const ROW_RIDING = 7;
 export const ROW_WAIT = 9;   // a place's menu: Wait, after End expedition (rules/keep.mjs keep_menu_wait)
-export const ROW_FIND = 8;   // the start screen's menu: Find a kind, under the Probe (rules/probe.mjs find_pick)
+export const ROW_FIND = 8;   // the menu's Find a kind, under the Probe (rules/probe.mjs find_pick); on the start screen only with 3 Data
 export const ROW_STAY = 10;   // a place's menu with a partner at heel: her row, "<name> \u00b7 stay here", after her page's row
 export const ROW_KIND = 11;   // not a row of the box: what the check button is on in Find a kind's list, the menu's second level
 // What a menu says of its Wait row (rules/keep.mjs keep_wait_row): no row, or (0 and up) the part of day the wait runs to.
 export const MENU_WAIT_NONE = -2;
-export const MENU_ROWS_MAX = 8;   // the most rows one menu shows (a place's menu has eight; the sealed screen's six)
+export const MENU_ROWS_MAX = 9;   // the most rows one menu shows (a place's menu has nine, with Find a kind; the sealed screen's six)
 
 // The panel under the Case when it is opened from End expedition (the reference's drawCargo, f901589 index.html 7139-7149;
 // its panel is x 36, y 412, 378 x 88). Pixels of the page's 450 x 600.
