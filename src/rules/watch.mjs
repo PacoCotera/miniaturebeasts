@@ -11,7 +11,7 @@ import { night_is_routine, night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_action } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
-import { ease_stay_left, ease_hidden } from './ease.mjs';
+import { ease_stay_runs } from './ease.mjs';
 import { note_range, note_gives_now, note_pending, note_habit_made } from './note.mjs';
 import { sight_reaches } from './sight.mjs';
 
@@ -98,9 +98,7 @@ export function watch_read(game, lv, i) {
   out.range = note_range(out.tiles);
   out.gives = note_gives_now(game, lv, out.range, out.hab);
   out.noted = note_habit_made(game, i, out.range);
-  // hidden, no stay runs; a kind that keeps no routine has no count to run (creatures.mjs), so no stay is said either
-  const counts = night_is_routine(game.night, out.id) === 1 && ease_hidden(game.x, game.y) !== 1;
-  out.stay = counts ? ease_stay_left(game, i, game.x, game.y) : -1;
+  out.stay = ease_stay_runs(game, i);   // the field line's own test: no count runs hidden, fed, or for a kind without a routine
   out.beat = place.cr_hab_n[i] - place.cr_hab_tell[i];
   out.near = watch_leap(game, lv, i, true);   // the steps a press nearer / farther takes: 0 when it does nothing
   out.far = watch_leap(game, lv, i, false);
