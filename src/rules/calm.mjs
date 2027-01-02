@@ -4,8 +4,8 @@
 // one (her visitor) walks to within CALM_STAY tiles of her and stays while it is calm. The day's record says how each window went
 // (night.calm_win). The calm habit's own play (her tell and four beats with the visitor near, rules/habit.mjs) asks this module whether it
 // is due or lost and for its beats. The Loika partner's calm (the reference's calmedBy) is state/partner-lights.mjs.
-// Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*, night_calmed_set); the
-// visitor's step is rules/cr-step.mjs's, which writes through state/ too.
+// Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*,
+// night_calmed_set); the visitor's step is rules/cr-step.mjs's, which writes through state/ too.
 import {
   SLOT_BED, SLOT_N, NO_SITE, NO_VISITOR, BOLD_CURIOUS, TILE_KEY, ST_QUIET, ST_ALERT, ST_FLEE, ST_DIVE, ST_HIDDEN,
 } from '../data/creatures.mjs';

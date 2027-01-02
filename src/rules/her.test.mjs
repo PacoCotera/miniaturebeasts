@@ -192,7 +192,7 @@ test('her record names her kind for the line under where she keeps from the firs
   assert.equal(WORD_HER_HOW.has(7), true);
 });
 
-test('her pages list the named ones he fed, settled, followed, watched, saw at her bed or who went home; the rest are counted by kind', () => {
+test('her pages list the named ones he fed, settled, followed, watched, saw at her bed or who went home; the rest count by kind', () => {
   const g = game_new();
   const SP = (sp, k) => (sp << 8) + k;
   const ids = [10, 11, 12, 13, 14, 15, 16, 17];

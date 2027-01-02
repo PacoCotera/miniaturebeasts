@@ -18,7 +18,9 @@ import { EARNED_FED } from '../data/night.mjs';
 import { her_record_new, her_kind_fill } from '../rules/her.mjs';
 import { WORD_SPECIES_PLURAL } from '../data/species-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
-import { herpage_build, herpage_open, herpage_close, herpage_is_open, herpage_id, herpage_key, herpage_kind, herpage_show } from './herpage.mjs';
+import {
+  herpage_build, herpage_open, herpage_close, herpage_is_open, herpage_id, herpage_key, herpage_kind, herpage_show,
+} from './herpage.mjs';
 import { screens_fixture, said_since, hud_pieces, page_art } from './screens-fixture.mjs';
 
 const log = screens_fixture();

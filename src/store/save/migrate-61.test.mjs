@@ -38,7 +38,7 @@ test('a format 60 text reads as it was: no crate holds a cassette, the report no
   assert.equal(old.record.rep_cass, 0);
 });
 
-// The step of format 63 to 64: night_earned, what he did with each named one for good (EARNED_* bits). Every older text starts every one at 0.
+// The step of format 63 to 64: night_earned, what he did with each named one for good (EARNED_* bits). Older texts start every one at 0.
 test('what he did with a named one round-trips, and a format 63 text reads with every one at 0', () => {
   const rec = save_new();
   rec.night_earned[3] = 1 | 4;
