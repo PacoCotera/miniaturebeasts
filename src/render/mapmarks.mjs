@@ -23,6 +23,8 @@ import {
 import { strike_skull_at } from '../state/strike.mjs';
 import { known_signs } from '../state/map-signs.mjs';
 import { flag_place, flag_clear, note_kept, taken, aside, stand } from './mapflag.mjs';
+import { find_in_cell } from '../state/find-kind.mjs';
+import { findframe_colours, findframe_draw } from './findframe.mjs';
 
 // What a draw is made from. `creature` is the walk art's creature rows and minis and `fade` the set's soft-edge table: both null where
 // the page has not loaded the creature art.
@@ -32,9 +34,10 @@ const scene = {
   place_left: 0, place_right: 0, place_top: 0, place_bottom: 0,   // the place being drawn and the flag in it (flag_place)
   flag_left: 0, flag_top: 0, flag_wide: 0, flag_high: 0,
   noting: 0,   // 1 while the flag's place's marks are only noted (note_start_place), not drawn
+  find_only: 0, find_frame: null,   // find_only 1: only the kind found stands; find_frame: the frame's palette numbers
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
-const spot = { x: 0, y: 0, mini: 0, faded: 0 };   // faded: 1 for a sign the sweep read a turn ago
+const spot = { x: 0, y: 0, mini: 0, faded: 0, framed: 0 };   // faded: 1 for a sign the sweep read a turn ago; framed: 1 for the kind found
 const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
 const kinds_used = new Uint8Array(MAPFILE_CELLS); // by place: the minis of its row of kinds already stood
 
@@ -172,6 +175,7 @@ ASKS[MAPMARK_LOIKA_EARLIER] = {
     const mini = creature_row_get(scene.creature.rows, known_sighting_kind(scene.game, id), CREATURE_ROW_MINI);
     if (mini === 0) return 0;
     spot.mini = mini - 1;
+    spot.framed = 0;   // only the kinds' row frames, for the kind found: this mini is not it
     return sighting_spot(id);
   },
 };
@@ -199,14 +203,27 @@ ASKS[MAPMARK_KEEPS] = {
     return 1;
   },
 };
+// The kind the k-th try of the row of kinds at `cell` asks about: each in turn, the kind found last where it is found today, so it is drawn
+// last in its place and no other kind's mini lies over its frame.
+function kind_asked(cell, k) {
+  const find = scene.game.find_kind;
+  if (find < 0 || find >= SP_N || find_in_cell(scene.game, find, cell) === 0) return k;
+  if (k === SP_N - 1) return find;
+  return k < find ? k : k + 1;
+}
+
 // A kind seen in the place: its mini, if the page has the creature art and the kind has one. The mini stands in the place's row of kinds.
 ASKS[MAPMARK_KINDS] = {
   count: () => SP_N,
-  there: (cell, sp) => {
-    if (scene.creature === null || ((known_kinds(scene.game, cell) >>> sp) & 1) === 0) return 0;
+  there: (cell, k) => {
+    if (scene.creature === null) return 0;
+    const sp = kind_asked(cell, k);
+    const found = scene.game.find_kind === sp && find_in_cell(scene.game, sp, cell) === 1 ? 1 : 0;   // Find a kind: its place today
+    if (found === 0 && (scene.find_only === 1 || ((known_kinds(scene.game, cell) >>> sp) & 1) === 0)) return 0;
     const mini = creature_row_get(scene.creature.rows, sp, CREATURE_ROW_MINI);
     if (mini === 0) return 0;
     spot.mini = mini - 1;
+    spot.framed = found;
     return 1;
   },
 };
@@ -251,6 +268,7 @@ const middle = { x: 0, y: 0 };
 // A kind's mini with its middle on the middle of the tile: its own colours (0 is clear) through the set's fade table, which dims what
 // the map has not seen today the way the soft edge of the land is dimmed (a dark piece does not read: runs/rewrite-map-layers-1).
 function mini_blit(x, y) {
+  if (spot.framed === 1 && scene.find_frame !== null) findframe_draw(scene.view, x, y, CREATURE_MINI_SIZE, scene.find_frame);
   const pixels = scene.creature.minis[spot.mini];
   for (let j = Math.max(0, -y); j < Math.min(CREATURE_MINI_SIZE, VIEW_H - y); j++) {
     for (let i = Math.max(0, -x); i < Math.min(CREATURE_MINI_SIZE, VIEW_W - x); i++) {
@@ -280,10 +298,20 @@ function row_blit(piece, cell, left, top) {
 
 // The mini asked about stands in the next free slot of the place's rows of kinds, from its top left corner: as many to a row as the place
 // is wide, none under the flag or a mark that stepped aside (its own slot where none is free), and none past the place's bottom edge.
+// The kind found stands on the middle of its place instead (no slot used), unless the flag covers it: then in a slot like the rest.
 function kinds_blit(cell, left, top) {
   const size = CREATURE_MINI_SIZE;
-  const across = Math.max(1, ((MAPFILE_TILES_W * scene.win.scale) / size) | 0);
-  const bottom = top + MAPFILE_TILES_H * scene.win.scale;
+  const wide = MAPFILE_TILES_W * scene.win.scale;
+  const high = MAPFILE_TILES_H * scene.win.scale;
+  const mid_x = left + ((wide - size) >> 1);
+  const mid_y = top + ((high - size) >> 1);
+  if (spot.framed === 1 && !taken(scene, mid_x, mid_y, size, size)) {
+    if (scene.noting === 1) note_kept(scene, mid_x, mid_y, size, size);
+    else mini_blit(mid_x, mid_y);
+    return;
+  }
+  const across = Math.max(1, (wide / size) | 0);
+  const bottom = top + high;
   const slot_y = (slot) => top + ((slot / across) | 0) * size;
   const slot_x = (slot) => left + (slot % across) * size;
   const first = kinds_used[cell];
@@ -370,11 +398,17 @@ function note_row(row, cell, left, top) {
   }
 }
 
+// Does `show` leave the row out whatever the size: only his own marks are drawn (the start map adds the kind he paid to find), or his own
+// marks are left to a pass of their own?
+function row_left_out(row, show) {
+  const own = row.mark >= MAPMARK_OWN && row.mark < MAPMARK_OWN + MARK_SHAPES;
+  if (show.own_only === 1) return own || (show.find_only === 1 && row.mark === MAPMARK_KINDS) ? 0 : 1;
+  return show.own_on_top === 1 && own ? 1 : 0;
+}
+
 // Is the row drawn for `show` ({ size, layers }): it names the size, and its group is on (a row of group 0 is never switched)?
 function row_shown(row, show) {
-  const own = row.mark >= MAPMARK_OWN && row.mark < MAPMARK_OWN + MARK_SHAPES;
-  if (show.own_only === 1 && !own) return 0;
-  if (show.own_on_top === 1 && show.own_only !== 1 && own) return 0;
+  if (row_left_out(row, show) === 1) return 0;
   const at_size = ((row.sizes >> show.size) & 1) === 1;
   return at_size && (row.group === 0 || (row.group & show.layers) !== 0) ? 1 : 0;
 }
@@ -396,6 +430,13 @@ function scene_take(view, loaded, game, win, show) {
   const minis_loaded = loaded.art && loaded.art.creature_minis && loaded.set;
   scene.creature = minis_loaded ? { rows: loaded.art.creature_rows, minis: loaded.art.creature_minis } : null;
   scene.fade = minis_loaded ? loaded.set.fade : null;
+  find_take(loaded, show, minis_loaded);
+}
+
+// The kind he paid to find: whether the draw stands only for it (the start map) and the palette number of its frame.
+function find_take(loaded, show, minis_loaded) {
+  scene.find_only = show.find_only ?? 0;
+  scene.find_frame = minis_loaded && scene.game.find_kind >= 0 ? findframe_colours(loaded.art.palette) : null;
 }
 
 // Notes the tile marks of the flag's place, when the window holds it and it has a flag, before anything is drawn.

@@ -164,7 +164,7 @@ function land_show(set, next) {
   play.game = next;
   scene.game = next;
   play.held = set.world;
-  loaded.realm = set.world.realm;
+  loaded.realm = scene.realm = set.world.realm;
   loaded.places = set.places;
   loaded.map = set.map;
   land_begin(set, play, resume, cross_gaps);

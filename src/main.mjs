@@ -183,7 +183,7 @@ function view_paint() {
   if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_hide_band(); screen_view_changed(); return; }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
-  boxes_show(up, pawn_right(play), scene.hold_art);
+  boxes_show(up, pawn_right(play), scene.hold_art, loaded.art);
   screen_docked(status.docked, dock_carries(play.game)); screen_view_changed();   // seated: the docked card over the dimmed field
 }
 
@@ -330,7 +330,7 @@ async function game_begin(seed, record) {
   scene.game = play.game;
   play.held = set.world;
   play.rec = record;
-  loaded.realm = play.held.realm;
+  loaded.realm = scene.realm = play.held.realm;
   loaded.places = set.places;
   loaded.map = set.map;
   world_slot = -1;
@@ -418,13 +418,13 @@ async function game_start() {
   const hud = hud_images(lvgl, loaded);
   const cover = cover_image(lvgl, loaded);   // the box over a screen is painted on it (ui/screen.mjs)
   screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded), corner_build(lvgl, loaded));
-  card_icons_build(card_icons(lvgl, loaded));
+  card_icons_build(card_icons(lvgl, loaded, scene));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
   const cond = cond_images(lvgl, loaded, scene);   // the bottom line's right end: the bolts, the fog's and wind's marks, the bolt's yellow
   cond_line_build(screen_root(), cond, cond.yellow);
   const faces = face_images(lvgl, loaded);   // the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);
-  boxes_build(cover); wipe_build(cover);   // both paint on the cover
+  boxes_build(cover, hud); wipe_build(cover);   // both paint on the cover
   end_build(hud);
   tabs_build();
   log_build(hud, { ...faces, kind: log_pictures(lvgl, loaded) });   // and the entry picture of each kind with a page

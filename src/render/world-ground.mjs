@@ -115,10 +115,12 @@ function ground_under_draw(port, world, set, sc) {
   veil_apply(port, world, sc.veil, tint, { at_x: 0, at_y: 0, wl: tint.wl });
 }
 
-// The walk's ground: as above, with the Probe's reach line on it where the place's edge is the reach's edge (render/reach-edge.mjs).
+// The walk's ground: as above, with the ripple on a side the walk is refused for water, and the Probe's reach line on it where the place's
+// edge is the reach's edge (render/reach-edge.mjs).
 export function world_ground_draw(port, world, set, sc) {
   ground_under_draw(port, world, set, sc);
-  reach_edge_draw(port, sc.game, sc.lv);
+  const tint = ground_tint(sc, port);
+  reach_edge_draw(port, sc.game, sc.lv, sc.realm, (x, y, colour) => veil_pixel(sc.veil, tint, x, y, colour));
 }
 
 // The watch view's land is the place behind her, not a map to read: the view's panel colour (NIGHT) laid over the ground through a dither,

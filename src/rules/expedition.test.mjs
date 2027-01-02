@@ -37,6 +37,7 @@ import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD,
   MSG_CROSS_STEEP, MSG_BLOCK_SCREE, CHECK_NEEDS_TULIKO, CHECK_PICK, MSG_NO_WAY_BACK, MSG_SHORE,
   MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE, MSG_TEACH_GO, MSG_TEACH_END, GOAL_TARGET,
+  MSG_FIND_PICKED,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
@@ -87,6 +88,17 @@ function started(w) {
   expedition_press(g, w, ACT_CONFIRM);
   return g;
 }
+
+test('the paid pick line on the start map: the first check only closes it, the next sets out', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  game_set_msg(g, MSG_FIND_PICKED, 1, 0);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.deepEqual([g.phase, g.msg_kind, g.cursor], [PHASE_START, MSG_NONE, 5]);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.phase, PHASE_MAP);
+});
 
 test('the game starts on the start map, its cursor on a place the game holds; the check button sets out', () => {
   const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);

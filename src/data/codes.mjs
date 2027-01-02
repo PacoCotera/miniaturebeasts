@@ -132,7 +132,9 @@ export const CHECK_GO_ACROSS = 44;    // mud or scree in front that a Tuliko at 
 // a pod in front that no free cradle can take: "Case full"; nothing is spent, the press says why (MSG_CASE_FULL)
 export const CHECK_CASE_FULL = 45;
 export const CHECK_DIG_DOWN = 46;     // the same from the lip, facing down: "Earth bank · dig a way down"
-export const CHECK_COUNT = 47;
+// a sleeper's pod in front, no free cradle, a tile to put one down on: "Swap"; ✓ opens the question of which Case pod goes down for her
+export const CHECK_SWAP = 47;
+export const CHECK_COUNT = 48;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -299,4 +301,7 @@ export const MSG_ROUND_BURIED = 131;   // a wild Untuva stops by a pod buried in
 export const MSG_TEACH_COLD = 132;   // after the first expedition, a place entered last time with no stone giving
 export const MSG_NO_WAY_BACK = 133;   // Go in on a place no walk leads back from: "No way back to the flag · can’t go in here"
 export const MSG_POD_OPENED = 134;   // a = id of the first pod that opened at morning, b = how many others: "Gale woke · her pod opened"
-export const MSG_COUNT = 135;
+export const MSG_FIND_PICKED = 135;   // a = the kind picked in Find a kind (paid): "Untuva · marked on the Map today", on the start map
+export const MSG_SWAP_ASK = 136;   // a = her id, b = her who: the take-her-up question with a full Case, one row for each pod of the Case
+export const MSG_SWAPPED = 137;   // a = her who (taken up), b = the who of the pod put down (+ SWAP_PLAIN when it was a plain pod)
+export const MSG_COUNT = 138;

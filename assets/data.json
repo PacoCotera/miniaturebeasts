@@ -81,7 +81,7 @@
   {
    "name": "words/diet-words",
    "file": "src/data/diet-words.mjs",
-   "sha256": "1e0146c0ac49def656993d2200f6a0a30cc36f81f0ae205fc92f78cd1efd845b",
+   "sha256": "df9c23d202e6a3ff99ffc339a2b9931c7a8dfa44069bf1955ecc662e680df359",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -188,9 +188,18 @@
    "check": "parity/check-words-own.mjs"
   },
   {
+   "name": "words/find-words",
+   "file": "src/data/find-words.mjs",
+   "sha256": "e5cf913458a127e6133d09aa74927ed17bcadc5b14c43bf9983366365bb1ee30",
+   "origin": "ours",
+   "given_by": "the editor's, internal repo bus f97b69afa9 (Find a kind: the row, the list's head, the lines and the card's line)",
+   "made": "typed",
+   "check": "parity/check-words-own.mjs"
+  },
+  {
    "name": "words/map-words",
    "file": "src/data/map-words.mjs",
-   "sha256": "7fe78c15377fc45ec4ffce5c8d8f5c7bb653db6b31e42b0f136b47b7ac6a5f06",
+   "sha256": "f1aef5cf6218312806c262fa59e506dd06ac987fdc8178d06c0cfd0aaaec5c48",
    "origin": "ours",
    "given_by": "the editor's, internal repo bus 0958ef6e0e, 2026-12-02 (the header); the reach view's words are the reference's MAP_TEXT",
    "made": "typed",
@@ -199,7 +208,7 @@
   {
    "name": "words/night-words",
    "file": "src/data/night-words.mjs",
-   "sha256": "653aaf3f68cc3cc34b6a3e6d5e8b8617492e295f19168c1cc261e444d31f87fa",
+   "sha256": "adb5156d1d61a148fe9b32e3192dde545db2899f1c0b487ddb86f00d59218053",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

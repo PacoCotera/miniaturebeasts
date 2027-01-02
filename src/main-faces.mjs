@@ -72,6 +72,25 @@ export function mini_images(module, art) {
   return images;
 }
 
+// A kind's mini as a row icon of the menu's list (Find a kind): the mini at twice its size, centred in a 28 x 28 picture of palette numbers
+// (0 clear); null where the page has no creature art or the kind has no mini. Made on first use and kept by kind.
+const ICON_SIDE = 28;
+const kind_icons = [];
+export function faces_kind_icon(art, kind) {
+  if (kind_icons[kind] !== undefined) return kind_icons[kind];
+  const at = art === null ? 0 : creature_row_get(art.creature_rows, kind, CREATURE_ROW_MINI);
+  if (at === 0) return null;   // not kept: the art may load later
+  const mini = art.creature_minis[at - 1];
+  const size = CREATURE_MINI_SIZE * 2;
+  const edge = (ICON_SIDE - size) >> 1;
+  const pixels = new Uint8Array(ICON_SIDE * ICON_SIDE);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) pixels[(edge + y) * ICON_SIDE + edge + x] = mini[(y >> 1) * CREATURE_MINI_SIZE + (x >> 1)];
+  }
+  kind_icons[kind] = pic_of(pixels, ICON_SIDE, ICON_SIDE, false);
+  return kind_icons[kind];
+}
+
 // The pack's piece that holds the picture of a tile: its own number, but the dotted ring's, which comes after the day's pieces.
 function piece_of(tile) {
   return tile === TILE_KEEPS ? PIECE_KEEPS : tile;
@@ -215,8 +234,7 @@ export function faces_build(module, loaded, scene, hud, margin) {
   }
   const day = [];
   for (let i = 0; i < WORD_PARTS.length; i++) day.push(image(PIECE_DAY + i));
-  const slot = [];
-  for (let i = 0; i < POD_MAX; i++) slot.push(image(PIECE_SLOT + i));
+  const slot = Array.from({ length: POD_MAX }, (_, i) => image(PIECE_SLOT + i));
   pods = scene.hold_art.pod_one.map((art) => pod_image(module, art, loaded.art.palette));
   const guide = guide_images(module, loaded.art);
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods, guide });

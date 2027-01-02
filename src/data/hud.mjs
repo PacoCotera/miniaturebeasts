@@ -39,10 +39,10 @@ export const HUD_SIGN_FIRST = 36;
 export const HUD_SIGN_SIZE = 32;
 // The cassette's icon, 9 x 12, the pixel desk's signed file byte for byte: the card says what it is beside it, the Case holds it.
 export const HUD_CASSETTE = 39;
-// The card's own icon, 18 x 24 (the pixel desk's signed cassette_card_24, 12-11
+// The card's own icon, 32 x 32 (the pixel desk's signed amber drop, 01-01; the file keeps its name cassette_card_24; 12-11 put it
 // "the newly signed card icon"): the small picture centred on the card's darker square.
 export const HUD_CASSETTE_CARD = 40;
-// The rare cassette's two: the 9 x 12 icon and the 18 x 24 card picture, the pixel desk's signed files
+// The rare cassette's two: the 9 x 12 icon and the 32 x 32 card picture, the pixel desk's signed files
 // (the same palette fix as the ordinary pair).
 export const HUD_CASSETTE_RARE = 41;
 export const HUD_CASSETTE_CARD_RARE = 42;

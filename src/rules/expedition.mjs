@@ -6,9 +6,8 @@ import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_NO_WAY_BACK, MSG_DOCK_TEACH, MSG_TEACH_GO,
   MSG_TEACH_END, MSG_DOCKED,
-  MSG_SET_OUT_DAWN,
+  MSG_SET_OUT_DAWN, MSG_FIND_PICKED, CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE,
 } from '../data/codes.mjs';
-import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
 import { finds_action } from './finds.mjs';
 import { pods_put_check, pods_hills_place } from './pods.mjs';
@@ -28,6 +27,7 @@ import { sweep_read, sweep_arrive } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
+import { landmark_arrival } from './signs-marks.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_crossable, realm_in_range, realm_land_kind } from '../state/realm.mjs';
 import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
@@ -54,9 +54,8 @@ import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, status_clock, goal_fill, status_hold_fruit } from './status.mjs';
 import { walk_arrive, walk_dir_of, walk_goes } from './walk.mjs';
-import { walk_check } from '../state/edge.mjs';
+import { walk_check, edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
-import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
 import { joined_tiles, joined_refusal } from './joined.mjs';
 import { map_cross_finish, map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
@@ -166,6 +165,7 @@ function meets_arrive(game, world, slot) {
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
   const slot = world_slot(world, game.cell);
+  const lm = landmark_arrival(world.map, game.cell);
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);
   lines_apply(game, world, slot);
@@ -188,7 +188,7 @@ function arrive(game, world, entry, dir, along) {
   sight_arrive(game, world.realm);
   sweep_arrive(game);   // the reference's recordSigns on coming into a place (:2441); the arrival line is due
   game_emit(game, EV_ENTERED, game.cell, first);
-  if (game.msg_kind === MSG_NONE && (first || game.cell === game.start_cell)) game_set_msg(game, MSG_PLACE_NAMED, 1 - first, 0);
+  if (game.msg_kind === MSG_NONE && (first || game.cell === game.start_cell)) game_set_msg(game, MSG_PLACE_NAMED, 1 - first, lm);
 }
 
 // Does a set-out now pass the night first: in the night's light after an end of the day (a camp).
@@ -466,8 +466,9 @@ function map_other(game, world, action) {
 
 function screen_press(game, world, action) {
   if (game.phase === PHASE_START) {
+    const paid = game.msg_kind === MSG_FIND_PICKED ? 1 : 0;   // the paid pick's line stands: ✓ only closes it; the next ✓ sets out
     game_press_start(game);
-    if (action === ACT_CONFIRM) set_out(game, world);
+    if (action === ACT_CONFIRM) { if (paid === 0) set_out(game, world); }
     else if (walk_dir_of(action) >= 0) map_cursor_move(game, world.realm, walk_dir_of(action));
     return;
   }

@@ -16,7 +16,7 @@ import {
   HUD_BAND_MARGIN,
   HUD_BAND_ROOM,
 } from '../data/hud.mjs';
-import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY, MSG_CASSETTE_CARD, CHECK_LIFT } from '../data/codes.mjs';
+import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY, MSG_CASSETTE_CARD, MSG_SWAP_ASK, CHECK_LIFT } from '../data/codes.mjs';
 import { sign_piece } from '../data/signs.mjs';
 import { MAPCARD_LINES, MAPCARD_ICON_STEP } from '../data/map.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -25,9 +25,10 @@ import { WORD_DOCK_CHIP, WORD_DOCKED_LINE } from '../data/dock-words.mjs';
 import { docked_card_build, docked_card_show } from './docked-card.mjs';
 import { WORD_EXPEDITION } from '../data/end-words.mjs';
 import { WORD_START_NOTE, WORD_START_COLD, WORD_TOWARD } from '../data/map-words.mjs';
-import { lines_check, lines_goal, lines_middle, lines_message, lines_sweep_need, lines_middles } from './lines.mjs';
+import { lines_foot, lines_goal, lines_middle, lines_message, lines_sweep_need, lines_middles } from './lines.mjs';
 import { cassette_card_lines } from './cassette-lines.mjs';
 import { cassette_card_build, cassette_card_park, cassette_card_size, cassette_card_put } from './cassette-card.mjs';
+import { swap_box_park, swap_box_show } from './swap-box.mjs';
 import { MID } from './text.mjs';
 import { map_layers_join } from './map-layers.mjs';
 import { type_clean, type_clip, type_w, type_wrap, MSG_ROOM } from './type.mjs';
@@ -72,7 +73,7 @@ const CHIP_Y = 6;
 const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 
 const ui = {
-  screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0,
+  screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0, swap: null,
   bar: 0, pt_name: 0, band_arrow: 0, band_chip: 0, band_mini: 0, minis: null, hud: null, line: 0, row: null,
   msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], msg_icon: [], msg_art: null, cassette: null, docked: null, chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
@@ -229,14 +230,14 @@ function line_set(st, land) {
   const start = st.phase === PHASE_START;
   // words the start's foot must not lose
   const kept = start ? [st.start_cold === 1 ? WORD_START_COLD : '', st.start_toward >= 0 ? WORD_TOWARD : ''] : [];
+  const foot = lines_foot(st, back_words(st));
   const words = {
-    ok: type_clean(lines_check(st)), plain: st.check === CHECK_LIFT, back: back_words(st), head: in_place ? land + MID : '',
+    ok: type_clean(foot.ok), plain: st.check === CHECK_LIFT, back: foot.back, head: in_place ? land + MID : '',
     forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle, kept)).map(type_clean),   // the maps name the layers
     need: st.phase === PHASE_PLACE && st.wild < 0 ? lines_sweep_need(st) : '',
     far: type_clean(far), far_forms: far_forms.map(type_clean),
   };
-  const word = line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b });
-  cond_line_show(st.wx, word);
+  cond_line_show(st.wx, line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b }));
 }
 
 // The bottom line of the view's screen set by another face laid over it (the menu): what ✓ does, the way out, dim, the middle's forms.
@@ -391,7 +392,7 @@ export function message_cassette_show(lines, foot, band, rare) {
 // it, and keeps the rect for what has to clear it. Returns the box's x. her: the foot of the creature the line is about, or -1: the low
 // place is kept only if her foot is above it, the high only if she stands below it; if no place is clear of both, she comes first.
 function message_box_put(width, height, foot, band, her = -1) {
-  cassette_card_park(ui.cassette);   // a cassette's card puts its parts again after this
+  cassette_card_park(ui.cassette); swap_box_park(ui);   // a cassette's card and the swap question put their parts again after this
   const low = SCREEN_H - LINE_H - height - MSG_EDGE;
   const x = Math.round((SCREEN_W - width) / 2);
   const high = BAR_H + MSG_EDGE + (band === 1 ? GOAL_H : 0);
@@ -421,6 +422,7 @@ export function screen_show(st, land, foot, goal_on, her = -1) {
   if (st.msg_kind === MSG_CASSETTE_CARD) {
     message_cassette_show(cassette_card_lines(st).map(type_clean), foot, band, st.cassettes.rare[st.msg_a] === 1);
   }
+  else if (st.msg_kind === MSG_SWAP_ASK) swap_box_show(ui, st, words, { foot, band, message_lines_show, message_box_put });
   else if (piece >= 0) message_sign_show(words, piece, foot, band);
   else message_show(words, foot, band, her);
   beyond_marks_show(st, ui.msg_rect);   // after the box: the south chip stands above it

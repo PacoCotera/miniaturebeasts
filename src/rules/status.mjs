@@ -18,7 +18,7 @@ import { target_place } from '../state/map-target.mjs';
 import { knoll_top } from './call-next.mjs';
 import { known_sighting_today, known_sighting_kind } from '../state/map-known.mjs';
 import {
-  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_SWAP, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
   CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST,
   GOAL_FRUIT, LAST_NO_WAY,
@@ -31,7 +31,7 @@ import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
 import { takemarks_new, takemarks_fill } from './takemarks.mjs';
-import { finds_action, finds_front, finds_way_of } from './finds.mjs';
+import { finds_action, finds_front, finds_way_of, finds_swap_fill } from './finds.mjs';
 import { bed_kept, bed_near, bed_way, bed_far_fill } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
@@ -249,6 +249,7 @@ export function status_new() {
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     knoll: 0,                                  // 1 on a knoll top in the Hills: the bottom line says what Call does there
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
+    swap_n: 0, swap_row: 0, swap_a: 0, swap_b: 0,   // MSG_SWAP_ASK's rows: the Case's two pods (data/hold.mjs SWAP_*)
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
     pt_kind: -1,                               // the kind of the mibi that walks with him (SP_*), -1 for none; her top-bar face
     docked: 0,                                 // 1 while docked in the middle of an expedition: no face or sheet lies over the docked card
@@ -291,8 +292,8 @@ export function status_new() {
 // The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark, a
 // cassette): that tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
 const CHECKS_MARKING_FRONT = new Set([
-  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK,
-  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE,
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_SWAP, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
+  CHECK_READ_MARK, CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE,
 ]);
 
 function check_marks_front(check) {
@@ -477,11 +478,11 @@ export function status_fill(out, game, lv, world = null) {
   out.names = game.night.name_no;
   out.cassettes = game.cassette;
   // the take-her-up confirm has the message box's place (the reference's chooser covers it) and asks in it
-  const asking = game.night.confirm >= 0;
-  const card = game.cassette.card >= 0;   // a cassette's card has the box too, with what it carries
+  const asking = game.night.confirm >= 0, card = game.cassette.card >= 0;   // a cassette's card has the box too, with what it carries
   out.msg_kind = asking ? MSG_TAKE_ASK : card ? MSG_CASSETTE_CARD : game.msg_kind;
   out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : card ? game.cassette.card : game.msg_a;
   out.msg_b = asking ? night_confirm_who(game) : card ? 0 : game.msg_b | nap_beat_flag(game, out.msg_kind);   // her nap's last beat
+  finds_swap_fill(out, game);   // no cradle free: the question has a row for each pod of the Case
   out.tell_away = follow_tell_away(game, out.msg_kind);
   status_clock(out, game);
   goal_fill(out, game, lv);

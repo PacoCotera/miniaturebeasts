@@ -244,6 +244,7 @@ const ADDED = {
   60: ['cassette_owner', 'cassette_land', 'cassette_spot'],   // no owner (-1), every cassette in the Meadows, spot 0
   61: ['bay_cass_n', 'bay_cass', 'rep_cass'],   // no cassette sealed in a crate or the report
   62: ['night_home'],   // no Loika's pod is marked home
+  63: ['exp_find'],   // no kind is marked on the Map: -1
 };
 
 export function state_apply(rec, format, written) {

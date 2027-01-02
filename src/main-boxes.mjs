@@ -2,20 +2,22 @@
 // are built together and shown by one rule: the menu when it is the screen up, else the cover goes, and then the card, which puts it back
 // when it is up. The card's words stand off the screen while it is not.
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
+import { faces_kind_icon } from './main-faces.mjs';
 import { haunt_card_build, haunt_card_show } from './ui/haunt-card.mjs';
 import { screen_hide_message } from './ui/screen.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MENU, SCREEN_HAUNT } from './main-screen.mjs';
 
-// cover: the picture the boxes are painted on (main-load.mjs's cover_image).
-export function boxes_build(cover) {
-  menu_build(cover);
+// cover: the picture the boxes are painted on (main-load.mjs's cover_image); hud: the top bar's pieces (its Data: Find a kind's icon).
+export function boxes_build(cover, hud) {
+  menu_build(cover, hud);
   haunt_card_build(cover);
 }
 
-// Shows what `up` (main-screen.mjs screen_up) says is up. left: the menu stands on the left; hart: its pictures.
-export function boxes_show(up, left, hart) {
-  if (up === SCREEN_MENU) menu_show(left, hart); else menu_hide();
+// Shows what `up` (main-screen.mjs screen_up) says is up. left: the menu stands on the left; hart: its pictures; creature: the creature
+// art (a kind's mini in Find a kind's list).
+export function boxes_show(up, left, hart, creature) {
+  if (up === SCREEN_MENU) menu_show(left, hart, creature, faces_kind_icon); else menu_hide();
   haunt_card_show();
   // the menu or the card lies over the plate's place: the message stays in the game and shows when it shuts
   if (boxes_up(up) === 1) screen_hide_message();

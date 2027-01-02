@@ -9,6 +9,7 @@ import { feed_name_sight } from './feed.mjs';
 import { pods_take } from './pods.mjs';
 import {
   night_asleep, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_fall_elsewhere, night_wake, night_dusk,
+  night_her_swap_move,
 } from './night.mjs';
 import { her_keep_put, her_seen_put } from '../state/her.mjs';
 import { HINT_BED } from '../data/diet.mjs';
@@ -45,7 +46,7 @@ import {
   ACT_LEFT, ACT_RIGHT, ACT_DOWN, ACT_CONFIRM, MSG_POD_SHUT, MSG_CASE_FULL, MSG_BLOCK_POD, CHECK_NONE, CHECK_CASE_FULL,
   CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
   CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET, MSG_POD_OPENED, MSG_TURN_QUIET,
-  MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS, MSG_BLOCK_LOIKA, MSG_TOOK_HER, MSG_NONE,
+  MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS, MSG_BLOCK_LOIKA, MSG_TOOK_HER, MSG_NONE, MSG_SWAP_ASK, MSG_SWAPPED, CHECK_SWAP, ACT_UP,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_MIDDAY, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT, NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
@@ -550,6 +551,39 @@ test('a sleeper taken up and put down again lies on the ground in her pod and wa
   night_wake(g, lv, 1);
   assert.equal(pods.count, 0);   // up at the first light, on the tile her pod lay on
   assert.equal(night_asleep(g, 8), 0);
+});
+
+test('beside her pod with a full Case, ✓ offers a swap: a row for each pod, a row puts it down and takes her up', () => {
+  const { g, lv } = world();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  game_set_phase(g, PHASE_PLACE);
+  podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
+  game_seen_lift(g, 6, 5);
+  hold_pod_put_her(g.hold, 0, { ground: 0, how: HOW_NIGHT, day: 0, loika: 9, bx: 0, by: 0 });
+  hold_pod_put_her(g.hold, 1, { ground: 0, how: 0, day: 0, loika: NO_LOIKA, bx: 0, by: 0 });
+  assert.equal(finds_action(g, lv), CHECK_SWAP);
+  finds_confirm(g, lv);
+  assert.deepEqual([g.night.confirm, g.night.swap, g.hold.pod_n, g.spent], [0, 0, 2, 0]);   // the question opens: nothing moves
+  const st = status_new();
+  status_fill(st, g, lv);
+  assert.deepEqual([st.msg_kind, st.swap_n, st.swap_row], [MSG_SWAP_ASK, 2, 0]);
+  assert.equal(finds_action(g, lv), CHECK_TAKE_HER);   // inside the question ✓ says what the existing question's does
+  night_her_swap_move(g, ACT_DOWN);
+  night_her_swap_move(g, ACT_DOWN);
+  night_her_swap_move(g, ACT_DOWN);
+  assert.equal(g.night.swap, 0);   // two pods and the way out: round the ends
+  night_her_swap_move(g, ACT_UP);
+  assert.equal(g.night.swap, 2);
+  finds_confirm(g, lv);   // the way out: she is left asleep, nothing moves
+  assert.deepEqual([g.night.confirm, g.hold.pod_n, game_here(g).pod.count, g.spent], [-1, 2, 1, 0]);
+  finds_confirm(g, lv);
+  night_her_swap_move(g, ACT_DOWN);   // the second pod of the Case (a plain one)
+  finds_confirm(g, lv);
+  assert.deepEqual([g.hold.pod_n, game_here(g).pod.count, g.spent], [2, 1, 2]);   // one take's light for each of the put down and the take
+  assert.deepEqual([g.hold.pod_loika[0], g.hold.pod_loika[1]], [9, 8]);
+  assert.equal(game_here(g).pod.loika[0], NO_LOIKA);   // the plain pod lies on the ground, shut
+  assert.deepEqual([g.msg_kind, g.night.confirm], [MSG_SWAPPED, -1]);
 });
 
 test('a step into her pod says her pod stays shut, in the dawn and the night', () => {

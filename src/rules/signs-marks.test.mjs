@@ -46,7 +46,7 @@ test('a mark of the map is named once, the first time it is in his own place: it
   const g = game_new();
   g.dock.mibi_n = 1;   // a pod is home: the first walk is over
   assert.equal(MSG_TEXT[MSG_SIGN_SEEN], 'Last seen · she stood here when you last saw her. Faded: an earlier day.');
-  assert.equal(MSG_TEXT[MSG_SIGN_LANDMARK], 'A landmark · a named place. Hold Call to read its name.');
+  assert.equal(MSG_TEXT[MSG_SIGN_LANDMARK], 'The landmark. Hold Call to read its name.');
   game_set_cell(g, 20, -1);
   assert.equal(said_after(g), 0, 'nothing is drawn in his place');
   her_seen_put(g.her, 3, 20, g.days, 6 * 256 + 5);
@@ -94,7 +94,7 @@ test('the dots of his way have no line at all: walking the first steps says noth
   game_set_cell(g, 20, -1);
   game_trod_put(g, 20, 3, 3);
   assert.equal(said_after(g), 0);
-  assert.equal(MSG_COUNT, 135);
+  assert.equal(MSG_COUNT, 138);
 });
 
 // A landmark found pays 3 Data once, the Probe counts them, and a found one is a camp for the night.

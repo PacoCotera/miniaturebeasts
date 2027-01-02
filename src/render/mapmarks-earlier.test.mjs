@@ -11,6 +11,7 @@ import { stones_new } from '../state/stones.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { CREATURE_ROWS, CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAP_SHOW } from '../data/map.mjs';
+import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 
 const LEFT = 20, TOP = 20;
 const SCALE = { [MAP_SIZE_REACH]: 3, [MAP_SIZE_WHOLE]: 1, [MAP_SIZE_CLOSE]: 8 };
@@ -115,4 +116,33 @@ test('a named one of another kind seen today stands as her kind\'s mini, not the
   const game = game_with(1, 8, 8);
   game.night.name_no[ID] = 1 * 256 + 1;
   assert.equal(at(draw(loaded_with_art, game, MAP_SIZE_REACH), x, y), fade[MINI_COLOUR]);
+});
+
+test('Find a kind frames only the kind found, on the middle of its place: an earlier sighting of another kind has no frame', () => {
+  const CREAM = 9, EDGE = 10;   // the palette numbers nearest the frame's cream and its dark edge
+  const palette = new Uint8Array(33);
+  palette[CREAM * 3] = 0xf7; palette[CREAM * 3 + 1] = 0xe7; palette[CREAM * 3 + 2] = 0xc6;
+  palette[EDGE * 3] = 0x14; palette[EDGE * 3 + 1] = 0x1b; palette[EDGE * 3 + 2] = 0x1b;
+  const framed_art = { creature_rows: rows, creature_minis: [mini, second, third], palette };
+  const loaded = { map: land_make(), mapart, art: framed_art, set: { fade } };
+  const game = game_with(1, 3, 8);   // a kind 1 seen on an earlier day, on tile (9, 10)
+  game.roster.count = 2;             // and a kind 2 standing in the same place today: the kind found
+  game.roster.id[1] = ID + 1;
+  game.roster.sp[1] = 2;
+  game.roster.cell[1] = FLAG;
+  game.roster.cv[1] = 0;
+  game.find_kind = 2;
+  draw(loaded, game, MAP_SIZE_REACH);   // once to leave whatever a row left behind, as a second draw of the same page would
+  const view = draw(loaded, game, MAP_SIZE_REACH);
+  const [x, y] = centre(MAP_SIZE_REACH);
+  const size = CREATURE_MINI_SIZE;
+  const mid_x = LEFT + ((MAPFILE_TILES_W * SCALE[MAP_SIZE_REACH] - size) >> 1);
+  const mid_y = TOP + ((MAPFILE_TILES_H * SCALE[MAP_SIZE_REACH] - size) >> 1);
+  assert.equal(at(view, mid_x + 6, mid_y + 6), fade[MINI_COLOUR + 1], 'the kind found stands on the middle of its place');
+  assert.equal(at(view, LEFT + 3, TOP + 3), 0, 'and not on its corner');
+  assert.deepEqual([1, 2, 3, 4].map((out) => at(view, mid_x + 10, mid_y - out)), [EDGE, CREAM, CREAM, EDGE], 'edge, 2 px cream, edge');
+  assert.deepEqual([1, 2, 3, 4].map((out) => at(view, mid_x + 10, mid_y + size - 1 + out)), [EDGE, CREAM, CREAM, EDGE], 'on every side');
+  assert.deepEqual([1, 2, 3, 4].map((out) => at(view, mid_x + size - 1 + out, mid_y + 6)), [EDGE, CREAM, CREAM, EDGE], 'on every side');
+  assert.notEqual(at(view, x - 7 + 3, y - 7), CREAM, 'the earlier sighting of kind 1 has no frame');
+  assert.notEqual(at(view, x - 7 + 3, y - 7), EDGE, 'the earlier sighting of kind 1 has no frame');
 });
