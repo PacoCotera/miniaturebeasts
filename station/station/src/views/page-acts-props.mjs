@@ -76,8 +76,10 @@ export function sleeperScene(model, req, mibi) {
 }
 // Her page's props: her name and where she is from, the stage picture, her chapters, the two buttons (dim while she is carried), and the heart (Greet) or the care moment on her picture.
 export function pageBody(model, spec, req, mibi, rail) {
-  const { carried, careK, cells, buttons, stage, onHand, origin, Wd } = rail, Sg = spec.strings.read;
-  const page = { name: S.cap(mibi.name), origin, tag: Sg.board, stage, wide: true, ...C.sampleProp(C.pageSample(mibi)), hand: onHand,
+  const { carried, careK, cells, buttons, stage, onHand, origin, Wd, naming } = rail, Sg = spec.strings.read;
+  // Rename's panel covers the right column from y 48: her name and the tag above it stay off while it is open
+  const head = naming ? { name: "", tag: "" } : { name: S.cap(mibi.name), tag: Sg.board };
+  const page = { ...head, origin, stage, wide: true, ...C.sampleProp(C.pageSample(mibi)), hand: onHand,
     rail: { cells: careK ? [] : cells.map((cell) => ({ id: cell.id, name: cell.name, sub: cell.sub, hand: cell.hand })) },
     buttons: careK ? [] : buttons.map((btn) => ({ id: btn.id, text: Sg[btn.id === "portrait" ? "buttonPortrait" : "buttonRename"], dim: carried })) };
   if (careK) Object.assign(page, { sample: "", sampleGlyph: "", care: careProps(model, mibi, careK, Wd.care, req) });   // her care moment on her page (care.json)
