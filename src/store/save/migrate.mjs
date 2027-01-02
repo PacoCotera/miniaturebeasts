@@ -14,6 +14,7 @@ import { migrate_45_to_46 } from './migrate-46.mjs';
 import { migrate_47_to_48 } from './migrate-48.mjs';
 import { migrate_49_to_50, lift_one_land } from './migrate-50.mjs';
 import { migrate_53_to_54, DAY_OLD_TO_NEW } from './migrate-54.mjs';
+import { migrate_63_to_64 } from './migrate-64.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
@@ -374,12 +375,6 @@ function migrate_38_to_39(rec) {
   rec.format = 39;
 }
 
-// Format 39 to 40 (the strike marks drawn for places not held): a record of 39 kept none, because a night's strike mark was not placed
-// then, and so the reader's start values stand.
-function migrate_39_to_40(rec) {
-  rec.format = 40;
-}
-
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -480,7 +475,7 @@ const STEPS = [
   [37, migrate_36_to_37],   // no Loika's saddle has been asked yet
   [38, migrate_37_to_38],   // no place has a beat or a charge read yet
   [39, migrate_38_to_39],   // no Loika is seen at her bed yet
-  [40, migrate_39_to_40],   // no strike mark waits for a place not held
+  [40, (rec) => { rec.format = 40; }],   // no strike mark waits for a place not held (a night's mark was not placed then): start values
   ...[41, 42, 43, 44, 45].map((format) => [format, (rec) => { rec.format = format; }]),   // nothing to fill in: start values
   [46, migrate_45_to_46],   // a tell line waiting from older code is dropped (its first number changed meaning)
   [47, (rec) => { rec.format = 47; }],   // her partner has no tile and does not stay in any place: she is at his heel
@@ -489,7 +484,8 @@ const STEPS = [
   [50, migrate_49_to_50],   // the one land's slot and turn seen are the list of open lands: one row, the land in play
   ...[51, 52, 53].map((format) => [format, (rec) => { rec.format = format; }]),   // 51: all Meadows; 52: nothing dug; 53: none settled
   [54, migrate_53_to_54],   // the day is 1800 light: a stored count of its light, times three
-  ...[55, 56, 57, 58, 59, 60, 61, 62, 63, 64].map((format) => [format, (rec) => { rec.format = format; }]),   // 55 to 64: start values
+  ...[55, 56, 57, 58, 59, 60, 61, 62, 63].map((format) => [format, (rec) => { rec.format = format; }]),   // 55 to 63: start values
+  [64, migrate_63_to_64],   // what he did with each named one for good starts with the fed and settled of today (her_follow is not marked)
 ];
 
 export function migrate_up(format, rec, old) {

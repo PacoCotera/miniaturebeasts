@@ -16,7 +16,7 @@ import { night_sleep_set, night_calm_set, night_calm_came } from './night.mjs';
 import { HAB_SLEEP, HAB_N, DAY_LOST, GOT_COAT, GOT_PLACE, CW_DRAWN, CW_CAME } from '../data/habit.mjs';
 import { ST_HAB, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 import { names_free } from '../rules/loika-names.mjs';
-import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
+import { night_met_add, night_fed_add, night_earned_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
 import {
   podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_set_id, hold_set_mat, hold_sample_put, hold_sample_set_whose,
 } from './hold.mjs';
@@ -43,7 +43,7 @@ import { moment_award } from '../rules/moment.mjs';
 import { roster_sp } from './roster.mjs';
 import { game_cr_hab_start, game_cr_visit } from './creature-routine.mjs';
 import { cr_spec } from './creature-fixture.mjs';
-import { NO_LOIKA } from '../data/night.mjs';
+import { NO_LOIKA, EARNED_FED, EARNED_FOLLOWED } from '../data/night.mjs';
 import { book_add } from './book.mjs';
 import { her_met_put, her_seen_put, her_seen_clear } from './her.mjs';
 import { BOOK_MET, BOOK_FED, FROM_EAST, FROM_FLAG } from '../data/log.mjs';
@@ -176,6 +176,8 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   expedition_press(g, w, ACT_CONFIRM);
   for (const id of [94, 91, 93]) night_met_add(g.night, id, names_free(w.realm, g.night, id, g.night.met_n));   // her pods carry her name's number
   night_fed_add(g.night, 94);
+  night_earned_add(g.night, 94, EARNED_FED);
+  night_earned_add(g.night, 94, EARNED_FOLLOWED);
   night_eat_set(g.night, 94, 2);
   night_woke_set(g.night, 91);
   night_set_confirm(g.night, 0);
@@ -187,6 +189,8 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   assert.equal(back.g.night.met_id[0], 94);
+  assert.equal(back.g.night.earned[94], EARNED_FED | EARNED_FOLLOWED);   // written and loaded (restore-hold.mjs)
+  assert.equal(back.g.night.earned[91], 0);
   assert.equal(game_here(back.g).pod.loika[0], 94);
   assert.equal(back.g.hold.pod_loika[0], 93);
   assert.equal(back.g.hold.pod_gs[0], 4000000001);

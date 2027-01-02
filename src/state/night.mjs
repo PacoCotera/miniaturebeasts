@@ -205,13 +205,13 @@ export function night_rec_set(night, id, hab, bits) {
   night.hab_rec[id * HAB_N + hab] |= bits;
 }
 
-// Her record of habit `hab`.
 // Has she any habit noted (or its keepsake given), of any of her habits.
 export function night_rec_any(night, id) {
   for (let hab = 0; hab < HAB_N; hab++) if (night.hab_rec[id * HAB_N + hab] !== 0) return true;
   return false;
 }
 
+// Her record of habit `hab`.
 export function night_rec(night, id, hab) {
   return night.hab_rec[id * HAB_N + hab];
 }
