@@ -288,7 +288,8 @@ export function nurseryView(view, m, spec, req) {
   // the shelf: a head line (or the one line that says three young wait), then the rows in view
   if (sum.allYoung && !arrival) text(Sg.allYoung, Sh.line.x, Sh.line.baseline, Sh.line.role, "l");
   else if (!arrival) { text(Sg.onShelf, Sh.head.x, Sh.head.baseline, Sh.head.role, "l"); text(ui.only ? fill(Sg.holds.only, { trait: ui.only.name.toLowerCase() }) : Sg.keep, Sh.head.noteX, Sh.head.baseline, Sh.head.noteRole, "l"); }
-  if (!rows.length && !cass.length && !arrival) text(Sg.empty, Sh.empty.x, Sh.empty.baseline, Sh.empty.role, "l");
+  if (!rows.length && !cass.length && !arrival)
+    text(sum.growing + sum.ready ? Sg.emptyCaps : Sg.empty, Sh.empty.x, Sh.empty.baseline, Sh.empty.role, "l");
   const shown = inView.filter((slot) => slot.index < rows.length);
   const rowPics = shown.map((slot) => shelfRowPic(slot, rows[slot.index], scene));
   // the Cassettes block under the pod rows: its heading, then a row a cassette (one list with the pods: the ring's index walks on)

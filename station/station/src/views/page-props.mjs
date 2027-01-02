@@ -382,7 +382,7 @@ function gridBlock(model, spec, text, mibi, place) {
 // in the rows' colour in place of the titles and the empty rows
 function youngBlock(model, spec, text, pairing, { at, total }) {
   const cp = spec.regions.page.herCopies, words = spec.strings.read, block = cp.young, areas = [];
-  text(fill(words.copiesHead, { name: pairing.partner.toUpperCase(), count: pairing.hatched }), block.x, block.headBase, block.headRole, "l");
+  text(fill(words.copiesHead, { name: pairing.partner, count: pairing.hatched }), block.x, block.headBase, block.headRole, "l");
   if (pairing.rows.length) {
     text(words.copiesSaid, block.saidX, block.headBase, block.colRole, "l");
     text(words.copiesShow, block.showX, block.headBase, block.colRole, "l");
