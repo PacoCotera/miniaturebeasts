@@ -75,12 +75,12 @@ export function lines_goal(st) {
 
 // The foot's two parts: the check label and the way out's word (back: the menu's, or the box's while the swap question is open).
 // While that question is open both follow its row (night_swap_foot). A label with no act (a creature's name, "Unknown creature", "Hands
-// full", "Veiled · Call to see": Call is the button that acts) stands in stone with no ✓ before it: ✓ does nothing on it, so nothing tells
-// him to press. The lift words stand plain (another button).
+// full", "Veiled · Call to see": Call is the button that acts) has no ✓ before it: ✓ does nothing on it, so nothing tells him to press.
+// The first three stand in stone; "Veiled · Call to see" (it names the button that acts) and the lift words (another button) stand in bone.
 export function lines_foot(st, back) {
   if (st.msg_kind === MSG_SWAP_ASK) return night_swap_foot(st);
-  const label = st.check === CHECK_HER_NAME || st.check === CHECK_UNKNOWN || st.check === CHECK_FULL || st.check === CHECK_VEILED;
-  return { ok: lines_check(st), back, dim: label, plain: label || st.check === CHECK_LIFT };
+  const label = st.check === CHECK_HER_NAME || st.check === CHECK_UNKNOWN || st.check === CHECK_FULL;
+  return { ok: lines_check(st), back, dim: label, plain: label || st.check === CHECK_VEILED || st.check === CHECK_LIFT };
 }
 
 // The check button's label ("✓ Pick up the fruit"), or empty when it does nothing.
