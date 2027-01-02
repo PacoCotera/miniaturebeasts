@@ -324,16 +324,18 @@ test('with a target set, the four places of a full card keep one order: the top 
   game.target = FLAG + 1;
   const price = '1 crossing · 10 light · +10 to the flag';
   assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), ['Test Stone · seen today', here, sign, price]);
-  assert.deepEqual(card(game, FLAG + 1, loaded, 3), ['Test Stone · seen today', here, price], 'room for three: the sign goes before the price and here');
+  const top = 'Test Stone · seen today';
+  assert.deepEqual(card(game, FLAG + 1, loaded, 3), [top, here, price], 'room for three: the sign goes first');
   game.target = FLAG + 3;
   game_set_entered(game, FLAG + 3);
-  assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), ['Test Stone · seen today', here, sign, '✓ on the flag · way back'], 'not the target: the way back takes the last line, as before');
+  const back = '✓ on the flag · way back';
+  assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), [top, here, sign, back], 'not the target: way back, as before');
   her_seen_put(game.her, 87, FLAG + 1, 3, 0);
   game.night.name_no[87] = 34;
   game_set_target_who(game, 87);
   const lines = [];
   map_card_finder(loaded, game, 87, WAY_N, lines);
-  assert.deepEqual(lines, ['Mallow · seen today · 1 place north', 'Test Stone · seen today', here, price], 'her card: the price over the sign');
+  assert.deepEqual(lines, ['Mallow · seen today · 1 place north', top, here, price], 'her card: the price over the sign');
 });
 
 test('no kinds seen and no Loika that keeps here: no line for either', () => {

@@ -323,7 +323,7 @@ function place_lines(loaded, game, cell, put, skip) {
   const way = way_line(game, cell);
   put(here_line(game, cell), undefined, KEEP_HERE);
   put(sign_line(game, cell, signs), signs, KEEP_SIGN);
-  put(way, undefined, way === WORD_WAY_NONE ? KEEP_NONE : KEEP_PRICE);   // no price in "no way known": the Map draws the way, so it gives way
+  put(way, undefined, way === WORD_WAY_NONE ? KEEP_NONE : KEEP_PRICE);   // "no way known" has no price: it gives way
   landmark_lines(loaded, game, cell, put);
   if (cell === game.start_cell && known_has_landmark(loaded.map, cell) === 0) put(WORD_CARD_REST);   // the camp: the flag's place rests too
   who_gather(game, cell);
