@@ -108,7 +108,7 @@ ROW_ACTS[ROW_WAIT] = (game, held) => menu_waited(game, held, ACT_WAIT);
 ROW_ACTS[ROW_FIND] = (game) => menu_find_open(game);
 ROW_ACTS[ROW_KIND] = (game) => {
   const code = find_pick(game, menu_kind());
-  if (code === FIND_DONE) menu_close();   // the pick's line (MSG_FIND_PICKED) stands on the start map
+  if (code === FIND_DONE) menu_close();   // the pick's line (MSG_FIND_PICKED) stands on the start map, or in the field's box
   else menu_find_said(code, game);
 };
 // her partner waits where she is (or, on the pod she smelled, comes to his heel): the menu shuts

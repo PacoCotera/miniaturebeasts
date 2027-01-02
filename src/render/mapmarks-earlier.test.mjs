@@ -116,3 +116,23 @@ test('a named one of another kind seen today stands as her kind\'s mini, not the
   game.night.name_no[ID] = 1 * 256 + 1;
   assert.equal(at(draw(loaded_with_art, game, MAP_SIZE_REACH), x, y), fade[MINI_COLOUR]);
 });
+
+test('Find a kind frames only the kind found: an earlier sighting of another kind in the same drawing has no frame', () => {
+  const TEAL = 9;   // the palette number nearest the frame's teal
+  const palette = new Uint8Array(30);
+  palette[TEAL * 3] = 0x1f; palette[TEAL * 3 + 1] = 0x9d; palette[TEAL * 3 + 2] = 0x8f;
+  const framed_art = { creature_rows: rows, creature_minis: [mini, second, third], palette };
+  const loaded = { map: land_make(), mapart, art: framed_art, set: { fade } };
+  const game = game_with(1, 3, 8);   // a kind 1 seen on an earlier day, on tile (9, 10)
+  game.roster.count = 2;             // and a kind 2 standing in the same place today: the kind found
+  game.roster.id[1] = ID + 1;
+  game.roster.sp[1] = 2;
+  game.roster.cell[1] = FLAG;
+  game.roster.cv[1] = 0;
+  game.find_kind = 2;
+  draw(loaded, game, MAP_SIZE_REACH);   // once to leave whatever a row left behind, as a second draw of the same page would
+  const view = draw(loaded, game, MAP_SIZE_REACH);
+  const [x, y] = centre(MAP_SIZE_REACH);
+  assert.equal(at(view, LEFT + 3, TOP - 1), TEAL, 'the kind found is framed (top edge of its mini at the place corner)');
+  assert.notEqual(at(view, x - 7 + 3, y - 7), TEAL, 'the earlier sighting of kind 1 has no frame');
+});
