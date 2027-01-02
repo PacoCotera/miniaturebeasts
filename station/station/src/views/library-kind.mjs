@@ -109,7 +109,7 @@ function sideColumn(kind, writer) {
   let stripMax = P.strip.max;   // the finds take what is left over "Your aim"; if not one row fits, "seen out there" shows one look instead of two
   while (stripMax > 1 && top + heights(stripMax) + withWalk > room) stripMax--;
   for (const group of stripGroups(board.strip, stripMax)) {
-    writer.text(stripHeading(kind, group).toUpperCase(), P.strip.x, top, P.strip.headRole);
+    writer.text(stripHeading(kind, group), P.strip.x, top, P.strip.headRole);
     stripOf(kind, writer, group.items, top, out);
     top += P.strip.top + group.items.length * P.strip.pitch + P.strip.after;
   }
@@ -134,7 +134,7 @@ function walkOf(kind, writer, top) {
 }
 function peopleOf(kind, writer, family, out) {
   const { spec, fr, sid } = kind, F = spec.l2.board.side.family, Sg = spec.l2.strings;
-  writer.text(fill(Sg.people, { kind: fr.species.name }).toUpperCase(), F.x, F.headBase, F.headRole);
+  writer.text(fill(Sg.people, { kind: fr.species.name }), F.x, F.headBase, F.headRole);
   family.slice(0, F.max).forEach(({ mb, where }, k) => {
     const x = F.x + k * F.pitch, top = F.headBase + F.top;
     out.faces.push({ face: faceOf(sid, mb, fr), her: false, x: x + F.inset, y: top, d: F.d });
@@ -145,7 +145,7 @@ function peopleOf(kind, writer, family, out) {
 }
 // The words over a group of the strip: the green looks stand under the shelf board's heading, the wild ones under "seen out there".
 const stripHeading = (kind, group) => (group.green
-  ? fill(kind.pods.strings.nursery.holds.stripHead, { kind: kind.fr.species.name.toLowerCase() })
+  ? fill(kind.pods.strings.nursery.holds.stripHead, { kind: kind.fr.species.name.toLowerCase() }).toUpperCase()
   : kind.spec.l2.strings.strip);
 function stripOf(kind, writer, strip, top, out) {
   const { spec, pods } = kind, T = spec.l2.board.side.strip, Hs = pods.strings.nursery.holds;
