@@ -7,36 +7,17 @@ import {
   CHECK_NONE, CHECK_TAKE_DEW, CHECK_TAKE_TUFT, EV_TOOK_DEW, EV_TOOK_TUFT, MSG_TOOK_ESSENCE, MSG_REFUSE_DEW, MSG_REFUSE_TUFT,
 } from '../data/codes.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
-import { cup_drinkable } from '../data/species.mjs';
 import { MAT_S, CAP } from '../data/hold.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here } from '../state/game.mjs';
 import { piece_set_full, piece_set_at, piece_tuft_remove, cup_full } from '../state/pieces.mjs';
 import { weather_in_bank } from '../state/weather.mjs';
 import { hold_mat_add } from './hold.mjs';
-import { cheb } from './cheb.mjs';
 
 // Three actions after a cup was emptied it may fill again in the fog bank (:3366). The reference reads `at || -99`: an `at` of 0 counts as
 // never emptied, so does a cup that was not.
 const DEW_ESSENCE = 2;   // a full dew cup pays 2 Essence (price sheet, economy-tuning-1)
 const REFILL_ACTIONS = 3;
 const NEVER = -99;
-
-// May creature i drink from the cup at `slot` where she stands (data/species.mjs cup_drinkable): seek.mjs's and cups_beside's test.
-export function cups_drinkable(level, place, i, slot) {
-  return cup_drinkable(place.cr_sp[i], level.feat_x[slot] - place.cr_x[i], level.feat_y[slot] - place.cr_y[i]);
-}
-
-// Is creature i at or beside a full cup she may drink from, within a tile of it (as seek.mjs's cup_act has her drink): a Peplos's dawn
-// settle (rules/settle.mjs) asks it.
-export function cups_beside(game, level, i) {
-  const place = game_here(game);
-  for (let slot = 0; slot < level.feat_n; slot++) {
-    if (level.feat_kind[slot] !== FEAT_CUP || !cup_full(level, place.piece, slot)) continue;
-    const near = cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1;
-    if (near && cups_drinkable(level, place, i, slot) === 1) return 1;
-  }
-  return 0;
-}
 
 // What the check button is with a cup at place `slot` in front: CHECK_TAKE_DEW when it is full, else CHECK_NONE (an empty
 // cup is nothing to act on).

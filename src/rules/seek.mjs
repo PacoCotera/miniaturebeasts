@@ -24,7 +24,7 @@ import { day_part, dew_lies } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
-import { cups_drinkable } from './cups.mjs';
+import { cup_ok } from './settle.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
 import { nap_habit_start } from './trundle.mjs';
@@ -150,7 +150,7 @@ function cup_to_seek(game, level, i, keep) {
     const y = level.feat_y[slot];
     if (!cup_open(game, level, slot, keep) || cheb(place.cr_x[i], place.cr_y[i], x, y) > SEEK_RANGE) continue;
     // a Wickle goes to drink only where her stand already puts her beside a cup (east or west of it)
-    if (cups_drinkable(level, place, i, slot) === 0) continue;
+    if (cup_ok(level, place, i, slot) === 0) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) {
       best_dist = dist;
@@ -210,7 +210,7 @@ function cup_dew(game, level, i, world) {
 function cup_arrived(game, level, i, world) {
   const place = game_here(game);
   const slot = place.cr_fid[i];
-  if (cups_drinkable(level, place, i, slot) === 0) {
+  if (cup_ok(level, place, i, slot) === 0) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
     return;
   }
