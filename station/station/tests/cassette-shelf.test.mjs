@@ -58,7 +58,7 @@ test("the shelf draws the block under the pods, with no block when none waits; t
 test("a cassette's page says where it was found, what it carries on the kind's bar and cards, and goes back when it has left", () => {
   const st = world(), page = build(st, { view: "cassette", cassetteKey: "cassette:7:0" }), req = page.requests.find((r) => r.kind === "cassettepage");
   const texts = page.page.scale.texts.map((t) => t.text);
-  assert.ok(texts.includes("A cassette") && texts.includes("WHAT IT CARRIES") && texts.includes("Shade") && texts.includes("Markings"), texts.join("|"));
+  assert.ok(texts.includes("A cassette") && texts.includes("What it carries") && texts.includes("Shade") && texts.includes("Markings"), texts.join("|"));
   assert.equal(req.bars.length, 1); assert.ok(req.bars[0].mark.cx > req.bars[0].x + req.bars[0].w * 0.8, "light shade: the mark is at the light end");
   assert.equal(req.cards.length, 6); assert.deepEqual(req.cards.filter((c) => c.carried).length, 1);
   assert.equal(page.line.ok, "Choose a pod"); assert.equal(page.line.back, "Nursery");
