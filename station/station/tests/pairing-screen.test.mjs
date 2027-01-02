@@ -100,7 +100,7 @@ test("item 4 (ui-pair-rest-1): a resting pair says so in the foot's middle, not 
   assert.ok(!t.some((x) => /^After this, both rest/.test(x.text)), "the line before pairing is not said while they rest");
   a.rests = false; const before = podsBuild(model(st, ui), pods).page.scale.texts.map((row) => row.text);
   assert.ok(before.includes("After this, both rest until the next pairing time."), "before they pair");
-  const head = t.find((x) => x.text.startsWith("YOUNG THEY COULD HAVE")), plate = Math.max(...req.plates.map((p) => p[1] + p[3]));
+  const head = t.find((x) => x.text.startsWith("Young they could have")), plate = Math.max(...req.plates.map((p) => p[1] + p[3]));
   assert.ok(req.plates.every((p) => p[3] === Z.copies.plate.h), "the copies plate is two lines"); assert.ok(head.base - 10 - plate >= 4, `the plate ends ${head.base - 10 - plate} lp above the young line`);
 });
 

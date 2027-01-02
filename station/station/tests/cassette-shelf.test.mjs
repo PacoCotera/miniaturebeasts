@@ -104,7 +104,7 @@ test("a found pod's page shows the cassette in the slot with what it makes certa
   const st = world(1), h = host(st), k = intents(h), before = JSON.stringify([st.e, st.d, st.s]);
   h.ui.pods.hand = "7:0"; h.ui.pods.ring = { z: "shelf", i: 0 }; k.nursery("confirm");
   const page = build(st, h.ui.pods), texts = page.page.scale.texts.map((t) => t.text), pic = page.requests.find((r) => r.kind === "podpage");
-  for (const want of ["WITH HAZEL'S CASSETTE", "Markings: patches", "Shade: light", "Hazel's cassette", "in the slot", "The cassette's copies use 2 Essence."]) assert.ok(texts.includes(want), want + " | " + texts.join("|"));
+  for (const want of ["With Hazel's cassette", "Markings: patches", "Shade: light", "Hazel's cassette", "in the slot", "The cassette's copies use 2 Essence."]) assert.ok(texts.includes(want), want + " | " + texts.join("|"));
   assert.equal(texts.filter((t) => t === "one copy, certain").length, 2);
   assert.ok(pic.cassette && page.areas.some((a) => a.id === "slot"), "the slot is a target for a finger");
   k.pod("confirm"); assert.deepEqual([st.caps.filter(Boolean).length, st.tray.length, h.ui.pods.armGrow], [0, 1, true], "the first ✓ only asks");

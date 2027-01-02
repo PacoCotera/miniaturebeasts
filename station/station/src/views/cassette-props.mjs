@@ -17,7 +17,7 @@ export const lineWidth = (line, rest = 11) => [...line].reduce(
 // What it makes certain, and what it takes and leaves:
 export function carryWords(put, held) {
   const { text, Cz, Sw } = put;
-  text(fill(Sw.head, { NAME: put.cname.toUpperCase() }), Cz.head.x, Cz.head.baseline, Cz.head.role, "l");
+  text(fill(Sw.head, { Name: put.cname }), Cz.head.x, Cz.head.baseline, Cz.head.role, "l");
   carriesOf(held).forEach((look, i) => {
     const line = fill(Sw.look, { Trait: look.trait.name, word: look.word }), base = Cz.lines.top + i * Cz.lines.pitch;
     text(line, Cz.lines.x, base, Cz.lines.role, "l");
