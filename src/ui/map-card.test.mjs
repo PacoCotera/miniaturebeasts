@@ -282,6 +282,65 @@ test('a pod, fruit (one, then more), tracks and the trail, in that order, after 
   assert.equal(card(game, FLAG)[2], '12 fruit · seen, not taken');
 });
 
+test('a place framed for the kind he is finding says "Here today" under its name; a later line gives way, not that one', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  podw_put(game.place[FLAG].pod, 2, 3, 0, 0);
+  lift(game, FLAG, 2, 3);
+  game_fruit_known_put(game, FLAG, 1);
+  game_sweep_put(game, FLAG, 1, 0, 3);
+  game.place[FLAG].walked = 0;
+  game_trod_put(game, FLAG, 2, 2);
+  const plain = card(game, FLAG);
+  assert.ok(plain.length > MAPCARD_LINES, 'the place has more lines than the card holds');
+  game.roster.count = 1;
+  game.roster.sp[0] = 2;
+  game.roster.cell[0] = FLAG;
+  game.roster.cv[0] = 0;
+  game.find_kind = 2;
+  const here = 'Here today · ' + WORD_SPECIES[2];
+  const framed = card(game, FLAG, undefined, MAPCARD_LINES);
+  assert.deepEqual(framed, [plain[0], here, ...plain.slice(1, MAPCARD_LINES - 1)]);
+  game.find_kind = 1;
+  assert.deepEqual(card(game, FLAG, undefined, MAPCARD_LINES), plain.slice(0, MAPCARD_LINES));
+});
+
+test('with a target set, a full card keeps one order: the top line, what ✓ does (the price and the ✓ line), "Here today", a sign', () => {
+  const game = game_new_on(3);
+  game.start_cell = FLAG;
+  for (const cell of [FLAG, FLAG + 1, FLAG + 2]) game_set_entered(game, cell);
+  world_hold(game, [FLAG, FLAG + 1, FLAG + 2, FLAG + 3]);
+  game_set_cell(game, FLAG + 2, -1);
+  game_sweep_put(game, FLAG + 1, 0, SWEEP_BOLT, 3);
+  game_fruit_known_put(game, FLAG + 1, 2);
+  game.roster.count = 1;
+  game.roster.sp[0] = 2;
+  game.roster.cell[0] = FLAG + 1;
+  game.roster.cv[0] = 0;
+  game.find_kind = 2;
+  const here = 'Here today · ' + WORD_SPECIES[2];
+  const sign = card(game, FLAG + 1, loaded, MANY)[2];
+  assert.equal(sign, 'a charged stone');
+  game.target = FLAG + 1;
+  const price = '1 crossing · 10 light · +10 to the flag';
+  const top = 'Test Stone · seen today';
+  const back = '✓ on the flag · way back';
+  assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), [top, here, price, back],
+    'the sign goes first; the price and the ✓ line stay');
+  assert.deepEqual(card(game, FLAG + 1, loaded, 3), [top, price, back],
+    'room for three: the sign, then "Here today", but never the price or the ✓ line');
+  game.target = FLAG + 3;
+  game_set_entered(game, FLAG + 3);
+  assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), [top, here, sign, back], 'not the target: way back, as before');
+  her_seen_put(game.her, 87, FLAG + 1, 3, 0);
+  game.night.name_no[87] = 34;
+  game_set_target_who(game, 87);
+  const lines = [];
+  map_card_finder(loaded, game, 87, WAY_N, lines);
+  assert.deepEqual(lines, ['Mallow · seen today · 1 place north', here, price, back],
+    'her card, ✓ on her: her place line gives way first, then the sign; her line, the price and the ✓ line stay');
+});
+
 test('no kinds seen and no Loika that keeps here: no line for either', () => {
   const game = game_new_on(3);
   game_set_entered(game, FLAG);
