@@ -4,7 +4,8 @@ import {
   WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_DUSK_SETTLED, WORD_NIGHT_FED,
   WORD_NIGHT_FED_MANY, WORD_DUSK_KINDS, WORD_DUSK_KIND_ONE, WORD_NIGHT_KINDS,
   WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_POD_OPENED, WORD_PODS_OPENED, WORD_TOOK_HER, WORD_POD_SHUT, WORD_TAKE_ASK, WORD_TAKE_LEAVE,
-  WORD_CASE_FULL, WORD_CASE_FULL_HER, WORD_CASE_FULL_PLAIN, WORD_SWAP_ASK, WORD_SWAP_ROW, WORD_SWAP_LEAVE, WORD_SWAPPED, WORD_SWAPPED_PLAIN,
+  WORD_CASE_FULL, WORD_CASE_FULL_HER, WORD_CASE_FULL_PLAIN, WORD_SWAP_ASK, WORD_SWAP_ROW, WORD_SWAP_LEAVE,
+  WORD_SWAP_BACK, WORD_CHECK_SWAP, WORD_SWAPPED, WORD_SWAPPED_PLAIN,
 } from '../data/night-words.mjs';
 import { WORD_PUT_DONE, WORD_PUT_DONE_PLAIN, WORD_PUT_DOWN } from '../data/hold-words.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -116,9 +117,13 @@ export function night_swap_rows(codes) {
   return [...codes.map((code) => (code & SWAP_PLAIN ? WORD_PUT_DOWN : down(code))), WORD_SWAP_LEAVE];
 }
 
-// After a swap: her pod taken, and the pod put down stays (msg_a her who, msg_b the who of the pod put down, SWAP_PLAIN for a plain one).
+// The foot while the question is open: on a pod's row ✓ Swap, ← leaves her; on the way out's row ✓ Leave her asleep alone.
+export function night_swap_foot(st) {
+  return st.swap_row < st.swap_n ? { ok: WORD_CHECK_SWAP, back: WORD_SWAP_BACK } : { ok: WORD_SWAP_LEAVE, back: '' };
+}
+
+// After a swap: 'Took <her> up · put down <name>' or '... the pod' (msg_a her who, msg_b the who of the pod put down, SWAP_PLAIN if plain).
 export function night_swapped(st) {
-  const her = pod_who(st.msg_a & 0xffff, st.msg_a >>> 16);
-  const down = st.msg_b & SWAP_PLAIN ? WORD_SWAPPED_PLAIN : pod_who(st.msg_b & 0xffff, st.msg_b >>> 16) + WORD_SWAPPED[1];
-  return her + WORD_SWAPPED[0] + down;
+  const down = st.msg_b & SWAP_PLAIN ? WORD_SWAPPED_PLAIN : pod_who(st.msg_b & 0xffff, st.msg_b >>> 16);
+  return WORD_SWAPPED[0] + pod_who(st.msg_a & 0xffff, st.msg_a >>> 16) + WORD_SWAPPED[1] + down;
 }

@@ -208,7 +208,7 @@
   {
    "name": "words/night-words",
    "file": "src/data/night-words.mjs",
-   "sha256": "ca55d649cf023abaf99e2c7f33a7960c8b89c36416a27c08bd6014c23496d376",
+   "sha256": "adb5156d1d61a148fe9b32e3192dde545db2899f1c0b487ddb86f00d59218053",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
