@@ -166,7 +166,8 @@ export function play_new(game) {
 
 // What one picture is drawn from. game: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set
 // before each draw; lv: the level of the place in play; realm: the realm it is in (which sides of the place are water); walk: 1 while the
-// last step was one of a held arrow (the pawn is drawn standing); lee: 1 while she plants herself at his side in rain (rules/lee.mjs); den_of: a wild Rupar's den tile.
+// last step was one of a held arrow (the pawn is drawn standing); lee: 1 while she plants herself at his side in rain (rules/lee.mjs);
+// den_of: a wild Rupar's den tile.
 // The art and the light come from main-load.mjs.
 export function scene_new(game, status, fx) {
   return {
