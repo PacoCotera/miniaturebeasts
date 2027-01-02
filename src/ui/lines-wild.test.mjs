@@ -194,7 +194,7 @@ test('fruit way leads the forms before a wild Loika in sight; the top line names
   assert.ok(lines_middle(st, 'meadow').includes('Bracken · a wild Loika'));
 });
 
-test('the foot: a label with no act has no check mark (a name or "Hands full" dim, "Veiled · Call to see" plain in bone), an act does not', () => {
+test('the foot: a label with no act has no check mark (Veiled plain in bone, the rest dim), an act does not', () => {
   const foot = (check) => { const st = status_new(); st.check = check; const f = lines_foot(st, 'menu'); return [f.dim, f.plain]; };
   assert.deepEqual([CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_FULL, CHECK_VEILED, CHECK_KEEP].map(foot),
     [[true, true], [true, true], [true, true], [false, true], [false, false]]);
