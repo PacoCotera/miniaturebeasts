@@ -316,13 +316,14 @@ function landmark_lines(loaded, game, cell, put) {
   put(landmark_gift_line(loaded, game, cell));
 }
 
-// The lines of the place at `cell` after the first: what is known there, in the card's order, the kind he is finding first (it is
-// what he paid for, so a full card gives up a later line). `skip`: the id of a Loika whose line is not said (the finder's line says her).
+// The lines of the place at `cell` after the first: what is known there, in the card's order. A full card keeps its four places (KEEP_*)
+// and gives up the rest, the last first. `skip`: the id of a Loika whose line is not said (the finder's line says her).
 function place_lines(loaded, game, cell, put, skip) {
   const signs = [];
-  put(here_line(game, cell));
-  put(sign_line(game, cell, signs), signs);
-  put(way_line(game, cell), undefined, PUT_PRICE);
+  const way = way_line(game, cell);
+  put(here_line(game, cell), undefined, KEEP_HERE);
+  put(sign_line(game, cell, signs), signs, KEEP_SIGN);
+  put(way, undefined, way === WORD_WAY_NONE ? KEEP_NONE : KEEP_PRICE);   // no price in "no way known": the Map draws the way, so it gives way
   landmark_lines(loaded, game, cell, put);
   if (cell === game.start_cell && known_has_landmark(loaded.map, cell) === 0) put(WORD_CARD_REST);   // the camp: the flag's place rests too
   who_gather(game, cell);
@@ -339,30 +340,41 @@ function place_lines(loaded, game, cell, put, skip) {
 // The map's pieces that stand before each line of the last card made: for each line an array of MAPPIECE_* codes, [] for none.
 export const card_pieces = [];
 
-const PUT_LAST = 1;
-const PUT_PRICE = 2;
+// The card's four places, in the one order a full card keeps them (a lower number is kept over a higher): the top line (the place, and her
+// line on the finder's card), the way with its price (what ✓ does and what it costs), "Here today" on a framed place, a sign. Every other
+// line is given up first, the last one first, and a PUT_LAST line takes the room of the last of those: none left, it is not said.
+const KEEP_TOP = 1;
+const KEEP_PRICE = 2;
+const KEEP_HERE = 3;
+const KEEP_SIGN = 4;
+const KEEP_NONE = 0;
+const PUT_LAST = 9;
 
-// Makes room in a full card for a PUT_LAST line: it takes the place of the card's last line, or of the one before when the last is the
-// PUT_PRICE line (`keep.at`, what the way to the target costs); never of the first (the place's own). 0 when there is no line to give.
-function room_make(lines, kind, keep) {
-  const last = lines.length - 1;
-  const at = last === keep.at ? last - 1 : last;
-  if (kind !== PUT_LAST || at < 1) return 0;
+// Makes room in a full card for a line of `kind`: the last line that is kept by none goes; failing that a kept line goes to a line kept
+// over it (the last of the lowest-kept). 0 when there is no line to give, and for a line that is neither kept nor PUT_LAST.
+function room_make(lines, ranks, kind) {
+  if (kind === KEEP_NONE) return 0;
+  let at = ranks.lastIndexOf(KEEP_NONE);
+  if (at < 0 && kind !== PUT_LAST) {
+    const worst = Math.max(...ranks);
+    at = worst > kind ? ranks.lastIndexOf(worst) : -1;
+  }
+  if (at < 0) return 0;
   lines.splice(at, 1);
+  ranks.splice(at, 1);
   card_pieces.splice(at, 1);
-  if (at < keep.at) keep.at--;
   return 1;
 }
 
-// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces. A PUT_LAST line is
-// never lost to a full card (room_make); a PUT_PRICE line is never given up for it.
+// The `put` of a card: adds a line (not '') while there is room, and the pieces that stand before it to card_pieces. `kind`: a KEEP_* rank
+// or PUT_LAST; a full card gives up its unkept lines to them (room_make).
 function card_put(lines, most) {
   card_pieces.length = 0;
-  const keep = { at: -1 };
-  return (line, pieces, kind) => {
-    if (line === '' || (lines.length >= most && room_make(lines, kind, keep) === 0)) return;
-    if (kind === PUT_PRICE) keep.at = lines.length;
+  const ranks = [];
+  return (line, pieces, kind = KEEP_NONE) => {
+    if (line === '' || (lines.length >= most && room_make(lines, ranks, kind) === 0)) return;
     lines.push(line);
+    ranks.push(kind);
     card_pieces.push(pieces === undefined ? [] : pieces.slice());
   };
 }
@@ -372,7 +384,7 @@ function card_put(lines, most) {
 export function map_card_lines(loaded, game, cell, lines, most) {
   lines.length = 0;
   const put = card_put(lines, most);
-  put(place_line(loaded, game, cell));
+  put(place_line(loaded, game, cell), undefined, KEEP_TOP);
   place_lines(loaded, game, cell, put, -1);
 }
 
@@ -382,7 +394,7 @@ export function map_card_finder(loaded, game, id, way, lines) {
   lines.length = 0;
   const put = card_put(lines, MAPCARD_LINES);
   const cell = game.her.seen_cell[id];
-  put(finder_line(game, id, way));
-  put(place_line(loaded, game, cell));
+  put(finder_line(game, id, way), undefined, KEEP_TOP);
+  put(place_line(loaded, game, cell), undefined, KEEP_TOP);
   place_lines(loaded, game, cell, put, id);
 }

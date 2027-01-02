@@ -305,6 +305,37 @@ test('a place framed for the kind he is finding says "Here today" under its name
   assert.deepEqual(card(game, FLAG, undefined, MAPCARD_LINES), plain.slice(0, MAPCARD_LINES));
 });
 
+test('with a target set, the four places of a full card keep one order: the top line, the way with its price, "Here today", a sign', () => {
+  const game = game_new_on(3);
+  game.start_cell = FLAG;
+  for (const cell of [FLAG, FLAG + 1, FLAG + 2]) game_set_entered(game, cell);
+  world_hold(game, [FLAG, FLAG + 1, FLAG + 2, FLAG + 3]);
+  game_set_cell(game, FLAG + 2, -1);
+  game_sweep_put(game, FLAG + 1, 0, SWEEP_BOLT, 3);
+  game_fruit_known_put(game, FLAG + 1, 2);
+  game.roster.count = 1;
+  game.roster.sp[0] = 2;
+  game.roster.cell[0] = FLAG + 1;
+  game.roster.cv[0] = 0;
+  game.find_kind = 2;
+  const here = 'Here today · ' + WORD_SPECIES[2];
+  const sign = card(game, FLAG + 1, loaded, MANY)[2];
+  assert.equal(sign, 'a charged stone');
+  game.target = FLAG + 1;
+  const price = '1 crossing · 10 light · +10 to the flag';
+  assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), ['Test Stone · seen today', here, sign, price]);
+  assert.deepEqual(card(game, FLAG + 1, loaded, 3), ['Test Stone · seen today', here, price], 'room for three: the sign goes before the price and here');
+  game.target = FLAG + 3;
+  game_set_entered(game, FLAG + 3);
+  assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), ['Test Stone · seen today', here, sign, '✓ on the flag · way back'], 'not the target: the way back takes the last line, as before');
+  her_seen_put(game.her, 87, FLAG + 1, 3, 0);
+  game.night.name_no[87] = 34;
+  game_set_target_who(game, 87);
+  const lines = [];
+  map_card_finder(loaded, game, 87, WAY_N, lines);
+  assert.deepEqual(lines, ['Mallow · seen today · 1 place north', 'Test Stone · seen today', here, price], 'her card: the price over the sign');
+});
+
 test('no kinds seen and no Loika that keeps here: no line for either', () => {
   const game = game_new_on(3);
   game_set_entered(game, FLAG);
