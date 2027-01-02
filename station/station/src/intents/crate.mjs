@@ -18,6 +18,7 @@ export const holdCounters = (host) => { const shown = host.ui.crate; host.ui.car
 function openNext(host, shown) {
   const [next, ...queue] = shown.queue;
   host.ui.crate = startCrate(next, shown.back, queue); holdCounters(host);
+  host.st.show = { crates: [next, ...queue], back: shown.back }; host.save();   // the crate he has left is not shown again after a reload
 }
 
 // The last crate's leaving: the Nursery on the first pod when pods came, else the room. A crate that waits opens first (whole: false).
@@ -25,7 +26,7 @@ function openNext(host, shown) {
 export function leave(host, room = false, whole = room) {
   const shown = host.ui.crate; if (!shown) return;
   if (!whole && shown.queue.length) return openNext(host, shown);
-  host.ui.crate = null; host.ui.cargo.shown = null;
+  host.ui.crate = null; host.ui.cargo.shown = null; host.st.show = null; host.save();
   const { from, arrival, said } = shown.back;
   if (said) host.ui.homeSaid = said;
   if (arrival && !room) openNursery(host, { from, arrival });

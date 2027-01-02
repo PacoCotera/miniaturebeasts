@@ -13,7 +13,9 @@ const RELEASED = new Set(['Landmarks \u00b7 ', 'Map marks', 'trundling to fruit'
   'slats to the sun', 'bouncing about', 'gazing straight up', 'digging in the stones', 'digging up a bank',
   'swaying with the stems', 'airing her scales',
   'hopping down a slope', 'standing firm', 'lumbering to the next fruit', 'gold fleck', 'downy feather', 'shed scale', 'tuft of fleece',
-  'tuft of coat', 'tuft of her plume']);
+  'tuft of coat', 'tuft of her plume',
+  // the Probe's price lines (editor, bus 2aa70d3359, probe-upgrade-words-1)
+  'Tier 2 \u00b7 needs ', 'Station \u00b7 Companion room \u00b7 Upgrade']);
 let bad = 0;
 let n = 0;
 for (const mod of [probe, her]) {

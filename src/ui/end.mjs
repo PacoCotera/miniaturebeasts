@@ -291,7 +291,7 @@ function sealed_words(game, st) {
   if (game.dock.seated !== 0) {
     const home = end_lines_home(game);
     line_show(obj.row, {
-      ok: type_clean(home ? WORD_LIFT_TO_GO_OUT : WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true,
+      ok: type_clean(home ? WORD_LIFT_TO_GO_OUT : WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true, plain: !home,
       forms: [type_clean(home ? WORD_DOCKED_LIFT_OUT : WORD_DOCKED_LIFT)],
     });
   } else if (game.dock.broken !== 0)

@@ -28,7 +28,7 @@ import {
   WORD_STONE_LINE, WORD_STONE_THEN,
 } from '../data/night-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_HERE } from '../data/diet-words.mjs';
+import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_HERE, WORD_GOAL_CREATURE, WORD_GOAL_CREATURE_NEAR } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 import { WORD_PARTNER_COME } from '../data/partner-words.mjs';
 import { lines_wild_forms } from './lines-wild.mjs';
@@ -53,11 +53,17 @@ function goal_fruit(st) {
   return WORD_GOAL_FRUIT[0] + WORD_WAY[st.goal_way] + WORD_GOAL_FRUIT[1] + name + WORD_GOAL_FRUIT[2];
 }
 
+// The first rung: a Loika to find, or (in a place no Loika lives in, rules/goal-find.mjs) a creature: the named one near, else any.
+function goal_find(st) {
+  if (st.goal_any === 0) return WORD_GOAL_FIND;
+  return st.goal_id < 0 ? WORD_GOAL_CREATURE : loika_name(st.names, st.goal_id) + WORD_GOAL_CREATURE_NEAR;
+}
+
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
 export function lines_goal(st) {
   if (st.goal === GOAL_TARGET) return st.goal_name + MID + WORD_WAY[st.goal_id];
   if (st.goal === GOAL_LAST) return lines_last(st);
-  if (st.goal === GOAL_FIND) return WORD_GOAL_FIND;
+  if (st.goal === GOAL_FIND) return goal_find(st);
   if (st.goal === GOAL_FRUIT) return goal_fruit(st);
   if (st.goal === GOAL_FEED) return loika_name(st.names, st.goal_id) + WORD_GOAL_FEED;
   if (st.goal === GOAL_FED) return goal_fed(st);
