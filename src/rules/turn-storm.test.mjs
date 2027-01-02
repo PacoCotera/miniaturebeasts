@@ -271,17 +271,24 @@ test('a found Reedpool fills the cups of its place at dawn with no storm; one no
   assert.equal(far_cup(g.far, 9), 0, 'only the landmark\'s own place');
 });
 
-test('standing on a found Windstep\'s tile, the Call reads the eight places round it onto the map; off its tile, or not found, it does not', () => {
+test('beside a found Windstep the Call reads the eight places round it onto the map; two tiles off, or not found, it does not', () => {
   const g = game_make();
-  g.world.map = map_with(1);                            // the landmark's tile (4, 4) in cell 5
+  g.world.map = map_with(1);                            // the landmark's picture tile (4, 4) in cell 5: its walk tile is (3, 3)
   game_cell_lift(g, 5, 4, 4);
   game_set_cell(g, 5, 0);
-  game_set_pos(g, 3, 4);
+  game_set_pos(g, 1, 3);
   gift_windstep(g, g.world);
-  assert.equal(g.rev[4] + g.rev[6], 0, 'off its tile: nothing');
+  assert.equal(g.rev[4] + g.rev[6], 0, 'two tiles from its walk tile: nothing');
+  game_set_pos(g, 5, 5);
+  gift_windstep(g, g.world);
+  assert.equal(g.rev[4] + g.rev[6], 0, 'two tiles from its walk tile (the picture tile is not the walk tile): nothing');
   game_set_pos(g, 4, 4);
   gift_windstep(g, g.world);
   for (const c of [4, 6]) assert.equal(g.rev[c], 1, 'a neighbour is on the map');
+  for (const c of [4, 6]) g.rev[c] = 0;
+  game_set_pos(g, 3, 3);
+  gift_windstep(g, g.world);
+  for (const c of [4, 6]) assert.equal(g.rev[c], 1, 'on its walk tile too');
   assert.equal(g.rev[8], 0, 'a place two away is not');
   game_set_cell(g, 9, 0);
   g.rev[4] = 0;
