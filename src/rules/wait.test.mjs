@@ -3,7 +3,7 @@
 // Run: node --test src/rules/wait.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wait_light } from './wait.mjs';
+import { wait_light, REST_QUIET, REST_KEPT_LOUD, REST_EASE_LOST } from './wait.mjs';
 import { game_new, game_set_pos, game_here, game_note_add, game_notes_reset, game_light_spend } from '../state/game.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { game_cr_hab_start } from '../state/creature-routine.mjs';
@@ -11,7 +11,11 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
-import { MSG_NOTHING_MOVING, MSG_PRESS_BUMP, MSG_WAIT_WORDS } from '../data/codes.mjs';
+import {
+  MSG_NOTHING_MOVING, MSG_PRESS_BUMP, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_MEAL_EATING, MSG_TURN_STORM, MSG_PUSH_FIND, MSG_READ_MARK,
+  MSG_SETTLED, MSG_SIGN_WARN, MSG_STRUCK_AGAIN, MSG_HAB_LOST,
+} from '../data/codes.mjs';
+import { KEEP_WARN, KEEP_PLATE, KEEP_TELL, EASE_SAY_STAYED, EASE_SAY_SETTLED } from '../data/ease.mjs';
 import { wait_lines } from '../ui/wait-lines.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
 
@@ -112,4 +116,13 @@ test('equal notes are kept once at the younger age and every call is counted', (
   assert.equal(g.note_age[0], 1);
   game_note_add(g, { kind: MSG_NOTHING_MOVING, first: 1, second: 0, pri: NOTE_PRI_QUIET, age: 0 });
   assert.equal(g.note_n, 2);
+});
+
+// The lines a held check's rest goes on through (main-rest.mjs): what creatures or the weather do; never what gives or warns.
+test('a held rest goes on through creature and weather lines, and stops on a line that gives or warns', () => {
+  for (const kind of [MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_MEAL_EATING, MSG_TURN_STORM]) assert.ok(REST_QUIET.has(kind));
+  const loud = [MSG_PUSH_FIND, MSG_READ_MARK, MSG_SETTLED, MSG_SIGN_WARN, MSG_STRUCK_AGAIN, MSG_HAB_LOST];
+  for (const kind of loud) assert.ok(!REST_QUIET.has(kind));
+  assert.ok(REST_KEPT_LOUD.has(KEEP_WARN) && REST_KEPT_LOUD.has(KEEP_PLATE) && !REST_KEPT_LOUD.has(KEEP_TELL));
+  assert.ok(REST_EASE_LOST.has(EASE_SAY_STAYED) && !REST_EASE_LOST.has(EASE_SAY_SETTLED));
 });
