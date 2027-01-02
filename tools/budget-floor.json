@@ -1,5 +1,5 @@
 {
- "total": 2868587,
+ "total": 2868588,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the tables by creature id (the night's record and her pages)": 56495,
   "the creatures' walking-distance fields, 40 at most": 53760
  },
- "internal": 170476,
+ "internal": 170477,
  "raises": [
   {
    "before": 2496710,
@@ -719,6 +719,16 @@
    ],
    "why": "save format 61: the crate and the report keep the cassettes sealed in them (bay_cass_n 3, bay_cass 24, rep_cass in the record): 62 bytes of the game record",
    "commit": "29371841fd"
+  },
+  {
+   "before": 2868587,
+   "after": 2868588,
+   "rows": [
+    "the total: 2868587 -> 2868588",
+    "the internal rows: 170476 -> 170477"
+   ],
+   "why": "+1 byte: ui/menu.mjs Uint8Array(MENU_ROWS_MAX) 8 to 9, the field menu's ninth row (Find a kind beside her page, her partner, Wait); lead's ruling 2027-01-02 01:55 (decisions.md dfcd9de270): raise the floor by 1 byte, cut no row",
+   "commit": "56170c8a00"
   }
  ]
 }
