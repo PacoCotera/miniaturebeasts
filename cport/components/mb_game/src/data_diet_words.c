@@ -9,7 +9,7 @@ const char *const WORD_DIET[8] = {
   " \302\267 drinks dew",
   " \302\267 doesn\342\200\231t eat fruit",
   " \302\267 drinks dew \302\267 settles when you keep still",
-  " \302\267 drinks dew \302\267 settles in fog when you keep still",
+  " \302\267 drinks dew \302\267 settles at dawn or in fog",
   " \302\267 doesn\342\200\231t eat fruit \302\267 settles when you keep still",
   " \302\267 doesn\342\200\231t eat fruit \302\267 settles in fog when you keep still",
 };

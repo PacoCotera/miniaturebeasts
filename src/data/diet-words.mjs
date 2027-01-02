@@ -1,7 +1,7 @@
 // The words of the bottom line for an identified kind, copied letter for letter from the reference
 // (index.html dietLine; src/data/line-words.mjs DIET_TEXT; src/data/words.mjs WORDS.haunt,
-// WORDS.her.bed and WORDS.creature.holdFull; commit f901589). None is new.
-// parity/check-words-diet.mjs finds each in the reference.
+// WORDS.her.bed and WORDS.creature.holdFull; commit f901589). One is new: the Peplos's long line, which says she settles at dawn too
+// (the editor, bus b27a2c2ad0, peplos-dawn-2; docs/differences.md). parity/check-words-diet.mjs finds each other in the reference.
 
 // After the kind's name, by DIET_* (data/diet.mjs); the first is the unknown line, which carries no name.
 export const WORD_DIET = [
@@ -10,7 +10,7 @@ export const WORD_DIET = [
   ' · drinks dew',
   ' · doesn’t eat fruit',
   ' · drinks dew · settles when you keep still',
-  ' · drinks dew · settles in fog when you keep still',
+  ' · drinks dew · settles at dawn or in fog',
   ' · doesn’t eat fruit · settles when you keep still',
   ' · doesn’t eat fruit · settles in fog when you keep still',
 ];
