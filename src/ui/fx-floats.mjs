@@ -81,7 +81,9 @@ function rise_of(age, motion) {
 
 // The chips for the tile he faces end at once when he stands on the tile under their middle (the chip's column is its tile's; its
 // middle is half a chip below its top): a step onto the place the chip is over. look: { cam, now, motion }; game: where he stands.
+// Under a full-screen page there is no field camera (look.cam is null) and nothing is under a chip: it does nothing.
 export function floats_end(fx, look, game) {
+  if (look.cam === null) return;
   for (let i = 0; i < fx.float_n; i++) {
     if (fx.float_face[i] < 0 || fx.float_x[i] !== game.x) continue;
     const top = chip_top((fx.float_y[i] + APRON) * TILE - look.cam.y, fx.float_face[i], rise_of(look.now - fx.float_at[i], look.motion));
