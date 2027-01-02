@@ -27,7 +27,7 @@ import { sweep_read, sweep_arrive } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
-import { known_landmark_arrival } from '../state/map-known.mjs';
+import { landmark_arrival } from './signs-marks.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_crossable, realm_in_range, realm_land_kind } from '../state/realm.mjs';
 import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
@@ -165,7 +165,7 @@ function meets_arrive(game, world, slot) {
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
   const slot = world_slot(world, game.cell);
-  const lm = known_landmark_arrival(game, world.map, game.cell);
+  const lm = landmark_arrival(game, world.map, game.cell);
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);
   lines_apply(game, world, slot);

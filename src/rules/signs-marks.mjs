@@ -37,6 +37,14 @@ function landmark_held(game, map, found) {
   return found === 1 && far ? 0 : 1;
 }
 
+// What the place-name box says of the landmark of the place at `cell` (`map` may be null): 0 none, 1 told of and not found, 2 found.
+// Asked as he comes in, before the place counts as entered (an entered place has every tile seen). The box tells only what the map's
+// mark tells: a landmark the map file holds.
+export function landmark_arrival(game, map, cell) {
+  if (map === null || map === undefined || known_has_landmark(map, cell) === 0) return 0;
+  return known_landmark_found(game, map, cell) === 1 ? 2 : 1;
+}
+
 // Is a Loika's bed marked in his own place.
 function bed_held(game) {
   for (let id = 0; id < ID_MAX; id++) if (known_bed(game, game.cell, id) === 1) return 1;
