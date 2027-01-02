@@ -9,7 +9,7 @@ import {
   MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPWAY_PITCH, MAPWAY_ARROW_CLEAR, WAY_BEARING_N, WAY_BEARING_E, WAY_BEARING_S, WAY_BEARING_W,
   MAPPIECE_CORNER_20, MAPPIECE_DOT_WAY_20, MAPPIECE_BOLT_20, MAPPIECE_WARM_20, SIGN_BOLT, SIGN_WARM, MAPROW_INSET, MAPPIECE_WAY_ARROW_20,
   MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF, MAPWHOLE_DASH_ON,
-  MAPWHOLE_DASH_OFF, MAPPIECE_MARK_20, MARK_SHAPES, MARKPICK_SLOT, MARKPICK_GAP, MARKPICK_RISE,
+  MAPWHOLE_DASH_OFF, MAPPIECE_MARK_20, MARK_SHAPES, MARKPICK_SLOT, MARKPICK_GAP, MARKPICK_RISE, LAYER_MIBIS,
 } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START, PHASE_PLACE } from '../data/expedition.mjs';
@@ -36,7 +36,7 @@ const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
 const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 // The start map shows his own marks and nothing else of what the marks' table draws: where he means to go next expedition.
 // The kind he paid to find (Find a kind) is the one other mark it draws.
-const START_MARKS = { size: MAP_SIZE_WHOLE, layers: 0, own_only: 1, find_only: 1 };
+const START_MARKS = { size: MAP_SIZE_WHOLE, layers: LAYER_MIBIS, own_only: 1, find_only: 1 };
 // The pass that draws his own marks and no other row, after the rest (the map room's own_on_top).
 const own_pass = { size: 0, layers: 0, own_only: 1, own_scale: 1 };
 const slot = { x: 0, y: 0, w: MARKPICK_SLOT, h: MARKPICK_SLOT };   // the frame of the chosen shape in the row of shapes
