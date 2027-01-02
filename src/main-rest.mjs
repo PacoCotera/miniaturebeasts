@@ -12,8 +12,8 @@ import { MSG_KEPT, MSG_EASE_SAY } from './data/codes.mjs';
 import { REST_DELAY_MS } from './data/walk.mjs';
 
 // What the hold watches now (hold_sig), or -1: the field is not the screen (screen_hold: a boot screen, a card, the map, the Watching
-// screen) or, in the look `after` a press (1), the line standing is not one of the sets in rules/wait.mjs: what only tells what the
-// creatures or the weather do.
+// screen) or, in the look `after` a press (1), the line standing is not one of the sets in rules/wait.mjs: the lines that only tell
+// what the creatures or the weather do.
 function rest_look(play, status, after) {
   const kind = status.msg_kind;
   const kept = kind === MSG_KEPT && !REST_KEPT_LOUD.has(status.msg_a);
