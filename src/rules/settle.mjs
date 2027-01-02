@@ -75,6 +75,11 @@ function settle_barred(game, level, i, code, world) {
   return settle_can(code, can_burrow(game, level, i, code), world.fog) === 0 ? 1 : 0;
 }
 
+// Has creature i settled already this expedition (she does not glow again).
+function settled_already(game, place, i) {
+  return moment_taken(place, i) === 1 && (moment_acts_of(game.moment, place.cr_id[i]) & MOMENT_ACT_SETTLE) !== 0;
+}
+
 // One quiet action of a creature that settles: counted when he stands far enough off and is not walking, else the count starts over.
 // Returns 1 when the creature has settled long enough to glow.
 function settle_count(game, level, i, world) {
@@ -87,8 +92,7 @@ function settle_count(game, level, i, world) {
   }
   const far = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) >= SETTLE_NEAR;
   game_cr_calm(game, i, world.walking === 0 && far ? place.cr_calm[i] + 1 : 0);
-  const had = moment_taken(place, i) === 1 && (moment_acts_of(game.moment, place.cr_id[i]) & MOMENT_ACT_SETTLE) !== 0;
-  return place.cr_calm[i] >= SETTLE_GLOW_AT && !had ? 1 : 0;
+  return place.cr_calm[i] >= SETTLE_GLOW_AT && !settled_already(game, place, i) ? 1 : 0;
 }
 
 // One quiet action of a Tepor by a warm stone: counted when he is not walking within WARM_WALK_NEAR tiles of it, else the count starts
@@ -116,6 +120,13 @@ export function settle_stays(game, i) {
   if (gaze_to_come(game, i) === 1) return 0;
   if (SP_SETTLE[place.cr_sp[i]] !== SETTLE_NONE && place.cr_calm[i] >= SETTLE_STAYS_AT) return 1;
   return SP_MOMENT[place.cr_sp[i]] === MOMENT_WARM && place.cr_warm[i] >= 1 ? 1 : 0;
+}
+
+// Her settle count is running (the reference's `calm >= 1`: she is counting toward a settle she has not had, and the count is not barred,
+// for a barred or disturbed count starts over at 0, settle_count): nothing moves her off the tile the count is on.
+export function settle_counting(game, i) {
+  const place = game_here(game);
+  return SP_SETTLE[place.cr_sp[i]] !== SETTLE_NONE && place.cr_calm[i] >= 1 && !settled_already(game, place, i) ? 1 : 0;
 }
 
 // The creature has begun to settle (the reference's `calm >= 1`, or a Tepor's `warm >= 1`): its small

@@ -73,6 +73,7 @@ function settle_paid(game, i, known) {
   const bonds = sp_settle_bonds(place.cr_sp[i]) === 1 && moment_met(game, i) === 1;
   const name = bonds && place.cr_ease[i] === 0 ? game.night.name_no[id] << SETTLED_NAME : 0;
   game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1) | full | name, NOTE_PRI_PLAIN);
+  if (name !== 0) game.named_settles += 1;
   if (bonds) night_fed_add(game.night, id);
 }
 

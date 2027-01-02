@@ -7,7 +7,9 @@
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
 // The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
 // stop is not made: no wait can end the walk.
-import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_ROUND_BURIED } from '../data/codes.mjs';
+import {
+  MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_ROUND_BURIED, MSG_SETTLED,
+} from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_NIGHT, PART_FROM, DAY_PART_N, DAY_LIGHT, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { MENU_WAIT_NONE } from '../data/end.mjs';
@@ -48,7 +50,7 @@ let tell_count = 0;
 // it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays;
 // `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): no new tell at its end.
 const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, stops: 0, bed: -1, bed_ease: 0, bed_told: 0,
-  bed_hab: HAB_NONE, naps: 0, told: 0 };
+  bed_hab: HAB_NONE, naps: 0, told: 0, settles: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
 function tell_counts(game, place, i) {
@@ -233,9 +235,13 @@ function bed_sleep_began(game) {
 
 // The stops of a hold that watches: a tell, else a line of its own standing. The menu's Wait runs to the part it names, so it has none
 // (the foot's Keep still watches); beside a bed line it waits for her going to bed, and stops for her curling up to sleep only (her ease
-// is the stop before this one).
+// is the stop before this one); and it stops at the light a NAMED creature settles for him, her line standing in the box: KEEP_SHOWN
+// says nothing over it (an unnamed one does not stop the wait).
 function watch_stop(game) {
-  if (menu_wait_on(game)) return bed_sleep_began(game) ? tell_stop(game) : -1;
+  if (menu_wait_on(game)) {
+    if (bed_sleep_began(game)) return tell_stop(game);
+    return game.named_settles !== before.settles ? KEEP_SHOWN : -1;
+  }
   const told = tell_stop(game);
   if (told >= 0) return told;
   return line_shown(game) ? KEEP_SHOWN : -1;
@@ -256,9 +262,11 @@ function rest_left(game) {
   return game.rest.left - (game.spent - game.rest.from);
 }
 
-// The line the box shows after a wait: a tell line shown in it, else the beat's that stopped the hold.
+// The line the box shows after a wait: the settle line the menu's Wait stopped at, else a tell line shown in it, else the beat's that
+// stopped the hold (only the settle line, for the menu's Wait: see watch_stop).
 function wait_line_top(game, why) {
-  if (game.stops_made !== before.stops) game_note_top(game, MSG_ROUND_BURIED);
+  if (menu_wait_on(game) && game.named_settles !== before.settles) game_note_top(game, MSG_SETTLED);
+  else if (game.stops_made !== before.stops) game_note_top(game, MSG_ROUND_BURIED);
   else if (game.tells_made !== before.tells) game_note_top(game, MSG_HAB_TELL);
   else if (game.beats_made !== before.beats) game_note_top(game, MSG_HAB_BEAT);
 }
@@ -280,6 +288,7 @@ function keep_wait_once(game, lv, places, i, offered) {
   before.beats = game.beats_made;
   before.stops = game.stops_made;
   before.naps = game.naps_made;
+  before.settles = game.named_settles;
   before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
   const her = before.bed >= 0 ? slot_of(game_here(game), before.bed) : -1;
   before.bed_hab = her >= 0 ? game_here(game).cr_hab[her] : HAB_NONE;
