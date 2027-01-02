@@ -1,22 +1,25 @@
 // The chips that float up over a thing taken (the reference's FX.floats): an ink panel with a slate rim, the supply's icon and "+N" in the
 // reference's type, or a pod's picture alone. A chip rises a pixel every 60 ms to twelve, stands to 960 ms and blinks out by 1200; with
 // less motion asked for it stands eight pixels up and shows for its whole time. A chip for the tile he faces, when he faces south, would
-// sit on him: it starts just below that tile and drifts the same twelve pixels down, and stops above the bottom line. A chip for that
-// tile ends at once when he stands on the tile under its middle. Only LVGL's own calls.
+// sit on him: it starts just below that tile and drifts the same twelve pixels down, and stops above the bottom line and the message
+// box. A chip for that tile ends at once when he stands on the tile under its middle. Only LVGL's own calls.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, DIR_DOWN, TILE, APRON } from '../data/walk.mjs';
 import { HUD_ENERGY, HUD_DATA, HUD_ESSENCE } from '../data/hud.mjs';
 import { FLOAT_MS, FLOAT_RISE_MS, FLOAT_RISE_MAX, FLOAT_BLINK_FROM, FLOAT_BLINK_MS, FX_FLOAT_MAX } from '../data/effects.mjs';
 import { FLOAT_POD } from '../render/fx.mjs';
 import { type_w } from './type.mjs';
+import { message_rect } from './screen.mjs';
 import { COL_INK, COL_SLATE, COL_BONE, image_make, type_label_make, TYPE_NORMAL } from './parts.mjs';
 
 const ICONS = [HUD_ENERGY, HUD_DATA, HUD_ESSENCE];
 const CHIP_H = 24;
 const STILL_RISE = 8;
+const BOX_GAP = 2;     // between a chip and the message box under it
 const TOP_ROOM = 14;   // never above the view's top edge
 
 const chip = { box: [], icon: [], pod: [], label: [] };
+const msg = { x: 0, y: 0, w: 0, h: 0 };
 const shape = { hud: null, pod_w: 0, pod_h: 0 };
 
 // parent: the screen; hud: the top bar's pieces; pod: { dsc, width, height } the pod's picture as an LVGL image.
@@ -59,9 +62,15 @@ function float_lit(age, motion) {
   return !(motion === 1 && age > FLOAT_BLINK_FROM && Math.floor(age / FLOAT_BLINK_MS) % 2 === 1);
 }
 
+// The lowest a chip may reach (view y): the view's bottom, or just above the message box when it stands low.
+function view_floor() {
+  message_rect(msg);
+  return msg.h > 0 && msg.y > BAR_H + (VIEW_H >> 1) ? msg.y - BOX_GAP - BAR_H : VIEW_H;
+}
+
 // The top of a chip (in the view) for the tile whose top edge is `tile_y`, `rise` along: up off the tile, or (he faces south) down on it.
 function chip_top(tile_y, face, rise) {
-  if (face === DIR_DOWN) return Math.min(VIEW_H - CHIP_H, tile_y + TILE + 2 + rise);
+  if (face === DIR_DOWN) return Math.min(view_floor() - CHIP_H, tile_y + TILE + 2 + rise);
   return Math.max(TOP_ROOM, tile_y - 6 - rise) - 12;
 }
 
