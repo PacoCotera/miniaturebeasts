@@ -37,7 +37,7 @@ export const FLOAT_POD = -1;   // a float's supply when it shows a pod
 export function fx_new() {
   return {
     burst_n: 0, burst_x: new Int16Array(FX_BURST_MAX), burst_y: new Int16Array(FX_BURST_MAX), burst_at: new Int32Array(FX_BURST_MAX),
-    float_n: 0, float_x: new Int16Array(FX_FLOAT_MAX), float_y: new Int16Array(FX_FLOAT_MAX), float_at: new Int32Array(FX_FLOAT_MAX),
+    float_n: 0, float_x: new Int8Array(FX_FLOAT_MAX), float_y: new Int16Array(FX_FLOAT_MAX), float_at: new Int32Array(FX_FLOAT_MAX),
     float_k: new Int8Array(FX_FLOAT_MAX), float_v: new Int16Array(FX_FLOAT_MAX), float_face: new Int8Array(FX_FLOAT_MAX),
     glint_n: 0, glint_x: new Int16Array(FX_GLINT_MAX), glint_y: new Int16Array(FX_GLINT_MAX), glint_at: new Int32Array(FX_GLINT_MAX),
     pulse_at: -1, pulse_x: 0, pulse_y: 0, pulse_r: 0,
