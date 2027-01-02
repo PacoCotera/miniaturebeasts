@@ -73,10 +73,10 @@ export function lines_goal(st) {
   return '';
 }
 
-// The foot's two parts: the check label and the way out's word (back: the menu's, or the box's while the swap question is open). While that
-// question is open both follow its row (night_swap_foot).
+// The foot's two parts: the check label and the way out's word (back: the menu's, or the box's while the swap question is open).
+// While that question is open both follow its row (night_swap_foot). dim: ✓ does nothing on her name, so it stands in stone.
 export function lines_foot(st, back) {
-  return st.msg_kind === MSG_SWAP_ASK ? night_swap_foot(st) : { ok: lines_check(st), back };
+  return st.msg_kind === MSG_SWAP_ASK ? night_swap_foot(st) : { ok: lines_check(st), back, dim: st.check === CHECK_HER_NAME };
 }
 
 // The check button's label ("✓ Pick up the fruit"), or empty when it does nothing.
