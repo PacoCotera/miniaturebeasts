@@ -25,9 +25,8 @@ import { WORD_DOCK_CHIP, WORD_DOCKED_LINE } from '../data/dock-words.mjs';
 import { docked_card_build, docked_card_show } from './docked-card.mjs';
 import { WORD_EXPEDITION } from '../data/end-words.mjs';
 import { WORD_START_NOTE, WORD_START_COLD, WORD_TOWARD } from '../data/map-words.mjs';
-import { lines_check, lines_goal, lines_middle, lines_message, lines_sweep_need, lines_middles } from './lines.mjs';
+import { lines_foot, lines_goal, lines_middle, lines_message, lines_sweep_need, lines_middles } from './lines.mjs';
 import { cassette_card_lines } from './cassette-lines.mjs';
-import { night_swap_foot } from './night-lines.mjs';
 import { cassette_card_build, cassette_card_park, cassette_card_size, cassette_card_put } from './cassette-card.mjs';
 import { swap_box_park, swap_box_show } from './swap-box.mjs';
 import { MID } from './text.mjs';
@@ -231,16 +230,14 @@ function line_set(st, land) {
   const start = st.phase === PHASE_START;
   // words the start's foot must not lose
   const kept = start ? [st.start_cold === 1 ? WORD_START_COLD : '', st.start_toward >= 0 ? WORD_TOWARD : ''] : [];
-  const swap = st.msg_kind === MSG_SWAP_ASK ? night_swap_foot(st) : null;   // the swap question's foot follows its marked row
+  const foot = lines_foot(st, back_words(st));
   const words = {
-    ok: type_clean(swap === null ? lines_check(st) : swap.ok), plain: st.check === CHECK_LIFT,
-    back: swap === null ? back_words(st) : swap.back, head: in_place ? land + MID : '',
+    ok: type_clean(foot.ok), plain: st.check === CHECK_LIFT, back: foot.back, head: in_place ? land + MID : '',
     forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle, kept)).map(type_clean),   // the maps name the layers
     need: st.phase === PHASE_PLACE && st.wild < 0 ? lines_sweep_need(st) : '',
     far: type_clean(far), far_forms: far_forms.map(type_clean),
   };
-  const word = line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b });
-  cond_line_show(st.wx, word);
+  cond_line_show(st.wx, line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b }));
 }
 
 // The bottom line of the view's screen set by another face laid over it (the menu): what ✓ does, the way out, dim, the middle's forms.
