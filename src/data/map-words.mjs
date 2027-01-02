@@ -77,7 +77,7 @@ export const WORD_CARD_POD = 'Pod · found, not taken';
 export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';
 export const WORD_CARD_FRUIT_MORE = ' fruit · seen, not taken';  // after the count
 // The first-time lines of the marks the map and look around draw (data/signs.mjs): each is said once, and its tile joins the Probe's signs.
-export const WORD_SIGN_LANDMARK = 'A landmark · a named place. Hold Call to read its name.';
+export const WORD_SIGN_LANDMARK = 'The landmark. Hold Call to read its name.';
 export const WORD_SIGN_LANDMARK_Q = 'Landmark ? · the Station told of it. You have not found it yet.';
 export const WORD_SIGN_BED = 'A bed · she sleeps here tonight.';
 export const WORD_SIGN_KEEPS = 'The dotted ring · she keeps here by day.';
