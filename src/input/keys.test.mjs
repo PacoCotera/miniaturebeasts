@@ -17,8 +17,8 @@ test('a code no key has is no action', () => {
 // The check button held while it is a rest (input/rest-hold.mjs, owner idea 232): the gaps shrink to about 12 a second, and the hold
 // goes on only while nothing is new; a tap is one press (the platform repeats only while the key is down).
 import { rest_gap, rest_sig } from './rest-hold.mjs';
-import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_KEPT, MSG_EASE_SAY, MSG_PUSH_FIND,
-  MSG_STRUCK_AGAIN } from '../data/codes.mjs';
+import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_KEPT, MSG_EASE_SAY,
+  MSG_PUSH_FIND, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
 import { KEEP_TELL, KEEP_WARN, EASE_SAY_STAYED, EASE_SAY_SETTLED } from '../data/ease.mjs';
 
 const rest_fixture = () => ({
@@ -60,7 +60,7 @@ test('a held rest goes on through a rest at camp and through the lines of what c
   }
 });
 
-test('a held rest stops on a line that gives or warns, a part turning, the weather level changing, a changed button, the Shield or the Energy', () => {
+test('a held rest stops on a line that gives or warns, a part turn, the weather level, a changed button, the Shield or the Energy', () => {
   const stops = [
     (f) => { f.status.msg_kind = MSG_PUSH_FIND; },
     (f) => { f.status.msg_kind = MSG_STRUCK_AGAIN; },
