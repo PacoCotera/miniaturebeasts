@@ -1,9 +1,9 @@
 // A quiet creature settles and glows (the reference's creatureTick idle branch, index.html f901589 :3747-3762 and :3770-3771, canSettle
 // :3650-3653, warmStoneNear :3663). A kind whose SP_SETTLE says where it may settle (the Tuikis in a cave, the Wickle anywhere, the Peplos
-// in fog) counts a quiet action each time he stands SETTLE_NEAR tiles off and does not walk, and the count starts over when he comes
-// closer or walks; from SETTLE_STAYS_AT counts it stays put, and from SETTLE_GLOW_AT it glows, which rules/moment.mjs ends with its
-// moment. A Tepor (SP_MOMENT warm) within a tile of a warm stone glows after WARM_GLOW_AT quiet actions in a row; his walking within
-// WARM_WALK_NEAR tiles breaks them. A kind whose moment is calm or warm settles once a place an expedition
+// in fog, or at the dew at dawn) counts a quiet action each time he stands SETTLE_NEAR tiles off and does not walk, and the count
+// starts over when he comes closer or walks; from SETTLE_STAYS_AT counts it stays put, and from SETTLE_GLOW_AT it glows, which
+// rules/moment.mjs ends with its moment. A Tepor (SP_MOMENT warm) within a tile of a warm stone glows after WARM_GLOW_AT quiet actions
+// in a row; his walking within WARM_WALK_NEAR tiles breaks them. A kind whose moment is calm or warm settles once a place an expedition
 // (moment_taken); one that has itself settled does not glow again, a later one of the kind still does.
 // The Tuikis also settles outside a cave within SETTLE_HOLE_REACH tiles of a free hole (rules/dive.mjs hole_nearest), and within a tile
 // of her burrow, which her round gives her anywhere (rules/round.mjs).
@@ -12,7 +12,7 @@
 // Writes only through state/ (game_cr_state, game_cr_calm, game_cr_warm).
 import {
   ST_GLOW, NO_HOLE, SETTLE_NEAR, SETTLE_HOLE_REACH, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_STONE_REACH, WARM_WALK_NEAR,
-  WARM_GLOW_AT, MOMENT_ACT_SETTLE,
+  WARM_GLOW_AT, MOMENT_ACT_SETTLE, RT_DAWN, STAND_RING,
 } from '../data/creatures.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -20,21 +20,22 @@ import {
   SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM, sp_settle_bonds,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { gaze_to_come } from './night.mjs';
+import { gaze_to_come, creatures_rt_part } from './night.mjs';
 import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_taken, moment_met } from './moment.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { hole_nearest } from './dive.mjs';
-import { round_burrow_near, round_grass_is_tall, sway_to_come } from './round.mjs';
+import { round_burrow_near, round_dew_near, round_grass_is_tall, sway_to_come } from './round.mjs';
 
 // The stone asked about: its place in the place's list, its number and 1 in a cave (state/pieces.mjs stone_warm).
 const SETTLE_BURROW_NEAR = 1;   // a Tuikis settles within this many tiles of her own burrow
 const STONE = { slot: 0, id: 0, cave: 0 };
 
 // May a kind whose settle is `code` settle where it stands, which is a burrow (`burrow` 1: a cave, or by a free hole) or in a fog bank
-// (`fog` 1): the Tuikis only where it can burrow, the Wickle anywhere, the Peplos only in fog.
+// (`fog` 1; for the Peplos also at the dew at dawn, settle_fog): the Tuikis only where it can burrow, the Wickle anywhere, the Peplos
+// only in fog or at the dew.
 export function settle_can(code, burrow, fog) {
   if (code === SETTLE_BURROW) return burrow;
   if (code === SETTLE_ANY) return 1;
@@ -64,6 +65,13 @@ function can_burrow(game, level, i, code) {
   return hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE || round_burrow_near(game, level, i, SETTLE_BURROW_NEAR) === 1 ? 1 : 0;
 }
 
+// Is the air one a Peplos settles in: a fog bank, or at dawn (the day's first part) where she finds her dew (round_dew_near: her cup, else
+// her flowers). A deliberate difference from the reference game (docs/differences.md). Asked only for a kind whose settle is the fog's.
+function settle_fog(game, level, i, code, world) {
+  if (code !== SETTLE_FOG) return 0;
+  return world.fog === 1 || (creatures_rt_part(game.spent, 0) === RT_DAWN && round_dew_near(game, level, i, STAND_RING) === 1) ? 1 : 0;
+}
+
 // Her count starts over instead of counting: she has not been met (a Tuikis or a Peplos, whose settle bonds, does not settle for him
 // until she is named: a settle that bonds no one would use up her one settle of the expedition, pay the Data and give no pod), or it is
 // before midday in the tall grass (a count kept then would hold her still where she is), or she stands where she cannot settle (a count
@@ -72,7 +80,7 @@ function settle_barred(game, level, i, code, world) {
   const place = game_here(game);
   if (sp_settle_bonds(place.cr_sp[i]) === 1 && moment_met(game, i) === 0) return 1;
   if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 1) return 1;
-  return settle_can(code, can_burrow(game, level, i, code), world.fog) === 0 ? 1 : 0;
+  return settle_can(code, can_burrow(game, level, i, code), settle_fog(game, level, i, code, world)) === 0 ? 1 : 0;
 }
 
 // Has creature i settled already this expedition (she does not glow again).

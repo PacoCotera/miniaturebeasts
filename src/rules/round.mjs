@@ -11,7 +11,8 @@ import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_AZK
 import {
   ROUND_MORNING, ROUND_MIDDAY, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER,
   ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
-  PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
+  PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_DEW, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS,
+  PLACE_GRASS,
   CASSETTE_BLOCK_PLACE, PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK,
   PLACE_OF_PART_TULIKO, PLACE_STONES, PLACE_HOLE_REACH,
 } from '../data/round.mjs';
@@ -215,6 +216,14 @@ export function round_burrow_near(game, level, i, reach) {
   const place = game_here(game);
   if (sites_place(level, place.cr_id[i], PLACE_BURROW, PLACE_AT) === 0) return 0;
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
+}
+
+// Does Peplos i stand within `reach` tiles of her dew site (sites_peplos_place PLACE_DEW: the dew cup nearest her flowers, else her
+// flowers, where dew sits in a leaf)? The game stands her within STAND_RING tiles of it, so that is her reach there.
+export function round_dew_near(game, level, i, reach) {
+  const place = game_here(game);
+  const at = round_places_thing(level, place.cr_id[i], PLACE_DEW);
+  return at >= 0 && cheb(place.cr_x[i], place.cr_y[i], at & 255, at >> 8) <= reach ? 1 : 0;
 }
 
 // Her place of the part of day rt, by kind: the table of the Tuikis, Rupar, Peplos, Azkon, Wickle or Tuliko (data/round.mjs).
