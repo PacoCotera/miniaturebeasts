@@ -356,8 +356,8 @@
     "stand-broad": "she stood firm",
     "break-through": "she lumbered to the next fruit"
    },
-   "library": "In the Library · on the {kind} page, From the walk",
-   "libraryNone": "In the Library, From the walk",
+   "library": "In the Library · on the {kind} page, From the expedition",
+   "libraryNone": "In the Library, From the expedition",
    "note": "[copy] the editor's 12-26: the sample a mibi leaves with a habit is the one find that comes home; habits are the past of WORD_TELL, by the Station's habit key (its code 1 to 17 in the order of WORD_TELL: sleep 1, calm 2, shake 3, sniff 4, puff 5, glow 6, dew-find 7, fan-tilt 8, plume-bob 9, look-up 10, dig 11, bank-dig 12, beacon-sit 13, coin-ruffle 14, hop-down 15, stand-broad 16, break-through 17); items by the Companion's sample words (WORD_HER_SAMPLE, WORD_CASE_CELL); own is the keepsake a habit names (WORD_NOTE_SAMPLE_OWN: the Wickle's 'tuft of plume')",
    "own": {
     "look-up": "tuft of plume",
