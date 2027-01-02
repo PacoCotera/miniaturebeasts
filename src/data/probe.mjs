@@ -94,10 +94,12 @@ export const TILE_HIDDEN = [TILE_BEACON, TILE_GATE];
 export const TILE_SHOWN = TILE_COUNT - MARK_N;   // the most signs met: every tile of data/probe-tiles.mjs that is not a mark
 
 // What the Probe's own price for the next tier costs, the reference's PRICE (tuning.mjs).
-export const PRICE_X = 18;   // the band the price stands on: a panel of the view's night, 414 x 26
+export const PRICE_X = 18;   // the band the price stands on: a panel of the view's night, 414 x 38 (two lines)
 export const PRICE_Y = 170;
 export const PRICE_W = 414;
-export const PRICE_H = 26;
+export const PRICE_H = 38;
+export const PRICE_TEXT_X = 26;
+export const PRICE_TEXT_Y = 172;   // line one; line two stands one type line below it
 export const PRICE_TIER2_ENERGY = 12;
 export const PRICE_TIER2_DATA = 4;
 
