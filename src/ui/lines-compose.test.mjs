@@ -63,7 +63,7 @@ test('the Call tells the fruit in sight: the count, the way, and the place first
 });
 
 test('dusk, night and the new day say how far the change is and where the day starts', () => {
-  assert.equal(walk_dusk(status_with({ msg_a: 5 })), 'Dusk. Night in 5.');
+  assert.equal(walk_dusk(status_with({ msg_a: 5 })), 'Dusk. Night in 5 light.');
   assert.ok(walk_night(status_with({ msg_a: 7 })).includes('7'));
   assert.equal(walk_new_day(status_with({ msg_a: 1 })), 'Night passed. A new day: morning.');
 });
@@ -89,7 +89,7 @@ test('the night names the Loika by her number, and one sleeper reads differently
   // with a bed (rules/bed.mjs): 1 + the haunt's word * 4 + the side; the reed bank (1) to the north (0) is 5
   assert.ok(night_fed({ ...one, msg_b: 5 }).endsWith('Tonight she sleeps in the reed bank to the north.'));
   assert.ok(night_fed({ ...one, msg_b: 1 + 0 * 4 + 3 }).endsWith('sleeps on open ground to the east.'));
-  assert.ok(night_dusk_fed(one).includes('ate from your hand today'));
+  assert.ok(night_dusk_fed(one).includes('ate from your hand. Tonight she sleeps in her pod.'));
   assert.notEqual(night_dusk_fed(several), night_dusk_fed(one));
   assert.ok(night_dusk_fed(several).includes('2'), 'the others are counted without her');
   assert.ok(night_night_fed(one).startsWith('Night. '));
@@ -106,7 +106,7 @@ test('what the Call leaves is a list of kinds with their ways, cut when the line
 });
 
 test('her shut pod names her first', () => {
-  assert.ok(night_pod_shut(status_with({ names: [1], msg_a: 0 })).endsWith(' sleeps. Her pod stays shut till first light.'));
+  assert.ok(night_pod_shut(status_with({ names: [1], msg_a: 0 })).endsWith(' sleeps. Her pod stays shut until morning.'));
 });
 
 test('a full Case gives its reason first, then hers by name or the plain pod; a pod put down says "pod" and "it"', () => {

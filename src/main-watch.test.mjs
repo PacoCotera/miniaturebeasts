@@ -25,7 +25,7 @@ import { HAB_SLEEP, HAB_NONE, RANGE_FAR, RANGE_MID, RANGE_NEAR } from './data/ha
 import { BOOK_HABIT } from './data/log.mjs';
 import { DIR_RIGHT } from './data/walk.mjs';
 import { screen_press } from './main-keys.mjs';
-import { menu_open, menu_key, menu_is_open } from './ui/menu.mjs';
+import { menu_open, menu_key } from './ui/menu.mjs';
 import { ROW_WAIT } from './data/end.mjs';
 import { SP_PEPLOS } from './data/species.mjs';
 
@@ -207,7 +207,7 @@ test('a leap that another Loika on the way stops does nothing and costs nothing 
   watch_close();
 });
 
-test('the menu\'s Wait ends on a beat of her dew in his sight as on a tell: the menu shuts', () => {
+test('the menu\'s Wait goes on through a beat of her dew in his sight: it runs to its part, only the foot\'s Keep still ends on one', () => {
   const s = scene(5);
   watch_close();
   const pl = game_here(s.g);
@@ -217,8 +217,8 @@ test('the menu\'s Wait ends on a beat of her dew in his sight as on a tell: the 
   while (menu_key(0, true) !== ROW_WAIT) menu_key(ACT_DOWN, false);
   const beats = s.g.beats_made;
   screen_press(s.g, s.held, null, ACT_CONFIRM);
-  assert.equal(s.g.beats_made, beats + 1, 'a beat was shown');
-  assert.equal(menu_is_open(), 0, 'the menu shut on the beat');
+  assert.ok(s.g.beats_made > beats + 1, 'her beats were shown and the wait did not end on the first');
+  assert.equal(s.g.rest.on, 1, 'the wait is still running its slices to the part');
 });
 
 test('the note card shows her picture of the beat she was noted on, above the rule, and no dashed slot', () => {

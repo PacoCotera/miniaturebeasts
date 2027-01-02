@@ -49,6 +49,12 @@ const target = { kind: TARGET_NONE, x: 0, y: 0, way: 0, hers: 0 };
 // Is the pod the last check offered to face a Loika's? (rules/check-her.mjs: her pod comes before a creature in view.)
 export const idle_pod_hers = () => target.hers;
 
+// A pod at `distance` tiles that is no thing to face: none under his own feet (no way to face it); at night and dawn her pod is faced
+// only from beside it, where the next press takes her (farther the button is Keep still).
+function not_faced(game, loika, distance) {
+  return distance === 0 || (loika !== NO_LOIKA && distance > 1 && night_or_dawn(game));
+}
+
 // The nearest pod in view (Manhattan distance; the first of the nearest in the place's list wins a tie); `hers`: only a Loika's pod.
 function target_pod(game, lv, hers) {
   const pl = game_here(game);
@@ -58,7 +64,7 @@ function target_pod(game, lv, hers) {
     if (pl.pod.hid[i] !== 0 || !seen_is_seen(game, lv, pl.pod.x[i], pl.pod.y[i])) continue;
     if (hers === 1 && pl.pod.loika[i] === NO_LOIKA) continue;
     const distance = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
-    if (distance === 0) continue;   // none under his own feet (a hidden pod does not stop the step): there is no way to face it
+    if (not_faced(game, pl.pod.loika[i], distance)) continue;
     if (best < 0 || distance < best_d) { best = i; best_d = distance; }
   }
   if (best < 0) return 0;

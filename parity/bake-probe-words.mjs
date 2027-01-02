@@ -50,6 +50,7 @@ const EXTRA = [
 const OWN_WORDS = {
   ring: { name: 'Ring \u00b7 wild ones inside hear you' },
   untuva: { name: 'Fed \u00b7 she curls into a pod' },
+  beat: { name: 'Slow beat \u00b7 a pod' },
 };
 for (const t of tiles) Object.assign(t, OWN_WORDS[t.id] || {});
 const ref_count = tiles.length;
