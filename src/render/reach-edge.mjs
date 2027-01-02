@@ -32,9 +32,9 @@ export function water_edge_on(game, realm, dir) {
 }
 
 // The ripple along a water side: two rows of a low wave (0, 1, 2, 1 px high in blocks of 3 px along: a period of 12 px, 2 px thick, a
-// one-pixel crest on the peak), the first RIPPLE_IN px inside the place's edge, the second RIPPLE_GAP px further in and half a period
-// along. A pixel of it is `pos` along the side (the picture's own pixel along it, as the dashes are) and `inset` in from the edge; the
-// side's corner turns those into the picture's pixel.
+// one-pixel crest on the peak), the first RIPPLE_IN px inside the place's edge, the second RIPPLE_GAP px further in and in the same phase
+// (the rows run parallel). A pixel of it is `pos` along the side (the picture's own pixel along it, as the dashes are) and `inset` in
+// from the edge; the side's corner turns those into the picture's pixel.
 const PERIOD = RIPPLE_BLOCK * RIPPLE_RISE.length;
 
 function ripple_x(side, pos, inset) {
@@ -54,9 +54,9 @@ function ripple_put(port, side, cell, ink) {
   port.pixels[(py - port.y) * VIEW_W + (px - port.x)] = ink(px, py, cell.colour);
 }
 
-// One row's wave at `pos`: how far it rises there (0 to RIPPLE_PEAK).
-function ripple_rise(pos, row) {
-  return RIPPLE_RISE[Math.floor(((pos + row * PERIOD / 2) % PERIOD) / RIPPLE_BLOCK)];
+// The wave at `pos` (both rows alike): how far it rises there (0 to RIPPLE_PEAK).
+function ripple_rise(pos) {
+  return RIPPLE_RISE[Math.floor((pos % PERIOD) / RIPPLE_BLOCK)];
 }
 
 function ripple_draw(port, lv, dir, ink) {
@@ -64,8 +64,9 @@ function ripple_draw(port, lv, dir, ink) {
   const cell = { pos: 0, inset: 0, colour: COLOUR_WATER };
   const first = side.dir < 2 ? side.left : side.top, length = side.dir < 2 ? side.width : side.height;
   for (cell.pos = first; cell.pos < first + length; cell.pos++) {
+    const rise = ripple_rise(cell.pos);
     for (let row = 0; row < 2; row++) {
-      const rise = ripple_rise(cell.pos, row), base = RIPPLE_IN + row * RIPPLE_GAP + rise;
+      const base = RIPPLE_IN + row * RIPPLE_GAP + rise;
       cell.colour = COLOUR_WATER;
       for (let layer = 0; layer < RIPPLE_THICK; layer++) {
         cell.inset = base + layer;

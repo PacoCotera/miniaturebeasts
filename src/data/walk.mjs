@@ -152,7 +152,7 @@ export const RIPPLE_RISE = [0, 1, 2, 1];
 export const RIPPLE_PEAK = 2;         // the highest rise: the one-pixel crest sits on it
 export const RIPPLE_THICK = 2;
 export const RIPPLE_IN = 6;           // the first row starts 6 px inside the place's edge (the reach's line keeps the edge itself)
-export const RIPPLE_GAP = 5;          // the second row 5 px further in, half a period (6 px) along
+export const RIPPLE_GAP = 7;          // the second row 7 px further in, in the same phase: the two rows run parallel and never touch
 export const BUSH_SORT = 1;           // a bush sorts among the props 1 px below its tile's top
 
 // Tile kinds the block words need (the reference's T, the walk table of baked/pack/tiles.pack), and grid.press values.
