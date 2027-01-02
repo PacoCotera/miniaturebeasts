@@ -7,7 +7,7 @@ import {
   WORD_STORM_IN, WORD_STORM_BEHIND, WORD_STORM_LIGHT, WORD_MAP_AHEAD, WORD_MAP_CLIFF, WORD_MAP_FOG, WORD_MAP_RANGE_EDGE,
   WORD_MAP_SCREE, WORD_MAP_BANK, WORD_MAP_MORE_LAND, WORD_MAP_HIGH_CLIFFS, WORD_MAP_SHORE, WORD_SIGN_POD, WORD_SIGN_TRACKS,
   WORD_SIGN_BEAT, WORD_SIGN_BOLT, WORD_SIGN_WARM, WORD_FAR_LAND, WORD_LAND_NEW_A, WORD_LAND_END, WORD_LAND_NEW, WORD_START_COLD,
-  WORD_TOWARD, WORD_AT_START, WORD_ARRIVE_LANDMARK_TOLD, WORD_CARD_LANDMARK,
+  WORD_TOWARD, WORD_AT_START, WORD_CARD_LANDMARK,
 } from '../data/map-words.mjs';
 import {
   AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, AHEAD_FAR_LAND,
@@ -132,12 +132,11 @@ export function lines_map_land_named(st) {
 }
 
 // The place's name, the first time he is in it (land: the place's word, lower case); back in the flag's place (msg_a 1), where he ends it.
-// A place that holds a landmark says that instead, read as he came in (msg_b): not found, "A landmark is here. Go find it."; found (its
-// name is st.lm_name), "<Name> · a landmark", the name alone where that would be wider than the box.
+// A place that holds a landmark (msg_b 1) says "<Name> · a landmark" instead (the name is st.lm_name), the name alone where that
+// line would be wider than the box.
 export function lines_map_place_named(st, land) {
   if (st.msg_a === 1) return WORD_AT_START;
-  if (st.msg_b === 1) return WORD_ARRIVE_LANDMARK_TOLD;
-  if (st.msg_b === 2 && st.lm_name !== '') {
+  if (st.msg_b === 1 && st.lm_name !== '') {
     const line = st.lm_name + WORD_CARD_LANDMARK;
     return type_w(type_clean(line), 0) > MSG_ROOM ? st.lm_name : line;
   }

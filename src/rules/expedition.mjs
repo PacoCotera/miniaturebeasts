@@ -165,7 +165,7 @@ function meets_arrive(game, world, slot) {
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
   const slot = world_slot(world, game.cell);
-  const lm = landmark_arrival(game, world.map, game.cell);
+  const lm = landmark_arrival(world.map, game.cell);
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);
   lines_apply(game, world, slot);

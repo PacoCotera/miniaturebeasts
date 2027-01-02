@@ -54,7 +54,7 @@ export function goal_fill_name(status, loaded, game) {
   if (status.goal === GOAL_LAST) status.goal_name = place_where(loaded, game, game.her.seen_cell[status.goal_id]);
   const lm_says = status.msg_kind === MSG_LANDMARK_PAID || status.msg_kind === MSG_LANDMARK_WAITS;
   status.lm_name = lm_says && status.msg_a === 1 ? known_landmark_name(loaded.map, status.msg_b) : '';
-  if (status.msg_kind === MSG_PLACE_NAMED && status.msg_b === 2) status.lm_name = known_landmark_name(loaded.map, game.cell);
+  if (status.msg_kind === MSG_PLACE_NAMED && status.msg_b === 1) status.lm_name = known_landmark_name(loaded.map, game.cell);
   status.here_name = game.phase === PHASE_MAP ? known_entered_name(game, loaded.map, game.cell) : '';
   status.ahead_name = ahead_name(status, loaded, game);
 }
