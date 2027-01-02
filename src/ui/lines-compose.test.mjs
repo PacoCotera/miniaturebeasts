@@ -106,7 +106,7 @@ test('what the Call leaves is a list of kinds with their ways, cut when the line
 });
 
 test('her shut pod names her first', () => {
-  assert.ok(night_pod_shut(status_with({ names: [1], msg_a: 0 })).endsWith(' sleeps. Her pod stays shut till first light.'));
+  assert.ok(night_pod_shut(status_with({ names: [1], msg_a: 0 })).endsWith(' sleeps. Her pod stays shut until morning.'));
 });
 
 test('a full Case gives its reason first, then hers by name or the plain pod; a pod put down says "pod" and "it"', () => {
