@@ -6,9 +6,9 @@
 // nobody stands on (a wade, scree, a bank, a step), which `occupant` lets a creature step onto.
 import { wild_curled } from './creatures.mjs';
 import {
-  MSG_NONE, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_NOTE, MSG_BEAT_SAY, MSG_MEAL_EATING, MSG_MEAL_ATE,
+  MSG_NONE, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_BEAT_SAY, MSG_MEAL_EATING, MSG_MEAL_ATE,
   MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY, MSG_ROUND_EAT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG, MSG_TURN_QUIET,
-  MSG_TURN_FRUIT, MSG_RAIN_LULL, MSG_PT_SETTLES, MSG_PT_BOUNCES,
+  MSG_TURN_FRUIT, MSG_RAIN_LULL, MSG_PT_BOUNCES,
 } from '../data/codes.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { ST_IDLE } from '../data/creatures.mjs';
@@ -129,8 +129,8 @@ export function wait_light(game, lv, places, offered = OFFER_NONE) {
 // gives him something (Data, a find, a keepsake, a settle, a pod or prints to act on) or warns (a strike, danger) is in none of these:
 // the hold stops. `Kept still` (its a is KEEP_*) is quiet but for a warning or a lost plate; an ease line (its b is EASE_SAY_*) is
 // quiet but for her ease lost.
-export const REST_QUIET = new Set([MSG_NONE, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_NOTE, MSG_BEAT_SAY,
+export const REST_QUIET = new Set([MSG_NONE, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_BEAT_SAY,
   MSG_MEAL_EATING, MSG_MEAL_ATE, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY, MSG_ROUND_EAT, MSG_TURN_MOVED, MSG_TURN_STORM,
-  MSG_TURN_YOUNG, MSG_TURN_QUIET, MSG_TURN_FRUIT, MSG_RAIN_LULL, MSG_PT_SETTLES, MSG_PT_BOUNCES]);
+  MSG_TURN_YOUNG, MSG_TURN_QUIET, MSG_TURN_FRUIT, MSG_RAIN_LULL, MSG_PT_BOUNCES]);
 export const REST_KEPT_LOUD = new Set([KEEP_WARN, KEEP_PLATE]);
 export const REST_EASE_LOST = new Set([EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE]);

@@ -30,6 +30,7 @@ function hold_step(hold, key, mode) {
   if (mode === 1 && fx_keys_wait(play.game, platform_now()) === 1) return 1;
   if (mode === 1 && play.game.rest.ends !== hold.ends && rest_look(play, status, 1) !== hold.sig) return 0;
   const sig = rest_look(play, status, 0);
+  if (mode === 1 && sig < 0) return 0;
   wipe_quiet(mode);
   hold.on_key(key);
   wipe_quiet(0);
