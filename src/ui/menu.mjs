@@ -29,7 +29,7 @@ import {
   WORD_FIND_ROW, WORD_FIND_OK, WORD_FIND_HEAD, WORD_FIND_NONE, WORD_FIND_SHORT, WORD_FIND_SET, WORD_FIND_SET_SHORT, WORD_FIND_BACK,
 } from '../data/find-words.mjs';
 import { HUD_DATA } from '../data/hud.mjs';
-import { FIND_NONE, FIND_SHORT as FIND_SHORT_CODE } from '../data/find.mjs';
+import { FIND_NONE, FIND_PRICE, FIND_SHORT as FIND_SHORT_CODE } from '../data/find.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { WORD_FAR_LAND } from '../data/map-words.mjs';
 import { MAT_D } from '../data/hold.mjs';
@@ -123,9 +123,10 @@ export function menu_open(game, sealed, her, wait, stay) {
   if (wait !== MENU_WAIT_NONE) row_add(ROW_WAIT);
 }
 
-// Find a kind sits under the Probe on the start screen, once he knows a kind (the field guide's list).
+// Find a kind sits under the Probe once he knows a kind (the field guide's list): in the field's menu, and on the start screen only while
+// he carries its price (an ending seals the hold, so a start screen reached by play often holds none).
 function find_row(game) {
-  if (game.phase !== PHASE_START) return;
+  if (game.phase === PHASE_START && game.hold.mat[MAT_D] < FIND_PRICE) return;
   find_kinds(st.kinds, game);
   if (st.kinds.count > 0) row_add(ROW_FIND);
 }
