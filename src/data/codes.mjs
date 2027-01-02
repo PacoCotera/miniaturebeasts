@@ -232,11 +232,15 @@ export const MSG_KEPT = 70;           // a = why the hold ended (data/ease.mjs K
 export const MSG_BRING_FRUIT = 71;    // a = the kind in front (data/species.mjs): "The Loika watches you · bring fruit, or Call"
 export const MSG_TEACH_STONE = 72;    // on the first walk, a charged stone on the screen: "A charged stone · ✓ takes its Energy"
 export const MSG_TEACH_STRIKE = 73;   // on the first walk, an unread strike mark on the screen: "Strike mark · Data"
-export const MSG_POD_SHUT = 74;       // a = her id: a step into her pod before morning, "Gale sleeps. Her pod stays shut till first light."
+export const MSG_POD_SHUT = 74;       // a = her id: a step into her pod before morning, "Gale sleeps. Her pod stays shut until morning."
 export const MSG_EASE_SAY = 75;       // a = her id, b = what her ease did (data/ease.mjs EASE_SAY_*): "Hazel heard that · she is watching"
 export const MSG_MEAL_EATING = 76;    // a = the kind, b = 1 when the Station knows it: "The Untuva is eating the fruit"
 export const MSG_MEAL_ATE = 77;       // the same: "The Untuva ate your fruit" (a kind that keeps no routine; she is fed instead)
-export const MSG_SETTLED = 78;        // a = the kind, b = 1 if it paid Data, +2 if the kind is known: "+1 Data · the Tuikis settled"
+// a = the kind, b = 1 if it paid Data, +2 if the kind is known, +SETTLED_FULL if the hold is full, and her name's number << SETTLED_NAME
+// once she is a bonded settler: "+1 Data · the Tuikis settled"
+export const MSG_SETTLED = 78;
+export const SETTLED_FULL = 4;        // MSG_SETTLED's b: the Data was not paid and the hold is full
+export const SETTLED_NAME = 3;        // MSG_SETTLED's b: her name's number stands above this many bits
 export const MSG_SET_OUT_DAWN = 79;   // a set-out in the night's light: the night passed first, "A new day · you set out at dawn"
 export const MSG_TURN_MOVED = 80;     // a = the kind (-1: unknown), b = its way (WAY_CLOSE: spread out): "The Loikas moved north."
 export const MSG_TURN_STORM = 81;     // a = the kind of place (TURN_PLACE_*), b = 1 if it moved: "A storm charged stones in the meadows."

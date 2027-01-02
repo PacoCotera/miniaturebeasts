@@ -32,14 +32,14 @@ import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
 import { takemarks_new, takemarks_fill } from './takemarks.mjs';
 import { finds_action, finds_front, finds_way_of } from './finds.mjs';
-import { bed_kept, bed_near, bed_way } from './bed.mjs';
+import { bed_kept, bed_near, bed_way, bed_far_fill } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
-import { idle_way_of } from './idle-way.mjs';
+import { idle_way_of, way_to_cell } from './idle-way.mjs';
 import { fed_keeps, follow_fed, follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';
-import { MAP_W, MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PARTNER_HEEL } from '../data/partner.mjs';
 import { marks_check_a } from './marks.mjs';
 import { stones_check_a } from './stones.mjs';
@@ -89,11 +89,6 @@ export function status_is_teach(out) {
   const kind = out.msg_kind;
   return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE ||
     kind === MSG_TEACH_WARM || kind === MSG_TEACH_COLD || kind === MSG_TEACH_STRIKE || kind === MSG_SWEEP_SAYS ? 1 : 0;
-}
-
-// The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
-export function way_to_cell(game, cell) {
-  return idle_way_of((cell % MAP_W) - (game.cell % MAP_W), ((cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
 }
 
 // The way to where Loika `id` was last seen (the reference's targetLine): by the tiles when it was in the place he stands in, else by the
@@ -183,7 +178,7 @@ export function goal_fill(out, game, lv = null) {
   if (id < 0) return;
   out.goal_id = id;
   // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's
-  // place); from anywhere else it falls through to the last-seen line, as it was, and never reads a bare "Tonight she sleeps"
+  // place, or the way to it is known); else the last-seen line, as it was, and never a bare "Tonight she sleeps"
   if (follow_fed(game, id)) { goal_fed_line(out, game, lv, id); return; }
   if (last_seen_fill(out, game, lv, id) === 1) return;
   out.goal = GOAL_FEED;
@@ -199,7 +194,7 @@ function goal_fed_line(out, game, lv, id) {
   }
 }
 
-// She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, none from another place);
+// She was fed today: until night the line says where she sleeps (the side of her bed from where he stands, or the way to her bed's place);
 // once her pod lies on the ground it points at the pod: by its tile in his own place, else by the first step the map's way-finder knows
 // toward its place, else by the compass to that place; in his own place the side is the first step of the walking way when water or a
 // wall lies between, and so for the bed's side before night. Returns 1 when the line can say where, else 0
@@ -222,7 +217,8 @@ function goal_fed_fill(out, game, lv, id) {
     return 1;
   }
   const bed = bed_kept(game, id);
-  if (bed < 0 || game.her.keep_cell[id] !== game.cell) return 0;
+  if (bed < 0) return 0;
+  if (game.her.keep_cell[id] !== game.cell) return bed_far_fill(out, game, id);   // her bed lies in another place
   // within two tiles (as left.mjs way_to) the side flips as he steps: no side (WAY_CLOSE); else the compass side of the bed, or the first
   // step of the walking way when water or a wall lies between (the fed line in the box keeps the compass: bed_told)
   if (bed_near(game, id) === 1) { out.goal_way = WAY_CLOSE; return 1; }

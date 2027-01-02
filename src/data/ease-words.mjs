@@ -68,6 +68,10 @@ export const WORD_WHERE = [
 ];
 export const WORD_SETTLED_PAID = ['+', ' Data · the ', ' settled'];
 export const WORD_SETTLED_FULL = ['The ', ' settled'];
+// A bonded settler (the Tuikis, the Peplos) is named and sleeps in her pod tonight (the editor 12-28): the Data before her name when it
+// was paid, the hold's tag (data/diet-words.mjs WORD_ACT_TAG) after the line when the hold is full. The whole fits the message box with
+// the longest name of either kind (ui/moment-lines.test.mjs).
+export const WORD_SETTLED_POD = [' Data · ', ' settled · she sleeps in her pod tonight']
 
 // The line a hold ends on, by KEEP_* why (data/ease.mjs; the reference's WORDS.ease.hold less the beat, which says nothing, and the
 // one the rewrite cannot reach: the day ends).
@@ -83,8 +87,6 @@ export const WORD_KEPT = [
 
 // The check button's label at camp: the part of day the hold runs to follows (the reference's WORDS.ease.keepTo).
 export const WORD_KEEP_TO = 'Keep still · until ';
-// The same label at night while a fed Loika's pod lies untaken (the top line says "Take her up"): the press leaves her there.
-export const WORD_LEAVE_TO = 'Leave her until ';
 // The menu's Wait row at camp, the same way (WORDS.ease.waitTo); the plain row says "Wait". The screen draws it (ui-2).
 export const WORD_WAIT_TO = 'Wait · until ';
 

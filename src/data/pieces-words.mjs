@@ -59,7 +59,7 @@ export const WORD_STONE_KEEPS = ['Your ', ' is full (20 of 20) · the stone keep
 // them in the order of LEFT_*.
 export const WORD_LEFT_CHARGE = ['a charged stone', 'charged stones'];
 export const WORD_LEFT_WARM = ['a warm stone', 'warm stones'];
-export const WORD_LEFT_DEW = ['a full cup', 'full cups'];
+export const WORD_LEFT_DEW = ['a dew cup', 'dew cups'];
 export const WORD_LEFT_TUFT = ['a tuft', 'tufts'];
 export const WORD_LEFT_STRIKE = ['a strike mark', 'strike marks'];
 

@@ -24,13 +24,14 @@ import { startPackage, packageState } from "./package-baker.mjs";
 import { injectPortraitSource } from "./portrait-source.mjs";
 import * as frameIntents from "./intents/frame.mjs";
 import { mountKeyField } from "./key-field.mjs";
+import namerSpec from "../../ui/specs/station/namer.json" with { type: "json" };
 import { onFaceMessage, narrowPage, frameIds as frameMarkIds, picture, goalNow, keepPortraitScenes } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
 import { ensureMasters } from "./masters.mjs";
 import { SEALED_PICTURES } from "./views/crate-props.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
 import { namerOf } from "./views/namer-props.mjs";
-import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, typedChar, keepBehindConfirm, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
+import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, namerOpen, namerText, namerSelected, namerSet, typedChar, keepBehindConfirm, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
 const vis = $("screen");   // the page's screen: the face copies what it redrew onto it (face.display)
@@ -42,13 +43,13 @@ $("devBtn").hidden = !OPT.dev;   // the Developer tools button shows with the De
 let dockElsewhere = false;   // ?embed: the play page's Dock control asked while another device had the keys (frame.json navigation.dock); never set standalone
 let vctx = null;
 Object.assign(hooks, { wake: () => caddy.wake(), afterSave: () => { if (G.st.outbox?.length) caddy.flush().catch(() => {}); }, present: () => CORE.face.present(vctx), dockElsewhere: () => { const d = dockElsewhere; dockElsewhere = false; return d; } });
-let lastT = null, keyField = null;
+let lastT = null, keyField = null, nameField = null;
 // the realm-is-back plate, once the first screen is up (its props are out)
 function announceRestore() { const back = takeRestoredLine(CORE.lastProps != null); if (back) msg(back, 8000); }
 function frame(t) {
   clock.now = t; const dt = lastT == null ? 0 : t - lastT; lastT = t;
   if (G.ready && CORE.face) {
-    keyField?.sync(vis); tick(t, dt); updateCaddy(); postFocus();
+    keyField?.sync(vis); nameField?.sync(vis); tick(t, dt); updateCaddy(); postFocus();
     if (CORE.lastProps != null && typeof bootDone === "function") bootDone();   // the load bar goes when the first screen's props are out
     announceRestore();
   }
@@ -91,7 +92,7 @@ function bindKeys(root) {
 bindKeys(stationEl);
 $("dockCtl").addEventListener("click", (e) => { act("dock"); e.currentTarget.blur(); });
 stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
-const noTouchPlay = (e) => { if (e.cancelable && e.target.id !== "keyField") e.preventDefault(); };
+const noTouchPlay = (e) => { if (e.cancelable && !e.target.classList?.contains("key-field")) e.preventDefault(); };
 ["touchstart", "touchmove", "gesturestart", "dblclick"].forEach((type) => stationEl.addEventListener(type, noTouchPlay, { passive: false }));
 // A finger on the glass (touch only; one finger): a tap is a touch lifted within 500 ms having moved no more than 10 px
 // at the panel's size (1024 wide). It goes to the face as a tap at the panel's px;
@@ -147,6 +148,15 @@ keyField = mountKeyField({
   parent: EMBED ? document.body : stWindow, embed: EMBED, rect: () => SPECS.settings.regions.wide.field.rect,
   wanted: () => UI.screen === "settings" && UI.settings.mode === "in" && Move.state.incoming?.known === false,
   get: () => UI.settings.typed ?? "", set: (text) => { UI.settings.typed = text; UI.settings.mark = null; FX.msg = ""; }, act, release,
+});
+// The namer's name field on touch (the page's own test, as the play page's: a coarse pointer): the same kind of input
+// over the face's name field, so a tap on the name brings up the phone's keyboard; the on-screen keys stay. Not focused
+// by itself: the keyboard would cover the namer. What it holds is the field's text (intents/namer.mjs "text:").
+nameField = mountKeyField({
+  parent: EMBED ? document.body : stWindow, embed: EMBED, rect: () => namerSpec.regions.field.rect,
+  id: "nameField", label: "A name", autocapitalize: "words", focus: false,
+  wanted: () => window.matchMedia("(pointer: coarse)").matches && namerOpen(),
+  get: namerText, set: namerSet, act, release, selecting: namerSelected,
 });
 if (EMBED) delete KEYMAP.KeyD;   // on the play page no device key docks: the shell owns Shift+D
 window.addEventListener("keydown", (e) => {
