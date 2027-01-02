@@ -43,7 +43,7 @@ import { TALLY_N } from './data/end.mjs';
 import { MAT_COUNT } from './data/hold.mjs';
 import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs';
 import { plates_show } from './ui/plates.mjs';
-import { floats_build, floats_show } from './ui/fx-floats.mjs';
+import { floats_build, floats_show, floats_end } from './ui/fx-floats.mjs';
 import { nametag_show } from './ui/nametag.mjs';
 import { tag_is_faced, tag_is_playing } from './rules/her-screen.mjs';
 import { tag_in_new } from './render/tag.mjs';
@@ -259,6 +259,7 @@ export function fx_screen(game, look, world, status) {
   counters_show(game.hold.mat, fxs.fx.pop_at, look.now, look.motion);
   const plates = { have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at, pods: game.hold.pod_n };
   plates_show(plates, look.now, look.motion);
+  floats_end(fxs.fx, look, game);
   floats_show(fxs.fx, look.cam, look.now, look.motion, world === 1 ? 1 : 0);
   tag_ask(game, look, world, status.tag, status.spent);
   nametag_show(tag_in, status.names, status.tag, world !== 0 ? 1 : 0);
