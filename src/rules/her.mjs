@@ -12,7 +12,6 @@ import { MAT_D } from '../data/hold.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { realm_land_written } from '../state/realm.mjs';
 import { her_met_put } from '../state/her.mjs';
-import { dock_known_has } from '../state/dock.mjs';
 import { young_fill } from './young.mjs';
 import { sharpen_left } from './sharpen.mjs';
 import { book_from } from '../state/book.mjs';
@@ -152,6 +151,6 @@ export function her_fill(out, game, realm, id) {
   out.sharp_left = sharpen_left(game);
   out.sharp_data = game.hold.mat[MAT_D];
   keeps_fill(out, game, id);
-  out.how = dock_known_has(game.dock, out.name_no >> 8) === 1 ? out.name_no >> 8 : -1;
+  out.how = out.name_no >> 8;   // how her kind comes home: said from the first meeting, before the Station knows the kind
 }
 
