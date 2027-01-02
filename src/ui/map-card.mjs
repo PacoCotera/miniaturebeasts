@@ -316,10 +316,11 @@ function landmark_lines(loaded, game, cell, put) {
   put(landmark_gift_line(loaded, game, cell));
 }
 
-// The lines of the place at `cell` after the first: what is known there, in the card's order. `skip`: the id of a Loika whose line is not
-// said (the finder's line says her).
+// The lines of the place at `cell` after the first: what is known there, in the card's order, the kind he is finding first (it is
+// what he paid for, so a full card gives up a later line). `skip`: the id of a Loika whose line is not said (the finder's line says her).
 function place_lines(loaded, game, cell, put, skip) {
   const signs = [];
+  put(here_line(game, cell));
   put(sign_line(game, cell, signs), signs);
   put(way_line(game, cell), undefined, PUT_PRICE);
   landmark_lines(loaded, game, cell, put);
@@ -329,7 +330,6 @@ function place_lines(loaded, game, cell, put, skip) {
   put(pod_line(game, cell));
   put(fruit_line(game, cell));
   put(keeps_line(game, cell));
-  put(here_line(game, cell));
   put(kinds_line(game, cell));
   if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);

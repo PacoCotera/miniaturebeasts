@@ -282,6 +282,29 @@ test('a pod, fruit (one, then more), tracks and the trail, in that order, after 
   assert.equal(card(game, FLAG)[2], '12 fruit · seen, not taken');
 });
 
+test('a place framed for the kind he is finding says "Here today" under its name; a later line gives way, not that one', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  podw_put(game.place[FLAG].pod, 2, 3, 0, 0);
+  lift(game, FLAG, 2, 3);
+  game_fruit_known_put(game, FLAG, 1);
+  game_sweep_put(game, FLAG, 1, 0, 3);
+  game.place[FLAG].walked = 0;
+  game_trod_put(game, FLAG, 2, 2);
+  const plain = card(game, FLAG);
+  assert.ok(plain.length > MAPCARD_LINES, 'the place has more lines than the card holds');
+  game.roster.count = 1;
+  game.roster.sp[0] = 2;
+  game.roster.cell[0] = FLAG;
+  game.roster.cv[0] = 0;
+  game.find_kind = 2;
+  const here = 'Here today · ' + WORD_SPECIES[2];
+  const framed = card(game, FLAG, undefined, MAPCARD_LINES);
+  assert.deepEqual(framed, [plain[0], here, ...plain.slice(1, MAPCARD_LINES - 1)]);
+  game.find_kind = 1;
+  assert.deepEqual(card(game, FLAG, undefined, MAPCARD_LINES), plain.slice(0, MAPCARD_LINES));
+});
+
 test('no kinds seen and no Loika that keeps here: no line for either', () => {
   const game = game_new_on(3);
   game_set_entered(game, FLAG);
