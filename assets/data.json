@@ -81,7 +81,7 @@
   {
    "name": "words/diet-words",
    "file": "src/data/diet-words.mjs",
-   "sha256": "b64df06903852bb623b7a5af9e9b1956551db36b21f7220552e7f20a83bc3591",
+   "sha256": "1e0146c0ac49def656993d2200f6a0a30cc36f81f0ae205fc92f78cd1efd845b",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -94,7 +94,7 @@
   {
    "name": "words/dock-words",
    "file": "src/data/dock-words.mjs",
-   "sha256": "bc139b08798f8226d92d2f48728693d0106d59c7552008388d3d240b30f52002",
+   "sha256": "d6e5547b8f0fa72528a636592bf51198bf8ddca1a93aff1f7fba38bdfb738212",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/field-lines.mjs",
@@ -224,7 +224,7 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "e85e69ba1bc1300a20c12345bb4a9ab061db9e5260ce418b73d64aacd968fce0",
+   "sha256": "aff8cda882b8362ccc80a6567840041d670d3a65b470187a7f92dce102b439d4",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -233,7 +233,7 @@
   {
    "name": "words/probe-words",
    "file": "src/data/probe-words.mjs",
-   "sha256": "3f4400de3077599dd27ff546aa622f9cda926194fb0c8aade646ca9cd255c935",
+   "sha256": "faee64f703a88c0919014ae851b9998866299d925c0234afb8b731d92c307f72",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",

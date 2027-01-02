@@ -16,7 +16,7 @@ export const WORD_STATION_HAS_SUPPLIES = 'the supplies';
 // The chip in the top bar while the field is frozen (DOCK_TEXT.chip), and the sealed screen's check button and middle while docked
 // (LINE_OK.lift, LINE_MID.dockedLift): the next expedition starts only undocked.
 export const WORD_DOCK_CHIP = 'Docked';
-export const WORD_LIFT_TO_EXPLORE = 'Lift to explore';
+export const WORD_LIFT_TO_EXPLORE = 'Below: Lift the Companion';
 export const WORD_LIFT_TO_GO_OUT = 'Lift to go out';   // the sealed screen's check once the Station has the crates
 export const WORD_DOCKED_LIFT_OUT = 'docked · lift to go out';
 export const WORD_DOCKED_LIFT = 'docked · lift to explore';

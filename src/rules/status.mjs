@@ -37,6 +37,7 @@ import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of, way_to_cell } from './idle-way.mjs';
 import { fed_keeps, follow_fed, follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
+import { follow_any_kind, follow_named_near } from './follow.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';
 import { MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -175,7 +176,7 @@ export function goal_fill(out, game, lv = null) {
     out.goal_way = home_way(game);
     return;
   }
-  if (id < 0) return;
+  if (id < 0) { out.goal_any = follow_any_kind(game); if (out.goal_any === 1) out.goal_id = follow_named_near(game); return; }
   out.goal_id = id;
   // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's
   // place, or the way to it is known); else the last-seen line, as it was, and never a bare "Tonight she sleeps"
@@ -242,6 +243,7 @@ export function status_new() {
     goal_dusk: 0,                              // 1: GOAL_FED's dusk has started (the fed line says "At her bed now")
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
     goal_heard: 0,                             // 1: the line reads "heard to the <side>" (she is within hearing)
+    goal_any: 0,                               // GOAL_FIND: 1 = any creature, not a Loika (goal_id: named, else -1)
     goal_prints: 0,                            // 1: the line reads "her prints lead <side>" (the lead moved on from an empty spot)
     goal_stone: 0,                             // GOAL_FED: LEFT_CHARGE / LEFT_WARM: the line names that stone first
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip

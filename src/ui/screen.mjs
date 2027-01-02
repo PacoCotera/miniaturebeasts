@@ -16,7 +16,7 @@ import {
   HUD_BAND_MARGIN,
   HUD_BAND_ROOM,
 } from '../data/hud.mjs';
-import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY, MSG_CASSETTE_CARD } from '../data/codes.mjs';
+import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY, MSG_CASSETTE_CARD, CHECK_LIFT } from '../data/codes.mjs';
 import { sign_piece } from '../data/signs.mjs';
 import { MAPCARD_LINES, MAPCARD_ICON_STEP } from '../data/map.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -230,7 +230,7 @@ function line_set(st, land) {
   // words the start's foot must not lose
   const kept = start ? [st.start_cold === 1 ? WORD_START_COLD : '', st.start_toward >= 0 ? WORD_TOWARD : ''] : [];
   const words = {
-    ok: type_clean(lines_check(st)), back: back_words(st), head: in_place ? land + MID : '',
+    ok: type_clean(lines_check(st)), plain: st.check === CHECK_LIFT, back: back_words(st), head: in_place ? land + MID : '',
     forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle, kept)).map(type_clean),   // the maps name the layers
     need: st.phase === PHASE_PLACE && st.wild < 0 ? lines_sweep_need(st) : '',
     far: type_clean(far), far_forms: far_forms.map(type_clean),
