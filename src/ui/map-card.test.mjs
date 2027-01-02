@@ -305,7 +305,7 @@ test('a place framed for the kind he is finding says "Here today" under its name
   assert.deepEqual(card(game, FLAG, undefined, MAPCARD_LINES), plain.slice(0, MAPCARD_LINES));
 });
 
-test('with a target set, the four places of a full card keep one order: the top line, the way with its price, "Here today", a sign', () => {
+test('with a target set, a full card keeps one order: the top line, what ✓ does (the price and the ✓ line), "Here today", a sign', () => {
   const game = game_new_on(3);
   game.start_cell = FLAG;
   for (const cell of [FLAG, FLAG + 1, FLAG + 2]) game_set_entered(game, cell);
@@ -323,19 +323,19 @@ test('with a target set, the four places of a full card keep one order: the top 
   assert.equal(sign, 'a charged stone');
   game.target = FLAG + 1;
   const price = '1 crossing · 10 light · +10 to the flag';
-  assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), ['Test Stone · seen today', here, sign, price]);
   const top = 'Test Stone · seen today';
-  assert.deepEqual(card(game, FLAG + 1, loaded, 3), [top, here, price], 'room for three: the sign goes first');
+  const back = '✓ on the flag · way back';
+  assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), [top, here, price, back], 'the sign goes first; the price and the ✓ line stay');
+  assert.deepEqual(card(game, FLAG + 1, loaded, 3), [top, price, back], 'room for three: the sign, then "Here today", but never the price or the ✓ line');
   game.target = FLAG + 3;
   game_set_entered(game, FLAG + 3);
-  const back = '✓ on the flag · way back';
   assert.deepEqual(card(game, FLAG + 1, loaded, MAPCARD_LINES), [top, here, sign, back], 'not the target: way back, as before');
   her_seen_put(game.her, 87, FLAG + 1, 3, 0);
   game.night.name_no[87] = 34;
   game_set_target_who(game, 87);
   const lines = [];
   map_card_finder(loaded, game, 87, WAY_N, lines);
-  assert.deepEqual(lines, ['Mallow · seen today · 1 place north', top, here, price], 'her card: the price over the sign');
+  assert.deepEqual(lines, ['Mallow · seen today · 1 place north', here, price, back], 'her card, ✓ on her: her line, the price and the ✓ line stay; her place line gives way first, then the sign');
 });
 
 test('no kinds seen and no Loika that keeps here: no line for either', () => {
