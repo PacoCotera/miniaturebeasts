@@ -1,13 +1,13 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui
 // never calls a rule; it reads this. Writes nothing in the game; the record is the caller's own (made once, filled again each time).
-import { HOLD_PODS, LEFT_FRUIT, LEFT_KINDS, CAP, MAT_E } from '../data/hold.mjs';
+import { HOLD_PODS, POD_MAX, LEFT_FRUIT, LEFT_KINDS, CAP, MAT_E } from '../data/hold.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { cassette_new } from '../state/cassette.mjs';
 import { cassettes_under } from './cassette.mjs';
 import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
-import { creature_of, night_confirm_who } from './night.mjs';
+import { creature_of, night_confirm_who, night_swap_fill } from './night.mjs';
 import { nap_beat_flag } from './nap-offer.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { cold_due, cold_reach } from './cold.mjs';
@@ -18,7 +18,7 @@ import { target_place } from '../state/map-target.mjs';
 import { knoll_top } from './call-next.mjs';
 import { known_sighting_today, known_sighting_kind } from '../state/map-known.mjs';
 import {
-  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_SWAP, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
   CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST,
   GOAL_FRUIT, LAST_NO_WAY,
@@ -249,6 +249,7 @@ export function status_new() {
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     knoll: 0,                                  // 1 on a knoll top in the Hills: the bottom line says what Call does there
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
+    swap_n: 0, swap_row: 0, swap_who: new Int32Array(POD_MAX), swap_shell: new Uint8Array(POD_MAX),   // MSG_SWAP_ASK's rows
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
     pt_kind: -1,                               // the kind of the mibi that walks with him (SP_*), -1 for none; her top-bar face
     docked: 0,                                 // 1 while docked in the middle of an expedition: no face or sheet lies over the docked card
@@ -291,8 +292,8 @@ export function status_new() {
 // The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark, a
 // cassette): that tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
 const CHECKS_MARKING_FRONT = new Set([
-  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK,
-  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE,
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_SWAP, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
+  CHECK_READ_MARK, CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE,
 ]);
 
 function check_marks_front(check) {
@@ -482,6 +483,7 @@ export function status_fill(out, game, lv, world = null) {
   out.msg_kind = asking ? MSG_TAKE_ASK : card ? MSG_CASSETTE_CARD : game.msg_kind;
   out.msg_a = asking ? game_here(game).pod.loika[game.night.confirm] : card ? game.cassette.card : game.msg_a;
   out.msg_b = asking ? night_confirm_who(game) : card ? 0 : game.msg_b | nap_beat_flag(game, out.msg_kind);   // her nap's last beat
+  night_swap_fill(out, game);   // no cradle free: the question has a row for each pod of the Case
   out.tell_away = follow_tell_away(game, out.msg_kind);
   status_clock(out, game);
   goal_fill(out, game, lv);

@@ -16,7 +16,7 @@ import {
   HUD_BAND_MARGIN,
   HUD_BAND_ROOM,
 } from '../data/hud.mjs';
-import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY, MSG_CASSETTE_CARD, CHECK_LIFT } from '../data/codes.mjs';
+import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY, MSG_CASSETTE_CARD, MSG_SWAP_ASK, CHECK_LIFT } from '../data/codes.mjs';
 import { sign_piece } from '../data/signs.mjs';
 import { MAPCARD_LINES, MAPCARD_ICON_STEP } from '../data/map.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -28,6 +28,7 @@ import { WORD_START_NOTE, WORD_START_COLD, WORD_TOWARD } from '../data/map-words
 import { lines_check, lines_goal, lines_middle, lines_message, lines_sweep_need, lines_middles } from './lines.mjs';
 import { cassette_card_lines } from './cassette-lines.mjs';
 import { cassette_card_build, cassette_card_park, cassette_card_size, cassette_card_put } from './cassette-card.mjs';
+import { swap_box_park, swap_box_show } from './swap-box.mjs';
 import { MID } from './text.mjs';
 import { map_layers_join } from './map-layers.mjs';
 import { type_clean, type_clip, type_w, type_wrap, MSG_ROOM } from './type.mjs';
@@ -391,7 +392,7 @@ export function message_cassette_show(lines, foot, band, rare) {
 // it, and keeps the rect for what has to clear it. Returns the box's x. her: the foot of the creature the line is about, or -1: the low
 // place is kept only if her foot is above it, the high only if she stands below it; if no place is clear of both, she comes first.
 function message_box_put(width, height, foot, band, her = -1) {
-  cassette_card_park(ui.cassette);   // a cassette's card puts its parts again after this
+  cassette_card_park(ui.cassette); swap_box_park();   // a cassette's card and the swap question put their parts again after this
   const low = SCREEN_H - LINE_H - height - MSG_EDGE;
   const x = Math.round((SCREEN_W - width) / 2);
   const high = BAR_H + MSG_EDGE + (band === 1 ? GOAL_H : 0);
@@ -421,6 +422,7 @@ export function screen_show(st, land, foot, goal_on, her = -1) {
   if (st.msg_kind === MSG_CASSETTE_CARD) {
     message_cassette_show(cassette_card_lines(st).map(type_clean), foot, band, st.cassettes.rare[st.msg_a] === 1);
   }
+  else if (st.msg_kind === MSG_SWAP_ASK) swap_box_show(st, words, { foot, band, box: ui.msg_box, message_lines_show, message_box_put });
   else if (piece >= 0) message_sign_show(words, piece, foot, band);
   else message_show(words, foot, band, her);
   beyond_marks_show(st, ui.msg_rect);   // after the box: the south chip stands above it

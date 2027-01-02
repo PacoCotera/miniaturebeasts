@@ -144,3 +144,5 @@ export const PUT_NONE = 0;
 export const PUT_OK = 1;
 export const PUT_NO_ROOM = 2;
 export const PUT_BESIDE = 3;   // it can be put down, but on a tile near him, not the one in front
+// MSG_SWAPPED's b for a plain pod put down: a pod's who code is a name (16 bits) and a kind above it
+export const SWAP_PLAIN = 1 << 24;

@@ -5,7 +5,7 @@ import { DIR_DX, DIR_DY, FEAT_BUSH } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
   CHECK_DIG_POD, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
-  CHECK_TAKE_HER, CHECK_CASE_FULL, CHECK_READ_PRINTS, CHECK_COME, CHECK_FACE_POD, MSG_TOOK_FRUIT,
+  CHECK_TAKE_HER, CHECK_SWAP, CHECK_CASE_FULL, CHECK_READ_PRINTS, CHECK_COME, CHECK_FACE_POD, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import { game_set_bare, game_set_carry, game_set_msg, game_emit, game_here, game_press_start } from '../state/game.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
@@ -25,7 +25,7 @@ import { cassettes_under } from './cassette.mjs';
 import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { feed_offer, feed_bring } from './feed.mjs';
-import { night_her_check, night_her_confirm, night_close_fed_now } from './night.mjs';
+import { night_her_check, night_her_confirm, night_her_swap, night_close_fed_now } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { pods_take, pods_case_full, pods_put_check, pods_put_down } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
@@ -78,9 +78,9 @@ export function finds_action(game, lv, world = null) {
 }
 
 // A pod in front: her pod says its own word; an empty one is taken (or dug up) when a cradle is free; with none free both say "Case full".
-function finds_pod(game) {
+function finds_pod(game, lv) {
   const place = game_here(game);
-  if (place.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(game);
+  if (place.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(game, lv, front.slot);
   if (!hold_pod_room(game)) return CHECK_CASE_FULL;
   return place.pod.bur[front.slot] ? CHECK_DIG_POD : CHECK_POD;
 }
@@ -89,7 +89,7 @@ function finds_pod(game) {
 // the hand the press is dimmed).
 function finds_thing(game, lv, places) {
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
-  if (front.kind === FRONT_POD) return finds_pod(game);
+  if (front.kind === FRONT_POD) return finds_pod(game, lv);
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
   if (!game_here(game).bare[front.slot]) return game.carry ? CHECK_FULL : CHECK_PICK;
   return game.carry ? idle_bare_check(lv, front.x, front.y) : idle_check(game, places, lv, front.x, front.y);
@@ -143,6 +143,14 @@ function finds_pick_bush(game, lv) {
   day_spend(game, lv, COST_TAKE);
 }
 
+// ✓ on her pod: the question opens (spends nothing), then the second press takes her up; with no cradle free it is the swap, which puts the
+// marked pod of the Case down and takes her in one press, paying what the two takes pay (each pays its light as they do alone).
+function finds_take_her(game, lv) {
+  if (hold_pod_room(game) === 1 || game.night.confirm !== front.slot) return night_her_confirm(game, front.slot);
+  if (night_her_swap(game, lv, front.slot) === 1) day_spend(game, lv, 2 * COST_TAKE);
+  return 0;
+}
+
 // The acts on a creature or a pod: fruit offered, her pod taken up (the first press opens the confirm, the second takes her), and a push
 // or a take of what a slab left or a pod into the case. Returns 1 when something was spent, a refusal 0.
 function finds_take_there(game, lv, action) {
@@ -151,7 +159,7 @@ function finds_take_there(game, lv, action) {
     night_close_fed_now(game, lv, front.slot);
     return spent;
   }
-  if (action === CHECK_TAKE_HER) return night_her_confirm(game, front.slot);
+  if (action === CHECK_TAKE_HER || action === CHECK_SWAP) return finds_take_her(game, lv);
   if (action === CHECK_CASE_FULL) pods_case_full(game, front.slot);
   return hold_act(action) ? finds_confirm_hold(game, lv, action) : 0;
 }
