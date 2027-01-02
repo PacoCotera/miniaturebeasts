@@ -29,6 +29,8 @@ export function night_new() {
     woke: new Uint8Array(ID_MAX),
     // writer: night_home_set. The expedition (1 to 255) her pod went home in a sealed crate, 0 before: the realm never makes her again.
     home: new Uint8Array(ID_MAX),
+    // writer: night_earned_add. What he did with her, for good (data/night.mjs EARNED_*): fed by hand, settled, followed.
+    earned: new Uint8Array(ID_MAX),
     // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played,
     // lost. Cleared with the fed flags.
     sleep: new Uint8Array(ID_MAX),
@@ -204,6 +206,12 @@ export function night_rec_set(night, id, hab, bits) {
 }
 
 // Her record of habit `hab`.
+// Has she any habit noted (or its keepsake given), of any of her habits.
+export function night_rec_any(night, id) {
+  for (let hab = 0; hab < HAB_N; hab++) if (night.hab_rec[id * HAB_N + hab] !== 0) return true;
+  return false;
+}
+
 export function night_rec(night, id, hab) {
   return night.hab_rec[id * HAB_N + hab];
 }
@@ -268,6 +276,11 @@ export function night_woke_take(night, id) {
 export function night_home_set(night, id, expedition) {
   // the reference's homeIds[id].d (:1828); a crate may carry 0, and a byte holds 255
   night.home[id] = Math.min(Math.max(expedition, 1), 255);
+}
+
+// He did `bit` (EARNED_*) with her: kept for good, unlike the day's fed flag.
+export function night_earned_add(night, id, bit) {
+  if (id >= 0 && id < ID_MAX) night.earned[id] |= bit;
 }
 
 export function night_set_confirm(night, pod) {

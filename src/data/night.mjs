@@ -33,5 +33,9 @@ export const EAT_ACTIONS = 2;
 // How a pod came (data/hold.mjs holds HOW_GROUND and HOW_SLAB): her night pod carries her id and the tile of her bed.
 export const HOW_NIGHT = 2;
 export const NO_LOIKA = -1;
+// What he did with a named one, kept for good (night.earned, save format 64): bits.
+export const EARNED_FED = 1;       // she ate from his hand (rules/feed.mjs feed_give)
+export const EARNED_SETTLED = 2;   // she settled or took to him while he kept still (calm habit played; a bonding kind's settle)
+export const EARNED_FOLLOWED = 4;  // he followed her to her pod and took it up (rules/pods.mjs pods_to_case)
 // A pod row's night above this is a nap's: the actions the sleeper has left, plus this (a night's number is a day count, far below it).
 export const NAP_ASLEEP = 200;

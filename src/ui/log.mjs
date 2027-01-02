@@ -16,7 +16,8 @@ import {
 } from '../data/log.mjs';
 import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
 import {
-  WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS,
+  WORD_LOG_TITLE, WORD_LOG_EMPTY,
+  WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS,
   WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_MET_KIND, WORD_LOG_CALL, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
 import { cassette_lies_of } from './cassette-lines.mjs';
@@ -27,6 +28,8 @@ import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { WORD_MENU } from '../data/end-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { book_from } from '../state/book.mjs';
+import { her_pages, her_pages_new } from '../state/her-list.mjs';
+import { WORD_LOG_NOBODY } from '../data/her-kind-words.mjs';
 import { night_is_routine, name_is_routine, night_has_her_page, name_has_her_page } from '../state/night.mjs';
 import { fill, panel, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
@@ -358,6 +361,13 @@ function page_draw(view, game) {
   fill(view, rect(58, 116, 1, 434), PEACH);
 }
 
+const PAGES = her_pages_new();
+
+// Is no named one in the flip list of her pages (state/her-list.mjs): the empty Log then says how to have one.
+function nobody_listed(game) {
+  return her_pages(game, PAGES).ids.length === 0;
+}
+
 // Shows the Log: paints the page into the view and puts its words and pictures. view: the view's palette numbers; game: the game record
 // (read); part: the part of day now.
 export function log_show(view, game) {
@@ -375,7 +385,9 @@ export function log_show(view, game) {
     if (total > 0) put(obj.count, MID + place + WORD_HER_COUNT + total, 22 + type_w(head, 0, 3), 80);
     put_right(obj.from, from_words(dv.from[day]), 430, 80);
   }
-  if (dv.days === 0 || dv.count[day] === 0) put(obj.empty, WORD_LOG_EMPTY, 68, 128);
+  if (dv.days === 0 || dv.count[day] === 0) {
+    put(obj.empty, dv.days === 0 && nobody_listed(game) ? WORD_LOG_NOBODY : WORD_LOG_EMPTY, 68, 128);
+  }
   else entries_show(view, game, day);
   if (day > 0) put_right(obj.earlier, '▲ ' + WORD_LOG_EARLIER, 430, 526);
 }

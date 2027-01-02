@@ -15,7 +15,8 @@ import { her_met_put } from '../state/her.mjs';
 import { young_fill } from './young.mjs';
 import { sharpen_left } from './sharpen.mjs';
 import { book_from } from '../state/book.mjs';
-import { day_part, night_rec, night_has_her_page, night_is_routine } from '../state/night.mjs';
+import { day_part, night_rec, night_is_routine } from '../state/night.mjs';
+import { her_pages, her_pages_new } from '../state/her-list.mjs';
 
 // A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands,
 // for the word of the place).
@@ -25,9 +26,13 @@ export function her_met(game, realm, id) {
   her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, from });
 }
 
+const PAGES = her_pages_new();
+
 export function her_record_new() {
   return {
-    id: -1, name_no: 0, met_count: 0, at: 0,
+    id: -1, name_no: 0, met_count: 0, at: 0, pages: 0,
+    // a kind's page (her_kind_fill): 1, the kind's number, how many of it are counted, the land most were met in, its place among the kinds
+    is_kind: 0, kind_sp: 0, kind_n: 0, kind_land: 0, kind_at: 0, kind_of: 0,
     met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
     seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0, find: 0,
     state: HER_STATE_NONE, home_day: 0, pod: HER_POD_NONE,
@@ -108,6 +113,23 @@ function keeps_fill(out, game, id) {
   if (game.her.bed_seen[id] !== 0) keep_row(out, HINT_BED);
 }
 
+// Fills the record for the page of the kind `sp`, which counts the named ones of it that are not listed: the page of a kind holds
+// no Loika's facts, so every one of them is blank. A kind that has no such ones (none in the list) is page 1 of 1 with none.
+export function her_kind_fill(out, game, sp) {
+  her_pages(game, PAGES);
+  const row = PAGES.kinds.findIndex((kind) => kind.sp === sp);
+  Object.assign(out, her_record_new());
+  out.is_kind = 1;
+  out.kind_sp = sp;
+  out.name_no = sp << 8;
+  out.met_count = PAGES.ids.length;
+  out.pages = PAGES.ids.length + PAGES.kinds.length;
+  out.kind_n = row < 0 ? 0 : PAGES.kinds[row].count;
+  out.kind_land = row < 0 ? 0 : PAGES.kinds[row].land;
+  out.kind_at = row + 1;
+  out.kind_of = PAGES.kinds.length;
+}
+
 // Can her page open the map on her ("Find her")? She has been seen, and he is on an expedition, where the map is.
 export function her_can_find(game, id) {
   return game.her.seen_cell[id] >= 0 && (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) ? 1 : 0;
@@ -124,15 +146,13 @@ function seen_fill(out, game, realm, id) {
 // Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, where and when she was last seen
 // (realm: the realm's lands), her state and her pod.
 export function her_fill(out, game, realm, id) {
+  out.is_kind = 0;
   out.id = id;
   out.name_no = game.night.name_no[id];
-  out.met_count = 0;
-  out.at = 1;
-  for (let i = 0; i < game.night.met_n; i++) {
-    if (night_has_her_page(game.night, game.night.met_id[i]) === 0) continue;
-    out.met_count += 1;
-    if (game.night.met_id[i] === id) out.at = out.met_count;
-  }
+  her_pages(game, PAGES);
+  out.met_count = PAGES.ids.length;   // "n of m" runs over the listed ones only
+  out.at = PAGES.ids.indexOf(id) + 1;   // 0 for a page opened on one who is not listed
+  out.pages = PAGES.ids.length + PAGES.kinds.length;
   out.met = game.her.day[id] > 0 ? 1 : 0;
   out.day = game.her.day[id];
   out.turn = game.her.turn[id];

@@ -10,7 +10,7 @@ import {
 import { HILLS_POD_TENTHS, HILLS_POD_ID } from '../data/hills-pods.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
 import { HOME_KINDS } from '../data/home-kinds.mjs';
-import { NO_LOIKA } from '../data/night.mjs';
+import { NO_LOIKA, EARNED_FOLLOWED } from '../data/night.mjs';
 import { MAP_CELLS, PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_emit, game_set_msg, game_here, game_press_start } from '../state/game.mjs';
@@ -28,7 +28,7 @@ import { hold_pod_room, hold_sample_id } from './hold.mjs';
 import { stand_pod_free } from './stand.mjs';
 import { tile_free } from './dock-return.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { day_part } from '../state/night.mjs';
+import { day_part, night_earned_add } from '../state/night.mjs';
 
 const id_text = new Uint8Array(POD_ID_MAX);
 
@@ -231,6 +231,7 @@ export function pods_to_case(game, at) {
   hold_pod_set_got(game.hold, to, day_part(game.spent), pods.ground[at]);
   hold_pod_set_atlas(game.hold, to, game.trip.atlas);
   hold_pod_set_bur(game.hold, to, pods.bur[at]);   // a dug pod keeps it: "from a hole"
+  night_earned_add(game.night, pods.loika[at], EARNED_FOLLOWED);   // he followed her to her pod and took it up
   podw_remove(pods, at);
 }
 

@@ -1,3 +1,4 @@
+// (Format 63 to 64 is at the end: night_earned, what he did with each named one for good.)
 // Unit tests of the step of format 60 to 61 (migrate.mjs): a crate keeps the cassettes sealed in it, bay_cass_n and bay_cass, and the report
 // keeps their count, rep_cass (record.mjs). A format 60 text reads with none, and a cassette state of sealed is a value the reader takes.
 // Run: node --test src/store/save/migrate-61.test.mjs
@@ -35,4 +36,27 @@ test('a format 60 text reads as it was: no crate holds a cassette, the report no
   assert.equal(old.record.bay_n, 1);
   assert.ok(old.record.bay_cass_n.every((count) => count === 0) && old.record.bay_cass.every((no) => no === 0));
   assert.equal(old.record.rep_cass, 0);
+});
+
+// The step of format 63 to 64: night_earned, what he did with each named one for good (EARNED_* bits). Every older text starts every one at 0.
+test('what he did with a named one round-trips, and a format 63 text reads with every one at 0', () => {
+  const rec = save_new();
+  rec.night_earned[3] = 1 | 4;
+  rec.night_earned[9] = 2;
+  const back = codec_read(codec_write(rec));
+  assert.equal(back.err, SAVE_OK);
+  assert.deepEqual([back.record.night_earned[3], back.record.night_earned[9], back.record.night_earned[4]], [5, 2, 0]);
+  const doc = JSON.parse(codec_write(rec));
+  delete doc.night_earned;
+  doc.format = 63;
+  const old = codec_read(JSON.stringify(doc));
+  assert.equal(old.err, SAVE_OK);
+  assert.equal(old.record.format, SAVE_FORMAT);
+  assert.ok(old.record.night_earned.every((bits) => bits === 0));
+});
+
+test('a byte of night_earned above the three bits is refused', () => {
+  const rec = save_new();
+  rec.night_earned[3] = 8;
+  assert.notEqual(codec_read(codec_write(rec)).err, SAVE_OK);
 });
