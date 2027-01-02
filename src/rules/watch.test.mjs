@@ -71,7 +71,7 @@ test('the view reads her range, the tiles, what a note gives, the beat and the s
 test('no stay is said of a kind without a routine: her count never runs', () => {
   const s = scene(9);   // 1 tile, in the range where a Loika's stay counts
   assert.ok(watch_read(s.g, s.lv, s.i).stay >= 0, 'a kind that keeps a routine says its stay');
-  game_here(s.g).cr_sp[s.i] = SP_UNTUVA;
+  s.g.night.name_no[ID] = (SP_UNTUVA << 8) | 1;   // the name number carries the kind
   assert.equal(watch_read(s.g, s.lv, s.i).stay, -1);
 });
 

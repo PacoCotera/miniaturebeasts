@@ -4,7 +4,6 @@
 import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT, CHECK_KEEP, CHECK_KEEP_TO } from '../data/codes.mjs';
 import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, RANGE_FAR, NOTE_B_ITEM, habit_row, habit_kind } from '../data/habit.mjs';
 import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME, WATCH_POSES } from '../data/watch.mjs';
-import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { walk_dir_of, walk_goes } from './walk.mjs';
@@ -100,7 +99,7 @@ export function watch_read(game, lv, i) {
   out.gives = note_gives_now(game, lv, out.range, out.hab);
   out.noted = note_habit_made(game, i, out.range);
   // hidden, no stay runs; a kind that keeps no routine has no count to run (creatures.mjs), so no stay is said either
-  const counts = (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0 && ease_hidden(game.x, game.y) !== 1;
+  const counts = night_is_routine(game.night, out.id) === 1 && ease_hidden(game.x, game.y) !== 1;
   out.stay = counts ? ease_stay_left(game, i, game.x, game.y) : -1;
   out.beat = place.cr_hab_n[i] - place.cr_hab_tell[i];
   out.near = watch_leap(game, lv, i, true);   // the steps a press nearer / farther takes: 0 when it does nothing
