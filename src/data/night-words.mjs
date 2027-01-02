@@ -79,4 +79,15 @@ export const WORD_PODS_OPENED = [' and ', ' more woke · their pods opened'];
 // The confirm of taking her up (the reference's WORDS.pod.head and .leave): the name between the halves, then what ← does.
 export const WORD_TAKE_ASK = ['Take ', ' up?'];
 export const WORD_TAKE_LEAVE = '← Leave her asleep';
+// A sleeper's pod in front and the Case full (the editor's, bus b773b9a571): the foot's word, the question over the rows (one for each pod
+// of the Case: 'Put down <Name>'s pod', a plain one 'Put down the pod'), the way out, the foot's back word while the question is open,
+// and the line after (her taken up, the other put down).
+export const WORD_CHECK_SWAP = 'Swap';
+export const WORD_SWAP_ASK = ['Take ', ' up? Your Case is full.'];
+export const WORD_SWAP_ROW = ['Put down ', "'s pod"];
+export const WORD_SWAP_LEAVE = 'Leave her asleep';
+// The foot on a pod's row: ✓ Swap · ←leave her; on the way out's row it is WORD_SWAP_LEAVE alone.
+export const WORD_SWAP_BACK = 'leave her';
+export const WORD_SWAPPED = ['Took ', ' up · put down '];
+export const WORD_SWAPPED_PLAIN = 'the pod';
 export const WORD_TOOK_HER = ["'s pod · it goes home in the crate"];

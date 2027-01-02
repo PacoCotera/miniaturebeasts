@@ -234,8 +234,7 @@ export function faces_build(module, loaded, scene, hud, margin) {
   }
   const day = [];
   for (let i = 0; i < WORD_PARTS.length; i++) day.push(image(PIECE_DAY + i));
-  const slot = [];
-  for (let i = 0; i < POD_MAX; i++) slot.push(image(PIECE_SLOT + i));
+  const slot = Array.from({ length: POD_MAX }, (_, i) => image(PIECE_SLOT + i));
   pods = scene.hold_art.pod_one.map((art) => pod_image(module, art, loaded.art.palette));
   const guide = guide_images(module, loaded.art);
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods, guide });

@@ -11,7 +11,7 @@ import {
   MSG_MORNING_FIND,
   CHECK_COUNT, CHECK_CASE_FULL, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_SET_OUT, CHECK_ENTER, CHECK_PUSH, CHECK_TAKE_MAT,
   CHECK_TAKE_FIND, CHECK_POD,
-  CHECK_DIG_POD, CHECK_FACE_BEAT, CHECK_OFFER, CHECK_TAKE_HER,
+  CHECK_DIG_POD, CHECK_FACE_BEAT, CHECK_OFFER, CHECK_TAKE_HER, CHECK_SWAP,
   CHECK_STILL, CHECK_FACE_POD, CHECK_LIFT, MSG_NOTHING_MOVING, MSG_WAIT_WORDS,
   MSG_SET_OUT_DAWN,
   MSG_SIGN_WARN, MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG,
@@ -28,7 +28,7 @@ import {
   MSG_FED, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS,
   MSG_NIGHT_WOKEN, MSG_WOKE_SET, MSG_POD_OPENED, MSG_TOOK_HER, MSG_TAKE_ASK,
   MSG_DOCKED, MSG_STATION_HAS,
-  MSG_FIND_PICKED, MSG_DOCK_TEACH, MSG_POD_SHUT, MSG_CASE_FULL, MSG_PUT_DOWN,
+  MSG_FIND_PICKED, MSG_DOCK_TEACH, MSG_POD_SHUT, MSG_CASE_FULL, MSG_PUT_DOWN, MSG_SWAP_ASK, MSG_SWAPPED,
   CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE,
   CHECK_FACE_STONE, CHECK_FACE_MARK,
   MSG_REFUSE_DEW, MSG_REFUSE_CHARGE, MSG_REFUSE_TUFT, MSG_TOOK_CHARGE, MSG_TOOK_ESSENCE, MSG_READ_MARK, MSG_MARK_FULL, MSG_PRESS_NO_ROOM,
@@ -66,7 +66,7 @@ import {
   WORD_SLAB_BUDGE, WORD_PUSHED_POD, WORD_TOOK_POD,
 } from '../data/hold-words.mjs';
 import {
-  WORD_CHECK_OFFER, WORD_CHECK_TAKE_HER, WORD_CHECK_CASE_FULL, WORD_NEW_DAY_SET_OUT, WORD_MORNING_FIND,
+  WORD_CHECK_OFFER, WORD_CHECK_TAKE_HER, WORD_CHECK_CASE_FULL, WORD_CHECK_SWAP, WORD_NEW_DAY_SET_OUT, WORD_MORNING_FIND,
 } from '../data/night-words.mjs';
 import { WORD_FACE_STILL, WORD_FACE_POD, WORD_FACE_BEAT, WORD_NOTHING_MOVING } from '../data/words.mjs';
 import {
@@ -78,7 +78,7 @@ import { hold_call_left, hold_push_mat, hold_push_find, hold_full } from './hold
 import {
   night_fed, night_dusk_fed, night_night_fed, night_night_fed_more, night_dusk_kinds, night_night_kinds, night_night_woken, night_woke_set,
   night_pod_opened, night_took_her,
-  night_pod_shut, night_take_ask, night_case_full, night_put_down,
+  night_pod_shut, night_take_ask, night_case_full, night_put_down, night_swap_ask, night_swapped,
   night_teach_fruit,
 } from './night-lines.mjs';
 import { dock_say, dock_station_has } from './dock-lines.mjs';
@@ -142,6 +142,7 @@ CHECK_TEXT[CHECK_OFFER] = WORD_CHECK_OFFER;
 CHECK_TEXT[CHECK_OFFER_HOLD] = WORD_CHECK_OFFER;   // the same words: the offer's hold is what pressing it does
 CHECK_TEXT[CHECK_TAKE_HER] = WORD_CHECK_TAKE_HER;
 CHECK_TEXT[CHECK_CASE_FULL] = WORD_CHECK_CASE_FULL;
+CHECK_TEXT[CHECK_SWAP] = WORD_CHECK_SWAP;
 CHECK_TEXT[CHECK_LIFT] = WORD_LIFT_TO_EXPLORE;
 CHECK_TEXT[CHECK_STILL] = WORD_FACE_STILL;
 CHECK_TEXT[CHECK_FACE_POD] = WORD_FACE_POD;   // "Turn <way>" and "Way back: <way>" carry a way: ui/lines.mjs lines_check
@@ -262,6 +263,8 @@ MSG_COMPOSE[MSG_CASSETTE_LIES] = cassette_lies;
 MSG_COMPOSE[MSG_POD_SHUT] = night_pod_shut;
 MSG_COMPOSE[MSG_CASE_FULL] = night_case_full;
 MSG_COMPOSE[MSG_PUT_DOWN] = night_put_down;
+MSG_COMPOSE[MSG_SWAP_ASK] = night_swap_ask;
+MSG_COMPOSE[MSG_SWAPPED] = night_swapped;
 MSG_COMPOSE[MSG_BLOCK_CREATURE] = walk_block_creature;
 MSG_COMPOSE[MSG_BLOCK_LOIKA] = walk_block_creature;
 MSG_COMPOSE[MSG_WAIT_WORDS] = wait_lines;

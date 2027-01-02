@@ -15,7 +15,7 @@ import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { partner_stay, partner_come } from './rules/partner.mjs';
 import { partner_heel, partner_away, partner_waits } from './state/partner-lights.mjs';
-import { night_her_cancel } from './rules/night.mjs';
+import { night_her_cancel, night_her_swap_move } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { end_far, end_way, end_run } from './rules/end.mjs';
@@ -260,6 +260,7 @@ function field_press(game, held, action) {
   const sealed = game.phase === PHASE_SEALED;
   if (game.night.confirm >= 0 && action !== ACT_CONFIRM) {
     if (action === ACT_BACK) night_her_cancel(game);
+    else night_her_swap_move(game, action);   // the swap question's rows
   }
   else if (action === ACT_CASE) cargo_open();
   else if (action === ACT_BACK) back_press(game, sealed);

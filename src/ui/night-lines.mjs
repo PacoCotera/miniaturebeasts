@@ -4,11 +4,12 @@ import {
   WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_DUSK_SETTLED, WORD_NIGHT_FED,
   WORD_NIGHT_FED_MANY, WORD_DUSK_KINDS, WORD_DUSK_KIND_ONE, WORD_NIGHT_KINDS,
   WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_POD_OPENED, WORD_PODS_OPENED, WORD_TOOK_HER, WORD_POD_SHUT, WORD_TAKE_ASK, WORD_TAKE_LEAVE,
-  WORD_CASE_FULL, WORD_CASE_FULL_HER, WORD_CASE_FULL_PLAIN,
+  WORD_CASE_FULL, WORD_CASE_FULL_HER, WORD_CASE_FULL_PLAIN, WORD_SWAP_ASK, WORD_SWAP_ROW, WORD_SWAP_LEAVE,
+  WORD_SWAP_BACK, WORD_CHECK_SWAP, WORD_SWAPPED, WORD_SWAPPED_PLAIN,
 } from '../data/night-words.mjs';
-import { WORD_PUT_DONE, WORD_PUT_DONE_PLAIN } from '../data/hold-words.mjs';
+import { WORD_PUT_DONE, WORD_PUT_DONE_PLAIN, WORD_PUT_DOWN } from '../data/hold-words.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
-import { HOLD_PODS } from '../data/hold.mjs';
+import { HOLD_PODS, SWAP_PLAIN } from '../data/hold.mjs';
 import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { MID } from './text.mjs';
 import { loika_name, loika_name_of } from '../data/loika-names.mjs';
@@ -103,4 +104,26 @@ export function night_case_full(st) {
 // A pod of the Case put down in front.
 export function night_put_down(st) {
   return st.msg_a === NO_LOIKA ? WORD_PUT_DONE_PLAIN : msg_who(st) + WORD_PUT_DONE[0];
+}
+
+// The take-her-up question with the Case full: the question line; the rows under it are the screen's (swap_rows).
+export function night_swap_ask(st) {
+  return WORD_SWAP_ASK[0] + msg_who(st) + WORD_SWAP_ASK[1];
+}
+
+// The rows of that question: what goes down for each pod of the Case (`codes`: its swap row codes, SWAP_PLAIN if plain), then the way out.
+export function night_swap_rows(codes) {
+  const down = (code) => WORD_SWAP_ROW[0] + pod_who(code & 0xffff, (code >>> 16) & 0xff) + WORD_SWAP_ROW[1];
+  return [...codes.map((code) => (code & SWAP_PLAIN ? WORD_PUT_DOWN : down(code))), WORD_SWAP_LEAVE];
+}
+
+// The foot while the question is open: on a pod's row ✓ Swap, ← leaves her; on the way out's row ✓ Leave her asleep alone.
+export function night_swap_foot(st) {
+  return st.swap_row < st.swap_n ? { ok: WORD_CHECK_SWAP, back: WORD_SWAP_BACK } : { ok: WORD_SWAP_LEAVE, back: '' };
+}
+
+// After a swap: 'Took <her> up · put down <name>' or '... the pod' (msg_a her who, msg_b the who of the pod put down, SWAP_PLAIN if plain).
+export function night_swapped(st) {
+  const down = st.msg_b & SWAP_PLAIN ? WORD_SWAPPED_PLAIN : pod_who(st.msg_b & 0xffff, st.msg_b >>> 16);
+  return WORD_SWAPPED[0] + pod_who(st.msg_a & 0xffff, st.msg_a >>> 16) + WORD_SWAPPED[1] + down;
 }

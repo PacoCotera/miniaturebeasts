@@ -418,7 +418,7 @@ async function game_start() {
   const hud = hud_images(lvgl, loaded);
   const cover = cover_image(lvgl, loaded);   // the box over a screen is painted on it (ui/screen.mjs)
   screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded), corner_build(lvgl, loaded));
-  card_icons_build(card_icons(lvgl, loaded));
+  card_icons_build(card_icons(lvgl, loaded, scene));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
   const cond = cond_images(lvgl, loaded, scene);   // the bottom line's right end: the bolts, the fog's and wind's marks, the bolt's yellow
   cond_line_build(screen_root(), cond, cond.yellow);

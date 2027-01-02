@@ -52,6 +52,8 @@ export function night_new() {
     read_y: new Uint8Array(READ_MAX),
     // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
     confirm: -1,
+    // writer: night_set_confirm, night_swap_move. The row the swap question marks (the Case's pods, then the way out); not saved.
+    swap: 0,
   };
 }
 
@@ -270,6 +272,12 @@ export function night_home_set(night, id, expedition) {
 
 export function night_set_confirm(night, pod) {
   night.confirm = pod;
+  night.swap = 0;
+}
+
+// The marked row of the swap question moves by `step` (-1 up, 1 down) among `rows` (the Case's pods and the way out), round the ends.
+export function night_swap_move(night, step, rows) {
+  night.swap = (night.swap + step + rows) % rows;
 }
 
 // The part of day after `spent` light is gone: 0 at dawn, the last light is night. Out of range reads as the nearest end.
