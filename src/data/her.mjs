@@ -86,7 +86,7 @@ export const WORD_HER_HOW = new Map([
   [SP_TUIKIS, 'Shy · at dusk keep still, 3 steps off'],
   [SP_AZKON, 'Eats fruit left beside her · then naps'],
   [SP_RUPAR, 'Eats fruit left beside her · then naps'],
-  [SP_PEPLOS, 'Settles in fog when you keep still'],
+  [SP_PEPLOS, 'Dawn or fog · keep still, 3 steps off'],
   [SP_WICKLE, 'Gazes at dusk · takes to you if watched'],
   [SP_TULIKO, 'Airs after rain · takes to you if watched'],
 ]);

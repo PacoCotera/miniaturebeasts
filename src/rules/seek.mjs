@@ -10,7 +10,7 @@ import {
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, SP_PEPLOS, cup_drinkable } from '../data/species.mjs';
+import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, SP_PEPLOS } from '../data/species.mjs';
 import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -24,6 +24,7 @@ import { day_part, dew_lies } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
+import { cups_drinkable } from './cups.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
 import { nap_habit_start } from './trundle.mjs';
@@ -139,11 +140,6 @@ function cup_open(game, level, slot, keep) {
   return cheb(game.x, game.y, level.feat_x[slot], level.feat_y[slot]) >= keep ? 1 : 0;
 }
 
-// May drinker i drink from the cup at `slot` now she is beside it (data/species.mjs cup_drinkable).
-function cup_ok(level, place, i, slot) {
-  return cup_drinkable(place.cr_sp[i], level.feat_x[slot] - place.cr_x[i], level.feat_y[slot] - place.cr_y[i]);
-}
-
 // The nearest full cup within SEEK_RANGE by walking distance (the first of a tie) that he stands `keep` tiles or more from, or NO_CUP.
 function cup_to_seek(game, level, i, keep) {
   const place = game_here(game);
@@ -154,7 +150,7 @@ function cup_to_seek(game, level, i, keep) {
     const y = level.feat_y[slot];
     if (!cup_open(game, level, slot, keep) || cheb(place.cr_x[i], place.cr_y[i], x, y) > SEEK_RANGE) continue;
     // a Wickle goes to drink only where her stand already puts her beside a cup (east or west of it)
-    if (cup_ok(level, place, i, slot) === 0) continue;
+    if (cups_drinkable(level, place, i, slot) === 0) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) {
       best_dist = dist;
@@ -214,7 +210,7 @@ function cup_dew(game, level, i, world) {
 function cup_arrived(game, level, i, world) {
   const place = game_here(game);
   const slot = place.cr_fid[i];
-  if (cup_ok(level, place, i, slot) === 0) {
+  if (cups_drinkable(level, place, i, slot) === 0) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
     return;
   }
