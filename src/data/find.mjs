@@ -5,4 +5,5 @@ export const FIND_NONE = -1;
 export const FIND_DONE = 1;     // the kind is picked and the price is taken
 export const FIND_EMPTY = 2;    // the kind has no place in this land today: nothing is taken
 export const FIND_SHORT = 3;    // too little Data: nothing is taken
-export const FIND_FRAME_RGB = 0x1f9d8f;   // the frame round a marked kind's mini: the Probe's teal (ui/parts.mjs COL_TEAL), as 0xRRGGBB
+export const FIND_FRAME_RGB = 0xf7e7c6;   // the frame round a marked kind's mini: cream, 2 px, as 0xRRGGBB
+export const FIND_EDGE_RGB = 0x141b1b;    // its 1 px edge, inside and outside: the darkest colour of the walk palette

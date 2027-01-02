@@ -24,22 +24,7 @@ import { strike_skull_at } from '../state/strike.mjs';
 import { known_signs } from '../state/map-signs.mjs';
 import { flag_place, flag_clear, note_kept, taken, aside, stand } from './mapflag.mjs';
 import { find_in_cell } from '../state/find-kind.mjs';
-import { FIND_FRAME_RGB } from '../data/find.mjs';
-
-// The palette number nearest the Probe's teal (data/find.mjs), found once for the palette the page loaded.
-let teal_palette = null;
-let teal_at = -1;
-function teal_of(palette) {
-  if (teal_palette === palette) return teal_at;
-  const want = [(FIND_FRAME_RGB >> 16) & 255, (FIND_FRAME_RGB >> 8) & 255, FIND_FRAME_RGB & 255];
-  let best = 1 << 30;
-  for (let i = 1; i * 3 + 2 < palette.length; i++) {
-    const gap = Math.abs(palette[i * 3] - want[0]) + Math.abs(palette[i * 3 + 1] - want[1]) + Math.abs(palette[i * 3 + 2] - want[2]);
-    if (gap < best) { best = gap; teal_at = i; }
-  }
-  teal_palette = palette;
-  return teal_at;
-}
+import { findframe_colours, findframe_draw } from './findframe.mjs';
 
 // What a draw is made from. `creature` is the walk art's creature rows and minis and `fade` the set's soft-edge table: both null where
 // the page has not loaded the creature art.
@@ -49,7 +34,7 @@ const scene = {
   place_left: 0, place_right: 0, place_top: 0, place_bottom: 0,   // the place being drawn and the flag in it (flag_place)
   flag_left: 0, flag_top: 0, flag_wide: 0, flag_high: 0,
   noting: 0,   // 1 while the flag's place's marks are only noted (note_start_place), not drawn
-  find_only: 0, find_colour: -1,   // find_only 1: the kinds' row stands only for the kind found; find_colour: the frame's palette number
+  find_only: 0, find_colour: -1, find_edge: -1,   // find_only 1: only the kind found stands; find_colour, find_edge: the frame's numbers
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
 const spot = { x: 0, y: 0, mini: 0, faded: 0, framed: 0 };   // faded: 1 for a sign the sweep read a turn ago; framed: 1 for the kind found
@@ -270,20 +255,10 @@ function mark_middle(row, left, top, out) {
 
 const middle = { x: 0, y: 0 };
 
-// The 1 px frame round the mini of the kind found, in the Probe's teal, drawn before the mini; (x, y) is the frame's top left.
-function mini_frame(x, y) {
-  const side = CREATURE_MINI_SIZE + 2;
-  for (let k = 0; k < side; k++) {
-    for (const [px, py] of [[x + k, y], [x + k, y + side - 1], [x, y + k], [x + side - 1, y + k]]) {
-      if (px >= 0 && py >= 0 && px < VIEW_W && py < VIEW_H) scene.view[py * VIEW_W + px] = scene.find_colour;
-    }
-  }
-}
-
 // A kind's mini with its middle on the middle of the tile: its own colours (0 is clear) through the set's fade table, which dims what
 // the map has not seen today the way the soft edge of the land is dimmed (a dark piece does not read: runs/rewrite-map-layers-1).
 function mini_blit(x, y) {
-  if (spot.framed === 1 && scene.find_colour >= 0) mini_frame(x - 1, y - 1);
+  if (spot.framed === 1 && scene.find_colour >= 0) findframe_draw(scene.view, x, y, scene.find_colour, scene.find_edge);
   const pixels = scene.creature.minis[spot.mini];
   for (let j = Math.max(0, -y); j < Math.min(CREATURE_MINI_SIZE, VIEW_H - y); j++) {
     for (let i = Math.max(0, -x); i < Math.min(CREATURE_MINI_SIZE, VIEW_W - x); i++) {
@@ -441,7 +416,10 @@ function scene_take(view, loaded, game, win, show) {
 // The kind he paid to find: whether the draw stands only for it (the start map) and the palette number of its frame.
 function find_take(loaded, show, minis_loaded) {
   scene.find_only = show.find_only ?? 0;
-  scene.find_colour = minis_loaded && scene.game.find_kind >= 0 ? teal_of(loaded.art.palette) : -1;
+  const framed = minis_loaded && scene.game.find_kind >= 0;
+  const frame = framed ? findframe_colours(loaded.art.palette) : null;
+  scene.find_colour = framed ? frame.cream : -1;
+  scene.find_edge = framed ? frame.edge : -1;
 }
 
 // Notes the tile marks of the flag's place, when the window holds it and it has a flag, before anything is drawn.
