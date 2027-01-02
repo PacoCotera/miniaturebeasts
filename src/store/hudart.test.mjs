@@ -24,7 +24,7 @@ test('the HUD pack gives every piece as blue, green, red, alpha bytes the size i
   for (let i = HUD_DIR_FIRST; i < HUD_SIGN_FIRST; i++) assert.deepEqual([r.widths[i], r.heights[i]], [HUD_DIR_SIZE, HUD_DIR_SIZE]);
   for (let i = HUD_SIGN_FIRST; i < HUD_CASSETTE; i++) assert.deepEqual([r.widths[i], r.heights[i]], [HUD_SIGN_SIZE, HUD_SIGN_SIZE]);
   assert.deepEqual([r.widths[HUD_CASSETTE], r.heights[HUD_CASSETTE]], [9, 12]);
-  assert.deepEqual([r.widths[HUD_CASSETTE_CARD], r.heights[HUD_CASSETTE_CARD]], [18, 24]);
+  assert.deepEqual([r.widths[HUD_CASSETTE_CARD], r.heights[HUD_CASSETTE_CARD]], [32, 32]);
   assert.deepEqual([r.widths[HUD_GRID], r.heights[HUD_GRID]], [23, 23]);
   assert.deepEqual([r.widths[HUD_CHECK], r.heights[HUD_CHECK]], [14, 12]);
   assert.deepEqual([r.widths[HUD_LEAVE], r.heights[HUD_LEAVE]], [60, 14]);
