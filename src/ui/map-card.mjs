@@ -247,7 +247,7 @@ function keeps_line(game, cell) {
   return names_line(WORD_CARD_KEEPS, names);
 }
 
-// The kind the Map was paid to mark, where the land's list holds it in the place at `cell` today (rules/find-kind.mjs).
+// The kind the Map was paid to mark, where the land's list holds it in the place at `cell` today (state/find-kind.mjs).
 function here_line(game, cell) {
   const kind = game.find_kind;
   return kind !== FIND_NONE && find_in_cell(game, kind, cell) === 1 ? names_line(WORD_CARD_HERE, [WORD_SPECIES[kind]]) : '';

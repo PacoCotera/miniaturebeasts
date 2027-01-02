@@ -1,5 +1,5 @@
 // "Find a kind" (data-1): on the start screen of an expedition, for FIND_PRICE Data the Map shows where a kind he knows is today in this
-// land. The kind picked is the expedition's (game.find_kind, FIND_NONE for none); the answers of rules/find-kind.mjs find_pick.
+// land. The kind picked is the expedition's (game.find_kind, FIND_NONE for none); the answers of rules/probe.mjs find_pick.
 export const FIND_PRICE = 3;
 export const FIND_NONE = -1;
 export const FIND_DONE = 1;     // the kind is picked and the price is taken

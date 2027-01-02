@@ -67,7 +67,7 @@ const CODES = [
   ['pl_pt_x', PLACE_MAX_W - 1, 0], ['pl_pt_y', PLACE_MAX_H - 1, 0], ['pl_pt_stay', PARTNER_AWAY, 0], ['pl_paid', 2, 0],
   ['cassette_state', CASSETTE_SEALED, 0], ['cassette_owner', ID_MAX - 1, 0], ['cassette_land', 255, 0],
   ['cassette_by', 191, 0], ['cassette_cell', MAP_CELLS - 1, 0],
-  ['night_home', 255, 0], ['exp_find', SP_N - 1, 0],
+  ['night_home', 255, 0],
   ['bay_cass_n', CASSETTE_CRATE_MAX, 0], ['bay_cass', CASSETTE_MAX - 1, 0], ['rep_cass', CASSETTE_CRATE_MAX, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0], ['last_start', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
@@ -103,7 +103,7 @@ const LEAST = [
   ['seen_cell', -1], ['keep_cell', -1], ['target_cell', -1], ['last_start', -1], ['target_who', -1], ['seen_tile', -1], ['last_tile', -1],
   ['her_follow', -1], ['lc_gone_tile', -1], ['cassette_cell', -1], ['cassette_owner', -1],
   ['pl_pt_x', -1], ['pl_pt_y', -1], ['pl_seen_day', -1], ['pl_tracks_turn', 0],
-  ['land_opened', 0], ['land_played', 0], ['exp_find', -1],
+  ['land_opened', 0], ['land_played', 0],
 ];
 
 // Is every code of the record one the game has a word for, and every cell of a last sighting a cell of the map or -1?
@@ -115,7 +115,7 @@ export function bounds_codes(rec) {
   for (const [list, least] of LEAST) {
     for (let i = 0; i < rec[list].length; i++) if (rec[list][i] < least) return false;
   }
-  return true;
+  return rec.exp_find >= -1 && rec.exp_find < SP_N;   // the kind Find a kind marks: one number, -1 for none, else a kind that exists
 }
 
 // Is every count of the record no more than the list it counts (and not below 0)?

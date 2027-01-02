@@ -291,8 +291,14 @@ test('Find a kind: the pick takes 3 Data; none here and too little take nothing;
   assert.equal(find_pick(g, SP_TULIKO), FIND_DONE);
   assert.deepEqual([g.hold.mat[MAT_D], g.find_kind, find_in_cell(g, SP_TULIKO, START)], [4, SP_TULIKO, 1]);
   assert.deepEqual([g.msg_kind, g.msg_a], [MSG_FIND_PICKED, SP_TULIKO]);   // MSG_FIND_PICKED: the start map says the paid pick
-  assert.equal(find_pick(g, SP_TULIKO), FIND_DONE);   // a second pick takes 3 more
-  assert.equal(g.hold.mat[MAT_D], 1);
+  assert.equal(find_pick(g, SP_TULIKO), FIND_DONE);   // ✓ again on the kind already picked takes nothing (a double press)
+  assert.deepEqual([g.hold.mat[MAT_D], g.find_kind], [4, SP_TULIKO]);
+  roster_add(g.roster, 3, SP_LOIKA, START, 0);
+  assert.equal(find_pick(g, SP_LOIKA), FIND_DONE);   // another kind replaces the first and takes 3 more
+  assert.deepEqual([g.hold.mat[MAT_D], g.find_kind], [1, SP_LOIKA]);
+  assert.equal(find_pick(g, SP_TULIKO), FIND_SHORT);   // too little for another change: the pick stays
+  assert.deepEqual([g.hold.mat[MAT_D], g.find_kind], [1, SP_LOIKA]);
+  find_set(g, SP_TULIKO);
   g.roster.cell[0] = START + 1;   // a night: the list is read live, so the mark moved
   assert.deepEqual([find_in_cell(g, SP_TULIKO, START), find_in_cell(g, SP_TULIKO, START + 1)], [0, 1]);
   find_set(g, FIND_NONE);

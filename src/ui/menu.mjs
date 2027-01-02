@@ -61,9 +61,9 @@ const st = {
   box_x: 0, box_y: 0, box_w: 0, box_h: 0,   // where the rows were last drawn (menu_show); box_w 0 while no box stands
   far_end: 0, far_way: 0, far_wait: 0,    // the dimmed rows: End expedition away from the start (and the way there), Wait while docked
   row: new Uint8Array(MENU_ROWS_MAX),
-  // Find a kind (rules/find-kind.mjs): the menu's second level, the list of the kinds he knows. level 1 while it is up; the rows are then
-  // the kinds (kind[i], found[i] 1 where the land holds it today) and the first level's are kept in `up`.
-  level: 0, find: FIND_NONE, head: 0, up_rows: 0, up_sel: 0, say: '', land: '', data: 0,
+  // Find a kind (rules/probe.mjs): the menu's second level, the list of the kinds he knows. level 1 while it is up; the rows are then the
+  // kinds (kind[i], found[i] 1 where the land holds it today) and the first level's are kept in `up`.
+  level: 0, find: FIND_NONE, head: 0, up_rows: 0, up_sel: 0, say: [], land: '', data: 0,
   glyph: null, glyph_w: 0, glyph_h: 0,   // the Data glyph of the top bar (an LVGL image), laid over the Find a kind row's empty icon column
   kinds: find_out_new(), found: 0,   // found: one bit a listed kind, 1 where the land holds it today
 };
@@ -104,7 +104,8 @@ export function menu_open(game, sealed, her, wait, stay) {
   st.wait = wait;
   st.waited = 0;
   st.level = 0;
-  st.say = '';
+  st.head = 0;   // a list left by Call or the Case key leaves no band on the next menu
+  st.say = [];
   st.find = game.find_kind;
   if (sealed) { sealed_rows(game); return; }
   st.far_end = end_can_send(game) ? 0 : 1;
@@ -169,7 +170,7 @@ export function menu_find_open(game) {
     st.found |= find_in_land(game, st.kinds.kind[i]) << i;
     if (st.kinds.kind[i] === st.find) st.sel = i;
   }
-  st.say = '';
+  st.say = [];
   st.data = game.hold.mat[MAT_D];
   st.land = WORD_FAR_LAND[realm_land_kind(game.world.realm, game.world.slot)];
 }
@@ -185,7 +186,7 @@ export function menu_level_back() {
   st.head = 0;
   st.rows = st.up_rows;
   st.sel = st.up_sel;
-  st.say = '';
+  st.say = [];
 }
 
 // The kind the list's ring is on.
@@ -198,7 +199,7 @@ export function menu_kind() {
 export function menu_find_said(code, game) {
   const name = WORD_SPECIES[menu_kind()];
   st.data = game.hold.mat[MAT_D];
-  st.say = code === FIND_SHORT_CODE ? WORD_FIND_SHORT[0] + st.data + WORD_FIND_SHORT[1] : none_words(name);
+  st.say = code === FIND_SHORT_CODE ? [WORD_FIND_SHORT[0] + st.data + WORD_FIND_SHORT[1]] : none_forms(name);
 }
 
 // The Wait row's words after a wait: the light moved on (MENU_WAIT_*). A wait pressed under the menu also marks this opening as waited.
@@ -251,7 +252,7 @@ export function menu_key(action, confirm) {
   if (confirm) return st.level === 1 ? ROW_KIND : st.row[st.sel];
   if (action === ACT_UP) st.sel = (st.sel + st.rows - 1) % st.rows;
   else if (action === ACT_DOWN) st.sel = (st.sel + 1) % st.rows;
-  st.say = '';
+  st.say = [];
   return -1;
 }
 
@@ -312,9 +313,11 @@ function find_row_words() {
   return words[0] + WORD_SPECIES[st.find] + words[1];
 }
 
-// The foot of a kind the land does not hold today: "Loika · none in the Meadows today".
-function none_words(name) {
-  return name + WORD_FIND_NONE[0] + st.land + WORD_FIND_NONE[1];
+// The foot of a kind the land does not hold today: "Loika · none in the Meadows today", and without the name (the check button already
+// says it) when the whole does not fit beside it: the widest names with the widest land read whole that way.
+function none_forms(name) {
+  const whole = name + WORD_FIND_NONE[0] + st.land + WORD_FIND_NONE[1];
+  return [whole, whole.slice(name.length + MID.length)];
 }
 
 // The words of a row (the greyed End expedition says where he must stand).
@@ -451,6 +454,6 @@ function find_show(x) {
   put(st.head_label, WORD_FIND_HEAD, x + 24, MENU_Y + 10);
   const name = WORD_SPECIES[menu_kind()];
   const none = ((st.found >> st.sel) & 1) === 0;
-  const forms = st.say !== '' ? [st.say] : (none ? [none_words(name)] : []);
+  const forms = st.say.length > 0 ? st.say : (none ? none_forms(name) : []);
   screen_line_set(name, WORD_FIND_BACK, none, forms);   // the row already says the price: the room of the middle is short
 }
