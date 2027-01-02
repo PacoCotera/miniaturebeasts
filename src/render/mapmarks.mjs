@@ -203,11 +203,21 @@ ASKS[MAPMARK_KEEPS] = {
     return 1;
   },
 };
+// The kind the k-th try of the row of kinds at `cell` asks about: each in turn, the kind found last where it is found today, so it is drawn
+// last in its place and no other kind's mini lies over its frame.
+function kind_asked(cell, k) {
+  const find = scene.game.find_kind;
+  if (find < 0 || find >= SP_N || find_in_cell(scene.game, find, cell) === 0) return k;
+  if (k === SP_N - 1) return find;
+  return k < find ? k : k + 1;
+}
+
 // A kind seen in the place: its mini, if the page has the creature art and the kind has one. The mini stands in the place's row of kinds.
 ASKS[MAPMARK_KINDS] = {
   count: () => SP_N,
-  there: (cell, sp) => {
+  there: (cell, k) => {
     if (scene.creature === null) return 0;
+    const sp = kind_asked(cell, k);
     const found = scene.game.find_kind === sp && find_in_cell(scene.game, sp, cell) === 1 ? 1 : 0;   // Find a kind: its place today
     if (found === 0 && (scene.find_only === 1 || ((known_kinds(scene.game, cell) >>> sp) & 1) === 0)) return 0;
     const mini = creature_row_get(scene.creature.rows, sp, CREATURE_ROW_MINI);
