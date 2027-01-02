@@ -296,14 +296,15 @@ function end_where() {
 }
 
 // The Find a kind row's words: its price, then once a kind is picked which one and that he may change it; the short form when the long one
-// would not fit one line of the box with the longest kind name (decided once).
+// would not fit two lines of the box with the longest kind name (decided once; the row's own words take two).
 let find_short = -1;
 function find_row_words() {
   if (st.find === FIND_NONE) return WORD_FIND_ROW;
   if (find_short < 0) {
     let longest = '';
     for (const name of WORD_SPECIES) if (type_w(name, 0) > type_w(longest, 0)) longest = name;
-    find_short = type_w(type_clean(WORD_FIND_SET[0] + longest + WORD_FIND_SET[1]), 0) > MENU_W_MAX - TEXT_X - TEXT_PAD ? 1 : 0;
+    const whole = type_clean(WORD_FIND_SET[0] + longest + WORD_FIND_SET[1]);
+    find_short = type_wrap(whole, MENU_W_MAX - TEXT_X - TEXT_PAD, LINES_MAX).length > 2 ? 1 : 0;
   }
   const words = find_short === 1 ? WORD_FIND_SET_SHORT : WORD_FIND_SET;
   return words[0] + WORD_SPECIES[st.find] + words[1];
