@@ -32,6 +32,7 @@ import {
   menu_find_open, menu_find_said, menu_level, menu_level_back, menu_kind,
 } from './ui/menu.mjs';
 import { find_pick } from './rules/probe.mjs';
+import { FIND_DONE } from './data/find.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
@@ -105,7 +106,11 @@ ROW_ACTS[ROW_END] = (game) => menu_end(game);
 ROW_ACTS[ROW_WAIT] = (game, held) => menu_waited(game, held, ACT_WAIT);
 // Find a kind: its row opens the list of the kinds he knows; ✓ on a kind picks it (the price is taken) or says why not
 ROW_ACTS[ROW_FIND] = (game) => menu_find_open(game);
-ROW_ACTS[ROW_KIND] = (game) => menu_find_said(find_pick(game, menu_kind()), game);
+ROW_ACTS[ROW_KIND] = (game) => {
+  const code = find_pick(game, menu_kind());
+  if (code === FIND_DONE) menu_close();   // the pick's line (MSG_FIND_PICKED) stands on the start map
+  else menu_find_said(code, game);
+};
 // her partner waits where she is (or, on the pod she smelled, comes to his heel): the menu shuts
 ROW_ACTS[ROW_STAY] = (game) => { if (partner_heel(game) === 1) partner_stay(game); else partner_come(game); menu_shut(game); };
 

@@ -190,7 +190,7 @@
   {
    "name": "words/find-words",
    "file": "src/data/find-words.mjs",
-   "sha256": "92a194b0e0661c1e529daeb442eca14947ad8977af1b0babe8823552e480618b",
+   "sha256": "e5cf913458a127e6133d09aa74927ed17bcadc5b14c43bf9983366365bb1ee30",
    "origin": "ours",
    "given_by": "the editor's, internal repo bus f97b69afa9 (Find a kind: the row, the list's head, the lines and the card's line)",
    "made": "typed",

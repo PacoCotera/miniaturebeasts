@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { probe_new, probe_fill, find_pick } from './probe.mjs';
+import { MSG_FIND_PICKED } from '../data/codes.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, MARK_TILES, MARK_N } from '../data/probe.mjs';
 import { TILE_FLAG, TILE_STORM, TILE_FRUIT, TILE_TUFT, TILE_DEW, TILE_BOLT, TILE_LANDMARK, TILE_DOTS,
   TILE_HOLLOW, TILE_GATE, TILE_BEACON } from '../data/probe-tiles.mjs';
@@ -289,6 +290,7 @@ test('Find a kind: the pick takes 3 Data; none here and too little take nothing;
   assert.deepEqual([g.hold.mat[MAT_D], g.find_kind], [7, FIND_NONE]);
   assert.equal(find_pick(g, SP_TULIKO), FIND_DONE);
   assert.deepEqual([g.hold.mat[MAT_D], g.find_kind, find_in_cell(g, SP_TULIKO, START)], [4, SP_TULIKO, 1]);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_FIND_PICKED, SP_TULIKO]);   // MSG_FIND_PICKED: the start map says the paid pick
   assert.equal(find_pick(g, SP_TULIKO), FIND_DONE);   // a second pick takes 3 more
   assert.equal(g.hold.mat[MAT_D], 1);
   g.roster.cell[0] = START + 1;   // a night: the list is read live, so the mark moved

@@ -7,6 +7,8 @@ import { MAP_W } from '../data/expedition.mjs';
 import { FIND_PRICE, FIND_DONE, FIND_EMPTY, FIND_SHORT } from '../data/find.mjs';
 import { find_in_land, find_set } from '../state/find-kind.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
+import { game_set_msg } from '../state/game.mjs';
+import { MSG_FIND_PICKED } from '../data/codes.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
 import { HOLD_PODS, MAT_E, MAT_D, POD_MAX } from '../data/hold.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN, MARK_TILES,
@@ -158,5 +160,6 @@ export function find_pick(game, kind) {
   if (game.hold.mat[MAT_D] < FIND_PRICE) return FIND_SHORT;
   hold_set_mat(game.hold, MAT_D, game.hold.mat[MAT_D] - FIND_PRICE);
   find_set(game, kind);
+  game_set_msg(game, MSG_FIND_PICKED, kind, 0);   // the start map says it once the menu shuts, till his next press
   return FIND_DONE;
 }

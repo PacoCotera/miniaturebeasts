@@ -299,4 +299,5 @@ export const MSG_ROUND_BURIED = 131;   // a wild Untuva stops by a pod buried in
 export const MSG_TEACH_COLD = 132;   // after the first expedition, a place entered last time with no stone giving
 export const MSG_NO_WAY_BACK = 133;   // Go in on a place no walk leads back from: "No way back to the flag · can’t go in here"
 export const MSG_POD_OPENED = 134;   // a = id of the first pod that opened at morning, b = how many others: "Gale woke · her pod opened"
-export const MSG_COUNT = 135;
+export const MSG_FIND_PICKED = 135;   // a = the kind picked in Find a kind (paid): "Untuva · marked on the Map today", on the start map
+export const MSG_COUNT = 136;

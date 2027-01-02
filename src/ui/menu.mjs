@@ -26,10 +26,10 @@ import { WORD_PROBE } from '../data/probe-words.mjs';
 import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import {
-  WORD_FIND_ROW, WORD_FIND_HEAD, WORD_FIND_PICKED, WORD_FIND_NONE, WORD_FIND_SHORT, WORD_FIND_SET, WORD_FIND_SET_SHORT, WORD_FIND_BACK,
+  WORD_FIND_ROW, WORD_FIND_OK, WORD_FIND_HEAD, WORD_FIND_NONE, WORD_FIND_SHORT, WORD_FIND_SET, WORD_FIND_SET_SHORT, WORD_FIND_BACK,
 } from '../data/find-words.mjs';
 import { HUD_DATA } from '../data/hud.mjs';
-import { FIND_NONE, FIND_EMPTY as FIND_EMPTY_CODE, FIND_SHORT as FIND_SHORT_CODE } from '../data/find.mjs';
+import { FIND_NONE, FIND_SHORT as FIND_SHORT_CODE } from '../data/find.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { WORD_FAR_LAND } from '../data/map-words.mjs';
 import { MAT_D } from '../data/hold.mjs';
@@ -193,13 +193,12 @@ export function menu_kind() {
   return st.kinds.kind[st.sel];
 }
 
-// The list's line after a press on a kind: what the pick did (rules/find-kind.mjs FIND_*), with the Data he has left for a refusal.
+// The list's line after a press that took nothing: too little Data (with what he has) or a kind the land does not hold.
+// (A paid pick shuts the menu and the start map says it: MSG_FIND_PICKED.)
 export function menu_find_said(code, game) {
   const name = WORD_SPECIES[menu_kind()];
   st.data = game.hold.mat[MAT_D];
-  st.find = game.find_kind;
-  st.say = code === FIND_SHORT_CODE ? WORD_FIND_SHORT[0] + st.data + WORD_FIND_SHORT[1]
-    : (code === FIND_EMPTY_CODE ? none_words(name) : name + WORD_FIND_PICKED[0]);
+  st.say = code === FIND_SHORT_CODE ? WORD_FIND_SHORT[0] + st.data + WORD_FIND_SHORT[1] : none_words(name);
 }
 
 // The Wait row's words after a wait: the light moved on (MENU_WAIT_*). A wait pressed under the menu also marks this opening as waited.
@@ -290,6 +289,12 @@ function end_where() {
   return st.far_way > 0 ? WORD_END_WHERE + MID + WORD_WAYS[st.far_way] : WORD_END_WHERE;
 }
 
+// The Find a kind row breaks at its first dot, never between the price's number and its word: 'Find a kind ·' then '3 Data'.
+function find_split(words) {
+  const at = words.indexOf(MID);
+  return [words.slice(0, at + MID.length - 1), words.slice(at + MID.length)];
+}
+
 // The Find a kind row's words: its price, then once a kind is picked which one and that he may change it; the short form when the long one
 // would not fit two lines of the box with the longest kind name (decided once; the row's own words take two).
 let find_short = -1;
@@ -298,8 +303,10 @@ function find_row_words() {
   if (find_short < 0) {
     let longest = '';
     for (const name of WORD_SPECIES) if (type_w(name, 0) > type_w(longest, 0)) longest = name;
-    const whole = type_clean(WORD_FIND_SET[0] + longest + WORD_FIND_SET[1]);
-    find_short = type_wrap(whole, MENU_W_MAX - TEXT_X - TEXT_PAD, LINES_MAX).length > 2 ? 1 : 0;
+    const room = MENU_W_MAX - TEXT_X - TEXT_PAD;
+    const parts = find_split(WORD_FIND_SET[0] + longest + WORD_FIND_SET[1]);
+    const rows = parts.map((part) => type_wrap(type_clean(part), room, LINES_MAX).length);
+    find_short = rows[0] + rows[1] > 2 ? 1 : 0;
   }
   const words = find_short === 1 ? WORD_FIND_SET_SHORT : WORD_FIND_SET;
   return words[0] + WORD_SPECIES[st.find] + words[1];
@@ -339,7 +346,7 @@ function row_icon(hart, row) {
 
 // What the check button says on the chosen row.
 function row_ok(row) {
-  if (row === ROW_FIND) return WORD_FIND_ROW;   // the check button says what ✓ opens, with its price
+  if (row === ROW_FIND) return WORD_FIND_OK;   // the check button says what ✓ opens; the row says the price
   if (row === ROW_WAIT) return menu_row_words(row);
   if (row === ROW_END) return WORD_END;   // the check button never carries the reason of the greyed row
   if (row === ROW_STAY && st.pt_come === 1) return st.pt_name + WORD_PARTNER_COME;
@@ -355,6 +362,7 @@ export function menu_ok() {
 // The lines of a row before wrapping: the greyed End expedition keeps its name on one line and the reason on the next, so the reason never
 // wraps into the row beneath; every other row is one run of words.
 export function row_parts(row) {
+  if (row === ROW_FIND) return find_split(menu_row_words(row));
   return row === ROW_END && st.far_end === 1 ? [WORD_END, end_where()] : [menu_row_words(row)];
 }
 

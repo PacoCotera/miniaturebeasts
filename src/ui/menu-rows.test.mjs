@@ -47,6 +47,7 @@ test('on the start map the Find a kind row stands under the Probe once he knows 
   for (let i = 0; i < 5; i++) { rows.push(menu_key(0, true)); menu_key(ACT_DOWN, false); }
   assert.deepEqual(rows, [ROW_PROBE, ROW_FIND, ROW_CASE, ROW_LOG, ROW_END]);
   assert.equal(menu_row_words(ROW_FIND), 'Find a kind \u00b7 3 Data');
+  assert.deepEqual(row_parts(ROW_FIND), ['Find a kind \u00b7', '3 Data']);   // breaks at the dot, never between 3 and Data
   game_set_phase(game, PHASE_PLACE);
   menu_open(game, 0, -1, MENU_WAIT_NONE);
   assert.ok(![...Array(5).keys()].some(() => { const row = menu_key(0, true); menu_key(ACT_DOWN, false); return row === ROW_FIND; }));
