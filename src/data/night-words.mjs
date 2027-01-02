@@ -38,8 +38,8 @@ export const WORD_BED_AT = [
 ];
 export const WORD_BED_SIDE = ['north', 'south', 'west', 'east'];
 
-// Her pod before morning (the name starts the line): "first light" is the game's word for morning (WORD_WOKE_SET).
-export const WORD_POD_SHUT = [' sleeps. Her pod stays shut till first light.'];
+// Her pod before morning (the name starts the line): her pod opens at the start of morning, so the line says until morning.
+export const WORD_POD_SHUT = [' sleeps. Her pod stays shut until morning.'];
 
 // Dusk on a fed day: one Loika, or the first and how many more (a count n, the line says "n other Loika" and an "s" from two).
 export const WORD_DUSK_FED_ONE = ['Dusk. ', ' ate from your hand. Tonight she sleeps in her pod. Walk to it and take her up before dawn.'];
