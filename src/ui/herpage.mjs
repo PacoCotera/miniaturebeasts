@@ -314,8 +314,8 @@ function keep_row_show(rec, i, y) {
   return shown ? 1 : 0;
 }
 
-// The line of how her kind comes to him, under the header at y (below the screen when the header is left out), once the Station knows the
-// kind (none for a kind with no words yet); it gives way when the rows would not then fit. Returns the room it takes.
+// The line of how her kind comes to him, under the header at y (below the screen when the header is left out), from the first meeting
+// (none for a kind with no words yet); it gives way when the rows would not then fit. Returns the room it takes.
 function how_show(rec, y) {
   const how = WORD_HER_HOW.get(rec.how) ?? '';
   const said = how !== '' && y + rec.keep_n * HER_KEEP_LINE_H <= HER_KEEP_END_Y;
