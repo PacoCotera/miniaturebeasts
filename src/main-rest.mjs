@@ -24,13 +24,20 @@ function rest_look(play, status, after) {
 
 // A camp rest the hold's own press began runs on by frames while the repeats wait (fx_keys_wait). When it has ended (`hold.ends` moved),
 // the hold looks at what it left before the next press, as after a press: the part of day, the weather, the Shield, the Energy, the button,
-// or a line that is not a quiet one ends the hold there (no press), with that line up to read.
+// or a line that is not a quiet one ends the hold there (no press), with that line up to read. A repeat never presses a button that is no
+// rest (the menu open after ←, the map): that ends the hold too. Returns 1 to wait, 0 to end, -1 to press.
+function hold_repeat(hold) {
+  const { play, status } = hold;
+  if (fx_keys_wait(play.game, platform_now()) === 1) return 1;
+  if (play.game.rest.ends !== hold.ends && rest_look(play, status, 1) !== hold.sig) return 0;
+  return rest_look(play, status, 0) < 0 ? 0 : -1;
+}
+
 function hold_step(hold, key, mode) {
   const { play, status } = hold;
-  if (mode === 1 && fx_keys_wait(play.game, platform_now()) === 1) return 1;
-  if (mode === 1 && play.game.rest.ends !== hold.ends && rest_look(play, status, 1) !== hold.sig) return 0;
+  const repeat = mode === 1 ? hold_repeat(hold) : -1;
+  if (repeat >= 0) return repeat;
   const sig = rest_look(play, status, 0);
-  if (mode === 1 && sig < 0) return 0;
   wipe_quiet(mode);
   hold.on_key(key);
   wipe_quiet(0);
