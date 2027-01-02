@@ -6,15 +6,14 @@
 // next count of the realm as a pod laid back on the ground (`b<n>`), counted from next_id; a crate's world turn is the record's turn;
 //  - a pod's genome seed and a sample's id are left unset: the game fills them at take-up (rules/pods.mjs pods_settle). Pure: no clock.
 import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
-import { NO_LOIKA, ID_MAX } from '../../data/night.mjs';
-import { HAB_N, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE } from '../../data/habit.mjs';
+import { NO_LOIKA, ID_MAX, EARNED_FED, EARNED_SETTLED } from '../../data/night.mjs';
+import { HAB_N, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE, DAY_PLAYED, CW_DRAWN, CW_STATE } from '../../data/habit.mjs';
 import { BAY } from '../../data/cargo.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT } from '../../data/codes.mjs';
 import { migrate_45_to_46 } from './migrate-46.mjs';
 import { migrate_47_to_48 } from './migrate-48.mjs';
 import { migrate_49_to_50, lift_one_land } from './migrate-50.mjs';
 import { migrate_53_to_54, DAY_OLD_TO_NEW } from './migrate-54.mjs';
-import { migrate_63_to_64 } from './migrate-64.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
@@ -357,22 +356,21 @@ function migrate_35_to_36(rec) {
   rec.format = 36;
 }
 
-// Format 36 to 37 (whether a named Loika shows the saddle): a record of 36 kept no answer, so every Loika is unknown and the first ask
-// of her page reads the baked table, as the reference's page does for a save that holds no looks.
-function migrate_36_to_37(rec) {
-  rec.format = 37;
-}
+// Format 63 to 64 (night_earned, what he did with each named one for good, EARNED_*): an older record did not keep it but does know
+// today's acts. A named creature it marks as fed today starts with the FED bit; one whose calm habit played today (the window drew a
+// creature to her and the day's record says played: no Untuva has a calm window, and her byte of that record is her round's) with the
+// SETTLED bit. The one she follows now (her_follow) is not marked: following her is not yet her pod in the Case. Everyone else is 0.
+const DAY_CODE = 3;   // the low bits of the day's record of her calm habit: DAY_NONE, DAY_PLAYED, DAY_LOST or DAY_MISSED
 
-// Format 37 to 38 (the sweep's slow beat and charged stone): a record of 37 read no beat or charge, so no place has either until the
-// Probe's next sweep of it reads them.
-function migrate_37_to_38(rec) {
-  rec.format = 38;
-}
-
-// Format 38 to 39 (her bed seen): a record of 38 kept no sighting of a Loika at her bed, so none is seen until he sees her there again; the
-// bed her page already holds as a haunt she keeps at night (her_keep_k) is a row of its own.
-function migrate_38_to_39(rec) {
-  rec.format = 39;
+function migrate_63_to_64(rec) {
+  rec.format = 64;
+  const fed = new Uint8Array(ID_MAX);
+  for (let i = 0; i < rec.night_fed_count; i++) fed[rec.night_fed_id[i]] = 1;
+  for (let i = 0; i < rec.named_count; i++) {
+    const id = rec.named_id[i];
+    const settled = (rec.night_calmed[id] & DAY_CODE) === DAY_PLAYED && (rec.night_calm_win[id] & CW_STATE) === CW_DRAWN;
+    rec.night_earned[id] = (fed[id] === 1 ? EARNED_FED : 0) | (settled ? EARNED_SETTLED : 0);
+  }
 }
 
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
@@ -472,9 +470,7 @@ const STEPS = [
   [34, migrate_33_to_34],   // the Loikas named and the pods waiting have room for all; no place was raining at his last action
   [35, migrate_34_to_35],   // no place not held keeps a charge or filled cups of the storm
   [36, migrate_35_to_36],   // a sighting keeps its tile beside the map's mark; the goal follows no Loika
-  [37, migrate_36_to_37],   // no Loika's saddle has been asked yet
-  [38, migrate_37_to_38],   // no place has a beat or a charge read yet
-  [39, migrate_38_to_39],   // no Loika is seen at her bed yet
+  ...[37, 38, 39].map((format) => [format, (rec) => { rec.format = format; }]),   // no saddle asked, no beat read, none at her bed
   [40, (rec) => { rec.format = 40; }],   // no strike mark waits for a place not held (a night's mark was not placed then): start values
   ...[41, 42, 43, 44, 45].map((format) => [format, (rec) => { rec.format = format; }]),   // nothing to fill in: start values
   [46, migrate_45_to_46],   // a tell line waiting from older code is dropped (its first number changed meaning)
