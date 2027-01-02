@@ -38,10 +38,11 @@ export function known_landmark_found(game, map, cell) {
   return known_has_landmark(map, cell) === 1 ? place_tile_seen(game, cell, map.lm_x[cell], map.lm_y[cell]) : 0;
 }
 
-// What the place-name box says of the landmark of the place at `cell`, read as he comes in (before the place counts as entered): 0 none, 1 told
-// of and not found, 2 found (its tile is seen already). The box may tell only what the map's mark tells: a landmark the map file holds.
+// What the place-name box says of the landmark of the place at `cell` (`map` may be null): 0 none, 1 told of and not found, 2 found.
+// Asked as he comes in, before the place counts as entered (an entered place has every tile seen). The box tells only what the map's
+// mark tells: a landmark the map file holds.
 export function known_landmark_arrival(game, map, cell) {
-  if (known_has_landmark(map, cell) === 0) return 0;
+  if (map === null || map === undefined || known_has_landmark(map, cell) === 0) return 0;
   return known_landmark_found(game, map, cell) === 1 ? 2 : 1;
 }
 

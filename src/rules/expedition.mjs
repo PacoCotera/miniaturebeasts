@@ -6,9 +6,8 @@ import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_NO_WAY_BACK, MSG_DOCK_TEACH, MSG_TEACH_GO,
   MSG_TEACH_END, MSG_DOCKED,
-  MSG_SET_OUT_DAWN, MSG_FIND_PICKED,
+  MSG_SET_OUT_DAWN, MSG_FIND_PICKED, CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE,
 } from '../data/codes.mjs';
-import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
 import { finds_action } from './finds.mjs';
 import { pods_put_check, pods_hills_place } from './pods.mjs';
@@ -55,9 +54,8 @@ import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, status_clock, goal_fill, status_hold_fruit } from './status.mjs';
 import { walk_arrive, walk_dir_of, walk_goes } from './walk.mjs';
-import { walk_check } from '../state/edge.mjs';
+import { walk_check, edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
-import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
 import { joined_tiles, joined_refusal } from './joined.mjs';
 import { map_cross_finish, map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
@@ -167,8 +165,7 @@ function meets_arrive(game, world, slot) {
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
   const slot = world_slot(world, game.cell);
-  // its landmark as the place-name box says it, read before the place counts as entered (an entered place has every tile seen)
-  const lm = world.map === undefined || world.map === null ? 0 : known_landmark_arrival(game, world.map, game.cell);
+  const lm = known_landmark_arrival(game, world.map, game.cell);
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);
   lines_apply(game, world, slot);
