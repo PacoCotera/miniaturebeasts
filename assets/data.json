@@ -188,6 +188,15 @@
    "check": "parity/check-words-own.mjs"
   },
   {
+   "name": "words/find-words",
+   "file": "src/data/find-words.mjs",
+   "sha256": "e5cf913458a127e6133d09aa74927ed17bcadc5b14c43bf9983366365bb1ee30",
+   "origin": "ours",
+   "given_by": "the editor's, internal repo bus f97b69afa9 (Find a kind: the row, the list's head, the lines and the card's line)",
+   "made": "typed",
+   "check": "parity/check-words-own.mjs"
+  },
+  {
    "name": "words/map-words",
    "file": "src/data/map-words.mjs",
    "sha256": "7fe78c15377fc45ec4ffce5c8d8f5c7bb653db6b31e42b0f136b47b7ac6a5f06",

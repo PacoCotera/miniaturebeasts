@@ -30,6 +30,8 @@ import { CASSETTE_CRATE_MAX, CASSETTE_CARRIED } from '../data/cassette.mjs';
 import { bay_seal, report_set, trip_camp, trip_walk_clear } from '../state/bay.mjs';
 import { world_slot } from '../state/world.mjs';
 import { reach_of, REACH_CELLS } from '../state/reach.mjs';
+import { FIND_NONE } from '../data/find.mjs';
+import { find_set } from '../state/find-kind.mjs';
 
 // End was pressed away from the start: the message says where the start lies, by the way in a place and by the count
 // of cells on the reach view.
@@ -174,6 +176,7 @@ function end_clear(game) {
   game_set_carry(game, 0);
   target_clear(game);
   her_fruit_put(game.her, -1, -1);   // what the walk held does not outlast it
+  find_set(game, FIND_NONE);   // the kind the Map marked was for this expedition
 }
 
 // The days the expedition lasted, counted from the day it set out on; 0 when that day is not known (an old save's), never a wrong number.
