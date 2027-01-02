@@ -11,7 +11,8 @@ function status_named() {
   return st;
 }
 
-import { lines_middle } from './lines.mjs';
+import { lines_middle, lines_foot } from './lines.mjs';
+import { CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_FULL, CHECK_VEILED, CHECK_KEEP } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { LOIKA_NAMES } from '../data/loika-names.mjs';
 import { EASE_UP, EASE_WATCH, EASE_WORD_ASLEEP } from '../data/ease.mjs';
@@ -191,4 +192,10 @@ test('fruit way leads the forms before a wild Loika in sight; the top line names
   st.fruit_way = 1;
   assert.equal(lines_middle(st, 'meadow')[0], 'fruit north');
   assert.ok(lines_middle(st, 'meadow').includes('Bracken · a wild Loika'));
+});
+
+test('the foot: a label with no act has no check mark (Veiled plain in bone, the rest dim), an act does not', () => {
+  const foot = (check) => { const st = status_new(); st.check = check; const f = lines_foot(st, 'menu'); return [f.dim, f.plain]; };
+  assert.deepEqual([CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_FULL, CHECK_VEILED, CHECK_KEEP].map(foot),
+    [[true, true], [true, true], [true, true], [false, true], [false, false]]);
 });
