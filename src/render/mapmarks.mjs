@@ -190,6 +190,7 @@ ASKS[MAPMARK_LOIKA_EARLIER] = {
     const mini = creature_row_get(scene.creature.rows, known_sighting_kind(scene.game, id), CREATURE_ROW_MINI);
     if (mini === 0) return 0;
     spot.mini = mini - 1;
+    spot.framed = 0;   // only the kinds' row frames, for the kind found: this mini is not it
     return sighting_spot(id);
   },
 };
