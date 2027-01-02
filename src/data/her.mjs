@@ -82,7 +82,7 @@ export const HER_KEEP_ROW_ROOM = 330;
 export const WORD_HER_HOW = new Map([
   [SP_LOIKA, 'Eats from the hand · sleeps at her bed'],
   [SP_UNTUVA, 'Naps after her own meal · a short nap'],
-  [SP_TUIKIS, 'Shy · settles at dusk if you keep back'],
+  [SP_TUIKIS, 'Shy · at dusk keep still, 3 steps off'],
   [SP_AZKON, 'Eats fruit left beside her · then naps'],
   [SP_RUPAR, 'Eats fruit left beside her · then naps'],
   [SP_PEPLOS, 'Settles in fog when you keep still'],
