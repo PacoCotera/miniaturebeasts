@@ -65,9 +65,8 @@ function can_burrow(game, level, i, code) {
   return hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE || round_burrow_near(game, level, i, SETTLE_BURROW_NEAR) === 1 ? 1 : 0;
 }
 
-// Is the air one a Peplos settles in: a fog bank, or at dawn (the day's first part) where she finds her dew (round_dew_near: her cup,
-// else her flowers). A deliberate difference from the reference game (docs/differences.md). Asked only for a kind whose settle is
-// the fog's.
+// Is the air one a Peplos settles in: a fog bank, or at dawn (the day's first part) where she finds her dew (round_dew_near: her cup, else
+// her flowers). A deliberate difference from the reference game (docs/differences.md). Asked only for a kind whose settle is the fog's.
 function settle_fog(game, level, i, code, world) {
   if (code !== SETTLE_FOG) return 0;
   return world.fog === 1 || (creatures_rt_part(game.spent, 0) === RT_DAWN && round_dew_near(game, level, i, STAND_RING) === 1) ? 1 : 0;
