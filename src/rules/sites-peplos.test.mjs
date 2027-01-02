@@ -15,7 +15,7 @@ import { scene_of, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.tes
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { TILE, APRON, T_TALL, T_REEDS } from '../data/walk.mjs';
-import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK } from '../data/day.mjs';
+import { PART_FROM, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK } from '../data/day.mjs';
 import { PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST } from '../data/round.mjs';
 import { SP_PEPLOS, SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
 import { game_set_pos, game_set_phase, game_set_out, game_notes_reset } from '../state/game.mjs';
@@ -26,7 +26,7 @@ import { MSG_HAB_BEAT, MSG_HAB_TELL, MSG_KEPT } from '../data/codes.mjs';
 import { KEEP_TELL } from '../data/ease.mjs';
 import { WORD_NOTE_NO_ROOM } from '../data/habit-words.mjs';
 import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-lines.mjs';
-import { ST_HAB, ST_IDLE, MOMENT_ACT_EAT } from '../data/creatures.mjs';
+import { ST_HAB, ST_IDLE, ST_GLOW, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, SETTLE_GLOW_AT } from '../data/creatures.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import {
   HAB_NONE, HAB_DEW, HAB_BOUNCE, ROW_DEW, ROW_BOUNCE, BOUNCE_BIT, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS, DEW_BIT,
@@ -194,6 +194,29 @@ test('at her flowers, where the place has no cup, she lands for her tell, drinks
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
   night_sleep_clear(s.g.night);
   assert.equal(night_sleep_of(s.g.night, ID), 0, 'the day clears it');
+});
+
+// Ticks until she glows or `max` ticks are done; returns the tick she glowed at, else -1. Not beside her dew site at the first tick.
+function settles_in(s, max = 160) {
+  for (let k = 0; k < max; k++) {
+    tick_as(s);
+    if (s.pl.cr_st[s.i] === ST_GLOW || (moment_acts_of(s.g.moment, ID) & MOMENT_ACT_SETTLE) !== 0) return k;
+  }
+  return -1;
+}
+
+test('at dawn at her dew (her cup, or her flowers where the place has none) she settles when he keeps still; not in the morning', () => {
+  for (const cups of [[], [CUP]]) {
+    const dawn = dew_scene({ cups });
+    const [dx, dy] = dew_place(dawn);
+    assert.ok(cheb(dawn.pl.cr_x[dawn.i], dawn.pl.cr_y[dawn.i], dx, dy) > 3, 'she starts away from her dew');
+    tick_as(dawn);
+    assert.equal(dawn.pl.cr_calm[dawn.i], 0, 'away from her dew at dawn she counts nothing');
+    assert.ok(settles_in(dawn) >= SETTLE_GLOW_AT, 'at her dew at dawn she settles');
+    assert.ok(cheb(dawn.pl.cr_x[dawn.i], dawn.pl.cr_y[dawn.i], dx, dy) <= 3);
+    const morning = dew_scene({ cups, part: PART_MORNING });
+    assert.equal(settles_in(morning), -1, 'at her dew in the morning she does not');
+  }
 });
 
 test('at a cup she lands and drinks beside it, and the cup stays full', () => {

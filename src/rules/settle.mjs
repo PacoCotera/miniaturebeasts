@@ -12,22 +12,22 @@
 // Writes only through state/ (game_cr_state, game_cr_calm, game_cr_warm).
 import {
   ST_GLOW, NO_HOLE, SETTLE_NEAR, SETTLE_HOLE_REACH, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_STONE_REACH, WARM_WALK_NEAR,
-  WARM_GLOW_AT, MOMENT_ACT_SETTLE, RT_DAWN,
+  WARM_GLOW_AT, MOMENT_ACT_SETTLE, RT_DAWN, STAND_RING,
 } from '../data/creatures.mjs';
-import { FEAT_STONE, FEAT_CUP } from '../data/pieces.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
-  SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM, sp_settle_bonds, cup_drinkable,
+  SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM, sp_settle_bonds,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { gaze_to_come, creatures_rt_part } from './night.mjs';
-import { stone_warm, cup_full } from '../state/pieces.mjs';
+import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_taken, moment_met } from './moment.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { hole_nearest } from './dive.mjs';
-import { round_burrow_near, round_grass_is_tall, sway_to_come } from './round.mjs';
+import { round_burrow_near, round_dew_near, round_grass_is_tall, sway_to_come } from './round.mjs';
 
 // The stone asked about: its place in the place's list, its number and 1 in a cave (state/pieces.mjs stone_warm).
 const SETTLE_BURROW_NEAR = 1;   // a Tuikis settles within this many tiles of her own burrow
@@ -65,27 +65,12 @@ function can_burrow(game, level, i, code) {
   return hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE || round_burrow_near(game, level, i, SETTLE_BURROW_NEAR) === 1 ? 1 : 0;
 }
 
-// May creature i drink from the cup at `slot` where she stands (data/species.mjs cup_drinkable): seek.mjs's test, and cup_beside's.
-export function cup_ok(level, place, i, slot) {
-  return cup_drinkable(place.cr_sp[i], level.feat_x[slot] - place.cr_x[i], level.feat_y[slot] - place.cr_y[i]);
-}
-
-// Is creature i beside a full cup she may drink from, within a tile (as seek.mjs's cup_act has her drink)?
-function cup_beside(game, level, i) {
-  const place = game_here(game);
-  for (let slot = 0; slot < level.feat_n; slot++) {
-    if (level.feat_kind[slot] !== FEAT_CUP || !cup_full(level, place.piece, slot)) continue;
-    const near = cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1;
-    if (near && cup_ok(level, place, i, slot) === 1) return 1;
-  }
-  return 0;
-}
-
-// Is the air one a Peplos settles in: a fog bank, or at dawn (the day's first part) beside the dew cup she drinks from. A deliberate
-// difference from the reference game (docs/differences.md). Asked only for a kind whose settle is the fog's.
+// Is the air one a Peplos settles in: a fog bank, or at dawn (the day's first part) where she finds her dew (round_dew_near: her cup,
+// else her flowers). A deliberate difference from the reference game (docs/differences.md). Asked only for a kind whose settle is
+// the fog's.
 function settle_fog(game, level, i, code, world) {
   if (code !== SETTLE_FOG) return 0;
-  return world.fog === 1 || (creatures_rt_part(game.spent, 0) === RT_DAWN && cup_beside(game, level, i) === 1) ? 1 : 0;
+  return world.fog === 1 || (creatures_rt_part(game.spent, 0) === RT_DAWN && round_dew_near(game, level, i, STAND_RING) === 1) ? 1 : 0;
 }
 
 // Her count starts over instead of counting: she has not been met (a Tuikis or a Peplos, whose settle bonds, does not settle for him

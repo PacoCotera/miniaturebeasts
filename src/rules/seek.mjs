@@ -10,7 +10,7 @@ import {
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, SP_PEPLOS } from '../data/species.mjs';
+import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, SP_PEPLOS, cup_drinkable } from '../data/species.mjs';
 import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -24,7 +24,6 @@ import { day_part, dew_lies } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
-import { cup_ok } from './settle.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
 import { nap_habit_start } from './trundle.mjs';
@@ -138,6 +137,11 @@ function dew_open(game, place, i) {
 function cup_open(game, level, slot, keep) {
   if (level.feat_kind[slot] !== FEAT_CUP || !cup_full(level, game_here(game).piece, slot)) return 0;
   return cheb(game.x, game.y, level.feat_x[slot], level.feat_y[slot]) >= keep ? 1 : 0;
+}
+
+// May drinker i drink from the cup at `slot` now she is beside it (data/species.mjs cup_drinkable).
+function cup_ok(level, place, i, slot) {
+  return cup_drinkable(place.cr_sp[i], level.feat_x[slot] - place.cr_x[i], level.feat_y[slot] - place.cr_y[i]);
 }
 
 // The nearest full cup within SEEK_RANGE by walking distance (the first of a tie) that he stands `keep` tiles or more from, or NO_CUP.

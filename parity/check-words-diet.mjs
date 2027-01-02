@@ -25,10 +25,14 @@ const same = (what, want, got) => {
   n += 1;
   if (want !== got) { bad += 1; console.error(`${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); }
 };
+// The words of the Peplos's settle in fog are not the reference's on purpose: she settles at dawn too (the editor, bus b27a2c2ad0,
+// peplos-dawn-2; docs/differences.md, "A Peplos also settles at dawn, at the dew"). Pinned as wanted.
+const WANTED_SETTLES_FOG = ' · settles at dawn or in fog';
 // dietLine of index.html, with the species row in hand and every kind known.
 function ref_line(s, long) {
   if (s.eats) return s.name + DIET_TEXT.eats;
-  const settles = long && s.settle ? (s.settle === 'fog' ? DIET_TEXT.settlesFog : DIET_TEXT.settles) : '';
+  const fog = s.drinks ? WANTED_SETTLES_FOG : DIET_TEXT.settlesFog;
+  const settles = long && s.settle ? (s.settle === 'fog' ? fog : DIET_TEXT.settles) : '';
   return s.name + (s.drinks ? DIET_TEXT.drinks : DIET_TEXT.neither) + settles;
 }
 same('kinds', SPECIES.length, SP_N);
