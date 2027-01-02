@@ -50,6 +50,12 @@ test('landing_entry: the way in from the map is the middle of the side (half a t
   assert.equal(landing_entry(g, field(), DIR_UP), 6 * 256 + 4);   // (3,7), (5,7) and (4,6) tie: the lowest index is (4,6)
   game_set_pos(g, -1, -1);
   assert.equal(landing_entry(g, field(), -1), 5 * 256 + 4);   // no side: the foot of the place, 3 up from the bottom
+  const lv = field();
+  lv.grid.comp.fill(1);
+  lv.grid.comp.fill(2, 5 * 8, 8 * 8);   // a foot of its own ground (rows 5 to 7) under the main ground, the one the spawn tile is on
+  lv.grid.spawn_x = 4;
+  lv.grid.spawn_y = 2;
+  assert.equal(landing_entry(g, lv, -1), 4 * 256 + 4);   // no side: the main ground, the row nearest the foot spot on it, not the foot
 });
 
 test('landing_entry: asked for the tiles that join the flag, the middle of the side among them; else the joined tile nearest it; else as before', () => {

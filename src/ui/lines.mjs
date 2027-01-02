@@ -16,7 +16,8 @@ import { WORD_SWEEP, WORD_SWEEP_SHORT, WORD_SWEEP_LEAST, WORD_FAR_LAND } from '.
 import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
-  CHECK_HER_NAME, CHECK_COME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK, CHECK_TAKE_CHARGE,
+  CHECK_HER_NAME, CHECK_COME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_TAKE_FIND, CHECK_TAKE_MAT,
+  CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_TUFT,
 } from '../data/codes.mjs';
 import { WORD_CHECK_TAKE_ENERGY } from '../data/pieces-words.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
@@ -30,7 +31,6 @@ import { loika_name } from '../data/loika-names.mjs';
 import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_HERE } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 import { WORD_PARTNER_COME } from '../data/partner-words.mjs';
-import { WORD_LEAVE_TO } from '../data/ease-words.mjs';
 import { lines_wild_forms } from './lines-wild.mjs';
 import { lines_last } from './lines-last.mjs';
 import { pieces_mark_ctx } from './pieces-lines.mjs';
@@ -75,14 +75,9 @@ export function lines_check(st) {
   if (st.check === CHECK_TAKE_CHARGE && st.check_a === 1) return WORD_CHECK_TAKE_ENERGY;   // a stone that is only warm
   // a hold at camp runs to the next part of day (dawn at night)
   if (st.check === CHECK_KEEP_TO) {
-    return (pod_lies_to(st) ? WORD_LEAVE_TO : CHECK_TEXT[st.check]) + WORD_PARTS[(st.part + 1) % WORD_PARTS.length];
+    return CHECK_TEXT[st.check] + WORD_PARTS[(st.part + 1) % WORD_PARTS.length];
   }
   return CHECK_TEXT[st.check];
-}
-
-// Is the hold at camp one that leaves her pod lying: the goal is her pod, at night or at dawn (it opens at morning)?
-function pod_lies_to(st) {
-  return st.goal === GOAL_POD && (st.part === WORD_PARTS.length - 1 || st.part === 0);
 }
 
 // The full form names the nearest and then how many more there are: "fruit north · 1 more to take" (or "a pod
@@ -126,10 +121,21 @@ export function lines_middle(st, land) {
   return dark;
 }
 
+// The checks that take a thing in front of him.
+const TAKES = new Set([
+  CHECK_PICK, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_TAKE_FIND, CHECK_TAKE_MAT, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_TUFT,
+]);
+
+// ✓ takes a thing here and the list counts it: the foot says the count, never the stone read out of sight alone (its way word would read as
+// the way to the thing ✓ takes).
+function sweep_yields(st) {
+  return st.left > 0 && TAKES.has(st.check);
+}
+
 // The words that must stay in the bottom line: the sweep's short form while it is out of sight, with nothing to take too ('' otherwise).
 export function lines_sweep_need(st) {
   if (knoll_says(st)) return WORD_KNOLL_CALL_SHORT;
-  return st.sweep !== 0 ? sweep_short(st) : '';
+  return st.sweep !== 0 && !sweep_yields(st) ? sweep_short(st) : '';
 }
 
 // The middle's forms, and a border place's word (the land across) with the forms that carry it: the bottom line shows the word whole beside
@@ -167,6 +173,18 @@ function with_far(forms, far, count, also = []) {
   return [...near, ...also, far, ...forms.slice(count)];
 }
 
+// A stone or beat read out of sight with things to take: the forms that carry both. Where ✓ takes a thing here (sweep_yields) the stone's
+// words never stand alone, so the count stays.
+function sweep_take_forms(st, land, take, far) {
+  const long = nothing_seen(st);
+  const yields = sweep_yields(st);
+  const forms = [land + MID + place_line(st, 0) + MID + long, land + MID + take + MID + long, take + MID + long,
+    ...(yields ? [] : [long]), take + MID + sweep_short(st)];
+  const stones = yields ? [take, ...sweep_forms(st)] : [...sweep_forms(st), take];
+  const rest = far === '' ? stones : [far, ...stones];
+  return [...(far === '' ? forms : forms.flatMap((form) => [form + MID + far, form])), ...rest];
+}
+
 // The place's forms, longest first. A border place's words (the land across, lines_far) come after the long forms (the place, the way to
 // the fruit, a stone read out of sight) and before the bare count "N to take" and the stone's short form: they win over those two when
 // the line must choose. With no border place, a stone or beat out of sight with things to take keeps its words (they never drop,
@@ -175,13 +193,7 @@ function with_far(forms, far, count, also = []) {
 function place_forms(st, land) {
   const take = place_line(st, 1);
   const far = lines_far(st);
-  if (st.sweep !== 0 && st.left > 0) {
-    const long = nothing_seen(st);
-    const forms = [land + MID + place_line(st, 0) + MID + long, land + MID + take + MID + long, take + MID + long, long,
-      take + MID + sweep_short(st)];
-    const rest = far === '' ? [...sweep_forms(st), take] : [far, ...sweep_forms(st), take];
-    return [...(far === '' ? forms : forms.flatMap((form) => [form + MID + far, form])), ...rest];
-  }
+  if (st.sweep !== 0 && st.left > 0) return sweep_take_forms(st, land, take, far);
   const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
   // the sweep's read, short, before nothing; a warm stone's last form keeps "warm"
   const all = [...forms, ...(st.sweep !== 0 ? sweep_forms(st) : [])];

@@ -45,7 +45,7 @@ test("a pair pod's page draws the pairing screen's own stretches and cards for t
   assert.ok(onPair.bars.length >= 1 && onPage.bars.length === onPair.bars.length);   // the cards need the signed masters, which a unit run does not place: they are compared live
   assert.deepEqual(landOf(onPage), landOf(onPair));
   const t = page.page.scale.texts.map((x) => x.text);
-  assert.ok(t.includes("WHERE ITS YOUNG CAN LAND") && t.includes("Tint"), t.join(" | "));
+  assert.ok(t.includes("Where its young can land") && t.includes("Tint"), t.join(" | "));
   assert.ok(!t.some((x) => /^Tint: |^Shade: /.test(x)), "the green is no longer written as lines");
 });
 

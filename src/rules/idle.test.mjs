@@ -101,8 +101,8 @@ test('a pod in the Case: her pod in view is still faced while a cradle is free; 
   hold_pod_put_her(g.hold, g.hold.pod_n, held);
   podw_put(game_here(g).pod, 7, 4, 0, HOW_SLAB);
   assert.equal(finds_action(g, lv), CHECK_STILL);   // a pod of the ground, the Case holds one: as before
-  podw_put_her(game_here(g).pod, 4, 7, { ground: 0, how: 0, loika: 8, bx: 4, by: 7 });
-  assert.equal(finds_action(g, lv), CHECK_FACE_POD);   // hers (the nearer is the other, which is passed over): turn to her
+  podw_put_her(game_here(g).pod, 4, 5, { ground: 0, how: 0, loika: 8, bx: 4, by: 5 });
+  assert.equal(finds_action(g, lv), CHECK_FACE_POD);   // hers, beside him (the other is passed over): turn to her
   press_action(g, lv, ACT_CONFIRM);
   assert.equal(g.facing, DIR_DOWN);
   while (g.hold.pod_n < HOLD_PODS) hold_pod_put_her(g.hold, g.hold.pod_n, held);
@@ -117,11 +117,27 @@ test('a pod in the Case: by day her pod in view is not faced (as without the cha
   game_set_facing(g, DIR_UP);
   lv.veilable.fill(0);
   hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
-  podw_put_her(game_here(g).pod, 4, 7, { ground: 0, how: 0, loika: 8, bx: 4, by: 7 });
+  podw_put_her(game_here(g).pod, 4, 5, { ground: 0, how: 0, loika: 8, bx: 4, by: 5 });
   game_light_spend(g, PART_FROM[2]);
   assert.equal(finds_action(g, lv), CHECK_STILL);   // midday: Keep still, one press
   game_light_spend(g, PART_FROM[PART_NIGHT] - PART_FROM[2]);
   assert.equal(finds_action(g, lv), CHECK_FACE_POD);
+});
+
+test('at night her pod is faced only from beside it; farther the button keeps still, with the Case empty or holding a pod', () => {
+  const lv = field(9, 9);
+  for (const held of [1, 0]) {
+    const g = game_new();
+    game_set_pos(g, 4, 4);
+    game_set_facing(g, DIR_UP);
+    lv.veilable.fill(0);
+    if (held) hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+    podw_put_her(game_here(g).pod, 4, 7, { ground: 0, how: 0, loika: 8, bx: 4, by: 7 });
+    game_light_spend(g, PART_FROM[PART_NIGHT]);
+    assert.equal(finds_action(g, lv), CHECK_STILL);   // three tiles off
+    game_set_pos(g, 4, 6);
+    assert.equal(finds_action(g, lv), CHECK_FACE_POD);   // beside her
+  }
 });
 
 test('a pod on his own tile is not a thing to face: the button keeps still and never turns him to -1', () => {
@@ -230,7 +246,7 @@ test('a creature that plays in view does not take the press from her pod: at nig
     game_set_facing(g, DIR_UP);
     lv.veilable.fill(0);
     if (held) hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
-    podw_put_her(game_here(g).pod, 4, 7, { ground: 0, how: 0, loika: 8, bx: 4, by: 7 });
+    podw_put_her(game_here(g).pod, 4, 5, { ground: 0, how: 0, loika: 8, bx: 4, by: 5 });
     game_here(g).cr_hab[game_cr_add(g, cr_spec({ id: 3, x: 6, y: 3, sp: 0, st: ST_IDLE }))] = 1;
     game_light_spend(g, PART_FROM[2]);
     assert.equal(finds_action(g, lv), CHECK_KEEP);   // midday: as main, the creature that plays has the press
@@ -265,7 +281,7 @@ test('at night or dawn her pod to face comes before an unread print beside him; 
     game_set_pos(g, 9, 1);
     game_set_facing(g, DIR_UP);
     assert.equal(finds_action(g, world.lv[g.slot]), CHECK_READ_PRINTS);
-    podw_put_her(game_here(g).pod, 9, 3, { ground: 0, how: 0, loika: 8, bx: 9, by: 3 });
+    podw_put_her(game_here(g).pod, 9, 2, { ground: 0, how: 0, loika: 8, bx: 9, by: 2 });
     assert.equal(finds_action(g, world.lv[g.slot]), part === PART_NIGHT ? CHECK_FACE_POD : CHECK_READ_PRINTS);
   }
 });
