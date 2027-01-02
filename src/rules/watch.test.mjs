@@ -6,7 +6,7 @@ import { note_take, note_pending } from './note.mjs';
 import { habit_to_watch, keep_beat } from './keep.mjs';
 import { watch_who, watch_slot, watch_step, watch_read, watch_sample, WATCH_NONE } from './watch.mjs';
 import { game_new, game_set_pos, game_here, game_set_carry } from '../state/game.mjs';
-import { night_met_add } from '../state/night.mjs';
+import { night_met_add, night_fed_add } from '../state/night.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
 import { game_cr_hab_start, game_cr_hab_step } from '../state/creature-routine.mjs';
@@ -16,6 +16,7 @@ import { level_make } from '../store/level.mjs';
 import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT } from '../data/codes.mjs';
 import { HAB_SHAKE, NOTE_B_ITEM, HAB_SLEEP, HAB_NONE, RANGE_FAR, RANGE_MID, RANGE_NEAR, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
 import { STAY_NEAR } from '../data/ease.mjs';
+import { SP_UNTUVA, SP_LOIKA } from '../data/species.mjs';
 import { COST_WAIT } from '../data/day.mjs';
 import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
 
@@ -65,6 +66,16 @@ test('the view reads her range, the tiles, what a note gives, the beat and the s
   game_cr_hab_step(s.g, s.i);
   out = watch_read(s.g, s.lv, s.i);
   assert.equal(out.beat, 1, 'three actions in, one past the tell of 2: the second beat, counted from 0');
+});
+
+test('no stay is said where her count does not run: a kind without a routine, a Loika fed today', () => {
+  const s = scene(9);   // 1 tile, in the range where a Loika's stay counts
+  assert.ok(watch_read(s.g, s.lv, s.i).stay >= 0, 'a kind that keeps a routine says its stay');
+  s.g.night.name_no[ID] = (SP_UNTUVA << 8) | 1;   // the name number carries the kind
+  assert.equal(watch_read(s.g, s.lv, s.i).stay, -1);
+  s.g.night.name_no[ID] = (SP_LOIKA << 8) | 1;
+  night_fed_add(s.g.night, ID);   // a fed Loika runs no stay (ease.mjs hears): the field's own test says none
+  assert.equal(watch_read(s.g, s.lv, s.i).stay, -1);
 });
 
 test('the card says the sample taken, to come for, or nothing', () => {

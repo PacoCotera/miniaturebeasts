@@ -24,7 +24,7 @@ import { GROUND_CAVE } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
-import { gone_key, day_part } from '../state/night.mjs';
+import { gone_key, day_part, night_is_routine, night_fed_of } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
 import { partner_heel, partner_calms, partner_in_reeds } from '../state/partner-lights.mjs';
 import { cheb } from './cheb.mjs';
@@ -183,6 +183,15 @@ export function ease_stay_left(game, i, px, py) {
   if (pl.cr_ease[i] >= EASE_GONE || cheb(px, py, pl.cr_x[i], pl.cr_y[i]) > STAY_NEAR) return -1;
   ease_ear_of(EAR, pl, i);
   return Math.max(0, ease_stay_at(EAR, px, py) - pl.cr_crowd[i]);
+}
+
+// The stay the screens say, or -1 when none is to be said: the one test the field's line and the Watching screen both read. The count
+// runs only where ease_step runs it: a kind that keeps a routine hears him (creatures.mjs), a fed Loika runs none (hears), and while he
+// is hidden neither step nor stay is counted; ease_stay_left is -1 for her gone or him beyond 2 tiles.
+export function ease_stay_runs(game, i) {
+  const id = game_here(game).cr_id[i];
+  if (night_is_routine(game.night, id) === 0 || night_fed_of(game.night, id) !== 0 || ease_hidden(game.x, game.y) === 1) return -1;
+  return ease_stay_left(game, i, game.x, game.y);
 }
 
 // Her ease, quiet count and what happened, while one light is worked out.
