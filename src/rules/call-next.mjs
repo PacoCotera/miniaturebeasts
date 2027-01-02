@@ -12,6 +12,7 @@ import { sweep_show } from './sweep.mjs';
 import { landmark_found_kind } from './signs-marks.mjs';
 import { LANDMARK_WINDSTEP } from '../data/marks.mjs';
 import { LANDK_HILLS } from '../data/map.mjs';
+import { APRON } from '../data/walk.mjs';
 import { pods_call_find } from './pods.mjs';
 import { notes_loudest } from './notes.mjs';
 // The eight neighbours, as the reference's PEEK_DIRS.
@@ -65,10 +66,13 @@ function read_eight(game, world) {
   }
 }
 
-// On a found Windstep's tile the Probe reads the eight places round it.
+// Beside a found Windstep the Probe reads the eight places round it: on the landmark's walk tile or any of the eight round it
+// (the map file's tile is the picture's, one apron in; the tree stands on the walk tile, so he stands beside it).
 export function gift_windstep(game, world) {
   if (landmark_found_kind(game, game.cell) !== LANDMARK_WINDSTEP) return;
-  if (game.x !== world.map.lm_x[game.cell] || game.y !== world.map.lm_y[game.cell]) return;
+  const away_x = Math.abs(game.x - (world.map.lm_x[game.cell] - APRON));
+  const away_y = Math.abs(game.y - (world.map.lm_y[game.cell] - APRON));
+  if (Math.max(away_x, away_y) > 1) return;
   read_eight(game, world);
 }
 
