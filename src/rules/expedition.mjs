@@ -28,6 +28,7 @@ import { sweep_read, sweep_arrive } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
+import { known_landmark_arrival } from '../state/map-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_crossable, realm_in_range, realm_land_kind } from '../state/realm.mjs';
 import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
@@ -166,6 +167,8 @@ function meets_arrive(game, world, slot) {
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
   const slot = world_slot(world, game.cell);
+  // its landmark as the place-name box says it, read before the place counts as entered (an entered place has every tile seen)
+  const lm = world.map === undefined || world.map === null ? 0 : known_landmark_arrival(game, world.map, game.cell);
   game_set_cell(game, game.cell, slot);
   fit_enter(game, world, slot);
   lines_apply(game, world, slot);
@@ -188,7 +191,7 @@ function arrive(game, world, entry, dir, along) {
   sight_arrive(game, world.realm);
   sweep_arrive(game);   // the reference's recordSigns on coming into a place (:2441); the arrival line is due
   game_emit(game, EV_ENTERED, game.cell, first);
-  if (game.msg_kind === MSG_NONE && (first || game.cell === game.start_cell)) game_set_msg(game, MSG_PLACE_NAMED, 1 - first, 0);
+  if (game.msg_kind === MSG_NONE && (first || game.cell === game.start_cell)) game_set_msg(game, MSG_PLACE_NAMED, 1 - first, lm);
 }
 
 // Does a set-out now pass the night first: in the night's light after an end of the day (a camp).
