@@ -20,7 +20,6 @@ import { menu_hide } from './ui/menu.mjs';
 import { POSE_STAND } from './data/watch.mjs';
 import { PARTNER_WATCH_KIND } from './data/partner.mjs';
 import { band_minis_build } from './ui/screen.mjs';
-import { swap_box_pods } from './ui/swap-box.mjs';
 import { haunt_card_images_build } from './ui/haunt-card.mjs';
 import { platform_image } from './platform/browser.mjs';
 import { pic_of } from './render/blit.mjs';
@@ -235,10 +234,8 @@ export function faces_build(module, loaded, scene, hud, margin) {
   }
   const day = [];
   for (let i = 0; i < WORD_PARTS.length; i++) day.push(image(PIECE_DAY + i));
-  const slot = [];
-  for (let i = 0; i < POD_MAX; i++) slot.push(image(PIECE_SLOT + i));
+  const slot = Array.from({ length: POD_MAX }, (_, i) => image(PIECE_SLOT + i));
   pods = scene.hold_art.pod_one.map((art) => pod_image(module, art, loaded.art.palette));
-  swap_box_pods(pods);   // the swap question's rows wear the same pictures
   const guide = guide_images(module, loaded.art);
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods, guide });
   const paw = pod_image(module, art.paw, loaded.art.palette);

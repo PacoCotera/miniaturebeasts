@@ -37,7 +37,7 @@ import {
 import {
   PROBE_ICON_PROBE, PROBE_ICON_HER, PROBE_ICON_MAP, PROBE_ICON_NEXT, PROBE_ICON_RIDING, PROBE_ICON_WORLD, PROBE_ICON_WAIT,
 } from './data/probe.mjs';
-import { POD_SHELL_COUNT, LAND_MEADOWS } from './data/hold.mjs';
+import { POD_SHELL_COUNT, POD_ICON, LAND_MEADOWS } from './data/hold.mjs';
 import { CASSETTE_BLOCK } from './data/cassette.mjs';
 import { CASSETTE_BLOCK_CODE } from './data/cassette-kinds.mjs';
 import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
@@ -122,14 +122,18 @@ function palette_image(module, pal, pic, clear = 0) {
   return platform_image(module, pic.width, pic.height, bgra);
 }
 
-// The map's 20 px pieces the card's lines stand on (ui/screen.mjs): { MAPPIECE_* code: image descriptor handle }.
-export function card_icons(module, loaded) {
+// The map's 20 px pieces the card's lines stand on (ui/screen.mjs): { MAPPIECE_* code: image descriptor handle }; and the Case's pods at
+// 1x for the swap question's rows, shell s at POD_ICON + s.
+export function card_icons(module, loaded, scene) {
   const out = {};
   const codes = [MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
     MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20];
   for (const code of codes) {
     const pic = { width: loaded.mapart.widths[code], height: loaded.mapart.heights[code], pixels: loaded.mapart.pixels[code] };
     out[code] = palette_image(module, loaded.art.palette, pic, MAPMARK_CLEAR);
+  }
+  for (let shell = 0; shell < POD_SHELL_COUNT; shell++) {
+    out[POD_ICON + shell] = palette_image(module, loaded.art.palette, scene.hold_art.pod_one[shell]);
   }
   return out;
 }

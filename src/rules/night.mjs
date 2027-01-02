@@ -8,20 +8,19 @@
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
-  EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_CASE_FULL, CHECK_TAKE_HER, CHECK_SWAP, MSG_SWAPPED, MSG_SWAP_ASK, MSG_DUSK, MSG_NIGHT,
-  MSG_DUSK_FED, MSG_NIGHT_FED,
+  EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_CASE_FULL, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
   MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_POD_OPENED, MSG_TOOK_HER, MSG_NIGHT_CASSETTE, MSG_BLOCK_LOIKA,
   MSG_POD_SHUT, MSG_NONE, ACT_UP, ACT_DOWN,
 } from '../data/codes.mjs';
 import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
 } from '../data/day.mjs';
-import { IDK_NIGHT, GS_NONE, PUT_OK, PUT_BESIDE, SWAP_PLAIN } from '../data/hold.mjs';
+import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { game_note_drop, game_note_top, game_notes_quiet } from '../state/note-say.mjs';
-import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at, podw_who, pod_who_code } from '../state/hold.mjs';
+import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at, podw_who } from '../state/hold.mjs';
 import {
   night_woke_set, night_set_confirm, night_swap_move, night_kind_settles, night_kind_airs, day_part, night_has_page, night_sleep_of,
   night_sleep_set,
@@ -31,8 +30,7 @@ import { weather_rain } from '../state/weather.mjs';
 import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT } from '../data/habit.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
-import { pod_shell } from '../state/pod-shell.mjs';
-import { pods_to_case, pods_put_check, pods_put_down } from './pods.mjs';
+import { pods_to_case } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { bed_kept } from './bed.mjs';
 import { target_at_dusk } from './target.mjs';
@@ -64,18 +62,14 @@ export function creature_of(game, id) {
 }
 
 // ---------- taking her up ----------
-// The check button in front of her pod, the pod at place `at`: "Take her up" while a cradle is free (her pod takes a cradle like any pod,
-// owner 2026-12-04: the case may hold several sleepers); no cradle free, "Swap" when a pod of the Case can be put down (owner 2027-01-01,
-// issue 259), else "Case full" (pods_case_full says why). While the question of the swap waits, ✓ answers it and says what the take's does.
-export function night_her_check(game, lv, at) {
-  if (hold_pod_room(game) || game.night.confirm === at) return CHECK_TAKE_HER;
-  const put = pods_put_check(game, lv);
-  return put === PUT_OK || put === PUT_BESIDE ? CHECK_SWAP : CHECK_CASE_FULL;
+// The check button in front of her pod, the pod at place `at` of the ground list: "Take her up" while a cradle is free (her pod takes a
+// cradle like any pod, owner 2026-12-04: the case may hold several sleepers); no cradle free, "Case full" (pods_case_full says why).
+export function night_her_check(game) {
+  return hold_pod_room(game) ? CHECK_TAKE_HER : CHECK_CASE_FULL;
 }
 
-// The check button pressed in front of her pod. The first press opens the confirm and spends nothing; the second takes her up (her
-// pod's row moves from the ground to the case) and returns 1: the take spends its light. With no cradle free the confirm is the swap's:
-// its second press is night_her_swap's.
+// The check button pressed in front of her pod. The first press opens the confirm and spends nothing (with no cradle free it is the swap's
+// question, finds.mjs); the second takes her up (her pod's row moves from the ground to the case) and returns 1: the take spends its light.
 export function night_her_confirm(game, at) {
   if (game.night.confirm !== at) {
     night_set_confirm(game.night, at);
@@ -84,13 +78,12 @@ export function night_her_confirm(game, at) {
   if (hold_pod_room(game) === 0) return 0;
   const who = podw_who(game_here(game).pod, at);
   game_press_start(game);
-  const id = night_her_take(game, at);
-  game_set_msg(game, MSG_TOOK_HER, id, who);
+  game_set_msg(game, MSG_TOOK_HER, night_her_take(game, at), who);
   return 1;
 }
 
 // Her pod at `at` goes into the case (the press has started): the step before's bump lines give way, the take says its own. Returns her id.
-function night_her_take(game, at) {
+export function night_her_take(game, at) {
   const id = game_here(game).pod.loika[at];
   game_note_drop(game, MSG_BLOCK_LOIKA);
   game_note_drop(game, MSG_POD_SHUT);
@@ -99,37 +92,6 @@ function night_her_take(game, at) {
   night_set_confirm(game.night, -1);
   game_emit(game, EV_TOOK_HER, id, 0);
   return id;
-}
-
-// The swap question is open and the Case is full: the marked row chosen (the Case's pod `game.night.swap`, or the way out after them).
-// A pod goes down as the Case's own Put down does it, then she is taken up as the Take up does it, in one press. Returns 1 when the
-// pod was put down and she was taken (the caller pays both takes' light); the way out leaves her asleep.
-export function night_her_swap(game, lv, at) {
-  const row = game.night.swap;
-  if (row >= game.hold.pod_n) {
-    night_her_cancel(game);
-    return 0;
-  }
-  const her = podw_who(game_here(game).pod, at);
-  const down = game.hold.pod_loika[row] === NO_LOIKA ? SWAP_PLAIN : pod_who_code(game.hold.pod_name[row], game.hold.pod_sp[row]);
-  if (pods_put_down(game, lv, row) === 0) return 0;
-  night_her_take(game, at);
-  game_set_msg(game, MSG_SWAPPED, her, down);
-  return 1;
-}
-
-// The status record's rows of the swap question: while the confirm waits with no cradle free its kind is the swap's, and each pod of
-// the Case says who it is (NO_LOIKA for a plain one) and the picture it wears.
-export function night_swap_fill(out, game) {
-  const hold = game.hold;
-  const on = game.night.confirm >= 0 && hold_pod_room(game) === 0;
-  if (on) out.msg_kind = MSG_SWAP_ASK;
-  out.swap_n = on ? hold.pod_n : 0;
-  out.swap_row = game.night.swap;
-  for (let i = 0; i < out.swap_n; i++) {
-    out.swap_who[i] = hold.pod_loika[i] === NO_LOIKA ? NO_LOIKA : pod_who_code(hold.pod_name[i], hold.pod_sp[i]);
-    out.swap_shell[i] = pod_shell(hold.pod_loika[i], hold.pod_sp[i], hold.pod_ground[i]);
-  }
 }
 
 // Up or down while the swap question is open (no cradle free): the marked row moves, round the Case's pods and the way out.

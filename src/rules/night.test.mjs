@@ -553,7 +553,7 @@ test('a sleeper taken up and put down again lies on the ground in her pod and wa
   assert.equal(night_asleep(g, 8), 0);
 });
 
-test('beside her pod with a full Case, ✓ offers a swap: the question has a row for each pod, a row puts that pod down and takes her up', () => {
+test('beside her pod with a full Case, ✓ offers a swap: a row for each pod, a row puts it down and takes her up', () => {
   const { g, lv } = world();
   game_set_pos(g, 5, 5);
   game_set_facing(g, DIR_RIGHT);
@@ -564,7 +564,7 @@ test('beside her pod with a full Case, ✓ offers a swap: the question has a row
   hold_pod_put_her(g.hold, 1, { ground: 0, how: 0, day: 0, loika: NO_LOIKA, bx: 0, by: 0 });
   assert.equal(finds_action(g, lv), CHECK_SWAP);
   finds_confirm(g, lv);
-  assert.deepEqual([g.night.confirm, g.night.swap, g.hold.pod_n, g.spent], [0, 0, 2, 0]);   // the question opens: nothing moves, nothing is spent
+  assert.deepEqual([g.night.confirm, g.night.swap, g.hold.pod_n, g.spent], [0, 0, 2, 0]);   // the question opens: nothing moves
   const st = status_new();
   status_fill(st, g, lv);
   assert.deepEqual([st.msg_kind, st.swap_n, st.swap_row], [MSG_SWAP_ASK, 2, 0]);

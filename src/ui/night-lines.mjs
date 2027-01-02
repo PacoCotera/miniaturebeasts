@@ -110,10 +110,10 @@ export function night_swap_ask(st) {
   return WORD_SWAP_ASK[0] + msg_who(st) + WORD_SWAP_ASK[1];
 }
 
-// The rows of that question: what goes down for each pod of the Case (`who`: its who code, NO_LOIKA if plain), then the way out.
-export function night_swap_rows(who) {
-  const down = (code) => WORD_SWAP_ROW[0] + pod_who(code & 0xffff, code >>> 16) + WORD_SWAP_ROW[1];
-  return [...who.map((code) => (code === NO_LOIKA ? WORD_PUT_DOWN : down(code))), WORD_SWAP_LEAVE];
+// The rows of that question: what goes down for each pod of the Case (`codes`: its swap row codes, SWAP_PLAIN if plain), then the way out.
+export function night_swap_rows(codes) {
+  const down = (code) => WORD_SWAP_ROW[0] + pod_who(code & 0xffff, (code >>> 16) & 0xff) + WORD_SWAP_ROW[1];
+  return [...codes.map((code) => (code & SWAP_PLAIN ? WORD_PUT_DOWN : down(code))), WORD_SWAP_LEAVE];
 }
 
 // After a swap: her pod taken, and the pod put down stays (msg_a her who, msg_b the who of the pod put down, SWAP_PLAIN for a plain one).
