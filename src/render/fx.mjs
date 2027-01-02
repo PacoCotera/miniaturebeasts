@@ -37,8 +37,8 @@ export const FLOAT_POD = -1;   // a float's supply when it shows a pod
 export function fx_new() {
   return {
     burst_n: 0, burst_x: new Int16Array(FX_BURST_MAX), burst_y: new Int16Array(FX_BURST_MAX), burst_at: new Int32Array(FX_BURST_MAX),
-    float_n: 0, float_x: new Int16Array(FX_FLOAT_MAX), float_y: new Int16Array(FX_FLOAT_MAX), float_at: new Int32Array(FX_FLOAT_MAX),
-    float_k: new Int8Array(FX_FLOAT_MAX), float_v: new Int16Array(FX_FLOAT_MAX),
+    float_n: 0, float_x: new Int8Array(FX_FLOAT_MAX), float_y: new Int16Array(FX_FLOAT_MAX), float_at: new Int32Array(FX_FLOAT_MAX),
+    float_k: new Int8Array(FX_FLOAT_MAX), float_v: new Int16Array(FX_FLOAT_MAX), float_face: new Int8Array(FX_FLOAT_MAX),
     glint_n: 0, glint_x: new Int16Array(FX_GLINT_MAX), glint_y: new Int16Array(FX_GLINT_MAX), glint_at: new Int32Array(FX_GLINT_MAX),
     pulse_at: -1, pulse_x: 0, pulse_y: 0, pulse_r: 0,
     bump_at: -1,
@@ -76,13 +76,13 @@ export function fx_new() {
 }
 
 // ---------- what an event makes ----------
-const pos = { x: 0, y: 0, ok: 0 };
+const pos = { x: 0, y: 0, ok: 0, face: 0 };
 
-// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found.
+// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found; pos.face the way he faces for a tile he faces.
 function pos_of(at, game, lv, first, second) {
-  pos.ok = 1;
+  pos.ok = 1; pos.face = -1;
   if (at === AT_PAWN) { pos.x = game.x; pos.y = game.y; return; }
-  if (at === AT_FRONT) { pos.x = game.x + DIR_DX[game.facing]; pos.y = game.y + DIR_DY[game.facing]; return; }
+  if (at === AT_FRONT) { pos.x = game.x + DIR_DX[game.facing]; pos.y = game.y + DIR_DY[game.facing]; pos.face = game.facing; return; }
   if (at === AT_TILE) { pos.x = first; pos.y = second; return; }
   if (at === AT_BUSH) pos_of_piece(game, lv, second, 0);
   else if (at === AT_SLAB_LEFT) pos_of_piece(game, lv, first, 1);
@@ -122,18 +122,18 @@ function glint_add(fx, x, y, at) {
   fx.glint_n += 1;
 }
 
-// The oldest float goes first when the pool is full (the reference keeps the newest twenty). `where`: its place ({ x, y }, place tiles).
+// The oldest float goes first when the pool is full (the reference keeps the newest twenty). `where`: its tile and facing.
 function float_add(fx, where, k, value, now) {
   if (fx.float_n >= FX_FLOAT_MAX) {
     for (let i = 1; i < fx.float_n; i++) {
       fx.float_x[i - 1] = fx.float_x[i]; fx.float_y[i - 1] = fx.float_y[i]; fx.float_at[i - 1] = fx.float_at[i];
-      fx.float_k[i - 1] = fx.float_k[i]; fx.float_v[i - 1] = fx.float_v[i];
+      fx.float_k[i - 1] = fx.float_k[i]; fx.float_v[i - 1] = fx.float_v[i]; fx.float_face[i - 1] = fx.float_face[i];
     }
     fx.float_n -= 1;
   }
   const i = fx.float_n;
   fx.float_x[i] = where.x; fx.float_y[i] = where.y; fx.float_at[i] = now; fx.float_k[i] = k; fx.float_v[i] = value;
-  fx.float_n += 1;
+  fx.float_face[i] = where.face; fx.float_n += 1;
 }
 
 // The Call's glints: each pod in reach and out, a moment after the ring.
@@ -236,7 +236,7 @@ function float_expire(fx, now) {
     fx.float_y[kept] = fx.float_y[i];
     fx.float_at[kept] = fx.float_at[i];
     fx.float_k[kept] = fx.float_k[i];
-    fx.float_v[kept] = fx.float_v[i];
+    fx.float_v[kept] = fx.float_v[i]; fx.float_face[kept] = fx.float_face[i];
     kept += 1;
   }
   fx.float_n = kept;

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { SCREEN_H } from '../data/walk.mjs';
 import { FLOAT_MS, FLOAT_RISE_MS, FLOAT_BLINK_FROM, FLOAT_BLINK_MS } from '../data/effects.mjs';
 import { FLOAT_POD } from '../render/fx.mjs';
-import { floats_build, floats_show } from './fx-floats.mjs';
+import { floats_build, floats_show, floats_end } from './fx-floats.mjs';
 import { screens_fixture, said_since, hud_pieces } from './screens-fixture.mjs';
 
 const log = screens_fixture();
@@ -14,7 +14,7 @@ const CAM = { x: 0, y: 0 };
 
 // A record with one float of supply `kind` worth `value`, begun at `at` on the tile (x, y).
 function one_float(kind, value, at) {
-  return { float_n: 1, float_at: [at], float_k: [kind], float_v: [value], float_x: [4], float_y: [9] };
+  return { float_n: 1, float_at: [at], float_k: [kind], float_v: [value], float_x: [4], float_y: [9], float_face: [-1] };
 }
 
 // The y the first chip's box was put at by a show, or null when it was put below the screen.
@@ -62,4 +62,10 @@ test('with less motion asked for the chip stands eight pixels up and shows for i
 
 test('another screen in front puts every chip away', () => {
   assert.equal(chip_y(one_float(0, 1, 0), 100, 1, 0), null);
+});
+
+test('with no field camera (a full-screen page in front) a step ends no chip and throws nothing', () => {
+  const fx = { ...one_float(FLOAT_POD, 0, 0), float_face: [2] };
+  floats_end(fx, { cam: null, now: 100, motion: 1 }, { x: 4, y: 9 });
+  assert.equal(fx.float_at[0], 0, 'the chip is left as it was');
 });
