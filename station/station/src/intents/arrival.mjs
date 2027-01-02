@@ -41,20 +41,35 @@ export function startShow(h, r, over) {
   }
   const opened = a.crates ? S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)) : { plays: [] }, plays = opened.plays;
   const emptied = empties.map((rec) => { rec.shown = true; return emptyCrateOf(rec); });
-  const crates = [...plays.map((play) => withPair(crateOf(play), h.st.tripRecs.find((rec) => rec.num === play.c.n))),
-    ...emptied].sort((x, y) => x.num - y.num);   // oldest first
+  const fresh = [...plays.map((play) => withPair(crateOf(play), h.st.tripRecs.find((rec) => rec.num === play.c.n))), ...emptied];
+  const kept = unseen(h.st).filter((old) => !fresh.some((one) => one.num === old.num));   // shown at the last dock, never left
+  const crates = [...kept, ...fresh].sort((x, y) => x.num - y.num);   // oldest first
   addLoose(h.st, r, crates);
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   keepLastTrip(h.st, crates);
   warmCassettes(crates);
-  h.save();
-  habitPlates(h, a);
   const things = tallyThings(tally), arrival = arrivalFor(pods, tally);
   const suppliesHome = h.specs.pods.strings.nursery.suppliesHome;   // the room's status line, until his next key press
   const said = things.length && !arrival ? fill(suppliesHome, { things: things.join(", ") }) : null;
   const back = { from: over === "pods" || over === "crate" ? "home" : over, arrival, said, first: h.ui.homeFirst };
+  h.st.show = { crates, back };   // kept in the save until he leaves the crate screen, so a reload does not lose it (resume)
+  h.save();
+  habitPlates(h, a);
   showFirst(h, crates, back);
   warmAhead(h, plays, arrival ? "pods" : "vivarium");
+  return true;
+}
+
+// The crates the last dock showed and he has not left (st.show): still to be shown, oldest first.
+const unseen = (st) => (st.show && Array.isArray(st.show.crates) ? st.show.crates : []);
+
+// The crate screen the page lost (a reload) comes back sealed again: what the crates held is already in the Station.
+export function resume(host) {
+  const crates = unseen(host.st);
+  if (!crates.length) { host.st.show = null; return false; }
+  const [first, ...queue] = crates;
+  host.ui.crate = startCrate(first, host.st.show.back, queue);
+  holdCounters(host); host.goto("crate");
   return true;
 }
 
@@ -113,7 +128,7 @@ export function habitPlates(h, a) {
 }
 
 // The arrival is over without going anywhere (a room key, a screen change): Cargo is as it was, and an open crate is closed.
-export function endArrival(h) { h.ui.cargo.arrival = null; h.ui.crate = null; h.ui.cargo.shown = null; }   // a crate left by a room key lifts nothing more: the top bar shows the stores again
+export function endArrival(h) { h.ui.cargo.arrival = null; h.ui.crate = null; h.ui.cargo.shown = null; if (h.st.show) { h.st.show = null; h.save(); } }   // a crate left by a room key lifts nothing more and is not shown again after a reload: the top bar shows the stores again
 export function later(h) { endArrival(h); }
 
 // The dock while docked: the Bay now, or waits for the player's next screen change when they are mid-decision (the plate says so for 2000 ms).
