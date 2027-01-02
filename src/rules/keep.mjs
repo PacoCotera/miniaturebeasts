@@ -48,7 +48,7 @@ let tell_count = 0;
 // it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays;
 // `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): no new tell at its end.
 const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, stops: 0, bed: -1, bed_ease: 0, bed_told: 0,
-  bed_hab: HAB_NONE, naps: 0, told: 0 };
+  bed_hab: HAB_NONE, naps: 0, told: 0, settles: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
 function tell_counts(game, place, i) {
@@ -233,9 +233,13 @@ function bed_sleep_began(game) {
 
 // The stops of a hold that watches: a tell, else a line of its own standing. The menu's Wait runs to the part it names, so it has none
 // (the foot's Keep still watches); beside a bed line it waits for her going to bed, and stops for her curling up to sleep only (her ease
-// is the stop before this one).
+// is the stop before this one); and it stops at the light a NAMED creature settles for him, her line standing in the box: KEEP_SHOWN
+// says nothing over it (an unnamed one does not stop the wait).
 function watch_stop(game) {
-  if (menu_wait_on(game)) return bed_sleep_began(game) ? tell_stop(game) : -1;
+  if (menu_wait_on(game)) {
+    if (bed_sleep_began(game)) return tell_stop(game);
+    return game.named_settles !== before.settles ? KEEP_SHOWN : -1;
+  }
   const told = tell_stop(game);
   if (told >= 0) return told;
   return line_shown(game) ? KEEP_SHOWN : -1;
@@ -280,6 +284,7 @@ function keep_wait_once(game, lv, places, i, offered) {
   before.beats = game.beats_made;
   before.stops = game.stops_made;
   before.naps = game.naps_made;
+  before.settles = game.named_settles;
   before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
   const her = before.bed >= 0 ? slot_of(game_here(game), before.bed) : -1;
   before.bed_hab = her >= 0 ? game_here(game).cr_hab[her] : HAB_NONE;
