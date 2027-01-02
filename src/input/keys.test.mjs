@@ -17,7 +17,9 @@ test('a code no key has is no action', () => {
 // The check button held while it is a rest (input/rest-hold.mjs, owner idea 232): the gaps shrink to about 12 a second, and the hold
 // goes on only while nothing is new; a tap is one press (the platform repeats only while the key is down).
 import { rest_gap, rest_sig } from './rest-hold.mjs';
-import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL } from '../data/codes.mjs';
+import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL, MSG_KEPT, MSG_EASE_SAY, MSG_PUSH_FIND,
+  MSG_STRUCK_AGAIN } from '../data/codes.mjs';
+import { KEEP_TELL, KEEP_WARN, EASE_SAY_STAYED, EASE_SAY_SETTLED } from '../data/ease.mjs';
 
 const rest_fixture = () => ({
   status: { check: CHECK_STILL, part: 4, wx: { lvl: 3 }, msg_kind: MSG_NOTHING_MOVING },
@@ -46,15 +48,29 @@ test('a held rest goes on through what a wait says of the weather and the creatu
   assert.equal(rest_sig(f.status, f.game, 1), was);
 });
 
-test('a held rest stops on a tell, a part turning, the weather level changing, a changed button, the Shield, the Energy or a rest at camp', () => {
+test('a held rest goes on through a rest at camp and through the lines of what creatures and the weather do', () => {
+  const f = rest_fixture();
+  const was = rest_sig(f.status, f.game, 0);
+  f.game.rest.on = 1;
+  assert.equal(rest_sig(f.status, f.game, 1), was, 'the camp rest the hold began does not end it');
+  const quiet = [[MSG_HAB_TELL, 0, 0], [MSG_KEPT, KEEP_TELL, 0], [MSG_EASE_SAY, 0, EASE_SAY_SETTLED]];
+  for (const [kind, a, b] of quiet) {
+    Object.assign(f.status, { msg_kind: kind, msg_a: a, msg_b: b });
+    assert.equal(rest_sig(f.status, f.game, 1), was);
+  }
+});
+
+test('a held rest stops on a line that gives or warns, a part turning, the weather level changing, a changed button, the Shield or the Energy', () => {
   const stops = [
-    (f) => { f.status.msg_kind = MSG_HAB_TELL; },
+    (f) => { f.status.msg_kind = MSG_PUSH_FIND; },
+    (f) => { f.status.msg_kind = MSG_STRUCK_AGAIN; },
+    (f) => { Object.assign(f.status, { msg_kind: MSG_KEPT, msg_a: KEEP_WARN }); },
+    (f) => { Object.assign(f.status, { msg_kind: MSG_EASE_SAY, msg_b: EASE_SAY_STAYED }); },
     (f) => { f.status.part = 5; },
     (f) => { f.status.wx.lvl = 2; },
     (f) => { f.status.check = CHECK_TAKE_FIND; },
     (f) => { f.game.dock.exp_shield = 2; },
     (f) => { f.game.hold.mat[0] = 8; },
-    (f) => { f.game.rest.on = 1; },
   ];
   for (const change of stops) {
     const f = rest_fixture();
