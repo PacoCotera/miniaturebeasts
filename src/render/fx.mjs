@@ -25,7 +25,7 @@ import { RING_HEARD_MS } from '../data/ring.mjs';
 import { CR_MAX, CREATURE_GAME_KINDS } from '../data/creatures.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
 import { foot_at, slide_ms, slide_step, walk_from, dropping } from './foot-walk.mjs';
-import { DIR_DX, DIR_DY, DIR_DOWN, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
+import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
 import { slab_slide_new, slab_pushed, slab_sliding } from './slabslide.mjs';
