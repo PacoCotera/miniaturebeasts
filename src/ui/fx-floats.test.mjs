@@ -14,7 +14,7 @@ const CAM = { x: 0, y: 0 };
 
 // A record with one float of supply `kind` worth `value`, begun at `at` on the tile (x, y).
 function one_float(kind, value, at) {
-  return { float_n: 1, float_at: [at], float_k: [kind], float_v: [value], float_x: [4], float_y: [9] };
+  return { float_n: 1, float_at: [at], float_k: [kind], float_v: [value], float_x: [4], float_y: [9], float_face: [-1] };
 }
 
 // The y the first chip's box was put at by a show, or null when it was put below the screen.
